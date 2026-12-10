@@ -8,7 +8,7 @@ export const APP_TAGLINE = 'Where our telescopes look, and from where: Earth orb
 /** Who made this. Leave empty to show no byline. */
 export const AUTHOR: string = 'Shakaib Tariq';
 /** Public source repository; the About panel links to it when set. */
-export const REPO_URL: string = '';
+export const REPO_URL: string = 'https://github.com/ShakaibT/cosmic-sightlines';
 
 export const CREDITS: Credit[] = [
   { what: 'Roman first images, tiles and astrometry', source: 'NASA, STScI, Caltech/IPAC (per-image credit lines are shown on each image panel)', url: 'https://science.nasa.gov/mission/roman-space-telescope/first-images/', licence: 'Public domain, credit requested (STScI content policy)' },

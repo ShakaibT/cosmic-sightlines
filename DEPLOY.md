@@ -78,3 +78,16 @@ npm run preview
 - Zoom tiles are fetched from STScI on visitors' behalf. If the site gets heavy traffic, tell
   STScI's outreach office; the edge cache keeps repeat requests off their servers.
 - Do not use NASA, ESA or STScI logos, and do not describe the project as theirs.
+
+## Alternative: Cloudflare Workers (the dashboard's default "Create" flow)
+
+Cloudflare's dashboard now steers new projects to Workers rather than Pages. The repository supports both:
+`wrangler.jsonc` serves `dist/` as static assets and runs `worker/index.ts` only for `/stsci-tiles/*`,
+reusing the same handler as the Pages Function. In the Workers import screen use:
+
+- Project name: `cosmic-sightlines` (must match `name` in `wrangler.jsonc`)
+- Build command: `npm run build:hosted`
+- Deploy command: `npx wrangler deploy`
+- Leave "Protect with Cloudflare Access" off (it would put a login in front of the site).
+
+Node 22 is selected by `.node-version`.
