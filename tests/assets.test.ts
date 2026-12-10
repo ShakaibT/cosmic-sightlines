@@ -37,3 +37,21 @@ describe('outer-tier pictures and labels', () => {
     }
   });
 });
+
+describe('start-up weight', () => {
+  it('has a light small copy for every texture listed as having one', async () => {
+    const { statSync } = await import('node:fs');
+    const { LOW_RES } = await import('../src/scene/lowres.generated');
+    expect(LOW_RES.size).toBeGreaterThan(10);
+    for (const f of LOW_RES) {
+      expect(existsSync(`public/textures/${f}`), f).toBe(true);
+      expect(statSync(`public/textures/lo/${f}`).size, f).toBeLessThan(450_000);
+    }
+    // The pictures on screen first must be among them, or the opening view waits on megabytes.
+    for (const f of ['earth_day.jpg', 'earth_night.jpg', 'milkyway.jpg']) expect(LOW_RES.has(f)).toBe(true);
+  });
+  it('keeps the Roman preview pictures compact', async () => {
+    const { statSync, readdirSync } = await import('node:fs');
+    for (const f of readdirSync('public/images').filter((x) => x.endsWith('.jpg'))) expect(statSync(`public/images/${f}`).size, f).toBeLessThan(2_000_000);
+  });
+});

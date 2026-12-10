@@ -86,7 +86,7 @@ export function SkyMap() {
       g.drawImage(img, 0, 0, 1024, 512);
       setSky(g.getImageData(0, 0, 1024, 512));
     };
-    img.src = '/textures/milkyway.jpg';
+    img.src = '/textures/lo/milkyway.jpg'; // the map is drawn about 1000 px wide, so the small copy is plenty
     const id = setInterval(() => setTick((t) => t + 1), 2000);
     return () => clearInterval(id);
   }, [open]);

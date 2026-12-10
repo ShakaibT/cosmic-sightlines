@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LOW_RES } from './lowres.generated';
 import type { Vec3 } from '../core/vec';
 
 /**
@@ -49,18 +50,45 @@ export function segmentsObject(points: Vec3[], color: string, opacity = 1): THRE
 }
 
 const loader = new THREE.TextureLoader();
+const imageLoader = new THREE.ImageLoader();
 const cache = new Map<string, THREE.Texture>();
-/** Load a self-hosted texture once. Colour textures are tagged sRGB so shaders sample linear values. */
-export function loadTexture(file: string, colour = true): THREE.Texture {
+/** Textures still showing their small copy, and those whose full picture has been asked for. */
+const small = new Set<string>(), asked = new Set<string>();
+
+/**
+ * Load a self-hosted texture once. Colour textures are tagged sRGB so shaders sample linear values.
+ * Large textures start as a 2048-pixel copy (a fraction of a megabyte) so the scene appears at once;
+ * the full picture is fetched only when `sharpen` asks for it, or straight away with `full: true`.
+ */
+export function loadTexture(file: string, colour = true, full = false): THREE.Texture {
   let t = cache.get(file);
   if (!t) {
-    t = loader.load(`/textures/${file}`);
+    const hasSmall = LOW_RES.has(file);
+    // If the small copy is missing, fall back to the full picture.
+    t = loader.load(hasSmall ? `/textures/lo/${file}` : `/textures/${file}`, undefined, undefined, () => { if (hasSmall) sharpen(file); });
     t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.anisotropy = 8;
     t.wrapS = THREE.RepeatWrapping;
     cache.set(file, t);
+    if (hasSmall) small.add(file);
   }
+  if (full) sharpen(file);
   return t;
+}
+
+/** Swap a texture's small copy for the full picture. Does nothing if that is done, under way, or not needed. */
+export function sharpen(file: string): void {
+  if (!small.has(file) || asked.has(file)) return;
+  asked.add(file);
+  imageLoader.load(`/textures/${file}`, (img) => {
+    const t = cache.get(file);
+    if (!t) return;
+    // The GPU texture was allocated at the small size, so it is released and rebuilt at the new one.
+    t.dispose();
+    t.image = img;
+    t.needsUpdate = true;
+    small.delete(file);
+  }, undefined, () => asked.delete(file));
 }
 
 /** Copy a row-major body-to-ICRS 3x3 (columns = body axes) into an Object3D matrix. */

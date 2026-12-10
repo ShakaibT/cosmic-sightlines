@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { ZOOM_LEVELS } from './core/scale';
 import { dateToTt } from './core/time';
 import { engine, resetView, focusOn, goToLevel, goToTier, initCamera, setFocus, setTime } from './engine';
@@ -17,7 +17,6 @@ import { SkyMap } from './ui/SkyMap';
 import { exitLook } from './engine';
 import { godView, selectImage, viewFromRoman } from './images/actions';
 import { imageById, useImages } from './images/catalog';
-import { ImageViewer } from './ui/ImageViewer';
 import { endTour, startTour, tourStep } from './tours';
 import { About } from './ui/About';
 import { TourPanel } from './ui/Tour';
@@ -27,6 +26,9 @@ import { Timeline } from './ui/Timeline';
 import { TopBar } from './ui/TopBar';
 import { Welcome } from './ui/Welcome';
 import { endWelcome, revealedAt, shouldWelcome, startWelcome, UI_PARTS, welcomeStep } from './welcome';
+
+// The full-screen image viewer brings a large library with it, so it is fetched the first time it is opened.
+const ImageViewer = lazy(() => import('./ui/ImageViewer').then((m) => ({ default: m.ImageViewer })));
 
 const HORIZONS_CRAFT = ['roman', 'jwst', 'euclid', 'tess', 'chandra', 'gaia'];
 
@@ -39,7 +41,8 @@ if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).romanSky
 export function App() {
   useEffect(() => {
     void loadSkyData();
-    void loadGalaxies();
+    // The galaxy catalogue is not on screen at the start (search and the far zoom levels use it), so it lets the first view load first.
+    const later = window.setTimeout(() => void loadGalaxies(), 1500);
     const loads: Promise<unknown>[] = [loadImages()];
     for (const key of HORIZONS_CRAFT)
       loads.push(loadHorizonsTrack(key)
@@ -64,7 +67,7 @@ export function App() {
       openLinkInAddress();
       window.addEventListener('hashchange', onHash);
     });
-    return () => { live = false; window.removeEventListener('hashchange', onHash); };
+    return () => { live = false; window.clearTimeout(later); window.removeEventListener('hashchange', onHash); };
   }, []);
 
   useEffect(() => {
@@ -116,6 +119,7 @@ export function App() {
   const rightOpen = useApp((s) => s.rightOpen);
   const clearView = useApp((s) => s.clearView);
   const welcome = useApp((s) => s.welcome);
+  const viewerOpen = useApp((s) => s.viewer !== null);
   // While the welcome runs, parts of the interface stay hidden until their step, and the newest is marked.
   let stage = '';
   if (welcome !== null) {
@@ -136,7 +140,7 @@ export function App() {
         </div>
       )}
       <About />
-      <ImageViewer />
+      {viewerOpen && <Suspense fallback={null}><ImageViewer /></Suspense>}
       <TourPanel />
       <Welcome />
       {leftOpen && <Layers />}

@@ -12,5 +12,14 @@ export default defineConfig({
     proxy,
   },
   preview: { proxy },
+  build: {
+    rollupOptions: {
+      output: {
+        // The 3D engine changes far less often than the app, so it gets its own file and stays cached across releases.
+        manualChunks: (id: string) => (/node_modules\/(three|@react-three|postprocessing|three-stdlib|troika|meshline|maath|camera-controls|@monogrid|detect-gpu|stats)/.test(id) ? 'three' : undefined),
+      },
+    },
+    chunkSizeWarningLimit: 1200,
+  },
   test: { environment: 'node', include: ['tests/**/*.test.ts'] },
 });

@@ -18,6 +18,10 @@
     <meta name="twitter:image" content="https://cosmic-sightlines.shakaibt2019.workers.dev/og.jpg" />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Start fetching the first pictures and the sky-survey connection while the script is still loading. -->
+    <link rel="preload" as="image" href="/textures/lo/earth_day.jpg" crossorigin="anonymous" />
+    <link rel="preload" as="image" href="/textures/lo/milkyway.jpg" crossorigin="anonymous" />
+    <link rel="preconnect" href="https://alasky.cds.unistra.fr" crossorigin />
   </head>
   <body>
     <div id="root"></div>

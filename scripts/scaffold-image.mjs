@@ -84,7 +84,8 @@ async function scaffold(url, manifest) {
   }
   if (!avm) throw new Error(`${id}: no uncropped JPG with complete AVM astrometry`);
   await mkdir(PREVIEWS, { recursive: true });
-  await writeFile(join(PREVIEWS, `${id}.jpg`), bytes);
+  // STScI's file is near-lossless and several megabytes; the preview only needs to look right as a card in the scene.
+  await sharp(bytes).jpeg({ quality: 88, mozjpeg: true }).toFile(join(PREVIEWS, `${id}.jpg`));
   await sharp(bytes).resize(192, 192, { fit: 'cover' }).jpeg({ quality: 80 }).toFile(join(PREVIEWS, `${id}_thumb.jpg`));
 
   let tiles = null;

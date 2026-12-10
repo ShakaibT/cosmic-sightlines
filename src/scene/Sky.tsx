@@ -33,7 +33,8 @@ export function MilkyWay() {
       new THREE.ShaderMaterial({
         vertexShader: SKY_VERT,
         fragmentShader: SKY_FRAG,
-        uniforms: { map: { value: loadTexture('milkyway.jpg') }, intensity: { value: 1 } },
+        // The 12 MB panorama follows its small copy straight away, unless the visitor has asked their browser to save data.
+        uniforms: { map: { value: loadTexture('milkyway.jpg', true, !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) }, intensity: { value: 1 } },
         side: THREE.DoubleSide,
         depthWrite: false,
       }),

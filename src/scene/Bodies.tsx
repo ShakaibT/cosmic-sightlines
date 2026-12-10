@@ -8,7 +8,7 @@ import { engine, relToCamera } from '../engine';
 import { BODIES, SATURN_RING_TEXTURE_KM, type BodyInfo } from '../ephem/system';
 import { useApp } from '../state/store';
 import { Anchored, apparentRadiusPx, placement } from './Anchored';
-import { latLonSphere, lineObject, loadTexture, setRotation } from './geometry';
+import { latLonSphere, lineObject, loadTexture, sharpen, setRotation } from './geometry';
 import { ATMOSPHERE_FRAG, BODY_FRAG, BODY_VERT, EARTH_FRAG, RING_FRAG, RING_VERT, SUN_FRAG } from './shaders';
 import { siteFacesCamera, useVisibleBodies } from './labels';
 
@@ -50,10 +50,10 @@ function Earth() {
         fragmentShader: EARTH_FRAG,
         uniforms: {
           sunDir: { value: new THREE.Vector3(1, 0, 0) },
-          dayMap: { value: loadTexture('earth_day.jpg') },
-          nightMap: { value: loadTexture('earth_night.jpg') },
-          cloudMap: { value: loadTexture('earth_clouds.jpg', false) },
-          bathyMap: { value: loadTexture('earth_bathymetry.jpg', false) },
+          dayMap: { value: loadTexture('earth_day.jpg', true, true) },
+          nightMap: { value: loadTexture('earth_night.jpg', true, true) },
+          cloudMap: { value: loadTexture('earth_clouds.jpg', false, true) },
+          bathyMap: { value: loadTexture('earth_bathymetry.jpg', false, true) },
           cloudAmount: { value: 1 },
         },
       }),
@@ -109,6 +109,8 @@ function TexturedBody({ body }: { body: BodyInfo }) {
     const m = engine.orient[body.id];
     if (rot.current && m) setRotation(rot.current, m);
     if (body.id !== 'sun') setSunDir(mat, body.id);
+    // The full-size map is fetched only once the body is big enough on screen to show the difference.
+    if (apparentRadiusPx(body.id, body.radiusKm!) > 90) sharpen(body.texture!);
   });
   return (
     <Anchored id={body.id}>

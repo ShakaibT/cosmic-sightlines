@@ -3,7 +3,7 @@
  * galaxy map, the edge of the observable universe, and Roman's targets at their real distances.
  */
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GPC_KM, KPC_KM, MPC_KM, OBSERVABLE_RADIUS_GPC, R0_PC } from '../core/constants';
 import { raDecToVec } from '../core/frames';
@@ -15,7 +15,7 @@ import { localGalaxyPosKpc, useGalaxies } from '../sky/galaxies';
 import { GALAXY_CARDS } from '../sky/structures';
 import { useApp } from '../state/store';
 import { Anchored, placement } from './Anchored';
-import { loadTexture, setRotation } from './geometry';
+import { loadTexture, setRotation, sharpen } from './geometry';
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -395,8 +395,11 @@ const textures = new THREE.TextureLoader();
 function TargetCard({ im }: { im: SkyImage }) {
   const on = useApp((s) => s.layers.targets3d);
   const tier = useApp((s) => s.tier);
+  // The picture is only seen from far outside the solar system, so it is not fetched until the view gets there.
+  const [wanted, setWanted] = useState(false);
+  useEffect(() => { if (tier >= 4) setWanted(true); }, [tier]);
   const mesh = useMemo(() => {
-    if (!im.wcs || !im.distanceKm || !im.m.preview) return null;
+    if (!wanted || !im.wcs || !im.distanceKm || !im.m.preview) return null;
     const [w, h] = im.m.wcs!.referenceDimension, d = im.distanceKm, c = im.dir;
     const corner = (x: number, y: number): Vec3 => {
       const v = im.wcs!.pixelToVec(x, y), k = v[0] * c[0] + v[1] * c[1] + v[2] * c[2];
@@ -412,7 +415,7 @@ function TargetCard({ im }: { im: SkyImage }) {
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false }));
     m.frustumCulled = false;
     return m;
-  }, [im]);
+  }, [im, wanted]);
   useEffect(() => () => { mesh?.geometry.dispose(); (mesh?.material as THREE.MeshBasicMaterial | undefined)?.map?.dispose(); }, [mesh]);
   if (!mesh) return null;
   return <Anchored id={`target:${im.id}`} visible={on && tier >= 4}><primitive object={mesh} /></Anchored>;
@@ -420,6 +423,12 @@ function TargetCard({ im }: { im: SkyImage }) {
 
 export function Galaxy() {
   const images = useImages((s) => s.images);
+  // Full-size pictures of the Galaxy, its neighbours and the microwave background wait until the view is far enough out to show them.
+  const tier = useApp((s) => s.tier);
+  useEffect(() => {
+    if (tier >= 4) { sharpen('milkyway_top.jpg'); for (const c of GALAXY_CARDS) sharpen(c.file); }
+    if (tier >= 6) sharpen('cmb.jpg');
+  }, [tier]);
   return (
     <>
       <MilkyWayModel />

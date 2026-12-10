@@ -183,20 +183,23 @@ function CraftModel({ body }: { body: BodyInfo }) {
   const sketch = useMemo(() => buildModel(body.id), [body.id]);
   const gl = useThree((st) => st.gl);
   const [real, setReal] = useState<THREE.Group | null>(null);
+  // Models are megabytes each, so one is fetched only when its spacecraft is first big enough on screen to be drawn.
+  const [wanted, setWanted] = useState(false);
   useEffect(() => {
-    if (!hasCraftModel(body.id)) return;
+    if (!wanted || !hasCraftModel(body.id)) return;
     let live = true;
     prepareEnvironment(gl);
     // The sketch stays up until the real model has loaded, and for good if it cannot be loaded.
     loadCraftModel(body.id).then((g) => { if (live) setReal(g); }).catch(() => undefined);
     return () => { live = false; };
-  }, [body.id, gl]);
+  }, [body.id, gl, wanted]);
   const model = real ?? sketch;
   const rot = useRef<THREE.Group>(null);
   useFrame(() => {
     const g = rot.current;
     if (!g) return;
     g.visible = apparentRadiusPx(body.id, body.sizeKm! / 2) > 3 && !(engine.cam.mode === 'look' && engine.cam.focus === body.id);
+    if (g.visible && !wanted) setWanted(true);
     if (g.visible) setRotation(g, sunPointingFrame(engine.system.graph.relative('sun', body.id)));
   });
   return (

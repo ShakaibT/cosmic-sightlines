@@ -1,0 +1,2 @@
+// Written by scripts/build-lowres.mjs. Textures that have a small copy in public/textures/lo/.
+export const LOW_RES: ReadonlySet<string> = new Set(["cmb.jpg","earth_bathymetry.jpg","earth_clouds.jpg","earth_day.jpg","earth_night.jpg","galaxy_lmc.jpg","galaxy_m31.jpg","galaxy_m33.jpg","galaxy_smc.jpg","jupiter.jpg","mars.jpg","mercury.jpg","milkyway.jpg","milkyway_top.jpg","moon.jpg","saturn.jpg","sun.jpg","venus.jpg"]);

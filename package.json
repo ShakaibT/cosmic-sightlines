@@ -13,6 +13,7 @@
     "test": "vitest run",
     "fetch:horizons": "node scripts/fetch-horizons.mjs",
     "build:assets": "node scripts/build-assets.mjs",
+    "build:lowres": "node scripts/build-lowres.mjs",
     "fetch:tles": "node scripts/fetch-tles.mjs",
     "scaffold:image": "node scripts/scaffold-image.mjs",
     "fetch:exposures": "node scripts/fetch-exposures.mjs",
