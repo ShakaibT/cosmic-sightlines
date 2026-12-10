@@ -25,10 +25,14 @@ import { Readout } from './ui/Readout';
 import { ScaleHud } from './ui/ScaleHud';
 import { Timeline } from './ui/Timeline';
 import { TopBar } from './ui/TopBar';
+import { Welcome } from './ui/Welcome';
+import { endWelcome, revealedAt, shouldWelcome, startWelcome, UI_PARTS, welcomeStep } from './welcome';
 
 const HORIZONS_CRAFT = ['roman', 'jwst', 'euclid', 'tess', 'chandra', 'gaia'];
 
 initCamera();
+// A first visit opens on Earth alone and walks the visitor in; a shared link opens its view instead.
+if (shouldWelcome()) startWelcome(true);
 // Development handle for inspecting the engine from the browser console.
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).romanSky = { engine, useApp, setFocus, goToTier, goToLevel, focusOn, captureView, applyView };
 
@@ -69,6 +73,13 @@ export function App() {
       if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
       const app = useApp.getState();
       if (app.viewer) return;
+      if (app.welcome !== null) {
+        // During the welcome only its own keys act, so a stray key cannot open something still hidden.
+        if (e.key === 'Escape') endWelcome();
+        else if (e.key === 'ArrowRight') welcomeStep(1);
+        else if (e.key === 'ArrowLeft') welcomeStep(-1);
+        return;
+      }
       if (e.code === 'Space') { e.preventDefault(); app.set({ playing: !app.playing }); }
       else if (e.key === 'r' || e.key === 'R') app.set({ direction: app.direction === 1 ? -1 : 1 });
       else if (e.key === '[') app.setRateIndex(app.rateIndex - 1);
@@ -104,8 +115,15 @@ export function App() {
   const leftOpen = useApp((s) => s.leftOpen);
   const rightOpen = useApp((s) => s.rightOpen);
   const clearView = useApp((s) => s.clearView);
+  const welcome = useApp((s) => s.welcome);
+  // While the welcome runs, parts of the interface stay hidden until their step, and the newest is marked.
+  let stage = '';
+  if (welcome !== null) {
+    const now = revealedAt(welcome), was = revealedAt(welcome - 1);
+    stage = 'welcome ' + UI_PARTS.map((p) => (!now.has(p) ? `hide-${p}` : !was.has(p) ? `new-${p}` : '')).join(' ');
+  }
   return (
-    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? 'clear' : ''}`}>
+    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? 'clear' : ''} ${stage}`}>
       <Scene />
       <LabelLayer />
       <TopBar />
@@ -120,6 +138,7 @@ export function App() {
       <About />
       <ImageViewer />
       <TourPanel />
+      <Welcome />
       {leftOpen && <Layers />}
       {rightOpen && <Readout />}
       <ScaleHud />

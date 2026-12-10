@@ -6,6 +6,7 @@ import { useImages } from '../images/catalog';
 import { useApp } from '../state/store';
 import { allTours, startTour } from '../tours';
 import { copyShareUrl } from '../state/share';
+import { startWelcome } from '../welcome';
 import { useTick } from './hooks';
 import { Search } from './Search';
 
@@ -78,11 +79,15 @@ export function TopBar() {
       <Search />
       <div className="tools">
         <Menu label="Tours" title="Guided tours (T)">
-          {(close) => allTours().map((t) => (
+          {(close) => [
+            <button key="welcome" className="menu-item" onClick={() => { startWelcome(); close(); }}>
+              <b>Welcome</b><small>The one-minute introduction shown on a first visit.</small>
+            </button>,
+            ...allTours().map((t) => (
             <button key={t.id} className="menu-item" onClick={() => { startTour(t.id); close(); }}>
               <b>{t.title}</b><small>{t.blurb}</small>
             </button>
-          ))}
+          ))]}
         </Menu>
         <button className={skyMapOpen ? 'active' : ''} onClick={() => set({ skyMapOpen: !skyMapOpen })} title="All-sky map (M)">Sky map</button>
         <button onClick={resetView} title="Back to the opening view of Earth (0)">Reset view</button>
