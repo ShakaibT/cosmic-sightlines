@@ -56,3 +56,10 @@ Visual behaviour was checked by hand in a browser; frame rate has not been forma
 Written with Claude (Anthropic's AI model) under the author's direction, in phases, each
 reviewed before the next. The research phase fetched every constant from a primary source before
 any code was written; nothing numeric was taken from memory.
+
+## Privacy
+
+- The public site counts visits with Cloudflare Web Analytics (a script from `static.cloudflareinsights.com`). It sets no cookies and does not identify or follow individual visitors.
+- A shared view link keeps the view after `#` in the address, which browsers do not send to a server.
+- The browser stores one item locally: a flag that the welcome has been shown.
+- Sky-survey tiles come straight from CDS in Strasbourg and deep-zoom tiles from STScI through the site's own forwarding route, so those servers see ordinary image requests.

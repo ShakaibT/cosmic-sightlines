@@ -15,6 +15,7 @@ export function About() {
       <p className="dim">{APP_TAGLINE}. It began with the Roman Space Telescope’s first images.</p>
       <p>A model of where the Nancy Grace Roman Space Telescope was, and where on the sky it was looking, when it took its first released images (7 December 2026). Positions, times and distances come from the sources below; anything simplified carries a badge saying how.</p>
       <p className="dim">{AUTHOR ? `Made by ${AUTHOR}. ` : ''}Independent, non-commercial educational project. Not affiliated with or endorsed by NASA, ESA, STScI or any data provider; none of them produced or reviewed it.{REPO_URL && <> Source code, methods and tests: <a href={REPO_URL} target="_blank" rel="noreferrer">{REPO_URL.replace(/^https?:\/\//, '')}</a>.</>}</p>
+      <p className="dim">Privacy: the site counts visits with Cloudflare Web Analytics, which uses no cookies and does not identify or follow individual visitors. A view you share as a link stays in the part of the address after “#”, which is never sent to a server. The only thing kept in your browser is a note that you have seen the welcome.</p>
 
       <h3>Keyboard and mouse</h3>
       <dl className="keys">{SHORTCUTS.map(([k, v]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{v}</dd></div>)}</dl>
