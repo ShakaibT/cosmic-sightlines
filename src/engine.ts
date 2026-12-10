@@ -287,20 +287,39 @@ export function stepEngine(dt: number): void {
   }
 }
 
-/** Start the camera on Earth's day side, a little north of the Sun line. */
-/** Back to the opening view: outside Earth, lit side toward the camera, normal field of view. */
+/** How far the Milky Way's core sits from the centre of the opening view, radians. */
+const CORE_OFFSET = 16 * (Math.PI / 180);
+
+/**
+ * The direction the opening view looks along: toward the bright core of the Milky Way, so it fills
+ * the background behind Earth. The core is put a little to one side, on whichever side turns the
+ * camera farthest from the Sun, so as much of Earth's lit side shows as the date allows. Around
+ * June the Sun is opposite the core and Earth is fully lit; around December the Sun is in front of
+ * the core and the view is of Earth's night side. The lighting is never faked to hide that.
+ */
+export function openingLook(): Vec3 {
+  const core = apply(GAL_TO_ICRS, [1, 0, 0]);
+  const sun = normalize(engine.system.graph.relative('sun', 'earth'));
+  const along = sun[0] * core[0] + sun[1] * core[1] + sun[2] * core[2];
+  let side: Vec3 = [sun[0] - along * core[0], sun[1] - along * core[1], sun[2] - along * core[2]];
+  // Sun in line with the core (in front of it or opposite): either side is as good, so use the galactic plane.
+  if (length(side) < 0.05) side = apply(GAL_TO_ICRS, [0, -1, 0]);
+  side = normalize(side);
+  const c = Math.cos(CORE_OFFSET), k = Math.sin(CORE_OFFSET);
+  return normalize([core[0] * c - side[0] * k, core[1] * c - side[1] * k, core[2] * c - side[2] * k]);
+}
+
+/** Back to the opening view: outside Earth with the Milky Way's core behind it, normal field of view. */
 export function resetView(): void {
   exitLook();
   goToLevel(1);
-  const toSun = normalize(engine.system.graph.relative('sun', 'earth'));
-  const az = Math.atan2(toSun[1], toSun[0]) + 0.6, el = 0.35;
-  lookToward([-Math.cos(el) * Math.cos(az), -Math.cos(el) * Math.sin(az), -Math.sin(el)]);
+  lookToward(openingLook());
   useApp.getState().set({ pin: null });
 }
 
 export function initCamera(): void {
   engine.system.update(engine.tt);
-  const toSun = normalize(engine.system.graph.relative('sun', 'earth'));
-  engine.cam.az = Math.atan2(toSun[1], toSun[0]) + 0.6;
-  engine.cam.el = 0.35;
+  const look = openingLook();
+  engine.cam.az = Math.atan2(-look[1], -look[0]);
+  engine.cam.el = -Math.asin(Math.max(-1, Math.min(1, look[2])));
 }

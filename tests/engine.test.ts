@@ -90,3 +90,25 @@ describe('scale tiers', () => {
     expect(niceScaleLength(27 * KPC_KM).km).toBeCloseTo(20 * KPC_KM, -6);
   });
 });
+
+describe('opening view', () => {
+  it('keeps the Milky Way core in view and shows as much of the lit Earth as the date allows', async () => {
+    const { engine, openingLook, setTime } = await import('../src/engine');
+    const { GAL_TO_ICRS } = await import('../src/core/galactic');
+    const { apply, normalize } = await import('../src/core/vec');
+    const core = apply(GAL_TO_ICRS, [1, 0, 0]);
+    const lit: Record<number, number> = {};
+    for (let month = 0; month < 12; month++) {
+      setTime(dateToTt(new Date(Date.UTC(2027, month, 15))));
+      engine.system.update(engine.tt);
+      const look = openingLook();
+      const off = Math.acos(look[0] * core[0] + look[1] * core[1] + look[2] * core[2]) * 180 / Math.PI;
+      expect(off).toBeCloseTo(16, 6);
+      const sun = normalize(engine.system.graph.relative('sun', 'earth'));
+      // The camera sits opposite the look direction; the fraction of the disc that is lit follows from the Sun angle.
+      lit[month] = (1 - (look[0] * sun[0] + look[1] * sun[1] + look[2] * sun[2])) / 2;
+    }
+    expect(lit[5]).toBeGreaterThan(0.95); // June: Sun opposite the core
+    expect(lit[11]).toBeLessThan(0.1); // December: Sun in front of the core
+  });
+});
