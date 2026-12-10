@@ -166,6 +166,8 @@ export function enterLook(eye: string, dir: Vec3, fovDeg: number): void {
  */
 export const EYE = 'eye';
 let eyeReturn: { focus: string; dist: number; tier: number } | null = null;
+/** Where the outside view goes back to while the camera is pinned at `EYE` (null otherwise). */
+export const eyeReturnInfo = (): { focus: string; dist: number } | null => eyeReturn;
 
 /**
  * Turn toward a sky direction and narrow the field of view from exactly where the camera is now.

@@ -10,6 +10,7 @@ import { loadImages } from './images/catalog';
 import { loadSkyData } from './sky/data';
 import { loadGalaxies } from './sky/galaxies';
 import { useApp } from './state/store';
+import { applyView, captureView, openLinkInAddress } from './state/share';
 import { Gallery } from './ui/Gallery';
 import { Layers } from './ui/Layers';
 import { SkyMap } from './ui/SkyMap';
@@ -29,28 +30,37 @@ const HORIZONS_CRAFT = ['roman', 'jwst', 'euclid', 'tess', 'chandra', 'gaia'];
 
 initCamera();
 // Development handle for inspecting the engine from the browser console.
-if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).romanSky = { engine, useApp, setFocus, goToTier, goToLevel, focusOn };
+if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).romanSky = { engine, useApp, setFocus, goToTier, goToLevel, focusOn, captureView, applyView };
 
 export function App() {
   useEffect(() => {
     void loadSkyData();
-    void loadImages();
     void loadGalaxies();
+    const loads: Promise<unknown>[] = [loadImages()];
     for (const key of HORIZONS_CRAFT)
-      loadHorizonsTrack(key)
+      loads.push(loadHorizonsTrack(key)
         .then((track) => {
           engine.system.tracks[key] = track;
           const app = useApp.getState();
           app.set({ dataVersion: app.dataVersion + 1, ...(key === 'roman' ? { romanMeta: track.meta } : {}) });
         })
-        .catch((e: Error) => useApp.getState().set({ loadError: e.message }));
-    loadTles()
+        .catch((e: Error) => useApp.getState().set({ loadError: e.message })));
+    loads.push(loadTles()
       .then(({ tracks, fetchedUtc }) => {
         Object.assign(engine.system.tles, tracks);
         const app = useApp.getState();
         app.set({ dataVersion: app.dataVersion + 1, tleFetchedUtc: fetchedUtc });
       })
-      .catch((e: Error) => useApp.getState().set({ loadError: e.message }));
+      .catch((e: Error) => useApp.getState().set({ loadError: e.message })));
+    // A shared link may point at a spacecraft or an image, so it is opened once those have loaded.
+    let live = true;
+    const onHash = () => { openLinkInAddress(); };
+    void Promise.allSettled(loads).then(() => {
+      if (!live) return;
+      openLinkInAddress();
+      window.addEventListener('hashchange', onHash);
+    });
+    return () => { live = false; window.removeEventListener('hashchange', onHash); };
   }, []);
 
   useEffect(() => {

@@ -33,3 +33,7 @@ so the file is excluded from this repository and the app draws its own simple sk
 `npm run fetch:models` downloads it for private local use.
 
 If you hold rights in anything here and want it credited differently or removed, open an issue.
+
+## Link preview image
+
+`public/og.jpg` is a capture of this app's own opening view with a title added. What it shows (Earth's surface, clouds and night lights, the Milky Way panorama, the star field) carries the same credits as those items above.

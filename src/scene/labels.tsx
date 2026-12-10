@@ -123,8 +123,8 @@ export function LabelLayer() {
         </Label>
       ))}
       {pin && <Label id="pin" where={fixed(pin.dir)} className="label-pin" onClick={() => useApp.getState().set({ pin: null })}>{pin.label}</Label>}
-      {layers.constellationNames && nearSun && constellations.map((c) => (
-        <Label key={c.id} id={`con:${c.id}`} where={fixed(raDecToVec(c.label[0] * DEG, c.label[1] * DEG))} className="label-sky label-con">
+      {layers.constellationNames && nearSun && constellations.map((c, i) => (
+        <Label key={`${c.id}:${i}`} id={`con:${c.id}:${i}`} where={fixed(raDecToVec(c.label[0] * DEG, c.label[1] * DEG))} className="label-sky label-con">
           {c.name}
         </Label>
       ))}

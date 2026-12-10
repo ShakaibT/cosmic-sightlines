@@ -1,0 +1,328 @@
+# Cosmic Sightlines roadmap
+
+Phases 1 to 8 built the simulation and released it. This file plans what comes next. Written 2026-12-10.
+
+Rules carried over from the original specification, applied to every phase:
+
+- **Research first.** Each phase starts by checking its data sources, numbers and licences against a primary
+  source (NASA, STScI, JPL, ESA, IAU, CDS). Everything under "To verify" below is from memory and is
+  **not yet confirmed**; a phase does not start building until those items are checked.
+- **Honesty.** Every simplification gets a visible "simplified" badge with a one-line note.
+- **Tests.** New transforms, parsers and ephemerides get unit tests.
+- **Credit.** Every new image, model and data set is added to the About panel and `NOTICE.md`.
+- **Review.** Work stops after each phase for review. Pushing to GitHub redeploys the public site, so each
+  phase is pushed only when approved.
+
+Size is a rough guide: S is about a session, M two or three, L more.
+
+| Phase | Feature | Size |
+|---|---|---|
+| 9 | Shareable links, preview image, custom domain | S |
+| 10 | Phone layout, measured performance, accessibility basics | M |
+| 11 | JWST and Hubble images | M |
+| 12 | Compare telescopes, field-of-view footprints | M |
+| 13 | Whole sky in other wavelengths | S |
+| 14 | Screenshot, video capture, embed mode | M |
+| 15 | More objects: moons, dwarf planets, comets, deep-space probes, exoplanet hosts | L |
+| 16 | Real pointing history, Roman survey footprints | L |
+| 17 | Light-travel time | M |
+| 18 | More tours, captions, narration, kiosk mode | M |
+| 19 | Night-sky mode from your location | M |
+| 20 | Other languages | M |
+
+Phases 9 and 10 come first because the site is already public: links get shared and most are opened on
+phones. After that the order follows what builds on what; 13, 14, 17, 18 and 20 are independent and can move.
+
+---
+
+## Phase 9: Shareable links, preview image, custom domain
+
+**Status (2026-12-10).** Built on branch `phase-9-share-links`, awaiting review. One change from the plan
+below: the address bar is not rewritten continuously. With the clock running the address would change
+every frame, so instead "Copy link" writes a link on request, and a link that has been opened is removed
+from the address bar once applied. The custom domain is still open.
+
+**Goal.** A link reopens exactly the view it was copied from, and shows a picture when pasted into a chat
+or social post.
+
+**How.**
+- New `src/state/permalink.ts`: `encodeView(state)` and `decodeView(hash)`. Fields: simulation time, focus id,
+  zoom level, camera azimuth, elevation and distance, look direction and field of view when in look mode,
+  selected image, sky survey, clear view. Kept in the address after `#`, so nothing is sent to a server.
+- Write the address with `history.replaceState`, debounced, from a store subscription and the camera's
+  settle event. Read it once at start-up in `src/main.tsx` before the first frame, then call the existing
+  `focusOn`, `goToLevel`, `lookToward` and `zoomFromHere`.
+- "Copy link" button in `TopBar.tsx`; tours get a link per step.
+- Preview image: a 1200 x 630 capture of the opening view in `public/og.jpg`, with `og:image` and
+  `twitter:card` tags in `index.html`. These need the absolute site address, so settle the domain first.
+- Custom domain (optional): attach in Cloudflare; also removes the email fragment from the current address.
+
+**Tests.** Round trip encode/decode for every field; malformed or hostile hashes fall back to the default
+view; unknown ids are ignored.
+
+**Done when.** Copying a link mid-zoom on the Orion image and opening it in a fresh window lands on the
+same view at the same simulated time, and a pasted link shows the picture.
+
+**Needs from you.** Whether to buy a domain, and which.
+
+---
+
+## Phase 10: Phone layout, measured performance, accessibility basics
+
+**Goal.** The public site is usable on a phone, and the 60 fps target is measured rather than assumed.
+
+**How.**
+- Layout: below about 768 px the left panel, image card and telescope card become bottom sheets; the top
+  bar collapses to a menu; touch targets at least 44 px. All in `src/styles.css` plus small changes to
+  `Layers.tsx`, `TopBar.tsx`, `ImageCard.tsx`, `TelescopeCard.tsx`.
+- Touch: test the existing pinch zoom on a real device; add double-tap as the touch form of double-click.
+- Performance: measure frame time in a real foreground browser tab (the in-app preview pane cannot).
+  Add a development-only frame-time readout. Likely wins: cap device pixel ratio, lazy-load the
+  OpenSeadragon viewer and spacecraft models (the main script is 1.9 MB), a "low power" quality preset
+  that is chosen automatically on phones.
+- Accessibility basics: every control reachable by keyboard with a visible focus ring; `aria` labels on
+  icon buttons; panels announce themselves; honour `prefers-reduced-motion` by cutting fly-to animations
+  to a jump; check text contrast.
+
+**Tests.** Unit tests for the quality-preset chooser. Manual checklist on one iPhone and one Android phone.
+
+**Done when.** Frame rate on the MacBook is recorded in `PROGRESS.md` for each zoom level; the site can be
+driven end to end on a phone; a keyboard-only pass reaches every control.
+
+**Needs from you.** A few minutes with your own phone, since I cannot test a real touch screen.
+
+---
+
+## Phase 11: JWST and Hubble images
+
+**Goal.** The gallery holds images from three telescopes, each placed on the sky and viewable from where
+that telescope actually was.
+
+**How.**
+- `scripts/scaffold-image.mjs` already builds a catalogue entry from an STScI image page; generalise it to
+  take a telescope name and read the sky-position metadata the same way. The Cloudflare tile route already
+  accepts any STScI tile address.
+- `src/images/catalog.ts` has a `telescope` field; make it required and use it in `ImageCard.tsx` so
+  "View it from" offers that telescope's position (JWST's path and Hubble's orbit are already in the app).
+- `Gallery.tsx`: filter chips per telescope, and a count.
+- Start with about ten well-known targets per telescope, favouring ones that overlap Roman's (Orion,
+  Carina) to set up Phase 12.
+
+**To verify.** That webbtelescope.org and hubblesite.org images expose the same tiled format and
+sky-position metadata as Roman's; the exact credit line each image requires (many are joint NASA, ESA,
+CSA, STScI credits; some ESA-hosted versions are CC BY 4.0); exposure dates for each image.
+
+**Simplified badges.** Composite images combine exposures from many dates; the card shows a date range,
+and the "view it from" position uses the midpoint.
+
+**Tests.** Extend `tests/images.test.ts`: every catalogue entry has a telescope, a valid sky position, a
+credit, and a centre that lands inside the named constellation.
+
+**Done when.** Double-clicking a JWST image zooms in place exactly as Roman images do, on the live site.
+
+---
+
+## Phase 12: Compare telescopes, field-of-view footprints
+
+**Goal.** Show what Roman adds: the same target through different telescopes, and how much sky each one
+takes in at once.
+
+**How.**
+- Compare: when two images overlap on the sky, the image card offers "Compare with ...". `ImageSky.tsx`
+  draws both; a draggable divider or a blink toggle sets which shows on each side. Implemented as a
+  screen-space clip uniform on the image tile material.
+- Footprints: new `src/telescopes/footprints.ts` holding each instrument's detector layout as sky-angle
+  polygons, drawn as outlines at the current look direction or at an image's centre, with the full Moon's
+  disc for scale. A layer toggle in `Layers.tsx`.
+
+**To verify.** Detector layouts and sizes from instrument handbooks: Roman's Wide Field Instrument,
+Hubble's WFC3 and ACS, JWST's NIRCam and MIRI.
+
+**Simplified badges.** Footprint roll angle is illustrative unless Phase 16 supplies the real one.
+
+**Tests.** Each footprint's area matches the published field of view within a stated tolerance.
+
+**Done when.** Roman's footprint visibly dwarfs Hubble's over the Orion image, and the divider works at
+every zoom depth.
+
+---
+
+## Phase 13: Whole sky in other wavelengths
+
+**Goal.** Switch the entire background between visible, infrared, X-ray, gamma-ray, radio and microwave.
+
+**How.**
+- The sky layer (`SurveySky.tsx`, `src/sky/healpix.ts`) already loads any survey in the standard tiled
+  format. Add entries to `src/sky/surveys.ts` with address, deepest level, tile format, sky frame, credit
+  and licence. Some surveys are stored in galactic coordinates; reuse the rotation in `src/core/galactic.ts`.
+- Replace the two-item select with a wavelength strip ordered from radio to gamma rays; one key cycles it.
+- A short caption per survey: what is glowing and why.
+
+**To verify.** Per survey, from its own properties file: address, frame, format, deepest level, and
+licence. Candidates: AllWISE, Planck, GALEX, hydrogen-alpha, an X-ray survey, Fermi.
+
+**Tests.** Frame rotation for galactic-frame surveys puts the galactic centre at its catalogue position.
+
+**Done when.** Each survey lines up with the star layer and with Roman's Orion image, checked by eye.
+
+---
+
+## Phase 14: Screenshot, video capture, embed mode
+
+**Goal.** People can take the view with them, with credit attached, and other sites can host it.
+
+**How.**
+- Screenshot: render one frame and read the canvas in the same tick, composite onto a 2D canvas with a
+  credit strip (site name, your name, the credits of whatever is on screen), save as PNG.
+- Video: `canvas.captureStream()` into `MediaRecorder`; record a tour step or a fixed number of seconds.
+  Output format depends on the browser.
+- Embed: `?embed=1` hides panels and shows a small credit with a link back. Confirm the site may be
+  framed (headers in `public/_headers`), and publish a copy-paste snippet in the README.
+
+**Tests.** The credit strip lists the right sources for a given scene state.
+
+**Done when.** A saved screenshot of the Carina zoom carries the Roman credit and yours; the embed snippet
+works on a plain test page.
+
+---
+
+## Phase 15: More objects
+
+**Goal.** Major moons, dwarf planets, comets, notable asteroids, the Voyagers and New Horizons, and stars
+known to have planets.
+
+**How.**
+- Moons: Jupiter's four large moons come from the astronomy library already in use. Others (Titan, Triton,
+  Charon and so on) are pre-computed with the existing `scripts/fetch-horizons.mjs` or from published
+  orbital elements. Register them in `src/ephem/bodies.ts`; add to the "Go to" menu under each planet.
+- Small bodies: orbital elements from JPL's small-body database, propagated as two-body orbits in a new
+  `src/ephem/kepler.ts`.
+- Deep-space probes: coarse position tables from JPL Horizons, same pipeline as Roman's and JWST's.
+- Exoplanet hosts: join NASA's Exoplanet Archive to the star catalogue; mark hosts in the solar
+  neighbourhood level with a count of known planets.
+- Surface maps for moons from NASA or USGS where licences allow.
+
+**To verify.** Every orbital element and radius; map licences; the archive's query interface.
+
+**Simplified badges.** Two-body orbits ignore planetary pulls and drift over decades; say so on comets and
+asteroids, with the epoch of the elements.
+
+**Tests.** Kepler solver against Horizons positions at several dates; moon positions against published
+ephemerides.
+
+**Done when.** "Go to Titan" frames Titan with Saturn behind it, and Voyager 1 sits in the right
+direction at the right distance.
+
+---
+
+## Phase 16: Real pointing history, Roman survey footprints
+
+**Goal.** Replace the simplified spacecraft attitude with where each telescope was really pointed, and
+show Roman's surveys filling in.
+
+**How.**
+- A new script queries the public observation archive for each telescope's observations (start time, end
+  time, sky position, target name) and bakes them into a compact binary per telescope under
+  `public/data/pointing/`.
+- `src/telescopes/pointing.ts` reads it: at a given time the telescope model turns to face its real
+  target and a sightline is drawn to the sky; the telescope card names what it was observing.
+- Roman's survey regions drawn as outlines on the sky, shading in as observations accumulate over time.
+
+**To verify.** The archive's query interface and columns; whether Roman's observation log is public yet;
+the official survey region definitions.
+
+**Simplified badges.** Roll about the line of sight is usually not in the public log, so it stays
+simplified; slews between targets are interpolated.
+
+**Tests.** Pointing lookup returns the right observation for known dates (for example the dates of the
+images already in the gallery).
+
+**Done when.** Setting the clock to an image's exposure date shows that telescope pointed at that image.
+
+---
+
+## Phase 17: Light-travel time
+
+**Goal.** Make it felt that looking far is looking back in time.
+
+**How.**
+- Readout in `ScaleHud.tsx`: at the current zoom, how long light takes to cross the view, and on any
+  selected object, when the light now arriving left it.
+- Toggle between "where it is now" and "where you see it" for solar-system bodies, using the astronomy
+  library's light-time correction.
+- At cosmological scales, convert distance to lookback time with a small cosmology module
+  (`src/core/cosmology.ts`), and label galaxies and the microwave background with it.
+
+**To verify.** Cosmological parameters from the Planck 2018 results.
+
+**Simplified badges.** Distances beyond the Local Group depend on the chosen cosmology; name it.
+
+**Tests.** Lookback time and distance against published values at several redshifts; Sun light-time
+about 8.3 minutes.
+
+**Done when.** The microwave background level reads about 13.8 billion years with the cosmology named.
+
+---
+
+## Phase 18: More tours, captions, narration, kiosk mode
+
+**Goal.** The site can teach on its own, in a classroom or on a museum screen.
+
+**How.**
+- New tours in `src/tours.ts`: Roman's journey to L2, why L2, a day in Roman's orbit, the scale of the
+  universe, one telescope three wavelengths (after Phase 13).
+- Captions are already text; add optional narration. Start with the browser's built-in speech, with the
+  option to replace it by recorded audio files.
+- Kiosk: `?kiosk=1` hides controls, loops tours, and resets after a period with no input.
+
+**Tests.** Extend `tests/tours.test.ts`: every step's target exists and every step is reachable.
+
+**Done when.** A kiosk link runs unattended through every tour and loops.
+
+**Needs from you.** Whether narration should be your voice, a synthetic one, or captions only.
+
+---
+
+## Phase 19: Night-sky mode
+
+**Goal.** Stand on Earth at your own location and see where these images sit in tonight's sky.
+
+**How.**
+- Location from the browser (with permission, used only on the device and never sent anywhere) or typed
+  as a city or coordinates.
+- Camera placed on Earth's surface at that spot in look mode, with a horizon, compass points and the
+  ground masked. Image outlines and telescope positions stay on, so "Roman's Orion image is there, and
+  Roman itself is there" is visible.
+- On phones, optionally steer by pointing the device, using its orientation sensors.
+
+**Simplified badges.** No atmospheric refraction, no daylight scattering or light pollution.
+
+**Tests.** Altitude and azimuth of the Sun and bright stars for known places and times against the
+astronomy library.
+
+**Done when.** The view for your location tonight matches a planetarium app for the Moon and three
+bright stars.
+
+---
+
+## Phase 20: Other languages
+
+**Goal.** The interface, captions and tours in more than English.
+
+**How.** Move every visible string into per-language tables (`src/i18n/`), with a language menu and the
+browser's language as the default. Object names follow IAU conventions. Start with one additional
+language to prove the structure.
+
+**Tests.** Every key exists in every language; no visible string remains hard-coded.
+
+**Needs from you.** Which language first, and who reviews the translation.
+
+---
+
+## Carried over from the release
+
+- Send a courtesy note to JPL about the spacecraft models taken from NASA's Eyes, which state no terms of
+  their own.
+- Read the 2MASS survey terms, and STScI's policy as it applies to forwarding their tiles.
+- Confirm Cloudflare is caching forwarded tiles.
+- ESA's Gaia model stays out of the public copy unless ESA grants permission.

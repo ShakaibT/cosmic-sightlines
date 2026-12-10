@@ -1,0 +1,160 @@
+/**
+ * Shareable links: capture the current view as a web address, and put the simulation into the view
+ * an address describes. The text format lives in permalink.ts; this file is the glue to the engine.
+ */
+import { MAX_CAMERA_DISTANCE_KM, tierForDistance } from '../core/scale';
+import { dateToTt, ttToDate } from '../core/time';
+import { DEG, normalize, type Vec3 } from '../core/vec';
+import { engine, enterLook, exitLook, EYE, eyeReturnInfo, lookFromHere, MAX_FOV, MIN_FOV, minDistanceFor, ORBIT_FOV, setFocus, setTime } from '../engine';
+import { imageById, loadExposures, useImages } from '../images/catalog';
+import { SURVEYS, type SurveyId } from '../sky/surveys';
+import { allTours } from '../tours';
+import { LAYERS, useApp, type LayerKey } from './store';
+import { decodeView, encodeView, type ViewLink } from './permalink';
+
+const LAYER_KEYS = Object.keys(LAYERS) as LayerKey[];
+/** The layer switches as the app starts, to compare against. */
+const DEFAULT_LAYERS = { ...useApp.getState().layers };
+
+const clamp = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, x));
+
+/** The view as it is now (or, mid-flight, as it will be once the camera settles). */
+export function captureView(): ViewLink {
+  const app = useApp.getState();
+  const { cam, system } = engine;
+  const date = ttToDate(engine.tt);
+  const v: ViewLink = date ? { utcMs: date.getTime() } : { ttDays: engine.tt };
+  if (!app.playing) v.paused = true;
+
+  // Where the screen centre points: straight at the swing target if one is pending, else the current angles.
+  const t = cam.lookTarget;
+  v.azDeg = (t ? Math.atan2(-t[1], -t[0]) : cam.az) / DEG;
+  v.elDeg = clamp((t ? -Math.asin(clamp(t[2], -1, 1)) : cam.el) / DEG, -89, 89);
+
+  const back = eyeReturnInfo();
+  if (cam.mode === 'look' && cam.focus === EYE && back) {
+    v.focus = back.focus;
+    v.distKm = back.dist;
+    v.eyeKm = [...system.graph.local(EYE)] as [number, number, number];
+    v.fovDeg = cam.targetFov;
+  } else if (cam.mode === 'look') {
+    v.focus = cam.focus;
+    v.mode = 'look';
+    v.fovDeg = cam.targetFov;
+  } else {
+    v.focus = cam.focus;
+    v.distKm = cam.targetDist;
+  }
+
+  const image = useImages.getState().selected;
+  if (image) v.image = image;
+  if (app.survey !== 'dss') v.survey = app.survey;
+  if (app.clearView) v.clearView = true;
+  // In clear view the guide lines are off only temporarily; share the switches the user actually chose.
+  const layers = app.savedLayers ?? app.layers;
+  const changed = LAYER_KEYS.flatMap((k, i) => (layers[k] !== DEFAULT_LAYERS[k] ? [i] : []));
+  if (changed.length) v.layersChanged = changed;
+  if (app.tour) v.tour = { id: app.tour.id, step: app.tour.step };
+  return v;
+}
+
+/** The full address of the current view. */
+export function shareUrl(): string {
+  const { origin, pathname, search } = window.location;
+  return `${origin}${pathname}${search}#${encodeView(captureView())}`;
+}
+
+const lookDir = (azDeg: number, elDeg: number): Vec3 => {
+  const az = azDeg * DEG, el = elDeg * DEG;
+  return [-Math.cos(el) * Math.cos(az), -Math.cos(el) * Math.sin(az), -Math.sin(el)];
+};
+
+/**
+ * Put the simulation into the view a link describes, at once (no fly-in). Time and camera fields the
+ * link leaves out keep their current values; ids that name nothing are ignored. Call once the spacecraft paths and
+ * the image list have loaded, or a link that points at them cannot be honoured.
+ */
+export function applyView(v: ViewLink): void {
+  const app = useApp.getState();
+  const { cam, system } = engine;
+
+  if (v.utcMs !== undefined) setTime(dateToTt(new Date(v.utcMs)));
+  else if (v.ttDays !== undefined) setTime(v.ttDays);
+  if (v.paused) app.set({ playing: false });
+  system.update(engine.tt);
+
+  // A link describes these switches completely: what it leaves out is at its default.
+  app.set({ survey: v.survey && v.survey in SURVEYS ? (v.survey as SurveyId) : 'dss' });
+  const layers = { ...DEFAULT_LAYERS };
+  for (const i of v.layersChanged ?? []) { const k = LAYER_KEYS[i]; if (k) layers[k] = !DEFAULT_LAYERS[k]; }
+  useApp.getState().setClearView(false);
+  useApp.getState().set({ layers });
+  const image = v.image && imageById(v.image) ? v.image : null;
+  useImages.setState({ selected: image, exposureIndex: 0 });
+  if (image) void loadExposures(image);
+
+  // A tour step sets up its own camera, clock and layers, so it replaces the camera fields.
+  const tour = v.tour && allTours().find((t) => t.id === v.tour!.id);
+  if (tour && v.tour!.step < tour.steps.length) {
+    app.set({ tour: { id: tour.id, step: v.tour!.step } });
+    tour.steps[v.tour!.step].run();
+    if (v.clearView) useApp.getState().setClearView(true);
+    return;
+  }
+
+  const focus = v.focus && system.graph.has(v.focus) && system.status.available[v.focus] !== false ? v.focus : null;
+  if (focus || v.distKm !== undefined || v.azDeg !== undefined || v.eyeKm) {
+    exitLook();
+    if (focus) setFocus(focus);
+    const az = v.azDeg ?? cam.az / DEG, el = v.elDeg ?? cam.el / DEG;
+    const settle = (dist: number, azDeg: number, elDeg: number, fov: number) => {
+      cam.blend = [0, 0, 0];
+      cam.lookTarget = null;
+      cam.dist = cam.targetDist = dist;
+      cam.az = azDeg * DEG;
+      cam.el = clamp(elDeg, -89, 89) * DEG;
+      cam.fov = cam.targetFov = clamp(fov, MIN_FOV, MAX_FOV);
+    };
+    const dist = clamp(v.distKm ?? cam.targetDist, minDistanceFor(cam.focus), MAX_CAMERA_DISTANCE_KM);
+    const eyeLen = v.eyeKm ? Math.hypot(...v.eyeKm) : 0;
+    if (focus && v.eyeKm && eyeLen > 0 && eyeLen <= MAX_CAMERA_DISTANCE_KM) {
+      // The camera was pinned at a point near the focus, looking out. Stand there, then turn the view.
+      const from = normalize(v.eyeKm);
+      settle(dist, Math.atan2(from[1], from[0]) / DEG, Math.asin(clamp(from[2], -1, 1)) / DEG, ORBIT_FOV);
+      engine.camOffset = [...v.eyeKm];
+      useApp.getState().setTier(tierForDistance(dist).index);
+      lookFromHere(lookDir(az, el), v.fovDeg ?? ORBIT_FOV);
+      settle(cam.targetDist, az, el, v.fovDeg ?? ORBIT_FOV);
+    } else if (focus && v.mode === 'look') {
+      enterLook(focus, lookDir(az, el), v.fovDeg ?? 50);
+      settle(cam.targetDist, az, el, v.fovDeg ?? 50);
+    } else settle(dist, az, el, ORBIT_FOV);
+  }
+  useApp.getState().setClearView(!!v.clearView);
+}
+
+/** The view link in the page address, if there is one. */
+export const linkInAddress = (): ViewLink | null => (typeof window === 'undefined' ? null : decodeView(window.location.hash));
+
+/**
+ * Apply the link in the address, then take it out of the address bar: the view moves on from there,
+ * and a stale address would misdescribe it. "Copy link" writes a fresh one on request.
+ */
+export function openLinkInAddress(): boolean {
+  const v = linkInAddress();
+  if (!v) return false;
+  applyView(v);
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+  return true;
+}
+
+/** Copy the address of the current view. Resolves false if the browser refuses clipboard access. */
+export async function copyShareUrl(): Promise<{ ok: boolean; url: string }> {
+  const url = shareUrl();
+  try {
+    await navigator.clipboard.writeText(url);
+    return { ok: true, url };
+  } catch {
+    return { ok: false, url };
+  }
+}

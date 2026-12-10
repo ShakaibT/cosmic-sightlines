@@ -45,6 +45,7 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
 - **Go to** (left panel): the Sun, Moon and every planet, and a fold-out list of the telescopes.
   Click a name to fly there and stop with it filling the view.
 - **Reset view** (top bar, key 0, also shown in clear view): back to the opening view of Earth.
+- **Copy link** (top bar): copies an address that reopens the exact view: time, place, zoom, direction, selected image, sky survey, layer switches, clear view, or a tour step. The view is written after `#` in the address, so it is never sent to a server. Format in `src/state/permalink.ts`.
 - **Zoom level** (menu at top left, keys 1–8): Earth, Earth–Moon–L2, solar system, solar neighbourhood,
   Milky Way, Local Group, superclusters, and the observable universe out to the microwave background.
   Clicking a telescope's name flies to it and zooms in on its model from the sunlit side.

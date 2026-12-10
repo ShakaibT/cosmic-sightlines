@@ -5,6 +5,7 @@ import { APP_NAME } from './credits';
 import { useImages } from '../images/catalog';
 import { useApp } from '../state/store';
 import { allTours, startTour } from '../tours';
+import { copyShareUrl } from '../state/share';
 import { useTick } from './hooks';
 import { Search } from './Search';
 
@@ -29,6 +30,31 @@ function Menu({ label, title, children }: { label: React.ReactNode; title: strin
 function Fps() {
   useTick(1);
   return <span className="dim">{engine.fps ? `Frame rate now: ${engine.fps.toFixed(0)} per second` : 'Measuring frame rate…'}</span>;
+}
+
+/** Copies the address of the current view; opening it puts the simulation back in that view. */
+function CopyLink() {
+  const [state, setState] = useState<'idle' | 'copied'>('idle');
+  /** Set when the browser refuses clipboard access: the link is shown to copy by hand. */
+  const [manual, setManual] = useState<string | null>(null);
+  const copy = async () => {
+    const { ok, url } = await copyShareUrl();
+    if (ok) { setManual(null); setState('copied'); window.setTimeout(() => setState('idle'), 2000); }
+    else setManual(url);
+  };
+  return (
+    <div className="menu">
+      <button onClick={() => void copy()} title="Copy a link that reopens this exact view: time, place, zoom and selected image">{state === 'copied' ? 'Link copied' : 'Copy link'}</button>
+      <span className="sr-only" role="status">{state === 'copied' ? 'Link copied to the clipboard' : ''}</span>
+      {manual && (
+        <div className="panel menu-body share-manual">
+          <small>Your browser did not allow copying. Select the link and copy it:</small>
+          <input readOnly value={manual} aria-label="Link to this view" autoFocus onFocus={(e) => e.currentTarget.select()} onKeyDown={(e) => { if (e.key === 'Escape') setManual(null); }} />
+          <button onClick={() => setManual(null)}>Close</button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function TopBar() {
@@ -60,6 +86,7 @@ export function TopBar() {
         </Menu>
         <button className={skyMapOpen ? 'active' : ''} onClick={() => set({ skyMapOpen: !skyMapOpen })} title="All-sky map (M)">Sky map</button>
         <button onClick={resetView} title="Back to the opening view of Earth (0)">Reset view</button>
+        <CopyLink />
         <button onClick={() => useApp.getState().setClearView(true)} title="Hide the panels and guide lines and show only the simulation (C)">Clear view</button>
         <button className={leftOpen ? 'active' : ''} onClick={() => set({ leftOpen: !leftOpen })} title="Show or hide the telescopes, motions and layers panel">Layers</button>
         <button className={rightOpen ? 'active' : ''} onClick={() => set({ rightOpen: !rightOpen })} title="Show or hide the details panel">Details</button>

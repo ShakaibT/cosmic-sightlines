@@ -278,3 +278,8 @@ button.primary { display: block; width: 100%; margin-bottom: 6px; border-color: 
 .layers { overflow-x: hidden; }
 .layers label.row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .layers label.row select { flex: 1; min-width: 0; max-width: 100%; }
+
+/* Copy link: fallback shown when the clipboard is unavailable. */
+.share-manual { display: flex; flex-direction: column; gap: 6px; padding: 10px; width: 340px; }
+.share-manual input { width: 100%; font: inherit; font-size: 12px; padding: 5px 6px; background: #0a0d12; color: inherit; border: 1px solid #2a3340; border-radius: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
