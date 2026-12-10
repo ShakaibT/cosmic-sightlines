@@ -52,9 +52,9 @@ export const WELCOME_STEPS: WelcomeStep[] = [
   },
   {
     title: 'Where they look',
-    text: 'Roman’s images are pinned to the sky exactly where they were taken. This is its view of the Orion Nebula, among the stars around it. Pick any image from the strip at the top; double-click one to zoom in like this.',
+    text: 'Roman’s images are pinned to the sky exactly where they were taken. Here is one of them, among the stars around it. Pick any image from the strip at the top; double-click one to zoom in like this.',
     reveal: ['gallery'],
-    layers: { images: true, footprints: true, lineOfSight: true, detectors: true },
+    layers: { images: true, footprints: true, lineOfSight: true },
     // Turn to the first image and narrow the view onto it, so it is seen sitting among its stars.
     run: () => { home(); const list = useImages.getState().images, im = list.find((i) => i.id === 'orion-nebula') ?? list[0]; if (im) zoomFromHere(im.id); },
   },

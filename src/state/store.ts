@@ -36,7 +36,7 @@ export const LAYERS = {
   targets3d: 'Roman targets at their distances',
   images: 'Roman images on the sky',
   footprints: 'Image outlines',
-  detectors: 'Detector layout (selected image)',
+  detectors: 'Detector outlines on the selected image',
   compare: 'Hubble, JWST and Moon for scale',
   lineOfSight: 'Line of sight from Roman',
 } as const;
@@ -114,7 +114,7 @@ export const useApp = create<AppState>((set, get) => ({
     equator: true, ecliptic: true, galactic: true, orbits: true, eclipticPlane: false, atmosphere: true, clouds: true,
     earthGrid: false, labels: true, trails: true, haloFrame: true, models: true, forRoman: false, forJwst: false, hubbleSky: false,
     galaxyModel: true, sunOrbit: true, localGroup: true, galaxyMap: true, horizon: true, targets3d: true,
-    images: true, footprints: true, detectors: true, compare: false, lineOfSight: true,
+    images: true, footprints: true, detectors: false, compare: false, lineOfSight: true,
   },
   toggleLayer: (k) => set({ layers: { ...get().layers, [k]: !get().layers[k] } }),
   hidden: {},
