@@ -63,6 +63,8 @@ export interface AppState {
   /** Active guided tour and the step it is on. */
   tour: { id: string; step: number } | null;
   aboutOpen: boolean;
+  /** Step of the first-visit welcome (0 is its title screen), or null when it is not running. */
+  welcome: number | null;
   /** Clear view: panels hidden and guide lines off, leaving only the simulation. */
   clearView: boolean;
   savedLayers: Record<LayerKey, boolean> | null;
@@ -126,6 +128,7 @@ export const useApp = create<AppState>((set, get) => ({
   quality: 'high',
   tour: null,
   aboutOpen: false,
+  welcome: null,
   clearView: false,
   savedLayers: null,
   setClearView: (on) => {
