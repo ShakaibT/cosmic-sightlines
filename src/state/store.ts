@@ -1,0 +1,172 @@
+import type { MotionKey } from '../ephem/system';
+import { create } from 'zustand';
+import { RATES } from '../core/time';
+import { TIERS } from '../core/scale';
+import type { HorizonsMeta } from '../ephem/horizons';
+import type { SurveyId } from '../sky/surveys';
+
+export const LAYERS = {
+  stars: 'Stars',
+  starNames: 'Star names',
+  milkyWay: 'Milky Way panorama',
+  survey: 'Detailed sky when zoomed in',
+  constellations: 'Constellation lines',
+  constellationNames: 'Constellation names',
+  grid: 'RA/Dec grid',
+  equator: 'Celestial equator',
+  ecliptic: 'Ecliptic',
+  galactic: 'Galactic plane',
+  orbits: 'Orbit lines',
+  eclipticPlane: 'Ecliptic plane grid',
+  atmosphere: 'Earth atmosphere',
+  clouds: 'Earth clouds',
+  earthGrid: 'Earth lat/long grid',
+  labels: 'Body labels',
+  trails: 'Spacecraft orbits',
+  haloFrame: 'L2 orbits in rotating frame',
+  models: 'Spacecraft models',
+  forRoman: 'Roman field of regard',
+  forJwst: 'JWST field of regard',
+  hubbleSky: 'Sky blocked by Earth (Hubble)',
+  galaxyModel: 'Milky Way model',
+  sunOrbit: 'Sun’s path round the Galaxy',
+  localGroup: 'Local Group galaxies',
+  galaxyMap: 'Galaxy map (2MRS)',
+  horizon: 'Edge of the observable universe',
+  targets3d: 'Roman targets at their distances',
+  images: 'Roman images on the sky',
+  footprints: 'Image outlines',
+  detectors: 'Detector layout (selected image)',
+  compare: 'Hubble, JWST and Moon for scale',
+  lineOfSight: 'Line of sight from Roman',
+} as const;
+export type LayerKey = keyof typeof LAYERS;
+/** Guide lines, grids, zones and annotations that clear view switches off (and puts back afterwards). */
+export const CLEAR_VIEW_OFF: LayerKey[] = ['equator', 'ecliptic', 'galactic', 'grid', 'earthGrid', 'eclipticPlane', 'orbits', 'trails', 'haloFrame', 'constellations', 'constellationNames', 'starNames', 'forRoman', 'forJwst', 'hubbleSky', 'footprints', 'detectors', 'compare', 'lineOfSight', 'sunOrbit'];
+
+export interface AppState {
+  layers: Record<LayerKey, boolean>;
+  toggleLayer: (k: LayerKey) => void;
+  /** Telescopes switched off by the user (by id). */
+  hidden: Record<string, boolean>;
+  toggleTelescope: (id: string) => void;
+  /** Per spacecraft: has a position at the current instant. */
+  available: Record<string, boolean>;
+  tleQuality: Record<string, 'nominal' | 'frozen' | null>;
+  statusKey: string;
+  /** Bumped whenever a trajectory or element set finishes loading. */
+  dataVersion: number;
+  tleFetchedUtc: string | null;
+  viewMode: 'orbit' | 'look';
+  /** Rendering quality: pixel density, bloom and anti-aliasing. */
+  quality: 'low' | 'medium' | 'high';
+  /** Active guided tour and the step it is on. */
+  tour: { id: string; step: number } | null;
+  aboutOpen: boolean;
+  /** Clear view: panels hidden and guide lines off, leaving only the simulation. */
+  clearView: boolean;
+  savedLayers: Record<LayerKey, boolean> | null;
+  setClearView: (on: boolean) => void;
+  /** Image shown in the full-screen deep-zoom viewer. */
+  viewer: string | null;
+  /** A search result marked on the sky. */
+  pin: { label: string; dir: [number, number, number] } | null;
+  /** Side panels shown (they start hidden in a narrow window). */
+  leftOpen: boolean;
+  rightOpen: boolean;
+  /** Layers of motion that are frozen, with the instant (TT days) each was frozen at. */
+  frozen: Partial<Record<MotionKey, number>>;
+  toggleMotion: (k: MotionKey, ttDays: number) => void;
+  skyMapOpen: boolean;
+  playing: boolean;
+  direction: 1 | -1;
+  rateIndex: number;
+  /** When on, the clock rate follows the active scale tier. */
+  autoRate: boolean;
+  /** Which all-sky survey supplies the detailed background. */
+  survey: SurveyId;
+  tier: number;
+  /** Stop in the zoom menu the camera is at now (1-based index into ZOOM_LEVELS). */
+  level: number;
+  focus: string;
+  ephemerisReal: boolean;
+  romanAvailable: boolean;
+  rotationClamped: boolean;
+  romanMeta: HorizonsMeta | null;
+  loadError: string | null;
+  set: (patch: Partial<AppState>) => void;
+  setRateIndex: (i: number, manual?: boolean) => void;
+  setTier: (tier: number) => void;
+}
+
+export const nearestRateIndex = (rate: number): number => {
+  let best = 0;
+  for (let i = 0; i < RATES.length; i++)
+    if (Math.abs(Math.log(RATES[i].rate / rate)) < Math.abs(Math.log(RATES[best].rate / rate))) best = i;
+  return best;
+};
+
+export const useApp = create<AppState>((set, get) => ({
+  layers: {
+    stars: true, starNames: false, milkyWay: true, survey: true, constellations: false, constellationNames: false, grid: false,
+    equator: true, ecliptic: true, galactic: true, orbits: true, eclipticPlane: false, atmosphere: true, clouds: true,
+    earthGrid: false, labels: true, trails: true, haloFrame: true, models: true, forRoman: false, forJwst: false, hubbleSky: false,
+    galaxyModel: true, sunOrbit: true, localGroup: true, galaxyMap: true, horizon: true, targets3d: true,
+    images: true, footprints: true, detectors: true, compare: false, lineOfSight: true,
+  },
+  toggleLayer: (k) => set({ layers: { ...get().layers, [k]: !get().layers[k] } }),
+  hidden: {},
+  toggleTelescope: (id) => set({ hidden: { ...get().hidden, [id]: !get().hidden[id] } }),
+  available: {},
+  tleQuality: {},
+  statusKey: '',
+  dataVersion: 0,
+  tleFetchedUtc: null,
+  viewMode: 'orbit',
+  quality: 'high',
+  tour: null,
+  aboutOpen: false,
+  clearView: false,
+  savedLayers: null,
+  setClearView: (on) => {
+    const s = get();
+    if (on === s.clearView) return;
+    if (on) {
+      const layers = { ...s.layers };
+      for (const k of CLEAR_VIEW_OFF) layers[k] = false;
+      set({ clearView: true, savedLayers: s.layers, layers });
+    } else set({ clearView: false, layers: s.savedLayers ?? s.layers, savedLayers: null });
+  },
+  viewer: null,
+  pin: null,
+  leftOpen: typeof window === 'undefined' || window.innerWidth >= 1150,
+  rightOpen: typeof window === 'undefined' || window.innerWidth >= 1150,
+  frozen: {},
+  toggleMotion: (k, ttDays) => {
+    const frozen = { ...get().frozen };
+    if (k in frozen) delete frozen[k];
+    else frozen[k] = ttDays;
+    set({ frozen });
+  },
+  skyMapOpen: false,
+  playing: true,
+  direction: 1,
+  rateIndex: nearestRateIndex(TIERS[0].rate),
+  autoRate: true,
+  survey: 'dss',
+  tier: 1,
+  level: 1,
+  focus: 'earth',
+  ephemerisReal: true,
+  romanAvailable: false,
+  rotationClamped: false,
+  romanMeta: null,
+  loadError: null,
+  set: (patch) => set(patch),
+  setRateIndex: (i, manual = true) =>
+    set({ rateIndex: Math.max(0, Math.min(RATES.length - 1, i)), ...(manual ? { autoRate: false } : {}) }),
+  setTier: (tier) => {
+    if (tier === get().tier) return;
+    set({ tier, ...(get().autoRate ? { rateIndex: nearestRateIndex(TIERS[tier - 1].rate) } : {}) });
+  },
+}));

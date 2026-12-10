@@ -1,0 +1,17 @@
+{
+  "key": "tess",
+  "horizonsId": "-95",
+  "name": "TESS",
+  "center": "earth",
+  "fetchedUtc": "2026-12-10T02:09:52.590Z",
+  "trajectoryNote": "",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='-95', CENTER='500@399', ICRF, km and km/s, TDB)",
+  "segments": [
+    {
+      "t0": 9647.5,
+      "stepDays": 0.041666666666666664,
+      "count": 17545,
+      "offset": 0
+    }
+  ]
+}

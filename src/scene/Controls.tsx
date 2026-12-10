@@ -1,0 +1,105 @@
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect } from 'react';
+import { Vector3, type PerspectiveCamera } from 'three';
+import { imageAt, zoomFromHere } from '../images/actions';
+import { useApp } from '../state/store';
+import { engine, FAR, NEAR, stepEngine, zoomBy } from '../engine';
+
+/** Runs the engine each frame, then orients the camera. The camera never leaves the origin. */
+export function EngineDriver() {
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const gl = useThree((s) => s.gl);
+
+  useEffect(() => {
+    camera.near = NEAR;
+    camera.far = FAR;
+    camera.up.set(0, 0, 1);
+    camera.position.set(0, 0, 0);
+    camera.updateProjectionMatrix();
+  }, [camera]);
+
+  useEffect(() => {
+    engine.view.heightPx = size.height;
+  }, [size]);
+
+  useEffect(() => {
+    const el = gl.domElement;
+    let dragging = false, lx = 0, ly = 0, pinch = 0;
+    // Fingers (or the mouse) currently down. One drags the view; two pinch to zoom.
+    const pts = new Map<number, { x: number; y: number }>();
+    const spread = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    const down = (e: PointerEvent) => {
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      dragging = pts.size === 1; lx = e.clientX; ly = e.clientY;
+      if (pts.size === 2) pinch = spread();
+      el.setPointerCapture(e.pointerId);
+    };
+    const up = (e: PointerEvent) => {
+      pts.delete(e.pointerId);
+      dragging = pts.size === 1;
+      if (dragging) { const p = [...pts.values()][0]; lx = p.x; ly = p.y; }
+      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+    };
+    const move = (e: PointerEvent) => {
+      if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) {
+        const d = spread();
+        if (pinch > 0 && d > 0) zoomBy(pinch / d);
+        pinch = d;
+        return;
+      }
+      if (!dragging) return;
+      const c = engine.cam;
+      c.lookTarget = null;
+      if (c.mode === 'look') {
+        // Grab the sky: the view direction moves against the drag, by the angle one pixel subtends.
+        const k = engine.view.fovRad / engine.view.heightPx;
+        c.az += ((e.clientX - lx) * k) / Math.max(0.05, Math.cos(c.el));
+        c.el = Math.max(-1.553, Math.min(1.553, c.el - (e.clientY - ly) * k));
+      } else {
+        c.az -= (e.clientX - lx) * 0.005;
+        c.el = Math.max(-1.553, Math.min(1.553, c.el + (e.clientY - ly) * 0.005));
+      }
+      lx = e.clientX; ly = e.clientY;
+    };
+    // Double-click a released image where it sits on the sky: stay put, turn to it and zoom in.
+    const dbl = (e: MouseEvent) => {
+      const app = useApp.getState();
+      if (app.tier > 3 || !app.layers.images) return;
+      const r = el.getBoundingClientRect();
+      const v = new Vector3(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1, 0.5).unproject(camera).normalize();
+      const id = imageAt([v.x, v.y, v.z]);
+      if (id) zoomFromHere(id);
+    };
+    const wheel = (e: WheelEvent) => { e.preventDefault(); zoomBy(Math.exp(e.deltaY * 0.0015)); };
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('wheel', wheel, { passive: false });
+    el.addEventListener('dblclick', dbl);
+    return () => {
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('wheel', wheel);
+      el.removeEventListener('dblclick', dbl);
+    };
+  }, [gl, camera]);
+
+  useFrame((_, dt) => {
+    stepEngine(dt);
+    const d = engine.camDir;
+    camera.position.set(0, 0, 0);
+    camera.lookAt(-d[0], -d[1], -d[2]);
+    const cam = camera as PerspectiveCamera;
+    if (Math.abs(cam.fov - engine.cam.fov) > 1e-9) {
+      cam.fov = engine.cam.fov;
+      cam.updateProjectionMatrix();
+    }
+  }, -10);
+
+  return null;
+}

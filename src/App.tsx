@@ -1,0 +1,119 @@
+import { useEffect } from 'react';
+import { ZOOM_LEVELS } from './core/scale';
+import { dateToTt } from './core/time';
+import { engine, resetView, focusOn, goToLevel, goToTier, initCamera, setFocus, setTime } from './engine';
+import { loadHorizonsTrack } from './ephem/horizons';
+import { loadTles } from './ephem/tle';
+import { LabelLayer } from './scene/labels';
+import { Scene } from './scene/Scene';
+import { loadImages } from './images/catalog';
+import { loadSkyData } from './sky/data';
+import { loadGalaxies } from './sky/galaxies';
+import { useApp } from './state/store';
+import { Gallery } from './ui/Gallery';
+import { Layers } from './ui/Layers';
+import { SkyMap } from './ui/SkyMap';
+import { exitLook } from './engine';
+import { godView, selectImage, viewFromRoman } from './images/actions';
+import { imageById, useImages } from './images/catalog';
+import { ImageViewer } from './ui/ImageViewer';
+import { endTour, startTour, tourStep } from './tours';
+import { About } from './ui/About';
+import { TourPanel } from './ui/Tour';
+import { Readout } from './ui/Readout';
+import { ScaleHud } from './ui/ScaleHud';
+import { Timeline } from './ui/Timeline';
+import { TopBar } from './ui/TopBar';
+
+const HORIZONS_CRAFT = ['roman', 'jwst', 'euclid', 'tess', 'chandra', 'gaia'];
+
+initCamera();
+// Development handle for inspecting the engine from the browser console.
+if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).romanSky = { engine, useApp, setFocus, goToTier, goToLevel, focusOn };
+
+export function App() {
+  useEffect(() => {
+    void loadSkyData();
+    void loadImages();
+    void loadGalaxies();
+    for (const key of HORIZONS_CRAFT)
+      loadHorizonsTrack(key)
+        .then((track) => {
+          engine.system.tracks[key] = track;
+          const app = useApp.getState();
+          app.set({ dataVersion: app.dataVersion + 1, ...(key === 'roman' ? { romanMeta: track.meta } : {}) });
+        })
+        .catch((e: Error) => useApp.getState().set({ loadError: e.message }));
+    loadTles()
+      .then(({ tracks, fetchedUtc }) => {
+        Object.assign(engine.system.tles, tracks);
+        const app = useApp.getState();
+        app.set({ dataVersion: app.dataVersion + 1, tleFetchedUtc: fetchedUtc });
+      })
+      .catch((e: Error) => useApp.getState().set({ loadError: e.message }));
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const app = useApp.getState();
+      if (app.viewer) return;
+      if (e.code === 'Space') { e.preventDefault(); app.set({ playing: !app.playing }); }
+      else if (e.key === 'r' || e.key === 'R') app.set({ direction: app.direction === 1 ? -1 : 1 });
+      else if (e.key === '[') app.setRateIndex(app.rateIndex - 1);
+      else if (e.key === ']') app.setRateIndex(app.rateIndex + 1);
+      else if (e.key === 'n' || e.key === 'N') setTime(dateToTt(new Date()));
+      else if (e.key === 'm' || e.key === 'M') app.set({ skyMapOpen: !app.skyMapOpen });
+      else if (e.key === 'Escape') {
+        if (app.aboutOpen) app.set({ aboutOpen: false });
+        else if (app.clearView) app.setClearView(false);
+        else if (app.skyMapOpen) app.set({ skyMapOpen: false });
+        else if (app.tour) endTour();
+        else if (app.viewMode === 'look') exitLook();
+        else if (app.pin) app.set({ pin: null });
+        else selectImage(null);
+      }
+      else if (e.key === 'v' || e.key === 'V') { const im = imageById(useImages.getState().selected); if (im?.m.tiles && im.wcs) app.set({ viewer: im.id }); }
+      else if (e.key === 'c' || e.key === 'C') app.setClearView(!app.clearView);
+      else if (e.key === '?') app.set({ aboutOpen: !app.aboutOpen });
+      else if (e.key === '/') { e.preventDefault(); document.getElementById('search')?.focus(); }
+      else if (e.key === 't' || e.key === 'T') { if (app.tour) endTour(); else startTour('powers'); }
+      else if (e.key === 'ArrowRight' && app.tour) tourStep(1);
+      else if (e.key === 'ArrowLeft' && app.tour) tourStep(-1);
+      else if (e.key === 'l' || e.key === 'L') app.toggleLayer('labels');
+      else if (e.key === 'g' || e.key === 'G') godView();
+      else if (e.key === 'f' || e.key === 'F') { const id = useImages.getState().selected; if (id) viewFromRoman(id); }
+      else if (e.key === '0') resetView();
+      else if (/^[1-9]$/.test(e.key) && Number(e.key) <= ZOOM_LEVELS.length) goToLevel(Number(e.key));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const leftOpen = useApp((s) => s.leftOpen);
+  const rightOpen = useApp((s) => s.rightOpen);
+  const clearView = useApp((s) => s.clearView);
+  return (
+    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? 'clear' : ''}`}>
+      <Scene />
+      <LabelLayer />
+      <TopBar />
+      <Gallery />
+      <SkyMap />
+      {clearView && (
+        <div className="clear-exit">
+          <button onClick={resetView} title="Back to the opening view of Earth (0)">Reset view</button>
+          <button onClick={() => useApp.getState().setClearView(false)} title="Bring the panels and guide lines back (C or Esc)">Exit clear view</button>
+        </div>
+      )}
+      <About />
+      <ImageViewer />
+      <TourPanel />
+      {leftOpen && <Layers />}
+      {rightOpen && <Readout />}
+      <ScaleHud />
+      <Timeline />
+    </div>
+  );
+}

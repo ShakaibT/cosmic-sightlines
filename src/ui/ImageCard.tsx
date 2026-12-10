@@ -1,0 +1,181 @@
+import { useMemo, useState } from 'react';
+import { PC_KM } from '../core/constants';
+import { vecToRaDec } from '../core/frames';
+import { formatDistance } from '../core/scale';
+import { formatInstant } from '../core/time';
+import { DEG } from '../core/vec';
+import { engine, setTime } from '../engine';
+import { BODIES, BODY_BY_ID } from '../ephem/system';
+import { godView, goToObservation, selectImage, showInDepth, viewFromRoman, viewFromSite, zoomFromHere } from '../images/actions';
+import { mjdUtcToTt, useImages, type SkyImage } from '../images/catalog';
+import { altAz, craftToSun, riseSet } from '../images/observing';
+import { dziMaxLevel } from '../images/wcs';
+import { COMPARISONS } from '../scene/ImageSky';
+import { useApp } from '../state/store';
+import { inFieldOfRegard, occultedFraction, ROMAN_FIELD_OF_REGARD, sunAngleDeg, visibilityWindows } from '../telescopes/pointing';
+import { Badge } from './Badge';
+
+const SITES = BODIES.filter((b) => b.kind === 'site');
+const hms = (deg: number) => { const h = deg / 15; const m = (h % 1) * 60; return `${Math.floor(h)}h ${Math.floor(m).toString().padStart(2, '0')}m ${((m % 1) * 60).toFixed(0).padStart(2, '0')}s`; };
+const dms = (deg: number) => { const a = Math.abs(deg); const m = (a % 1) * 60; return `${deg < 0 ? '−' : '+'}${Math.floor(a)}° ${Math.floor(m).toString().padStart(2, '0')}′`; };
+const clock = (tt: number | null) => (tt === null ? '—' : formatInstant(tt).slice(11, 16) + ' UTC');
+
+/** When in a year the target is inside Roman's field of regard, with the observation marked. */
+function VisibilityStrip({ im }: { im: SkyImage }) {
+  const version = useApp((s) => s.dataVersion);
+  const data = useMemo(() => {
+    const track = engine.system.roman;
+    if (!track) return null;
+    const centre = im.obs?.mid ?? engine.tt;
+    const start = Math.max(track.start, centre - 182.6), end = Math.min(track.end, start + 365.25);
+    const v = visibilityWindows(im.dir, (t) => craftToSun(track, t)!, ROMAN_FIELD_OF_REGARD, start, end - 0.01, 1);
+    return { start, end, ...v };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [im, version]);
+  if (!data) return null;
+  const x = (t: number) => ((t - data.start) / (data.end - data.start)) * 100;
+  return (
+    <div className="strip" title="Green: target inside Roman’s 54°–126° Sun-angle band">
+      <svg viewBox="0 0 100 10" preserveAspectRatio="none">
+        <rect x="0" y="2" width="100" height="6" fill="rgba(255,90,60,0.35)" />
+        {data.windows.map((w) => <rect key={w.start} x={x(w.start)} y="2" width={x(w.end) - x(w.start)} height="6" fill="#4fd08a" />)}
+        {im.obs && <rect x={x(im.obs.mid) - 0.4} y="0" width="0.8" height="10" fill="#fff" />}
+      </svg>
+      <div className="strip-labels"><span>{formatInstant(data.start).slice(0, 10)}</span><span>observable {(data.fraction * 100).toFixed(0)}% of this year</span><span>{formatInstant(data.end).slice(0, 10)}</span></div>
+    </div>
+  );
+}
+
+export function ImageCard({ im }: { im: SkyImage }) {
+  const [site, setSite] = useState('rubin');
+  const layers = useApp((s) => s.layers);
+  const toggle = useApp((s) => s.toggleLayer);
+  const mode = useApp((s) => s.viewMode);
+  const focus = useApp((s) => s.focus);
+  const romanNow = useApp((s) => s.available.roman);
+  const exposures = useImages((s) => s.exposures[im.id]);
+  const exposureIndex = useImages((s) => s.exposureIndex);
+  const { m } = im;
+  const sys = engine.system;
+  const c = vecToRaDec(im.dir);
+  const track = sys.roman;
+
+  // Geometry at the observation midpoint, from Roman's trajectory.
+  const atObs = useMemo(() => {
+    if (!im.obs || !track) return null;
+    const toSun = craftToSun(track, im.obs.mid);
+    const p = track.positionAt(im.obs.mid);
+    if (!toSun || !p) return null;
+    return { sunAngle: sunAngleDeg(im.dir, toSun), fromEarth: Math.hypot(p[0], p[1], p[2]) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [im, track]);
+  const sunAngleNow = romanNow ? sunAngleDeg(im.dir, sys.graph.relative('sun', 'roman')) : null;
+
+  const s = BODY_BY_ID.get(site)!;
+  const [lat, lon] = s.geodetic!;
+  const sky = altAz(im.dir, lat, lon, engine.tt);
+  const rs = useMemo(() => riseSet(im.dir, lat, lon, engine.tt), [im, lat, lon, Math.floor(engine.tt * 48)]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const hubbleBlocked = useMemo(() => {
+    const h = sys.tles.hubble;
+    if (!h) return null;
+    const orbit = [];
+    for (let i = 0; i < 180; i++) { const p = h.positionAt(engine.tt + (i / 180) * h.periodDays); if (p) orbit.push(p); }
+    return orbit.length ? occultedFraction(orbit, im.dir) : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [im, Math.floor(engine.tt * 4)]);
+
+  const exp = exposures?.[exposureIndex];
+  const top = m.tiles ? dziMaxLevel(m.tiles) : 0;
+  const lookingFromRoman = mode === 'look' && focus === 'roman';
+  const lookingFromSite = mode === 'look' && BODY_BY_ID.get(focus)?.kind === 'site';
+
+  return (
+    <section className="card imagecard">
+      <button className="close" onClick={() => selectImage(null)} aria-label="Close image details">×</button>
+      <h3 style={{ color: im.color }}>{im.title}</h3>
+      <p>{m.curated.summary}</p>
+
+      {m.tiles && im.wcs && <button className="primary" onClick={() => useApp.getState().set({ viewer: im.id })} title="Open the whole image flat, with nothing in the way, and zoom to single pixels (V)">Explore the full image</button>}
+      <div className="viewfrom dim">View it from</div>
+      <div className="viewmodes" role="group" aria-label="Viewpoint">
+        <button className={mode === 'look' && focus === 'eye' ? 'active' : ''} onClick={() => zoomFromHere(im.id)} title="Stay where you are, turn to the image and zoom in on it in place (or double-click the image in space)">Here</button>
+        <button className={lookingFromRoman ? 'active' : ''} onClick={() => viewFromRoman(im.id)} title="Sit at Roman when the image was taken and look at the target">Roman</button>
+        <button className={lookingFromSite ? 'active' : ''} onClick={() => viewFromSite(im.id, site)} title="Stand at a ground observatory now and look toward the target">Earth</button>
+        <button className={mode === 'orbit' ? 'active' : ''} onClick={godView} title="Outside (god) view">Outside</button>
+      </div>
+      {im.distanceKm && <button onClick={() => showInDepth(im.id)} title="Step back until the Sun and this target are both in view">Show its distance in 3D</button>}
+      {mode === 'look' && <p className="hint">Drag to pan, scroll to zoom{m.tiles ? ` (full resolution is ${(m.tiles.width / 1000).toFixed(0)}k × ${(m.tiles.height / 1000).toFixed(0)}k pixels)` : ''}.</p>}
+
+      <h4>On the sky</h4>
+      <dl>
+        <div><dt>Centre</dt><dd>RA {hms(c.ra / DEG)}, Dec {dms(c.dec / DEG)}</dd></div>
+        <div><dt>Constellation</dt><dd>{m.release.constellation ?? '—'}</dd></div>
+        {im.wcs && <div><dt>Field</dt><dd>{(im.wcs.fieldSize[0] / DEG * 60).toFixed(0)}′ × {(im.wcs.fieldSize[1] / DEG * 60).toFixed(0)}′; image “up” is {((im.wcs.upPositionAngle + 360) % 360).toFixed(1)}° east of north</dd></div>}
+        {!im.wcs && <div><dt>Field</dt><dd>{m.fieldArcsec}″ across ({m.instrument})</dd></div>}
+        <div><dt>Distance</dt><dd>{m.curated.distancePc ? formatDistance(m.curated.distancePc * PC_KM) : '—'}<small> {m.curated.distanceSource}</small>{m.release.distance && <small> Release text: {m.release.distance}.</small>}</dd></div>
+      </dl>
+
+      <h4>When and from where</h4>
+      {im.obs && m.observation ? (
+        <dl>
+          <div><dt>Taken</dt><dd>{formatInstant(im.obs.start).slice(0, 16)} to {formatInstant(im.obs.end).slice(0, 16)} UTC</dd></div>
+          <div><dt>Exposures</dt><dd>{m.observation.exposures} ({(m.observation.exposureSeconds / 3600).toFixed(1)} h open shutter), filters {m.observation.filters.join(', ')}</dd></div>
+          {atObs && <div><dt>Roman was</dt><dd>{formatDistance(atObs.fromEarth)} from Earth</dd></div>}
+          {atObs && <div><dt>Sun angle</dt><dd>{atObs.sunAngle.toFixed(1)}° — {inFieldOfRegard(atObs.sunAngle, ROMAN_FIELD_OF_REGARD) ? 'inside' : 'OUTSIDE'} the 54°–126° band</dd></div>}
+        </dl>
+      ) : (
+        <p className="dim">Observation date not published.</p>
+      )}
+      {sunAngleNow !== null && <dl><div><dt>At shown time</dt><dd>{sunAngleNow.toFixed(1)}° from the Sun: {inFieldOfRegard(sunAngleNow, ROMAN_FIELD_OF_REGARD) ? 'Roman could point here' : 'Roman could not point here'}</dd></div></dl>}
+      <VisibilityStrip im={im} />
+      {im.obs && <button onClick={() => goToObservation(im.id)}>Go to observation time</button>}
+
+      {exposures && exposures.length > 0 && exp && (
+        <>
+          <h4>Detector layout, exposure {exposureIndex + 1} of {exposures.length}</h4>
+          <input type="range" min={0} max={exposures.length - 1} value={exposureIndex} aria-label="Exposure" onChange={(e) => useImages.setState({ exposureIndex: Number(e.target.value) })} />
+          <p className="hint">{exp.filter}, {exp.exptime.toFixed(0)} s, started {formatInstant(mjdUtcToTt(exp.mjdStart)).slice(0, 19)} UTC, {Object.keys(exp.detectors).length} of 18 detectors in the archive.{' '}
+            <button className="link" onClick={() => { setTime(mjdUtcToTt(exp.mjdStart)); useApp.getState().set({ playing: false }); }}>Set clock to this exposure</button>
+          </p>
+        </>
+      )}
+
+      <h4>From the ground, at the shown time</h4>
+      <label className="row"><span>Site</span>
+        <select value={site} onChange={(e) => setSite(e.target.value)}>{SITES.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}</select>
+      </label>
+      <dl>
+        <div><dt>Altitude</dt><dd>{sky.alt.toFixed(1)}° ({sky.alt > 0 ? 'above' : 'below'} the horizon), azimuth {sky.az.toFixed(0)}°</dd></div>
+        <div><dt>Next 24 h</dt><dd>{rs.rise === null && rs.set === null ? (sky.alt > 0 ? 'never sets' : 'never rises') : `rises ${clock(rs.rise)}, sets ${clock(rs.set)}`}; highest {rs.maxAlt.toFixed(0)}°</dd></div>
+        {hubbleBlocked !== null && <div><dt>From Hubble</dt><dd>Earth hides this target for {(hubbleBlocked * 100).toFixed(0)}% of each orbit</dd></div>}
+      </dl>
+
+      <h4>Overlays</h4>
+      <div className="checks">
+        {(['detectors', 'compare', 'lineOfSight', 'forRoman'] as const).map((k) => (
+          <label key={k}><input type="checkbox" checked={layers[k]} onChange={() => toggle(k)} /> {{ detectors: 'Detector layout', compare: 'Hubble, JWST, Moon for scale', lineOfSight: 'Line of sight', forRoman: 'Field of regard' }[k]}</label>
+        ))}
+      </div>
+      {layers.compare && <ul className="legend">{COMPARISONS.map((x) => <li key={x.key}><i style={{ background: x.color }} />{x.label}</li>)}</ul>}
+
+      <h4>Release details</h4>
+      <dl>
+        {m.release.objectName && <div><dt>Object</dt><dd>{m.release.objectName}{m.release.objectDescription ? ` — ${m.release.objectDescription}` : ''}</dd></div>}
+        {m.release.filters && <div><dt>Filters listed</dt><dd>{m.release.filters.join(', ')}</dd></div>}
+        {m.release.colours && <div><dt>Colours</dt><dd>{m.release.colours}</dd></div>}
+        {m.program && <div><dt>Programme</dt><dd>{m.program}</dd></div>}
+        {m.release.credit && <div><dt>Credit</dt><dd>{m.release.credit}{m.release.imageProcessing ? `. Image processing: ${m.release.imageProcessing}` : ''}</dd></div>}
+        <div><dt>Source</dt><dd><a href={m.pageUrl} target="_blank" rel="noreferrer">{m.kind === 'image' ? 'STScI image page' : 'NASA first-images page'}</a></dd></div>
+      </dl>
+
+      <div className="badges">
+        {m.kind === 'marker' && <Badge kind="approximate" note="Released as a video with no astrometry, filter or date. Only the star’s catalogue position and the coronagraph’s 7.2″ field are drawn; the video is not mapped." />}
+        {m.kind === 'image' && <Badge kind="simplified" note={`Placed with the astrometry published in the image file (gnomonic projection). Tiles to level ${m.tiles?.mirroredMaxLevel} of ${top} are stored locally; deeper zoom loads from STScI through the dev server${import.meta.env.DEV ? '' : ' and is unavailable in this build'}.`} />}
+        {m.observation && m.release.filters && m.observation.filters.join() !== [...m.release.filters].sort().join() && <Badge kind="approximate" note="The archive’s filters for this frame differ from the release’s list; both are shown as published." />}
+        {m.observation && m.observation.exposures < 10 && <Badge kind="approximate" note={`Only ${m.observation.exposures} exposures of this field are public in the archive, so the times shown may cover just part of the observation.`} />}
+        <Badge kind="simplified" note="Line of sight and Sun angle use Roman’s position; “from the ground” ignores refraction, weather and daylight. Comparison fields are drawn north-up; the gap between JWST’s two NIRCam modules is not to scale." />
+      </div>
+    </section>
+  );
+}

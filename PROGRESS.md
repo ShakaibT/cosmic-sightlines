@@ -1,0 +1,203 @@
+# Cosmic Sightlines (formerly Roman Sky) — progress
+
+Resume here. Full research and plan: [PLAN.md](PLAN.md).
+
+## Status
+
+| Phase | State |
+|---|---|
+| 1. Research and plan | Done 2026-12-10. Approved. |
+| 2. Core engine | Done 2026-12-10. Approved. |
+| 3. Earth, Moon, Sun, planets, sky | Done 2026-12-10. Approved. |
+| 4. Telescopes, field of regard | Done 2026-12-10. Approved. |
+| 5. Roman image pipeline | Done 2026-12-10. Approved. |
+| 6. Galactic and cosmological tiers | Done 2026-12-10. Approved. |
+| 7. Tours, polish, README | Done 2026-12-10. **Awaiting user review.** |
+
+All planned phases are built. Phase 8 (below) was requested by the user on 2026-12-10 and is built, awaiting review. Publishing publicly was discussed but NOT done: it needs the user's go-ahead and account.
+
+## How to run
+- `npm install`, then `npm run dev` (http://localhost:5173).
+- `npm test` (106 tests), `npm run typecheck`, `npm run build`.
+- `npm run fetch:horizons` refreshes spacecraft trajectories in `public/data/ephem/` (all six are already fetched).
+- `npm run build:assets` downloads and converts textures, the Milky Way map, the star catalogue and constellations into `public/textures/` and `public/data/sky/` (already run; originals cached in `.cache/`). Groups: `textures`, `sky`, `stars`, `constellations`.
+- `npm run fetch:tles` refreshes the Hubble/ISS element-set snapshot in `public/data/tle/` (the app also refreshes live from CelesTrak when the snapshot is over 3 days old, cached 6 h).
+- Images: `npm run scaffold:image -- <STScI image page URL>` adds an image to `public/data/images/images.json` (preview, thumbnail, AVM astrometry, Deep Zoom info; keeps `curated` and `observation`). Then set `program` if the page did not give it, `npm run fetch:exposures -- <id>` (MAST archive: exposure times and detector outlines), `npm run mirror:tiles` (local tile copy up to ~8k px, in `public/tiles/`, git-ignored, 180 MB), and fill `curated` by hand (summary, literature distance + source). `npm run build:surveys` rebuilds the planned-survey cells.
+- `npm run build:galaxies` rebuilds `public/data/sky/localgroup.json` (McConnachie 2012, Jan 2021 file from CADC, plus Andromeda from the paper) and `galaxies.bin/json` (2MRS v2.4); downloads cached in `.cache/galaxies/`.
+- Full user guide and how to add an image: [README.md](README.md).
+- Keys: / search, T tour, ← → tour step, F from Roman, G god view, L labels, ? About; M sky map, Esc leaves the sky map / look-out view / selection. 1–6 tiers, Space play/pause, R reverse, [ and ] slower/faster, N now. Drag to orbit, wheel to zoom, click a label to focus.
+
+## What Phase 2 built
+- `src/core`: `constants.ts` (cited), `vec.ts`, `frames.ts` (ICRS ↔ ecliptic, galactic, Earth-fixed, geodetic), `precession.ts` (Vondrák 2011 long-term model, ported from ERFA), `time.ts` (TT clock, leap-second table, rates), `nodes.ts` (float64 scene graph, relative positions through the common ancestor), `scale.ts` (six tiers, distance formatting, scale bar).
+- `src/ephem`: `bodies.ts` (astronomy-engine, with a badged circular fallback beyond ±3,000 years), `horizons.ts` (Hermite interpolator), `system.ts` (node list, L2, per-instant update).
+- `src/engine.ts`: per-frame state, camera model, focus glide, tier detection. Camera stays at the render origin; scene is scaled so the focus is one unit away; log depth buffer.
+- `src/scene`: `Anchored.tsx` (camera-relative placement), placeholder Earth with rotating graticule, Moon, Sun, markers, Roman trail, outer-tier placeholders, custom label overlay (`labels.tsx`).
+- `src/ui`: tier switcher, breadcrumb and scale bar, engine readout with badges, timeline.
+- `scripts/fetch-horizons.mjs`; `tests/` (frames, precession, time, ephemerides, engine).
+
+## What Phase 3 built
+- `scripts/build-assets.mjs`: Blue Marble NG day (8k), Black Marble 2016 night (8k), NASA cloud map (2k), GEBCO bathymetry as ocean mask (4k), LROC Moon (4k), Solar System Scope planet/Sun/ring textures (2k, CC BY 4.0), NASA SVS Deep Star Maps 2020 Milky Way (8k, converted from EXR), HYG v4.4 stars to magnitude 8 (41,486; 24-byte records), d3-celestial constellation lines and names (89).
+- `src/ephem/orientation.ts`: body-fixed → ICRS rotation from the IAU pole/prime-meridian model (astronomy-engine `RotationAxis`); Earth uses the project's own transform. `engine.orient[id]` per frame.
+- `src/ephem/system.ts`: all planet radii (NSSDC), texture names, Saturn ring radii.
+- `src/scene`: `shaders.ts` (Earth day/night/clouds/ocean glint, ray-marched atmosphere, lit bodies, Sun, rings with planet shadow, sky panorama, stars), `Bodies.tsx`, `Sky.tsx` (Milky Way, stars at true 3D positions with magnitude recomputed from camera distance, equator/ecliptic/galactic circles, RA/Dec grid, constellation figures), `Orbits.tsx` (one real revolution per planet and the Moon, ecliptic plane grid), `geometry.ts`, bloom via postprocessing.
+- `src/sky/data.ts` (catalogue loader), `src/ui/Layers.tsx` (left panel, 15 toggles, badges), sky labels in `labels.tsx`.
+- `tests/orientation.test.ts`: Moon near side faces Earth within libration; Saturn 26.7°, Mars 25.2°, Sun 7.25°, Earth 23.44° tilts.
+
+## Release preparation (2026-12-10) — NOT yet published
+- User said "get it ready for public release". Prepared, nothing pushed, no accounts touched. Name set (Shakaib Tariq) in `AUTHOR` and `LICENSE`. Still needed from the user: the repo address (`REPO_URL`). The folder is not a git repository yet; commit only when asked.
+- `npm run build:hosted` (`VITE_HOSTED=1`): no tile mirror shipped, every Roman tile through `/stsci-tiles`; `functions/stsci-tiles/[[path]].ts` is the Cloudflare Pages Function for that route (strict path check, 30-day edge cache). `VITE_TILE_PROXY=off` is for hosts without the route. Checked with `vite preview` (launch config `release-preview`, port 4174): 36/36 tiles came through the route, none from the mirror. The Cloudflare function itself has only been unit-tested, never run on Cloudflare.
+- Files: `LICENSE` (MIT, code only), `NOTICE.md`, `METHODOLOGY.md`, `DEPLOY.md`, `public/_headers`, `public/favicon.svg`, meta tags in `index.html`.
+- Licence review (subagent read the pages 2026-12-10): NASA media guidelines explicitly cover 3D models; NASA 3D Resources "free and without copyright"; NASA's Eyes states no terms of its own (kept, flagged to user); ESA general terms do not grant redistribution, so **`public/models/gaia.glb` is git-ignored and stripped from the hosted build** (app falls back to its sketch); Planck used under CC BY-SA 3.0 IGO; DSS data is CC BY-NC-SA (site must stay non-commercial). 2MASS terms and STScI's policy on tile proxying were not read in full.
+- Also added: two-finger pinch zoom (untested on a real touch screen), "Go to" menu (Sun, Moon, planets; telescopes folded), `engine.resetView()` (top bar, key 0, clear view).
+- No social preview image yet (`og:image`).
+
+## What Phase 8 built (user request, 2026-12-10)
+- **Image viewer** `ui/ImageViewer.tsx` (OpenSeadragon, canvas drawer; the WebGL drawer drew nothing here): full-screen flat view of an image's tile pyramid, zoom to 4× native, minimap, scale bar, RA/Dec under the pointer. Opened by store `viewer`, key V, the card button, or double-click on a thumbnail. `images/wcs.ts tileUrl()` is shared with the 3D sky; `images/format.ts` formats coordinates. The tile proxy is now in both `server` and `preview` in `vite.config.ts`.
+- **Earth no longer hides a selected image:** `images/actions.ts clearOfFocus()` aims the outside view up to 20° to one side.
+- **Spacecraft models:** `scripts/fetch-models.mjs` (written by a subagent) → `public/models/*.glb` + `models.json`; `scene/craftModels.ts` loads them (meshopt, procedural environment map) and turns them into the app's axes (`ORIENT` table: boresight, Sun-facing axis, metres per unit). The old sketches remain as the loading fallback.
+- **Textures:** Moon 8k (SVS); Mercury, Mars 8k; Sun, Jupiter, Saturn, Venus 4k (the largest Solar System Scope has; its "8k" Sun/Jupiter/Saturn files are 4k); Uranus, Neptune still 2k (nothing larger found).
+- **Outer tiers** (`build:assets deep`): face-on Milky Way picture (R. Hurt 2013) in the galactic plane, scaled so the Sun is at R0 (`Galaxy.tsx milkyWayPicture`); photo cards for Andromeda, Triangulum, LMC, SMC (`sky/structures.ts GALAXY_CARDS`); Planck CMB on the horizon sphere, fading in beyond 150 Mpc camera distance; ten cluster labels from NED (`STRUCTURES`, placed by CMB-frame redshift like the 2MRS map).
+- **Zoom in place** (user request): `engine.lookFromHere(dir, fov)` pins a graph node `eye` at the camera's current position under the focused body and switches to look mode there, so nothing moves and only the view turns and zooms; `exitLook` returns to the previous focus, distance and side. Triggered by double-click on an image in space (`Controls.tsx` unprojects the pointer, `actions.imageAt`), on its label or thumbnail, or the card's "Here" button (`actions.zoomFromHere`). Only at tiers 1–3. The tier is held at its previous value while at `eye`. Stars and panorama now stay visible to narrower fields of view.
+- **Renamed** to "Cosmic Sightlines" (`APP_NAME`/`APP_TAGLINE` in `ui/credits.ts`; package name and the `window.romanSky` dev handle unchanged). The name was my pick; the user asked for a broader name without choosing one.
+- **Zoom levels:** `core/scale.ts ZOOM_LEVELS` (8 stops; the last tier is split into Local Group, Superclusters, Observable universe at 42 Gpc), `engine.goToLevel`, store `level`; top bar is a dropdown; keys 1–8. Tiers (6) are unchanged underneath.
+- **Zoom on select:** `engine.focusOn(id)` frames a body (radius × 6.3, craft size × 2.4, arriving on the sunlit side). Used by the telescope list, search, labels (spacecraft) and the focus selector.
+- **Model lighting:** `Telescopes.tsx CraftLight` now casts shadows: the shadow camera is fitted round the focused craft each frame (2048 px, PCF soft). Fill light cut (`envMapIntensity 0.2 + 0.45·metalness`, ambient 0.07) so shaded sides are dark. Only the craft in focus casts shadows.
+- **Tiled survey sky** (user asked for a background as sharp as the images): `sky/healpix.ts` (nested HEALPix tile geometry, cone search, HiPS addresses), `sky/surveys.ts` (DSS2 colour and 2MASS colour at alasky.cds.unistra.fr, order 9, 512 px tiles, CORS open), `scene/SurveySky.tsx` (tiles for the 5 finest needed orders, blended in the opaque pass at renderOrder -9 so Roman images and planets stay in front; fades in between 32° and 16° field of view; LRU of 260 tiles). Layer `survey`, store `survey`. Tile orientation (u = HEALPix y, v = 1 − x) was confirmed by eye: M42 in DSS sits under Roman's Orion image and stars continue across its edge. No all-sky survey reaches Roman's 0.11″ pixels; ~1″ is the limit.
+- **Clear view:** store `clearView`/`setClearView` switches off `CLEAR_VIEW_OFF` layers and hides panels (key C, top-bar button).
+- Dev-only console handle `window.romanSky` (`engine`, `useApp`, `setFocus`, `goToTier`).
+- Not done: 16k sky panorama (434 MB source; 8k kept), Laniakea outline (no confirmed extents), exposure fetch for other telescopes.
+- Licence flags before publishing: NASA's Eyes model files state no terms; ESA Scifleet terms not read; Planck image is share-alike (CC BY-SA 3.0 IGO); HYG is CC BY-SA.
+
+## What Phase 7 built
+- `src/tours.ts`: tours as lists of steps (`title`, live `text()`, `run()`): Powers of ten (six tiers), Seven motions (reuses `MOTIONS`/`showMotion` from `ui/Motions.tsx`), and one six-step tour per image that has astrometry, a date and a distance (where, when and where Roman was, through Roman's eyes, detectors and comparisons, from Rubin, distance in 3D). `ui/Tour.tsx` is the step card; state `tour {id, step}` in the store.
+- `ui/Search.tsx`: one index over images, bodies, Local Group galaxies, constellations and named stars. Bodies and images focus/select; sky objects set a dashed `pin` label and, at tiers 1–3, look out from Earth toward it.
+- `ui/TopBar.tsx`: Tours menu, Sky map, Layers/Details toggles (`leftOpen`/`rightOpen`, start hidden under 1150 px), Quality menu with a live frame-rate readout (`engine.fps`, counted in `Scene.tsx`), About.
+- Quality (`store.quality`): low = pixel ratio 1, no bloom, no multisampling, half the image-tile budget; medium = 1.5, bloom, 2×; high = 2, bloom, 4×.
+- `ui/credits.ts` holds `CREDITS`, `CAVEATS`, `SHORTCUTS`; `ui/About.tsx` renders them plus per-image credit lines from the manifest.
+- `styles.css`: panel offsets through `--left/--right/--top`; breakpoints at 1280, 1150 and 820 px.
+- `README.md`; `tests/tours.test.ts`. `scripts/mirror-tiles.mjs`: fixed the image-id filter (the first id was dropped when `--max-px` was absent).
+- `LineOfSight` now ends at the target's own graph node.
+
+## What Phase 6 built
+- `src/core/galactic.ts`: Sun's galactic orbit (circle at R0 and 236 km/s, galactic year ~215 Myr derived; vertical bob of period 95 Myr through today's height 20.8 pc and W = 7.25 km/s, amplitude ~114 pc derived), flat matter + dark-energy scale factor (H0 67.4, Ωm 0.315; age 13.79 Gyr derived), comoving distance, schematic Andromeda approach (109.3 km/s, straight line).
+- `src/ephem/system.ts`: `ssb` now moves round `galcenter`; `MotionKey`/`MotionClock` so each of the seven motions can be evaluated at its own (frozen) time; image targets as nodes `target:<id>` (fixed to the Galaxy, or scaled by the expansion beyond 3 Mpc); `expansion`, `labelOf`. `NodeGraph.add`.
+- `src/sky/galaxies.ts` + `scripts/build-galaxies.mjs`: Local Group (145 galaxies) and 2MRS (43,439 galaxies; CMB-frame Hubble-law distances, 94 below 500 km/s dropped).
+- `src/scene/Galaxy.tsx` (replaces the placeholders): illustrative Milky Way particle model (disc, bar, four arms), 5/10/15 kpc rings, the Sun's path for one circuit, Local Group markers, 2MRS point map and observable-universe shell (both scaled by the expansion), each image as a flat card at its target's distance.
+- UI: `Motions.tsx` in the left panel (seven motions: freeze checkbox, explainer, "Show me" preset, badge); "Show its distance in 3D" on the image card; "Galaxy and beyond" layer group; Local Group labels; 100 Myr/s clock rate; tiers 5–6 open looking down on the disc.
+- `tests/galactic.test.ts` (17 tests): orbit speed/direction/closure, bob amplitude, age and Hubble rate from the scale factor, comoving distances, catalogue landmarks, Virgo overdensity in the 2MRS map, target nodes and expansion, motion freezing, Roman's halo period measured from its trajectory.
+
+## Decisions made in Phase 6
+- Verified this phase from primary sources: Planck 2018 solar dipole (369.82 km/s toward l 264.021°, b 48.253°), Schönrich+ 2010 (U,V,W), van der Marel+ 2012 M31 velocity, Planck 2018 Ωm/H0/age, McConnachie 2012 Andromeda distance modulus 24.47 and velocity −300 km/s. Andromeda's V magnitude could not be confirmed, so it has none (fixed marker size).
+- The Milky Way picture is illustrative and static (it does not rotate; arm parameters are a sketch). Badged schematic.
+- Simulation time is still limited to ±5 Gyr; the expansion factor is held before cosmic time 0.3 Gyr.
+- Freezing the L2 motion holds spacecraft fixed relative to Earth in ICRS axes (they drift off the L2 line); stated in the explainer.
+
+## What Phase 5 built
+- Data: six images + Beta Carinae marker in `public/data/images/images.json`; per-image exposure lists in `public/data/images/exposures/`; `public/data/sky/surveys.json` (simulated survey plans binned to 0.5° cells).
+- `src/images/wcs.ts` (AVM gnomonic astrometry, Deep Zoom arithmetic), `catalog.ts` (manifest, exposures, surveys, selection store `useImages`), `observing.ts` (alt/az, rise/set, Roman→Sun vector), `actions.ts` (select, go to observation, view from Roman / from a site / god view).
+- `src/engine.ts`: `cam.mode` 'orbit' | 'look'. In look mode the camera sits 1 m from a node (Roman or a ground site), drag pans the sky, wheel changes field of view (100° down to 0.01°); `enterLook`, `exitLook`, `lookToward`.
+- `src/scene/ImageSky.tsx`: tile renderer on a shell at render radius 4.0e8 (each tile an 8×8 grid placed through the WCS, positions relative to image centre for float32 precision; level picked from screen pixel scale; level 9 always loaded; max 96 tiles in view, 320 cached), image outlines, real per-exposure detector outlines, Hubble/JWST/Moon comparison shapes, line of sight from Roman to the target's literature distance.
+- UI: `Gallery.tsx` (thumbnail strip), `ImageCard.tsx` (facts, when/where, Sun angle at observation, one-year visibility strip, exposure slider, ground-site altitude and rise/set, Hubble occultation, release details, badges), `SkyMap.tsx` (Aitoff + equirectangular, survey cells, field of regard now, click to select), timeline observation markers, angular scale bar in look mode.
+- `tests/images.test.ts` (11 tests): WCS round trip, archive detector outlines land on each image and span it, release coordinates, Deep Zoom arithmetic, MJD conversion, every observation inside Roman's 54–126° band using the Horizons trajectory, alt/az and rise/set.
+
+## Decisions made in Phase 5
+- Observation times and the detector overlay come from the MAST archive (CAOM), not the SIAF: real outlines per exposure. A programme can hold other fields (Orion's has one >90° away), so exposures are kept only if most detectors fall in the image frame.
+- AVM rotation is applied as FITS CROTA2; confirmed by the archive outlines matching each frame to ~100 px.
+- Tiles above the mirrored level come through the Vite dev proxy `/stsci-tiles` (STScI sends no CORS headers). A production build only has the mirrored levels.
+- Beta Carinae is a marker only (no astrometry, filter or date published).
+- Targets are not scene-graph nodes yet; labels and the line of sight use Sun + direction × distance. Focusable targets belong to Phase 6.
+
+## What Phase 4 built
+- `src/ephem/system.ts`: spacecraft (Roman, JWST, Euclid, TESS, Chandra from Horizons; Gaia heliocentric; Hubble, ISS from element sets) and ground sites (Rubin, Keck, VLT, ALMA, riding the rotating Earth) as scene-graph nodes; `tracks`, `tles`, `craftPosition`, per-craft availability; `sunEarthFrame` (rotating frame).
+- `src/ephem/tle.ts` + `scripts/fetch-tles.mjs`: SGP4 via satellite.js, TEME → ICRS by precession only; nominal within 14 days of epoch, drag-free "frozen" orbit to 5 years (badged), hidden beyond.
+- `src/telescopes/pointing.ts`: Sun-angle field of regard (Roman 54–126°, JWST 85–135°), visibility windows, Earth-blocked disc, occulted fraction of an orbit. `registry.ts`: info-card facts with source URLs.
+- `src/scene/Telescopes.tsx`: halo trails (rotating frame by default, inertial as a toggle), one-revolution orbits for TESS/Chandra/Hubble/ISS/Gaia, schematic Sun-facing models, sky-zone shader for the field of regard (hatched keep-out caps, continuous-viewing circles) and for the sky Earth hides from Hubble.
+- UI: telescope list with show/hide and focus (left), telescope card with live numbers, "Zoom to spacecraft", badges and sources (right).
+- `tests/telescopes.test.ts` (18 tests): Hubble/ISS vs Horizons (<5 km at epoch, <25 km after 1.5 d), halo geometry, sites, field of regard, occultation. Fixture `tests/fixtures/tle-2026-12-09.json`.
+
+## Decisions made in Phase 4
+- satellite.js is imported by file (`dist/io.js`, `dist/propagation.js`); its package root pulls in a WebAssembly build that breaks the production bundle.
+- Info-card figures come only from pages fetched on 2026-12-10; disagreements between primary sources are shown as such (TESS launch day, Hubble altitude, Chandra orbit, Rubin survey start). Hubble Sun avoidance is 62.5° (Cycle 34 primer), not 50°.
+- Hubble's Earth-limb avoidance angles are not in the current primer, so the blocked-sky disc has no margin (badged).
+
+## Decisions made in Phase 3
+- Sky textures: equirectangular, longitude 0 on +x; sky maps mirrored (`latLonSphere(..., true)`) because RA increases to the left.
+- Milky Way panorama and constellation figures are the view from the Sun, so they fade/hide when the camera leaves the Sun's neighbourhood.
+- Camera easing now uses real elapsed time, not the simulation step.
+- All custom shaders include Three's log-depth chunks; keep that for any new material.
+
+## Decisions made in Phase 2
+- TypeScript 7.0.2 works with Vite 8 and Vitest 4; kept.
+- Precession: Vondrák, Capitaine & Wallace 2011 (valid ±200,000 years), verified against ERFA test vectors.
+- Earth-fixed transform is CIO-based (Earth Rotation Angle), no nutation or polar motion, UT1 = UTC.
+- drei's `<Html>` labels threw unmount errors under React 19; replaced with a custom overlay. Do not reintroduce `<Html>`.
+- Archive header ephemeris is in km, barycentric, timestamp in UTC (agrees with Horizons to ~120 km).
+- astronomy-engine's barycentric Earth is ~1,000 km off Horizons (about 1.5″ from the Sun). Fine for this app; noted in tests.
+
+## Known limits to carry forward
+- Frame rate not measured: the in-app preview throttles animation. Measure in a normal browser window.
+- Planets other than Earth are drawn as spheres (no flattening). No eclipses, no ring shadow on Saturn, no shadows between bodies.
+- Saturn ring texture radial scale is an eye-fit to NSSDC ring radii (badged approximate).
+- Clouds are a single static 2k composite; atmosphere is single scattering (badged).
+- 1,630 catalogue stars have no measured distance (badged). Star sizes/brightness are a display mapping, not photometric.
+- Spacecraft model shapes and overall sizes (`sizeKm`) are sketches from memory, not from a cited source; attitude is not real (badged schematic).
+- Hubble occultation for a chosen target (shading the blocked part of the orbit) and the per-target yearly visibility strip need targets: functions and tests exist, UI comes with Phase 5.
+- Roman outside its Horizons span is hidden (no fitted quasi-halo fallback).
+- Ground-site labels overlap for the three Chilean sites at tier 1 until zoomed in.
+- After a jump from a far tier, the readout shows the target distance while the camera is still gliding in.
+- The UI is laid out for wide windows; panels overlap in a narrow window (Phase 7).
+- Camera "up" is always ICRS north; per-tier up vectors (ecliptic, galactic) would read better in tiers 3 and 5.
+- Auto clock rate jumps when a tier boundary is crossed; at tier 5–6 the date runs millions of years away quickly ("Now" resets).
+
+### From Phase 7
+- Frame rate was not measured: the preview pane ran the page in the background (about 1 frame per second, timers throttled). The 60 fps target is unverified; the Quality menu shows the live number in a real browser.
+- Browser checks done: Tours menu, Orion tour steps 1–5, search (ranking, Andromeda pin, look-out view), About contents, quality switching (canvas 1500/2250/3000 px wide), layout at 1000 and 700 px. Not checked by eye: tour step 6, Powers of ten and Seven motions tours, the other five image tours, keyboard shortcuts T/F/G/L, tour card at narrow widths.
+- Quality choice and panel visibility are not remembered between visits.
+- Still open from earlier phases: labels show through Earth; ground view has no horizon; sidereal-vs-solar-day markers (PLAN §3.5 item 1) not built; "Show me" presets 1–5 and freeze toggles only test-covered.
+
+### From Phase 6
+- No named clusters or superclusters are labelled in the galaxy map (only Roman's targets); 2MRS has redshift-space distortions, the zone of avoidance and a brightness limit (badged).
+- Catalogue stars and the sky panorama are carried with the Sun in deep time and the sky is not re-drawn for the Sun's new position; image patches stay where they were in 2026.
+- From inside the disc (about 0.3–3 kpc from the Sun) the Milky Way particles show as soft blobs.
+- Line of sight still ends at Sun + direction × distance, which equals the target node only near the present.
+- Motion presets were checked for the Galaxy and expansion; the five others were not each viewed in the browser.
+
+### From Phase 5
+- Abell 3128 has only 3 public exposures (one filter) in the archive; its times may cover part of the observation (badged).
+- Archive filter lists differ from the release's lists for some images; both are shown (badged).
+- JWST NIRCam module gap is not sourced; comparison shapes are north-up, not at any real roll angle.
+- Ground view: no ground/horizon is drawn and no refraction; the bluish tint is the Earth atmosphere shell seen from inside, not a daylight model.
+- In god view the image label can show through the Earth (labels are not occluded).
+- Patches are hidden beyond tier 3 (they are the sky as seen from near the Sun).
+- Frame rate still unmeasured (preview pane throttles animation).
+
+## Decisions pending with the user
+- Review Phase 4 and approve Phase 5.
+
+## Key facts to keep in mind
+- Roman = Horizons **-211**; tracking to 2026-12-06, prediction to 2028-12-06. Horizons has no CORS: pre-fetch.
+- Release is "first images" (NASA 26-101, 2026-12-07): six mapped images + Beta Carinae video with no astrometry or date.
+- Use **uncropped** renditions only; cropped ones have broken AVM.
+- Official Deep Zoom tiles at `stsci-opo.org/STScI-<ID>/manifest_files/<level>/<col>_<row>.<fmt>`; no CORS; Fornax A tiles are PNG, the rest JPG.
+- Field of regard: Sun angle 54°–126°, roll ±15°, no published Earth/Moon avoidance.
+- Focal plane from pysiaf `PRDOPSRSOC-016/roman_siaf.xml`.
+- Old NASA Earth-imagery hosts are dead; HYG lives on Codeberg (use `/media/`, not `/raw/`).
+
+## To verify during later phases
+- L2 insertion burn outcome (re-run Horizons fetch).
+- AVM rotation convention against a known star per image (Phase 5).
+- Beta Carinae observation date, if published.
+
+## Log
+- 2026-12-10: Three parallel research passes (data sources and constants; Roman pointing and instrument; first-images release). Spot-checked Horizons -211, the Sun-angle code, a Deep Zoom manifest, AVM tags in the Fornax A JPG, and tile CORS directly. Wrote PLAN.md.
+- 2026-12-10: Phase 2 built and tested (42 tests pass, type-check and production build clean). Verified in the browser across all six tiers.
+- 2026-12-10: Phase 3 built (47 tests pass, type-check and production build clean). Verified in the browser: Earth, Moon, Saturn with rings, Sun bloom, stars, Milky Way, constellations, grids, orbit lines, tiers 1–5.
+- 2026-12-10: Phase 4 built (65 tests pass, type-check and production build clean). Verified in the browser: halo orbits at L2, Roman field of regard, Roman and Hubble models, Hubble blocked sky, Gaia orbit, telescope cards.
+- 2026-12-10: Phase 5 built (76 tests pass, type-check and production build clean). Verified in the browser: gallery, Orion and Carina placed on the sky with detector outlines, view from Roman at observation time, zoom to full resolution through the tile proxy, view from Rubin, both sky-map projections, line of sight at tier 2, timeline markers.
+- 2026-12-10: Phase 6 built (93 tests pass, type-check and production build clean). Verified in the browser: Milky Way model with the Sun's path and targets, Local Group at tier 6, 2MRS map with Fornax A and Abell 3128, expansion preset running backward, Orion and Fornax A shown at their distances.
+- 2026-12-10: Phase 7 built (tours, search, quality, About, narrow layout, README). 95 tests pass, type-check clean, build succeeds. Awaiting review.
+- 2026-12-10: Phase 8 built (viewer, real models, higher-res maps, outer-tier pictures, clear view). 100 tests pass, type-check clean, build succeeds. Seen in the browser: viewer to full resolution, Orion beside Earth, Roman/JWST/Hubble/ISS/Gaia/Euclid models, Saturn, Milky Way picture, LMC/SMC cards, CMB sphere, cluster labels, clear view. Not seen: TESS and Chandra models, Andromeda and Triangulum cards, the other planets, frame rate.
+- 2026-12-10: Zoom in place added. Seen in the browser: double-click on Orion in space keeps the camera position (eye offset equal to the previous camera offset), turns and zooms; scroll zooms the field of view. Esc returns to the outside view of Earth at the previous distance (seen). Not seen: double-click on a label, tiers 2–3.
+- 2026-12-10: Rename, zoom-level menu, observable-universe level, zoom on select, shadowed model lighting. Seen in the browser: JWST (shield shades the mirror), Roman, Hubble, the menu, level 8 showing the whole CMB sphere from 42 Gpc. Not seen: other craft under the new lighting, keys 1–8 by keyboard.
+- 2026-12-10: Tiled survey sky added and checked in the browser on Orion at 9°, 3° and 0.5° fields of view, both surveys. Not checked: the poles, panning speed on a slow connection, frame rate.
+- 2026-12-10: Release preparation, Go-to menu, reset view. 106 tests pass; hosted build 107 MB, 74 files; checked in the browser from the release build.

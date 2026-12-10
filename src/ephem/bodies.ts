@@ -1,0 +1,54 @@
+/**
+ * Sun, Moon and planet positions from astronomy-engine (VSOP87-based, J2000 mean equator axes,
+ * treated as ICRS). Outside +/-EPHEMERIS_VALID_YEARS the published theory is not trustworthy, so the
+ * body is carried on a circular orbit matched to its state at the boundary. That mode is schematic
+ * and reported to the caller so the UI can badge it.
+ */
+import { BaryState, Body, GeoMoonState, AstroTime } from 'astronomy-engine';
+import { AU_KM, JULIAN_YEAR_DAYS } from '../core/constants';
+import { cross, length, normalize, rotateAbout, type Vec3 } from '../core/vec';
+
+export const EPHEMERIS_VALID_YEARS = 3000;
+const LIMIT_DAYS = EPHEMERIS_VALID_YEARS * JULIAN_YEAR_DAYS;
+
+export type BodyKey = 'sun' | 'mercury' | 'venus' | 'earth' | 'mars' | 'jupiter' | 'saturn' | 'uranus' | 'neptune' | 'moon';
+
+const BODY: Record<Exclude<BodyKey, 'moon'>, Body> = {
+  sun: Body.Sun, mercury: Body.Mercury, venus: Body.Venus, earth: Body.Earth, mars: Body.Mars,
+  jupiter: Body.Jupiter, saturn: Body.Saturn, uranus: Body.Uranus, neptune: Body.Neptune,
+};
+
+interface State { pos: Vec3; vel: Vec3 }
+
+/** km and km/day. Barycentric for Sun and planets; geocentric for the Moon. */
+function rawState(key: BodyKey, ttDays: number): State {
+  const t = AstroTime.FromTerrestrialTime(ttDays);
+  const s = key === 'moon' ? GeoMoonState(t) : BaryState(BODY[key], t);
+  return { pos: [s.x * AU_KM, s.y * AU_KM, s.z * AU_KM], vel: [s.vx * AU_KM, s.vy * AU_KM, s.vz * AU_KM] };
+}
+
+const boundaryCache = new Map<string, State>();
+
+export interface BodyPosition {
+  /** km. Relative to the solar-system barycentre, except the Moon which is relative to Earth. */
+  pos: Vec3;
+  schematic: boolean;
+}
+
+export function bodyPosition(key: BodyKey, ttDays: number): BodyPosition {
+  if (Math.abs(ttDays) <= LIMIT_DAYS) return { pos: rawState(key, ttDays).pos, schematic: false };
+  const edge = Math.sign(ttDays) * LIMIT_DAYS;
+  const cacheKey = `${key}${edge}`;
+  let s = boundaryCache.get(cacheKey);
+  if (!s) boundaryCache.set(cacheKey, (s = rawState(key, edge)));
+  const r = length(s.pos);
+  if (r === 0) return { pos: s.pos, schematic: true };
+  const h = cross(s.pos, s.vel);
+  const omega = length(h) / (r * r); // rad/day
+  // Angle reduced modulo a turn before rotating, to keep precision over millions of years.
+  const angle = (omega * (ttDays - edge)) % (2 * Math.PI);
+  return { pos: rotateAbout(s.pos, normalize(h), angle), schematic: true };
+}
+
+/** True when the ephemeris for this instant is the published theory rather than the schematic fallback. */
+export const ephemerisIsReal = (ttDays: number): boolean => Math.abs(ttDays) <= LIMIT_DAYS;

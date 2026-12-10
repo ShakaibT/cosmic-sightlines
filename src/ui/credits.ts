@@ -1,0 +1,90 @@
+/** One table of data sources and one of simplifications. The About panel and the README are written from these. */
+export interface Credit { what: string; source: string; url?: string; licence: string }
+
+/** The project's name, shown in the top bar, the browser tab and the About panel. */
+export const APP_NAME = 'Cosmic Sightlines';
+export const APP_TAGLINE = 'Where our telescopes look, and from where: Earth orbit to the edge of the observable universe';
+
+/** Who made this. Leave empty to show no byline. */
+export const AUTHOR: string = 'Shakaib Tariq';
+/** Public source repository; the About panel links to it when set. */
+export const REPO_URL: string = '';
+
+export const CREDITS: Credit[] = [
+  { what: 'Roman first images, tiles and astrometry', source: 'NASA, STScI, Caltech/IPAC (per-image credit lines are shown on each image panel)', url: 'https://science.nasa.gov/mission/roman-space-telescope/first-images/', licence: 'Public domain, credit requested (STScI content policy)' },
+  { what: 'Exposure times and detector outlines', source: 'Barbara A. Mikulski Archive for Space Telescopes (MAST), Roman observation records', url: 'https://mast.stsci.edu/', licence: 'Public archive' },
+  { what: 'Planned survey regions', source: 'STScI roman_notebooks, simulated survey pointing lists', url: 'https://github.com/spacetelescope/roman_notebooks', licence: 'Open source' },
+  { what: 'Roman pointing limits and instrument figures', source: 'Roman Documentation System (RDox), WFI Quick Reference; roman-technical-information', url: 'https://roman-docs.stsci.edu/', licence: 'Public' },
+  { what: 'Spacecraft trajectories (Roman, JWST, Euclid, TESS, Chandra, Gaia)', source: 'NASA/JPL Horizons', url: 'https://ssd.jpl.nasa.gov/horizons/', licence: 'Public' },
+  { what: 'Hubble and ISS orbits', source: 'CelesTrak general perturbations element sets, propagated with satellite.js (SGP4)', url: 'https://celestrak.org/', licence: 'Public data; satellite.js MIT' },
+  { what: 'Deep-zoom image viewer', source: 'OpenSeadragon', url: 'https://openseadragon.github.io/', licence: 'BSD 3-Clause' },
+  { what: 'Sun, Moon and planet positions', source: 'astronomy-engine by Don Cross', url: 'https://github.com/cosinekitty/astronomy', licence: 'MIT' },
+  { what: 'Earth day, night, cloud and relief maps', source: 'NASA Blue Marble Next Generation, Black Marble 2016, NASA cloud composite, GEBCO-derived bathymetry', url: 'https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/', licence: 'Public domain' },
+  { what: 'Moon map', source: 'NASA Scientific Visualization Studio, CGI Moon Kit', url: 'https://svs.gsfc.nasa.gov/4720/', licence: 'Public domain' },
+  { what: 'Sun, planet and Saturn ring maps', source: 'Solar System Scope textures, largest size offered (some gaps filled artistically)', url: 'https://www.solarsystemscope.com/textures/', licence: 'CC BY 4.0' },
+  { what: 'Milky Way panorama', source: 'NASA Scientific Visualization Studio, Deep Star Maps 2020', url: 'https://svs.gsfc.nasa.gov/4851/', licence: 'Public domain' },
+  { what: 'Spacecraft models: Roman, Hubble, Euclid, TESS, ISS', source: "NASA/JPL-Caltech, NASA's Eyes on the Solar System", url: 'https://eyes.nasa.gov/', licence: 'NASA media guidelines (they cover 3D models); NASA’s Eyes itself states no separate terms' },
+  { what: 'Spacecraft models: JWST, Chandra', source: 'NASA 3D Resources (Christopher R. Meaney; Brian E. Kumanchik)', url: 'https://science.nasa.gov/3d-resources/', licence: 'Public domain, credit NASA' },
+  { what: 'Milky Way seen from above', source: "NASA/JPL-Caltech/ESO/R. Hurt, artist's concept (2013)", url: 'https://www.eso.org/public/images/eso1339g/', licence: 'CC BY 4.0' },
+  { what: 'Andromeda and Triangulum pictures', source: 'ESA/Hubble, ESO and Digitized Sky Survey 2 (acknowledgment: Davide De Martin)', url: 'https://esahubble.org/images/heic1112f/', licence: 'CC BY 4.0' },
+  { what: 'Magellanic Cloud pictures (near-infrared)', source: 'ESO/VISTA VMC Survey', url: 'https://www.eso.org/public/images/eso1914a/', licence: 'CC BY 4.0' },
+  { what: 'Cosmic microwave background', source: 'ESA and the Planck Collaboration (2013 map)', url: 'https://sci.esa.int/web/planck/-/52886-cosmic-microwave-background-seen-by-planck-equirectangular-projection', licence: 'CC BY-SA 3.0 IGO' },
+  { what: 'Cluster positions and redshifts', source: 'NASA/IPAC Extragalactic Database (NED); Mei et al. 2007 (Virgo), Blakeslee et al. 2009 (Fornax)', url: 'https://ned.ipac.caltech.edu/', licence: 'Public' },
+  { what: 'Detailed sky when zoomed in (visible light)', source: 'Digitized Sky Survey (STScI/NASA; Palomar and UK Schmidt telescopes), coloured and tiled by CDS, Strasbourg', url: 'https://alasky.cds.unistra.fr/DSS/DSSColor/', licence: 'DSS data: CC BY-NC-SA 4.0 (non-commercial); tiling: ODbL 1.0' },
+  { what: 'Detailed sky when zoomed in (near-infrared)', source: 'Two Micron All Sky Survey (University of Massachusetts, IPAC/Caltech, NASA, NSF), tiled by CDS', url: 'https://alasky.cds.unistra.fr/2MASS/Color/', licence: 'ODbL 1.0 (tiles)' },
+  { what: 'Stars', source: 'HYG database v4.4 (Hipparcos, Yale, Gliese), David Nash', url: 'https://codeberg.org/astronexus/hyg', licence: 'CC BY-SA 4.0' },
+  { what: 'Constellation figures', source: 'd3-celestial by Olaf Frohn', url: 'https://github.com/ofrohn/d3-celestial', licence: 'BSD 3-Clause' },
+  { what: 'Local Group galaxies', source: 'McConnachie 2012, AJ 144, 4; January 2021 update, Canadian Astronomy Data Centre', url: 'https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/en/community/nearby/', licence: 'Published catalogue, cite' },
+  { what: 'Galaxy map', source: '2MASS Redshift Survey, Huchra et al. 2012, ApJS 199, 26 (catalogue v2.4)', url: 'http://tdc-www.harvard.edu/2mrs/', licence: 'Published catalogue, cite' },
+  { what: 'Cosmology and the Sun’s motion', source: 'Planck 2018 results I and VI; GRAVITY Collaboration 2021; Reid et al. 2019; Bennett & Bovy 2019; Schönrich, Binney & Dehnen 2010; Konietzka et al. 2024; van der Marel et al. 2012', licence: 'Published values, cited in the source code' },
+  { what: 'Frames, time and precession', source: 'IAU 2006/2012/2015 resolutions; IERS Conventions 2010; Vondrák, Capitaine & Wallace 2011; ESA 1997 (Hipparcos) galactic frame', licence: 'Standards' },
+];
+
+export interface Caveat { area: string; kind: 'simplified' | 'schematic' | 'approximate' | 'prediction'; note: string }
+export const CAVEATS: Caveat[] = [
+  { area: 'Earth’s orientation', kind: 'simplified', note: 'No nutation (up to 17″) or polar motion; UT1 is taken equal to UTC. Beyond about ±200,000 years the pole is frozen.' },
+  { area: 'Sun, Moon, planets', kind: 'schematic', note: 'Published theory within ±3,000 years; outside that they move on matched circular orbits.' },
+  { area: 'Roman’s trajectory', kind: 'prediction', note: 'JPL Horizons trajectory; after the last tracking update it is a prediction, and outside the published span Roman is hidden.' },
+  { area: 'Hubble and ISS', kind: 'approximate', note: 'Reliable within about two weeks of the orbit data; a drag-free copy of the orbit is shown out to five years, and nothing beyond.' },
+  { area: 'Earth’s look', kind: 'simplified', note: 'Single-scattering atmosphere, one static cloud map, no eclipses or shadows between bodies. Other planets are drawn as spheres.' },
+  { area: 'Spacecraft models', kind: 'simplified', note: 'Real NASA and ESA models at true size, but they simply face the Sun; attitudes are not real. JWST\u2019s viewing direction in its model is my reading of the file.' },
+  { area: 'Field of regard', kind: 'simplified', note: 'Only the Sun-angle limits are drawn (Roman 54°–126°, JWST 85°–135°). Roll limits, Earth and Moon avoidance and scheduling are not.' },
+  { area: 'Image placement', kind: 'simplified', note: 'Each image is placed by the astrometry published in its own file (gnomonic projection), checked against the archive’s detector outlines to about 100 pixels.' },
+  { area: 'Beta Carinae', kind: 'approximate', note: 'Released as a video with no astrometry or date: a marker at the star’s catalogue position only.' },
+  { area: 'Hubble, JWST, Moon comparison', kind: 'approximate', note: 'Drawn north-up at the image centre. The gap between JWST’s two NIRCam modules is not to scale.' },
+  { area: 'Ground view', kind: 'simplified', note: 'No horizon, refraction, daylight or weather; altitude and rise and set times are geometric.' },
+  { area: 'Survey regions', kind: 'approximate', note: 'Simulated plans binned to half-degree cells, not executed observations.' },
+  { area: 'Targets in 3D', kind: 'simplified', note: 'Flat pictures at one literature distance each; real scenes have depth. Abell 3128’s distance is derived from its redshift.' },
+  { area: 'Milky Way from outside', kind: 'schematic', note: 'An artist\u2019s concept (R. Hurt) laid in the galactic plane and stretched 4% so the Sun sits at its measured distance. It does not rotate.' },
+  { area: 'Detailed sky', kind: 'approximate', note: 'Fetched live from CDS as you zoom. About 1 arcsecond of detail, ten times coarser than Roman; the photographic survey shows plate seams and burnt-out bright stars.' },
+  { area: 'Local Group pictures', kind: 'simplified', note: 'Andromeda, Triangulum and the Magellanic Clouds are photographs on flat cards facing the Sun, so they look right only from our side. The Clouds are shown in near-infrared.' },
+  { area: 'Microwave background', kind: 'simplified', note: 'Painted on the edge of the observable universe; it really comes from just inside that edge. Colours show temperature differences of a few parts in 100,000.' },
+  { area: 'Cluster labels', kind: 'approximate', note: 'Placed by redshift like the galaxy map (Virgo and Fornax by measured distance).' },
+  { area: 'Sun’s galactic orbit', kind: 'simplified', note: 'A circle at constant speed with a sine-wave bob. Nearby stars and the sky panorama travel with the Sun and are not redrawn.' },
+  { area: 'Galaxy map', kind: 'approximate', note: 'Distances from redshift: clusters are stretched along the line of sight, the strip behind the Milky Way is empty, and faint galaxies are missing at large distances.' },
+  { area: 'Expansion and the Local Group', kind: 'schematic', note: 'The whole map is scaled by the standard expansion history; nothing forms or clusters. Andromeda approaches in a straight line at today’s speed.' },
+];
+
+export const SHORTCUTS: [string, string][] = [
+  ['1 – 6', 'Jump to a scale tier'],
+  ['Space', 'Play or pause'],
+  ['R', 'Reverse time'],
+  ['[  ]', 'Slower, faster'],
+  ['N', 'Jump to now'],
+  ['/', 'Search'],
+  ['M', 'All-sky map'],
+  ['T', 'Start or end the Powers of ten tour'],
+  ['←  →', 'Previous or next tour step'],
+  ['Double-click an image', 'In space, on its label or on its thumbnail: stay where you are, turn to it and zoom in; scroll to zoom, Esc to go back'],
+  ['0', 'Reset view: back to the opening view of Earth'],
+  ['V', 'Selected image: explore the full image flat'],
+  ['F', 'Selected image: view from Roman'],
+  ['G', 'Back to the outside (god) view'],
+  ['C', 'Clear view: hide the panels and guide lines'],
+  ['L', 'Show or hide labels'],
+  ['?', 'This panel'],
+  ['Esc', 'Close a panel, end a tour, leave the look-out view, clear the selection'],
+  ['Drag', 'Orbit the focus, or pan the sky in a look-out view'],
+  ['Scroll', 'Zoom (changes the field of view in a look-out view)'],
+  ['Click a label', 'Focus that object or select that image'],
+];

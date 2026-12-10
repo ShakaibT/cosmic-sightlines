@@ -1,0 +1,58 @@
+# How Cosmic Sightlines works, and how far to trust it
+
+Short version: positions, times and directions are computed from published data with cited
+sources; pictures are placed on the sky by their own published astrometry; and anything that is
+simplified says so on screen. The full research record, with every constant and its source, is
+[PLAN.md](PLAN.md). The build log is [PROGRESS.md](PROGRESS.md).
+
+## What is real
+
+- **Where the telescopes are.** Roman, Webb, Euclid, Gaia, TESS and Chandra follow trajectories
+  from NASA/JPL Horizons (Roman is object -211; tracking-based to 6 December 2026 and predicted
+  after). Hubble and the ISS are propagated from CelesTrak orbital elements with SGP4.
+- **Sun, Moon and planets.** Positions from the `astronomy-engine` library (VSOP87/ELP-class
+  theory), checked in tests against Horizons.
+- **Earth's rotation and tilt.** IAU sidereal time with precession; nutation and polar motion are
+  left out (about 17 arcseconds), which the app states.
+- **Where each Roman image is on the sky.** Every image carries astrometry (AVM tags: reference
+  pixel, scale, rotation, tangent-plane projection) published in the image file by STScI. The app
+  uses exactly that, so each picture sits where Roman pointed. The detector outline comes from
+  Roman's in-flight instrument geometry file.
+- **When each image was taken, and from where.** Exposure start times, filters and pointing come
+  from the public archive records of the observations; Roman's position at those times comes from
+  its trajectory.
+- **Where Roman can point.** The 54° to 126° Sun-angle band is the mission's published field of
+  regard.
+- **The detailed sky.** When you zoom in, the background is real survey data (DSS2 or 2MASS) laid
+  out with the standard HEALPix sky tiling; a test checks the tiling maths and the alignment was
+  confirmed against Roman's Orion image.
+- **Distances.** Stars from the HYG catalogue; Roman's targets at one cited literature distance
+  each; Local Group galaxies from McConnachie (2012); 44,000 galaxies from the 2MASS Redshift
+  Survey placed by redshift in the microwave-background frame with H0 = 67.4 km/s/Mpc; the edge
+  of the observable universe at the Planck 2018 comoving distance.
+
+## What is simplified
+
+Each of these carries a badge in the app (About → "What is simplified" lists them all):
+
+- Spacecraft are real NASA models at true size, but their **attitudes are not real**: each simply
+  faces the Sun.
+- The Milky Way seen from outside is an **artist's concept** (R. Hurt), scaled so the Sun sits at
+  its measured distance. The Sun's orbit is a circle.
+- Nearby galaxies are **photographs on flat cards**. The microwave background is painted on the
+  edge of the observable universe; it really comes from just inside it.
+- Galaxy distances from redshift stretch clusters along the line of sight; cosmic expansion scales
+  the whole map and nothing else evolves.
+- No eclipses or shadows between bodies. Clouds are one static composite.
+
+## How it was checked
+
+`npm test` runs 106 unit tests: coordinate transforms against worked textbook values, ephemerides
+against Horizons, image astrometry against known star positions, sky tiling, and the data files.
+Visual behaviour was checked by hand in a browser; frame rate has not been formally measured.
+
+## How it was built
+
+Written with Claude (Anthropic's AI model) under the author's direction, in phases, each
+reviewed before the next. The research phase fetched every constant from a primary source before
+any code was written; nothing numeric was taken from memory.

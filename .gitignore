@@ -1,0 +1,11 @@
+node_modules
+dist
+public/tiles
+.DS_Store
+.cache
+
+# ESA's Gaia model: ESA's terms do not clearly allow redistribution, so it is not published.
+# The app draws its own sketch of Gaia when this file is absent.
+public/models/gaia.glb
+.claude
+.wrangler

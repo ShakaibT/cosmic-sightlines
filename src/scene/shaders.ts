@@ -1,0 +1,300 @@
+/**
+ * GLSL for bodies and sky. All shaders work in render space, whose axes are ICRS and whose origin
+ * is the camera, and all include Three's logarithmic-depth chunks.
+ */
+const VERT_HEAD = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec2 vUv;
+varying vec3 vN;
+varying vec3 vP;
+`;
+const VERT_BODY = /* glsl */ `
+void main() {
+  vUv = uv;
+  vN = normalize(mat3(modelMatrix) * normal);
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vP = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+  #include <logdepthbuf_vertex>
+}`;
+export const BODY_VERT = VERT_HEAD + VERT_BODY;
+
+const FRAG_HEAD = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_fragment>
+varying vec2 vUv;
+varying vec3 vN;
+varying vec3 vP;
+uniform vec3 sunDir;
+`;
+
+/** Lambert-lit textured body (Moon, planets). */
+export const BODY_FRAG = FRAG_HEAD + /* glsl */ `
+uniform sampler2D map;
+void main() {
+  #include <logdepthbuf_fragment>
+  vec3 c = texture2D(map, vUv).rgb;
+  float ndl = max(dot(normalize(vN), sunDir), 0.0);
+  gl_FragColor = vec4(c * (ndl + 0.004), 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/** Self-luminous Sun; values above 1 feed the bloom pass. */
+export const SUN_FRAG = FRAG_HEAD + /* glsl */ `
+uniform sampler2D map;
+void main() {
+  #include <logdepthbuf_fragment>
+  vec3 c = texture2D(map, vUv).rgb;
+  float limb = pow(max(dot(normalize(vN), normalize(-vP)), 0.0), 0.35);
+  gl_FragColor = vec4((c * 2.2 + vec3(1.6, 1.3, 0.9)) * (0.55 + 0.45 * limb) * 2.4, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/** Earth surface: day and night maps, clouds, ocean glint. */
+export const EARTH_FRAG = FRAG_HEAD + /* glsl */ `
+uniform sampler2D dayMap;
+uniform sampler2D nightMap;
+uniform sampler2D cloudMap;
+uniform sampler2D bathyMap;
+uniform float cloudAmount;
+void main() {
+  #include <logdepthbuf_fragment>
+  vec3 N = normalize(vN);
+  vec3 V = normalize(-vP);
+  float ndl = dot(N, sunDir);
+  float day = smoothstep(-0.12, 0.18, ndl);
+  float lit = max(ndl, 0.0);
+
+  vec3 dayCol = texture2D(dayMap, vUv).rgb;
+  vec3 nightCol = texture2D(nightMap, vUv).rgb;
+  float cloud = texture2D(cloudMap, vUv).r * cloudAmount;
+  // GEBCO bathymetry map: land is white, water darker.
+  float ocean = 1.0 - smoothstep(0.86, 0.98, texture2D(bathyMap, vUv).r);
+
+  vec3 H = normalize(sunDir + V);
+  float spec = pow(max(dot(N, H), 0.0), 90.0) * ocean * (1.0 - cloud) * 0.9;
+
+  vec3 surface = dayCol * lit + vec3(1.0, 0.95, 0.85) * spec * step(0.0, ndl);
+  // Warm the light near the terminator, where it has crossed the most air.
+  vec3 sunset = mix(vec3(1.0, 0.55, 0.3), vec3(1.0), smoothstep(0.0, 0.25, ndl));
+  surface *= sunset;
+  surface = mix(surface, vec3(1.0) * lit * sunset, cloud * 0.92);
+  vec3 lights = nightCol * vec3(1.0, 0.85, 0.6) * 1.6 * (1.0 - day) * (1.0 - cloud * 0.75);
+  gl_FragColor = vec4(surface + lights, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/**
+ * Atmosphere shell: single-scattering ray march (Rayleigh + Mie) through an exponential atmosphere.
+ * Working unit is the planet radius. SIMPLIFIED: single scattering only, no ozone, no refraction,
+ * 12 view samples by 6 light samples.
+ */
+export const ATMOSPHERE_FRAG = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_fragment>
+varying vec3 vP;
+uniform vec3 sunDir;
+uniform vec3 camPos;
+const float RA = 1.0157;                                   // top of atmosphere: 100 km
+const vec3 BR = vec3(5.8e-6, 13.5e-6, 33.1e-6) * 6.3781e6; // Rayleigh coefficients per planet radius
+const float BM = 4.0e-6 * 6.3781e6;                        // Mie coefficient per planet radius
+const float HR = 8.0 / 6378.1;                             // scale heights
+const float HM = 1.2 / 6378.1;
+vec2 raySphere(vec3 o, vec3 d, float r) {
+  float b = dot(o, d);
+  float c = dot(o, o) - r * r;
+  float h = b * b - c;
+  if (h < 0.0) return vec2(1.0e9, -1.0e9);
+  h = sqrt(h);
+  return vec2(-b - h, -b + h);
+}
+void main() {
+  #include <logdepthbuf_fragment>
+  vec3 d = normalize(vP);
+  vec2 ta = raySphere(camPos, d, RA);
+  if (ta.x > ta.y || ta.y < 0.0) discard;
+  float t0 = max(ta.x, 0.0);
+  float t1 = ta.y;
+  vec2 tp = raySphere(camPos, d, 1.0);
+  if (tp.x < tp.y && tp.x > 0.0) t1 = min(t1, tp.x);
+  const int N = 12;
+  const int NL = 6;
+  float dt = (t1 - t0) / float(N);
+  float odR = 0.0, odM = 0.0;
+  vec3 sumR = vec3(0.0), sumM = vec3(0.0);
+  for (int i = 0; i < N; i++) {
+    vec3 p = camPos + d * (t0 + dt * (float(i) + 0.5));
+    float h = max(length(p) - 1.0, 0.0);
+    float dR = exp(-h / HR) * dt;
+    float dM = exp(-h / HM) * dt;
+    odR += dR;
+    odM += dM;
+    vec2 ts = raySphere(p, sunDir, 1.0);
+    if (ts.x < ts.y && ts.x > 0.0) continue; // this sample is in the planet's shadow
+    float dl = raySphere(p, sunDir, RA).y / float(NL);
+    float lR = 0.0, lM = 0.0;
+    for (int j = 0; j < NL; j++) {
+      vec3 q = p + sunDir * dl * (float(j) + 0.5);
+      float hq = max(length(q) - 1.0, 0.0);
+      lR += exp(-hq / HR) * dl;
+      lM += exp(-hq / HM) * dl;
+    }
+    vec3 att = exp(-(BR * (odR + lR) + BM * 1.1 * (odM + lM)));
+    sumR += att * dR;
+    sumM += att * dM;
+  }
+  float mu = dot(d, sunDir);
+  float phaseR = 3.0 / (16.0 * PI) * (1.0 + mu * mu);
+  const float g = 0.76;
+  float phaseM = 3.0 / (8.0 * PI) * ((1.0 - g * g) * (1.0 + mu * mu)) / ((2.0 + g * g) * pow(1.0 + g * g - 2.0 * g * mu, 1.5));
+  vec3 col = 22.0 * (sumR * BR * phaseR + sumM * BM * phaseM);
+  col = 1.0 - exp(-col);
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/** Saturn's rings: radial strip texture, lit from either side, with the planet's shadow. */
+export const RING_VERT = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec3 vP;
+varying float vR;
+void main() {
+  vR = length(position.xy);
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vP = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+  #include <logdepthbuf_vertex>
+}`;
+export const RING_FRAG = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_fragment>
+varying vec3 vP;
+varying float vR;
+uniform sampler2D map;
+uniform vec3 sunDir;
+uniform vec3 planetPos;
+uniform float planetRadius;
+uniform vec3 ringNormal;
+uniform float rInner;
+uniform float rOuter;
+void main() {
+  #include <logdepthbuf_fragment>
+  float u = (vR - rInner) / (rOuter - rInner);
+  if (u < 0.0 || u > 1.0) discard;
+  vec4 t = texture2D(map, vec2(u, 0.5));
+  vec3 p = vP - planetPos;
+  float along = dot(p, sunDir);
+  float shadow = (along < 0.0 && length(p - sunDir * along) < planetRadius) ? 0.04 : 1.0;
+  float lit = 0.35 + 0.65 * abs(dot(ringNormal, sunDir));
+  gl_FragColor = vec4(t.rgb * lit * shadow, t.a);
+  #include <colorspace_fragment>
+}`;
+
+/** All-sky panorama on a sphere around the camera. */
+export const SKY_VERT = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+  #include <logdepthbuf_vertex>
+}`;
+export const SKY_FRAG = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_fragment>
+varying vec2 vUv;
+uniform sampler2D map;
+uniform float intensity;
+void main() {
+  #include <logdepthbuf_fragment>
+  vec3 c = texture2D(map, vUv).rgb;
+  // Lift the black point: the source map has a faint uniform floor from unresolved stars.
+  c = max(c - 0.04, 0.0) * intensity;
+  gl_FragColor = vec4(c, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/**
+ * Catalogue stars at their true 3D positions (parsecs). Apparent magnitude is recomputed from the
+ * absolute magnitude and the distance to the camera, so brightness changes correctly as the camera
+ * leaves the Sun. Stars without a measured distance keep their catalogue apparent magnitude.
+ */
+export const STAR_VERT = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute vec3 color;
+attribute vec3 mags; // apparent mag from the Sun, absolute mag, distance-known flag
+uniform float pcPerUnit;
+uniform float maxDistance;
+uniform float pixelRatio;
+uniform float fade;
+varying vec3 vColor;
+varying float vAlpha;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  float d = length(mv.xyz);
+  float dPc = max(d * pcPerUnit, 1.0e-6);
+  float m = mags.z > 0.5 ? mags.y + 5.0 * log(dPc / 10.0) / log(10.0) : mags.x;
+  if (d > maxDistance) mv.xyz *= maxDistance / d;
+  gl_Position = projectionMatrix * mv;
+  #include <logdepthbuf_vertex>
+  float b = 6.5 - m;
+  gl_PointSize = clamp(1.3 + b * 0.8, 1.0, 11.0) * pixelRatio;
+  vAlpha = clamp(0.22 + b * 0.16, 0.0, 1.0) * fade;
+  vColor = color;
+}`;
+export const STAR_FRAG = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_fragment>
+varying vec3 vColor;
+varying float vAlpha;
+void main() {
+  #include <logdepthbuf_fragment>
+  float r = length(gl_PointCoord - 0.5);
+  float a = smoothstep(0.5, 0.08, r);
+  gl_FragColor = vec4(vColor * a * vAlpha, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/**
+ * Sky zones: tints the celestial sphere by angular distance from an axis (the Sun, or the centre
+ * of the Earth), with crisp lines at the two limit angles. Drawn on a sphere around the camera.
+ */
+export const ZONE_VERT = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec3 vDir;
+void main() {
+  vDir = position;
+  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+  #include <logdepthbuf_vertex>
+}`;
+export const ZONE_FRAG = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_fragment>
+varying vec3 vDir;
+uniform vec3 axis;
+uniform vec2 limits;   // radians: inner and outer angle from the axis
+uniform vec4 colInner; // tint where angle < limits.x
+uniform vec4 colBand;  // tint between
+uniform vec4 colOuter; // tint where angle > limits.y
+uniform vec3 colLine;
+void main() {
+  #include <logdepthbuf_fragment>
+  float a = acos(clamp(dot(normalize(vDir), axis), -1.0, 1.0));
+  float w = max(fwidth(a), 1.0e-5);
+  vec4 c = a < limits.x ? colInner : (a > limits.y ? colOuter : colBand);
+  // Diagonal hatching marks the keep-out regions so they read as "not allowed" rather than as a colour.
+  if (a < limits.x || a > limits.y) {
+    float h = abs(fract((gl_FragCoord.x + gl_FragCoord.y) / 14.0) - 0.5);
+    c.a *= 0.55 + 0.45 * step(0.25, h);
+  }
+  float line = max(1.0 - abs(a - limits.x) / (1.5 * w), 1.0 - abs(a - limits.y) / (1.5 * w));
+  line = clamp(line, 0.0, 1.0) * step(0.001, limits.x + (3.14 - limits.y));
+  vec3 rgb = mix(c.rgb * c.a, colLine, line * 0.9);
+  gl_FragColor = vec4(rgb, 1.0);
+  #include <colorspace_fragment>
+}`;

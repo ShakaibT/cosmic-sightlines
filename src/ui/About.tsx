@@ -1,0 +1,41 @@
+import { useImages } from '../images/catalog';
+import { useApp } from '../state/store';
+import { Badge } from './Badge';
+import { CAVEATS, CREDITS, SHORTCUTS, APP_NAME, APP_TAGLINE, AUTHOR, REPO_URL } from './credits';
+
+export function About() {
+  const open = useApp((s) => s.aboutOpen);
+  const set = useApp((s) => s.set);
+  const images = useImages((s) => s.images);
+  if (!open) return null;
+  return (
+    <div className="panel about" role="dialog" aria-label={`About ${APP_NAME}`}>
+      <button className="close" onClick={() => set({ aboutOpen: false })} aria-label="Close">×</button>
+      <h2>About {APP_NAME}</h2>
+      <p className="dim">{APP_TAGLINE}. It began with the Roman Space Telescope’s first images.</p>
+      <p>A model of where the Nancy Grace Roman Space Telescope was, and where on the sky it was looking, when it took its first released images (7 December 2026). Positions, times and distances come from the sources below; anything simplified carries a badge saying how.</p>
+      <p className="dim">{AUTHOR ? `Made by ${AUTHOR}. ` : ''}Independent, non-commercial educational project. Not affiliated with or endorsed by NASA, ESA, STScI or any data provider; none of them produced or reviewed it.{REPO_URL && <> Source code, methods and tests: <a href={REPO_URL} target="_blank" rel="noreferrer">{REPO_URL.replace(/^https?:\/\//, '')}</a>.</>}</p>
+
+      <h3>Keyboard and mouse</h3>
+      <dl className="keys">{SHORTCUTS.map(([k, v]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{v}</dd></div>)}</dl>
+
+      <h3>What is simplified</h3>
+      <div className="caveats">{CAVEATS.map((c) => <div key={c.area}><b>{c.area}</b><Badge kind={c.kind} note={c.note} /></div>)}</div>
+
+      <h3>Images</h3>
+      <ul className="credits">
+        {images.map((im) => (
+          <li key={im.id}><b>{im.title}</b> — {im.m.release.credit ?? 'NASA'}{im.m.release.imageProcessing ? `; image processing: ${im.m.release.imageProcessing}` : ''}. <a href={im.m.pageUrl} target="_blank" rel="noreferrer">Source page</a></li>
+        ))}
+      </ul>
+
+      <h3>Data and software</h3>
+      <ul className="credits">
+        {CREDITS.map((c) => (
+          <li key={c.what}><b>{c.what}</b> — {c.url ? <a href={c.url} target="_blank" rel="noreferrer">{c.source}</a> : c.source}. <span className="dim">{c.licence}.</span></li>
+        ))}
+        <li><b>Built with</b> — React, Three.js, React Three Fiber, postprocessing, Zustand, Vite, Vitest. <span className="dim">MIT.</span></li>
+      </ul>
+    </div>
+  );
+}

@@ -1,0 +1,161 @@
+/**
+ * Screen-space labels. The DOM layer lives outside the canvas; a projector inside the canvas writes
+ * each label's pixel position every frame. Only the direction to an object matters for projection,
+ * so objects at any distance (kilometres to gigaparsecs) are handled identically.
+ */
+import { useFrame, useThree } from '@react-three/fiber';
+import { useMemo } from 'react';
+import { Vector3 } from 'three';
+import { PC_KM } from '../core/constants';
+import { ICRS_TO_ECLIPTIC, ICRS_TO_GALACTIC, raDecToVec } from '../core/frames';
+import { add, apply, DEG, scale, transpose, type Vec3 } from '../core/vec';
+import { engine, relToCamera, focusOn, setFocus, motionTime } from '../engine';
+import { BODIES } from '../ephem/system';
+import { selectImage, zoomFromHere } from '../images/actions';
+import { useImages } from '../images/catalog';
+import { useSky } from '../sky/data';
+import { localGalaxyPosKpc, useGalaxies } from '../sky/galaxies';
+import { KPC_KM, MPC_KM } from '../core/constants';
+import { STRUCTURES, structurePosMpc } from '../sky/structures';
+import { useApp } from '../state/store';
+
+/** Each label supplies a camera-relative vector (any length); null hides it. */
+const registry = new Map<string, { el: HTMLElement; where: () => Vec3 | null }>();
+
+export function useVisibleBodies() {
+  const tier = useApp((s) => s.tier);
+  const available = useApp((s) => s.available);
+  const hidden = useApp((s) => s.hidden);
+  return useMemo(
+    () => BODIES.filter((b) => tier >= b.tiers[0] && tier <= b.tiers[1] && available[b.id] !== false && !hidden[b.id] && (b.kind !== 'spacecraft' || available[b.id])),
+    [tier, available, hidden],
+  );
+}
+
+/** A ground site is hidden when the solid Earth is between it and the camera. */
+export function siteFacesCamera(id: string): boolean {
+  const site = engine.system.graph.relative(id, 'earth');
+  const toCam = relToCamera(id);
+  return -(site[0] * toCam[0] + site[1] * toCam[1] + site[2] * toCam[2]) > 0;
+}
+
+/** Inside the Canvas. */
+export function LabelProjector() {
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const v = useMemo(() => new Vector3(), []);
+  useFrame(() => {
+    for (const { el, where } of registry.values()) {
+      const p = where();
+      const d = p ? Math.hypot(p[0], p[1], p[2]) : 0;
+      if (!p || d === 0) { el.style.display = 'none'; continue; }
+      v.set(p[0] / d, p[1] / d, p[2] / d).project(camera);
+      const hidden = v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2;
+      el.style.display = hidden ? 'none' : '';
+      if (!hidden) el.style.transform = `translate(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px)`;
+    }
+  });
+  return null;
+}
+
+function Label({ id, where, className, color, onClick, onDoubleClick, children }: {
+  id: string; where: () => Vec3 | null; className: string; color?: string; onClick?: () => void; onDoubleClick?: () => void; children: string;
+}) {
+  return (
+    <button
+      ref={(el) => {
+        if (el) registry.set(id, { el, where });
+        else registry.delete(id);
+      }}
+      className={`label ${className}`}
+      style={{ color, display: 'none' }}
+      onClick={onClick}
+      onDoubleClick={onDoubleClick}
+      tabIndex={onClick ? 0 : -1}
+    >
+      <span>{children}</span>
+    </button>
+  );
+}
+
+const GAL_TO_ICRS = transpose(ICRS_TO_GALACTIC);
+const ECL_TO_ICRS = transpose(ICRS_TO_ECLIPTIC);
+const fixed = (v: Vec3) => () => v;
+
+/** Outside the Canvas. */
+export function LabelLayer() {
+  const bodies = useVisibleBodies();
+  const focus = useApp((s) => s.focus);
+  const tier = useApp((s) => s.tier);
+  const layers = useApp((s) => s.layers);
+  const constellations = useSky((s) => s.constellations);
+  const namedStars = useSky((s) => s.namedStars);
+  const images = useImages((s) => s.images);
+  const pin = useApp((s) => s.pin);
+  const localGroup = useGalaxies((s) => s.local);
+  const selectedImage = useImages((s) => s.selected);
+  // Constellation figures are only meaningful from near the Sun.
+  const nearSun = tier <= 3;
+  return (
+    <div className="labels">
+      {layers.labels && bodies.map((b) => (
+        <Label key={b.id} id={`body:${b.id}`} where={() => ((engine.cam.mode === 'look' && engine.cam.focus === b.id) || (b.kind === 'site' && !siteFacesCamera(b.id)) ? null : relToCamera(b.id))} className={`${focus === b.id ? 'label-focus' : ''} ${b.kind === 'site' ? 'label-site' : ''}`} color={b.color} onClick={() => (b.kind === 'spacecraft' ? focusOn(b.id) : setFocus(b.id))}>
+          {b.label}
+        </Label>
+      ))}
+      {layers.footprints && images.map((im) => {
+        // Placed at the target's catalogued 3D position: from near the Sun that is its direction on the sky.
+        const far = im.distanceKm ?? 1e9 * PC_KM;
+        return (
+          <Label key={im.id} id={`image:${im.id}`} where={() => { if (engine.cam.mode === 'look' && im.sizeRad > engine.view.fovRad * 0.15) return null; if (tier >= 4 && engine.system.graph.has(`target:${im.id}`)) return im.distanceKm! * 150 < engine.cam.dist ? null : relToCamera(`target:${im.id}`); const s = relToCamera('ssb'); return [s[0] + im.dir[0] * far, s[1] + im.dir[1] * far, s[2] + im.dir[2] * far]; }} className={`label-image ${selectedImage === im.id ? 'label-focus' : ''}`} color={im.color} onClick={() => selectImage(im.id)} onDoubleClick={() => { if (useApp.getState().tier <= 3) zoomFromHere(im.id); }}>
+            {im.title}
+          </Label>
+        );
+      })}
+      {layers.galaxyMap && tier >= 6 && STRUCTURES.map((st) => (
+        <Label key={st.name} id={`structure:${st.name}`} where={() => { if (engine.cam.dist < 25 * MPC_KM || engine.cam.dist > 3000 * MPC_KM) return null; const c = relToCamera('ssb'), p = structurePosMpc(st), k = MPC_KM * engine.system.expansion; return [c[0] + p[0] * k, c[1] + p[1] * k, c[2] + p[2] * k]; }} className="label-sky label-structure">
+          {st.name}
+        </Label>
+      ))}
+      {layers.localGroup && tier >= 5 && localGroup.filter((g) => g.absMagV === null || g.absMagV <= (tier >= 6 ? -11 : -13)).map((g) => (
+        <Label key={g.name} id={`lg:${g.name}`} where={() => { if (engine.cam.dist > 12_000 * KPC_KM) return null; const c = relToCamera('galcenter'), p = localGalaxyPosKpc(g, motionTime('expansion')); return [c[0] + p[0] * KPC_KM, c[1] + p[1] * KPC_KM, c[2] + p[2] * KPC_KM]; }} className="label-sky label-galaxy">
+          {g.label}
+        </Label>
+      ))}
+      {pin && <Label id="pin" where={fixed(pin.dir)} className="label-pin" onClick={() => useApp.getState().set({ pin: null })}>{pin.label}</Label>}
+      {layers.constellationNames && nearSun && constellations.map((c) => (
+        <Label key={c.id} id={`con:${c.id}`} where={fixed(raDecToVec(c.label[0] * DEG, c.label[1] * DEG))} className="label-sky label-con">
+          {c.name}
+        </Label>
+      ))}
+      {layers.starNames && tier <= 4 && namedStars.map((s, i) => {
+        const dir = raDecToVec(s.ra * DEG, s.dec * DEG);
+        const posKm = s.distPc ? scale(dir, s.distPc * PC_KM) : null;
+        return (
+          <Label key={`${s.name}:${i}`} id={`star:${s.name}:${i}`} where={posKm ? () => add(posKm, relToCamera('ssb')) : fixed(dir)} className="label-sky label-star">
+            {s.name}
+          </Label>
+        );
+      })}
+      {layers.equator && nearSun && (
+        <>
+          <Label id="ref:ncp" where={fixed([0, 0, 1])} className="label-sky label-eq">N celestial pole</Label>
+          <Label id="ref:scp" where={fixed([0, 0, -1])} className="label-sky label-eq">S celestial pole</Label>
+          <Label id="ref:eq" where={fixed([1, 0, 0])} className="label-sky label-eq">celestial equator · RA 0h</Label>
+        </>
+      )}
+      {layers.ecliptic && nearSun && (
+        <>
+          <Label id="ref:nep" where={fixed(apply(ECL_TO_ICRS, [0, 0, 1]))} className="label-sky label-ecl">N ecliptic pole</Label>
+          <Label id="ref:ecl" where={fixed(apply(ECL_TO_ICRS, [0, 1, 0]))} className="label-sky label-ecl">ecliptic</Label>
+        </>
+      )}
+      {layers.galactic && tier <= 4 && (
+        <>
+          <Label id="ref:ngp" where={fixed(apply(GAL_TO_ICRS, [0, 0, 1]))} className="label-sky label-gal">N galactic pole</Label>
+          <Label id="ref:gc" where={fixed(apply(GAL_TO_ICRS, [1, 0, 0]))} className="label-sky label-gal">galactic plane · toward centre</Label>
+        </>
+      )}
+    </div>
+  );
+}

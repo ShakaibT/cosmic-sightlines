@@ -1,0 +1,23 @@
+{
+  "key": "roman",
+  "horizonsId": "-211",
+  "name": "Nancy Grace Roman Space Telescope",
+  "center": "earth",
+  "fetchedUtc": "2026-12-10T02:09:46.270Z",
+  "trajectoryNote": "Post-launch trajectory from GSFC FDF. Last tracking data was December 06. Prediction thereafter.",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='-211', CENTER='500@399', ICRF, km and km/s, TDB)",
+  "segments": [
+    {
+      "t0": 9738,
+      "stepDays": 0.0034722222222222225,
+      "count": 865,
+      "offset": 0
+    },
+    {
+      "t0": 9741,
+      "stepDays": 0.125,
+      "count": 6609,
+      "offset": 865
+    }
+  ]
+}

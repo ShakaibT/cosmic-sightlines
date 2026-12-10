@@ -1,0 +1,304 @@
+/**
+ * Runtime engine state. Mutable and outside React on purpose: it changes every frame.
+ * React components read it inside useFrame; slow-changing facts are mirrored into the zustand store.
+ */
+import { SECONDS_PER_DAY, JULIAN_YEAR_DAYS } from './core/constants';
+import { icrsToEarthFixed } from './core/frames';
+import { levelForDistance, MAX_CAMERA_DISTANCE_KM, tierForDistance, TIERS, ZOOM_LEVELS } from './core/scale';
+import { dateToTt, RATES, ttToUt } from './core/time';
+import { apply, add, IDENTITY, length, normalize, scale, sub, transpose, type Mat3, type Vec3 } from './core/vec';
+import { bodyToIcrs, ORIENTED_BODIES } from './ephem/orientation';
+import { BODY_BY_ID, SolarSystem } from './ephem/system';
+import type { MotionKey } from './ephem/system';
+import { GAL_TO_ICRS } from './core/galactic';
+import { useApp } from './state/store';
+
+/** Render-space limits. Camera sits at the origin; the focus is always about 1 unit away. */
+export const NEAR = 1e-5;
+export const FAR = 1e10;
+/** Anything farther than this in render units is drawn at this distance with its angular size preserved. */
+export const MAX_RENDER_DISTANCE = 1e9;
+const MAX_TT_DAYS = 5e9 * JULIAN_YEAR_DAYS;
+
+export const engine = {
+  system: new SolarSystem(),
+  /** TT days since J2000. */
+  tt: dateToTt(new Date()),
+  cam: {
+    focus: 'earth',
+    /** Camera-to-focus distance, km (animated toward target). */
+    dist: TIERS[0].homeDistanceKm,
+    targetDist: TIERS[0].homeDistanceKm,
+    /** Viewing direction angles in ICRS: azimuth about +z, elevation above the equator. */
+    az: 0,
+    el: 0.35,
+    /** Residual offset of the look-at point from the focus node while a focus change animates, km. */
+    blend: [0, 0, 0] as Vec3,
+    /**
+     * 'orbit': the camera circles the focus from outside (god view).
+     * 'look': the camera sits at the focus (a spacecraft or a ground site) and looks out at the sky;
+     * dragging pans the view and the wheel changes the field of view.
+     */
+    mode: 'orbit' as 'orbit' | 'look',
+    /** Vertical field of view in degrees (animated toward target). */
+    fov: 45,
+    targetFov: 45,
+    /** Sky direction the view is swinging toward (unit vector), or null. */
+    lookTarget: null as Vec3 | null,
+  },
+  /** Camera position relative to the focus node, km (recomputed each frame). */
+  camOffset: [0, 0, 0] as Vec3,
+  /** Unit vector from the look-at point toward the camera. */
+  camDir: [1, 0, 0] as Vec3,
+  /** Render units per km this frame. */
+  s: 1,
+  /** ICRS -> Earth-fixed rotation this frame. */
+  earthFixed: IDENTITY as Mat3,
+  /** Body-fixed -> ICRS rotation per textured body this frame (columns are the body axes). */
+  orient: {} as Record<string, Mat3>,
+  /** surveyFade: how strongly the detailed sky survey is drawn (0 to 1); it carries its own stars. */
+  view: { heightPx: 800, fovRad: (45 * Math.PI) / 180, surveyFade: 0 },
+  /** Measured frames per second, averaged over about a second (0 until measured). */
+  fps: 0,
+};
+
+export const minDistanceFor = (focus: string): number => {
+  const b = BODY_BY_ID.get(focus);
+  const target = engine.system.targets.get(focus);
+  if (target) return target.sizeKm * 0.4;
+  return b?.radiusKm ? b.radiusKm * 1.05 : b?.sizeKm ? b.sizeKm * 1.5 : 50;
+};
+
+/** Fly the camera in until a spacecraft's schematic model fills the view. */
+export function zoomToCraft(id: string): void {
+  const b = BODY_BY_ID.get(id);
+  exitLook();
+  setFocus(id);
+  if (b?.sizeKm) engine.cam.targetDist = b.sizeKm * 4;
+}
+
+/** The instant a layer of motion is evaluated at: the simulation time, or the moment it was frozen. */
+export const motionTime = (k: MotionKey): number => useApp.getState().frozen[k] ?? engine.tt;
+
+/** Position of a node relative to the camera, km, float64. */
+export function relToCamera(id: string): Vec3 {
+  return sub(engine.system.graph.relative(id, engine.cam.focus), engine.camOffset);
+}
+
+/** Change the focus without a visual jump: the look-at point glides from the old focus to the new one. */
+export function setFocus(id: string): void {
+  const { cam, system } = engine;
+  if (id === cam.focus || !system.graph.has(id)) return;
+  cam.blend = add(system.graph.relative(cam.focus, id), cam.blend);
+  cam.focus = id;
+  if (cam.mode === 'orbit') cam.targetDist = Math.max(cam.targetDist, minDistanceFor(id));
+  useApp.getState().set({ focus: id });
+}
+
+export function goToTier(index: number): void {
+  const tier = TIERS[index - 1];
+  if (!tier) return;
+  exitLook();
+  setFocus(tier.focus);
+  engine.cam.targetDist = tier.homeDistanceKm;
+  // The outer tiers open looking down on the Galaxy's disc from its north side, with the Sun toward the viewer.
+  if (index >= 5) {
+    const d = apply(GAL_TO_ICRS, [-0.45, -0.25, 0.86]);
+    lookToward([-d[0], -d[1], -d[2]]);
+  }
+}
+
+/** Jump to a stop in the zoom menu. The last one shows the whole observable universe and its edge. */
+export function goToLevel(index: number): void {
+  const level = ZOOM_LEVELS[index - 1];
+  if (!level) return;
+  goToTier(level.tier);
+  engine.cam.targetDist = level.distanceKm;
+  if (index === ZOOM_LEVELS.length) {
+    const app = useApp.getState();
+    if (!app.layers.horizon) app.set({ layers: { ...app.layers, horizon: true } });
+  }
+}
+
+/** Focus on a body and move in until it fills a good part of the view, as the Earth does at the start. */
+export function focusOn(id: string): void {
+  if (!engine.system.graph.has(id)) return;
+  const b = BODY_BY_ID.get(id);
+  exitLook();
+  setFocus(id);
+  if (b?.radiusKm) engine.cam.targetDist = b.radiusKm * 6.3;
+  else if (b?.kind === 'site') engine.cam.targetDist = 20_000;
+  else if (b?.sizeKm) {
+    engine.cam.targetDist = b.sizeKm * 2.4;
+    // Arrive on the sunlit side, three-quarters on, so the model is lit rather than a silhouette.
+    const sun = normalize(engine.system.graph.relative('sun', id));
+    const side = normalize([-sun[1], sun[0], 0]);
+    const from = normalize([sun[0] * 0.72 + side[0] * 0.6, sun[1] * 0.72 + side[1] * 0.6, sun[2] * 0.72 + 0.35]);
+    lookToward([-from[0], -from[1], -from[2]]);
+  }
+}
+
+export const ORBIT_FOV = 45;
+const LOOK_DISTANCE_KM = 0.001;
+// 0.01 degrees over a 900-pixel-high view is about three screen pixels per Roman detector pixel (0.11 arcsec).
+export const MIN_FOV = 0.01, MAX_FOV = 100;
+
+/** Swing the view so that a sky direction is at the centre of the screen. */
+export function lookToward(dir: Vec3): void {
+  engine.cam.lookTarget = normalize(dir);
+}
+
+/** Put the camera at a node, looking out at a sky direction with a given field of view (degrees). */
+export function enterLook(eye: string, dir: Vec3, fovDeg: number): void {
+  if (!engine.system.graph.has(eye)) return;
+  setFocus(eye);
+  const { cam } = engine;
+  cam.mode = 'look';
+  cam.targetDist = LOOK_DISTANCE_KM;
+  cam.targetFov = Math.max(MIN_FOV, Math.min(MAX_FOV, fovDeg));
+  cam.lookTarget = normalize(dir);
+  useApp.getState().set({ viewMode: 'look' });
+}
+
+/**
+ * The spot the camera was at when the user asked to look at something without moving: a node pinned
+ * to the body that was in focus, so the viewpoint keeps travelling with that body.
+ */
+export const EYE = 'eye';
+let eyeReturn: { focus: string; dist: number; tier: number } | null = null;
+
+/**
+ * Turn toward a sky direction and narrow the field of view from exactly where the camera is now.
+ * Nothing moves: the surroundings stay where they were on screen and only the view turns and zooms,
+ * so the thing looked at is seen in its real context. `exitLook` goes back to the outside view.
+ */
+export function lookFromHere(dir: Vec3, fovDeg: number): void {
+  const { cam, system } = engine;
+  if (cam.mode !== 'look') {
+    const parent = cam.focus;
+    system.graph.add({ id: EYE, parent });
+    system.graph.reparent(EYE, parent);
+    system.graph.set(EYE, [...engine.camOffset]);
+    eyeReturn = { focus: parent, dist: cam.targetDist, tier: useApp.getState().tier };
+    cam.focus = EYE;
+    cam.blend = [0, 0, 0];
+    cam.dist = cam.targetDist = LOOK_DISTANCE_KM;
+    cam.mode = 'look';
+    useApp.getState().set({ focus: EYE, viewMode: 'look' });
+  }
+  cam.targetFov = Math.max(MIN_FOV, Math.min(MAX_FOV, fovDeg));
+  cam.lookTarget = normalize(dir);
+}
+
+/** Back to the outside view of the current focus. */
+export function exitLook(): void {
+  const { cam } = engine;
+  if (cam.mode !== 'look') return;
+  if (cam.focus === EYE && eyeReturn) {
+    // Go back to circling the body that was in focus, from the same side as before.
+    const from = normalize(engine.system.graph.local(EYE));
+    cam.mode = 'orbit';
+    cam.targetFov = ORBIT_FOV;
+    setFocus(eyeReturn.focus);
+    cam.targetDist = eyeReturn.dist;
+    cam.lookTarget = [-from[0], -from[1], -from[2]];
+    eyeReturn = null;
+    useApp.getState().set({ viewMode: 'orbit' });
+    return;
+  }
+  cam.mode = 'orbit';
+  cam.targetFov = ORBIT_FOV;
+  const b = BODY_BY_ID.get(cam.focus);
+  cam.targetDist = b?.kind === 'spacecraft' && b.parent === 'earth' && engine.system.distance(cam.focus, 'earth') > 5e5 ? 4.5e6 : 40_000;
+  if (b?.kind === 'site') setFocus('earth');
+  useApp.getState().set({ viewMode: 'orbit' });
+}
+
+export function zoomBy(factor: number): void {
+  const { cam } = engine;
+  if (cam.mode === 'look') {
+    cam.targetFov = Math.max(MIN_FOV, Math.min(MAX_FOV, cam.targetFov * factor));
+    return;
+  }
+  cam.targetDist = Math.min(MAX_CAMERA_DISTANCE_KM, Math.max(minDistanceFor(cam.focus), cam.targetDist * factor));
+}
+
+export function setTime(ttDays: number): void {
+  engine.tt = Math.max(-MAX_TT_DAYS, Math.min(MAX_TT_DAYS, ttDays));
+}
+
+/** Advance the simulation by `dt` real seconds and refresh every per-frame quantity. */
+export function stepEngine(dt: number): void {
+  const app = useApp.getState();
+  const { cam, system } = engine;
+  const step = Math.min(dt, 0.1);
+
+  if (app.playing) setTime(engine.tt + (step * RATES[app.rateIndex].rate * app.direction) / SECONDS_PER_DAY);
+  // A frozen layer of motion is evaluated at the instant it was frozen.
+  const at = (k: MotionKey): number => app.frozen[k] ?? engine.tt;
+  system.update(engine.tt, at);
+  const ef = icrsToEarthFixed(at('precession'), ttToUt(at('rotation')));
+  engine.earthFixed = ef.matrix;
+  engine.orient.earth = transpose(ef.matrix);
+  for (const id of ORIENTED_BODIES) engine.orient[id] = bodyToIcrs(id, at('helio'));
+
+  // Zoom in log space; focus glide decays exponentially.
+  // Camera easing uses real elapsed time (not the clamped simulation step) so it converges even at low frame rates.
+  const k = 1 - Math.exp(-Math.min(dt, 1) * 6);
+  cam.dist = Math.exp(Math.log(cam.dist) + (Math.log(cam.targetDist) - Math.log(cam.dist)) * k);
+  cam.fov = Math.exp(Math.log(cam.fov) + (Math.log(cam.targetFov) - Math.log(cam.fov)) * k);
+  engine.view.fovRad = (cam.fov * Math.PI) / 180;
+  if (cam.lookTarget) {
+    // The screen centre looks along -camDir. Ease that direction toward the target.
+    const ce0 = Math.cos(cam.el);
+    const look: Vec3 = [-ce0 * Math.cos(cam.az), -ce0 * Math.sin(cam.az), -Math.sin(cam.el)];
+    const t = cam.lookTarget;
+    const cosA = look[0] * t[0] + look[1] * t[1] + look[2] * t[2];
+    const next = cosA > 0.99999999 ? t : normalize([look[0] + (t[0] - look[0]) * k, look[1] + (t[1] - look[1]) * k, look[2] + (t[2] - look[2]) * k]);
+    if (cosA < -0.999) next[2] += 0.05; // straight behind: nudge off the antipode so the swing has a direction
+    cam.el = Math.max(-1.553, Math.min(1.553, -Math.asin(Math.max(-1, Math.min(1, next[2])))));
+    cam.az = Math.atan2(-next[1], -next[0]);
+    if (next === t) cam.lookTarget = null;
+  }
+  const blendLen = length(cam.blend);
+  cam.blend = blendLen < cam.dist * 1e-6 ? [0, 0, 0] : scale(cam.blend, 1 - k);
+
+  const ce = Math.cos(cam.el);
+  engine.camDir = normalize([ce * Math.cos(cam.az), ce * Math.sin(cam.az), Math.sin(cam.el)]);
+  engine.camOffset = add(cam.blend, scale(engine.camDir, cam.dist));
+  engine.s = 1 / cam.dist;
+
+  // While looking out from a node the scale tier is that of the node's surroundings, not the 1 m eye offset.
+  const tier = cam.mode === 'look' ? (cam.focus === EYE && eyeReturn ? eyeReturn.tier : 1) : tierForDistance(cam.dist).index;
+  if (tier !== app.tier) app.setTier(tier);
+  if (cam.mode === 'orbit') {
+    const level = levelForDistance(cam.dist).index;
+    if (level !== app.level) app.set({ level });
+  }
+  const st = system.status;
+  if (st.key !== app.statusKey || ef.clamped !== app.rotationClamped)
+    app.set({ ephemerisReal: st.ephemerisReal, romanAvailable: st.romanAvailable, rotationClamped: ef.clamped, available: st.available, tleQuality: st.tleQuality, statusKey: st.key });
+  // If the focused spacecraft has no position at this time, fall back to Earth.
+  if (st.available[cam.focus] === false) {
+    exitLook();
+    setFocus('earth');
+  }
+}
+
+/** Start the camera on Earth's day side, a little north of the Sun line. */
+/** Back to the opening view: outside Earth, lit side toward the camera, normal field of view. */
+export function resetView(): void {
+  exitLook();
+  goToLevel(1);
+  const toSun = normalize(engine.system.graph.relative('sun', 'earth'));
+  const az = Math.atan2(toSun[1], toSun[0]) + 0.6, el = 0.35;
+  lookToward([-Math.cos(el) * Math.cos(az), -Math.cos(el) * Math.sin(az), -Math.sin(el)]);
+  useApp.getState().set({ pin: null });
+}
+
+export function initCamera(): void {
+  engine.system.update(engine.tt);
+  const toSun = normalize(engine.system.graph.relative('sun', 'earth'));
+  engine.cam.az = Math.atan2(toSun[1], toSun[0]) + 0.6;
+  engine.cam.el = 0.35;
+}

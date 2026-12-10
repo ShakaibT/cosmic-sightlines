@@ -1,0 +1,273 @@
+# Cosmic Sightlines
+
+*Where our telescopes look, and from where: Earth orbit to the edge of the observable universe.*
+The project began as "Roman Sky", built around the Roman Space Telescope's first images; the name is set in one place, `APP_NAME` in `src/ui/credits.ts`.
+
+A browser-based 3D model of where the Nancy Grace Roman Space Telescope was, and where on the sky
+it was looking, when it took its first released images (7 December 2026). Earth is the default
+focus. Each released image is mapped to its true position on the sky, and time runs forward and
+backward through every layer of motion, from Earth's spin to the expansion of space.
+
+Independent educational project. Not affiliated with or endorsed by NASA, STScI or any data provider.
+
+
+Methods and accuracy: [METHODOLOGY.md](METHODOLOGY.md). Credits and licences for every image, model and data set: [NOTICE.md](NOTICE.md). Putting it online: [DEPLOY.md](DEPLOY.md). Code: MIT ([LICENSE](LICENSE)).
+
+Independent, non-commercial educational project; not affiliated with or endorsed by NASA, ESA, STScI or any data provider.
+
+## Run it
+
+Requires Node 20.19 or newer (or 22.12 or newer).
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server. Needed for full-resolution zoom (see "Deep zoom" below). |
+| `npm test` | Unit tests (frames, time, ephemerides, pointing, image astrometry, galactic motion). |
+| `npm run typecheck` | TypeScript check. |
+| `npm run build` | Type-check and production build into `dist/`. |
+| `npm run preview` | Serve the production build. |
+
+All data the app needs is already in `public/`, except the image tiles (`public/tiles/`, 180 MB),
+which are not kept in version control. Recreate them with `npm run mirror:tiles`.
+
+## Using it
+
+- **Go to** (left panel): the Sun, Moon and every planet, and a fold-out list of the telescopes.
+  Click a name to fly there and stop with it filling the view.
+- **Reset view** (top bar, key 0, also shown in clear view): back to the opening view of Earth.
+- **Zoom level** (menu at top left, keys 1–8): Earth, Earth–Moon–L2, solar system, solar neighbourhood,
+  Milky Way, Local Group, superclusters, and the observable universe out to the microwave background.
+  Clicking a telescope's name flies to it and zooms in on its model from the sunlit side.
+- **Scale tiers** (the six regimes behind those levels): Earth, Earth–Moon–L2, solar system, solar neighbourhood, Milky
+  Way, universe. The bottom-left readout always shows a scale bar and where you are.
+- **Zoom in on an image where it is:** double-click an image in space (or its label, or its
+  thumbnail). The camera stays exactly where it was, turns to the image and narrows its field of
+  view, so you see the image among the surrounding stars and Milky Way. Scroll to zoom in to single
+  pixels or back out to the wide sky; drag to look around; Esc returns to the outside view.
+- **Sharp sky at any zoom:** once the field of view narrows below about 30°, the background switches
+  from the single panorama to an all-sky survey loaded in tiles that get finer as you zoom, down to
+  about 1 arcsecond. Choose visible light (DSS2) or near-infrared (2MASS) under Layers → Sky. The
+  tiles come live from CDS, Strasbourg, so this needs a network connection; nothing is mirrored.
+- **Explore the full image:** select an image and press V or use the button on its panel. The image opens flat and full-screen with nothing in front of it:
+  drag to pan, scroll to zoom to single pixels and beyond, with a minimap, a scale bar and the sky
+  coordinates under the pointer.
+- **Clear view** (C): hides every panel and the guide lines (orbits, trails, grids, zones), leaving
+  only the simulation. C or Esc brings them back.
+- **First images** (strip under the top bar): click one to select it. The panel on the right then
+  offers three viewpoints: **From Roman** (at the observation time; drag to pan, scroll to zoom to
+  single detector pixels), **From Earth** (a ground observatory, with altitude and rise/set), and
+  **God view** (outside, with the line of sight). **Show its distance in 3D** steps back until the
+  Sun and the target are both in view.
+- **Timeline** (bottom): play, reverse, change rate, jump to a date. Coloured dots mark when each
+  image was taken.
+- **Motions** (left): seven layers of motion. Untick one to freeze it, open it for an
+  explanation, press "Show me" to see it on its own.
+- **Tours** (top right): Powers of ten, Seven motions, and one tour per image.
+- **Sky map** (M): all-sky Aitoff or equirectangular map with image positions, planned survey
+  regions and Roman's current field of regard.
+- **Search** (/): telescopes, planets, images, Local Group galaxies, named stars, constellations.
+- **Quality** (top right): low, medium or high, with a live frame-rate readout.
+- **About** (?): shortcuts, every simplification, and credits.
+
+### Keyboard
+
+| Key | Action |
+|---|---|
+| 1 – 6 | Jump to a scale tier |
+| Space | Play or pause |
+| R | Reverse time |
+| [ ] | Slower, faster |
+| N | Jump to now |
+| / | Search |
+| M | All-sky map |
+| T | Start or end the Powers of ten tour |
+| ← → | Previous or next tour step |
+| V | Selected image: explore the full image |
+| C | Clear view |
+| F | Selected image: view from Roman |
+| G | Back to the outside view |
+| L | Show or hide labels |
+| ? | About panel |
+| Esc | Close a panel, end a tour, leave the look-out view, clear the selection |
+
+## How to add an image
+
+Each image is one entry in `public/data/images/images.json`. Four commands and one hand edit add
+a new one. The example uses a made-up page ID.
+
+1. **Scaffold the entry from its STScI image page.**
+
+   ```bash
+   npm run scaffold:image -- https://www.stsci.edu/contents/media/images/<page-id>
+   ```
+
+   This reads the page's facts and credit line, downloads the smallest *uncropped* JPG that carries
+   complete astrometry (AVM tags) into `public/images/<id>.jpg`, makes a thumbnail, reads the Deep
+   Zoom tile description, and writes the entry. It prints the entry's `id` and warns about anything
+   it could not find. Cropped renditions are skipped on purpose: their astrometry is wrong.
+
+2. **Check `program`.** The Roman programme number links the image to its exposures in the
+   archive. If the page did not state it, set `"program": "<number>"` in the entry by hand (look
+   the target up in the MAST portal under mission "Roman").
+
+3. **Fetch the real exposures.**
+
+   ```bash
+   npm run fetch:exposures -- <id>
+   ```
+
+   This queries MAST for the programme's level-2 exposures, keeps those whose detectors fall inside
+   the image frame, writes `public/data/images/exposures/<id>.json`, and fills the entry's
+   `observation` block (start, end, exposure count, filters). That block drives the timeline
+   marker, the "From Roman" time, and the Sun-angle check.
+
+4. **Mirror the tiles for offline use.**
+
+   ```bash
+   npm run mirror:tiles -- <id>
+   ```
+
+   Copies tile levels up to about 8,000 pixels on the long side into `public/tiles/<id>/`. Pass
+   `--max-px 16384` for more (each doubling is roughly four times the disk space).
+
+5. **Fill in `curated` by hand.** The scripts never overwrite this block:
+
+   ```json
+   "curated": {
+     "title": "Optional shorter title",
+     "summary": "One or two sentences in your own words.",
+     "distancePc": 414,
+     "distanceSource": "Author year (value ± error)",
+     "tier": 4,
+     "order": 8
+   }
+   ```
+
+   `distancePc` places the target in 3D; cite a measurement, not the release text. `order` sets
+   the position in the gallery.
+
+6. **Run the tests.** `npm test` checks every image in the manifest: the astrometry round-trips,
+   the archive's detector outlines land on the frame, and Roman was inside its 54°–126° Sun-angle
+   band at the observation time. A failure here usually means a cropped rendition or the wrong
+   programme number.
+
+An image with no published astrometry can still be listed as a marker: copy the `beta-carinae`
+entry (`"kind": "marker"`, a `position`, and `fieldArcsec`).
+
+### Deep zoom
+
+STScI serves image tiles without cross-origin headers, so a browser cannot load them directly.
+Levels in `public/tiles/` load locally. Finer levels are fetched through the development server
+(`/stsci-tiles`, configured in `vite.config.ts`), so full-resolution zoom works under
+`npm run dev` and `npm run preview`. A plain static host has no such route: there, zoom stops at the
+mirrored levels unless you mirror more or put the same proxy rule in front of the site.
+
+### Images from other telescopes
+
+The viewer and the sky placement only need two things from an image: published astrometry (AVM
+tags) and a Deep Zoom tile set. STScI publishes both for Webb and Hubble releases in the same form
+as Roman's, so `npm run scaffold:image` works on those pages too. Set `"telescope": "JWST"` (or
+`"Hubble"`) in the entry so the viewer labels it. Not yet built for other telescopes: the exposure
+fetch (`fetch:exposures` queries Roman's archive records), the "From Roman" viewpoint and the
+Sun-angle check, which are all Roman-specific.
+
+## Refreshing other data
+
+| Command | Refreshes |
+|---|---|
+| `npm run fetch:horizons` | Spacecraft trajectories from JPL Horizons (`public/data/ephem/`). Re-run after new Roman tracking data. |
+| `npm run fetch:tles` | Hubble and ISS orbit data from CelesTrak (`public/data/tle/`). The app also refreshes these itself when its copy is more than three days old. |
+| `npm run build:assets` | Sun, Moon and planet maps, the outer-tier pictures (group `deep`: face-on Milky Way, galaxy pictures, microwave background), Milky Way panorama, star catalogue, constellation figures. The microwave-background file has to be downloaded by hand first; the script says from where. |
+| `npm run build:hosted` | The build for the public site: no local tile mirror, every image tile through the `/stsci-tiles` route (see DEPLOY.md). |
+| `npm run fetch:models` | Spacecraft 3D models from NASA and ESA into `public/models/` (needs network access for a converter the first time). |
+| `npm run build:surveys` | Planned survey regions from STScI's simulated pointing lists. |
+| `npm run build:galaxies` | Local Group catalogue and the 2MASS Redshift Survey galaxy map. |
+
+Downloads are cached in `.cache/`.
+
+## How it is built
+
+- **Stack:** Vite, TypeScript, React, Three.js through React Three Fiber, postprocessing (bloom),
+  Zustand, astronomy-engine (Sun, Moon, planets), satellite.js (Hubble, ISS). No backend.
+- **One coordinate frame:** everything is ICRS, in kilometres, float64. Conversions to ecliptic,
+  galactic and Earth-fixed frames are in `src/core/frames.ts` and are unit-tested.
+- **Scale:** a float64 scene graph (`src/core/nodes.ts`) with camera-relative float32 rendering
+  and a logarithmic depth buffer, so the same scene holds a 13-metre spacecraft and a
+  14-gigaparsec horizon.
+- **Layout:**
+
+  | Folder | Contents |
+  |---|---|
+  | `src/core/` | Vectors, constants (each with its source), time, frames, precession, galactic and cosmic motion, scale tiers |
+  | `src/ephem/` | Bodies, Horizons trajectories, orbit elements, the system model |
+  | `src/telescopes/` | Field of regard, visibility, telescope facts |
+  | `src/images/` | Image astrometry, tile arithmetic, catalogue, observing geometry |
+  | `src/sky/` | Stars, constellations, galaxies |
+  | `src/scene/` | Everything drawn in 3D |
+  | `src/ui/` | Panels, timeline, search, tours, About |
+  | `scripts/` | Data preparation (Node) |
+  | `tests/` | Unit tests |
+
+`PLAN.md` holds the research behind the data sources and constants. `PROGRESS.md` records what
+each phase built, the decisions made, and the known limits.
+
+## Accuracy
+
+Positions of the Sun, Moon, planets and spacecraft, image placement, observation times, target
+distances and the galaxy catalogues are real data. Everything simplified is marked in the app
+with a badge (simplified, schematic, approximate or prediction) and listed in the About panel.
+The main ones:
+
+- Earth's orientation leaves out nutation and polar motion (under 20 arcseconds).
+- Planet positions are published theory within ±3,000 years and schematic beyond.
+- Roman's trajectory after its last tracking update is a prediction; outside the published span
+  Roman is hidden.
+- Hubble and ISS positions are reliable for about two weeks around their orbit data.
+- The field of regard shows Sun-angle limits only.
+- The Milky Way seen from outside is an illustration; the Sun's orbit is a circle with a
+  sine-wave bob.
+- The galaxy map uses redshift distances; the expansion scales the whole map and nothing else
+  evolves.
+- Spacecraft are real NASA and ESA models at true size, but their attitudes are not real.
+- Andromeda, Triangulum and the Magellanic Clouds are photographs on flat cards; the microwave
+  background is painted on the edge of the observable universe.
+
+## Credits
+
+Roman images: NASA, STScI, Caltech/IPAC; each image's own credit line is shown on its panel.
+
+| Data | Source | Licence |
+|---|---|---|
+| Exposure records | MAST, STScI | Public archive |
+| Survey plans | STScI `roman_notebooks` | Open source |
+| Spacecraft trajectories | NASA/JPL Horizons | Public |
+| Hubble, ISS orbits | CelesTrak; satellite.js | Public; MIT |
+| Sun, Moon, planets | astronomy-engine (Don Cross) | MIT |
+| Earth maps | NASA Blue Marble, Black Marble, cloud composite, GEBCO-derived relief | Public domain |
+| Moon map | NASA SVS CGI Moon Kit | Public domain |
+| Sun, planet and ring maps | Solar System Scope | CC BY 4.0 |
+| Spacecraft models | NASA's Eyes (Roman, Hubble, Euclid, TESS, ISS); NASA 3D Resources (JWST, Chandra); ESA Scifleet (Gaia) | NASA media guidelines; ESA terms. NASA's Eyes states no terms for these files |
+| Milky Way from above | NASA/JPL-Caltech/ESO/R. Hurt | CC BY 4.0 |
+| Andromeda, Triangulum | ESA/Hubble, ESO, Digitized Sky Survey 2 (Davide De Martin) | CC BY 4.0 |
+| Magellanic Clouds | ESO/VISTA VMC Survey | CC BY 4.0 |
+| Microwave background | ESA and the Planck Collaboration | CC BY-SA 3.0 IGO |
+| Cluster positions | NASA/IPAC Extragalactic Database | Public |
+| Image viewer | OpenSeadragon | BSD 3-Clause |
+| Milky Way panorama | NASA SVS Deep Star Maps 2020 | Public domain |
+| Stars | HYG v4.4 (David Nash) | CC BY-SA 4.0 |
+| Constellation figures | d3-celestial (Olaf Frohn) | BSD 3-Clause |
+| Local Group | McConnachie 2012, AJ 144, 4 (Jan 2021 update, CADC) | Cite |
+| Galaxy map | 2MASS Redshift Survey, Huchra et al. 2012, ApJS 199, 26 | Cite |
+
+Published constants (Planck 2018, GRAVITY 2021, Reid et al. 2019, and others) are cited next to
+each value in `src/core/constants.ts` and `src/core/galactic.ts`.

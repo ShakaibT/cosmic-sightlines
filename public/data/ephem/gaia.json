@@ -1,0 +1,17 @@
+{
+  "key": "gaia",
+  "horizonsId": "-139479",
+  "name": "Gaia (retired, heliocentric)",
+  "center": "sun",
+  "fetchedUtc": "2026-12-10T02:09:51.042Z",
+  "trajectoryNote": "",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='-139479', CENTER='500@10', ICRF, km and km/s, TDB)",
+  "segments": [
+    {
+      "t0": 9221.5,
+      "stepDays": 2,
+      "count": 3609,
+      "offset": 0
+    }
+  ]
+}

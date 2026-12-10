@@ -1,0 +1,49 @@
+{
+  "name": "cosmic-sightlines",
+  "private": true,
+  "license": "MIT",
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:hosted": "tsc --noEmit && VITE_HOSTED=1 vite build && node -e \"const f=require('fs');f.rmSync('dist/tiles',{recursive:true,force:true});f.rmSync('dist/models/gaia.glb',{force:true})\"",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "fetch:horizons": "node scripts/fetch-horizons.mjs",
+    "build:assets": "node scripts/build-assets.mjs",
+    "fetch:tles": "node scripts/fetch-tles.mjs",
+    "scaffold:image": "node scripts/scaffold-image.mjs",
+    "fetch:exposures": "node scripts/fetch-exposures.mjs",
+    "mirror:tiles": "node scripts/mirror-tiles.mjs",
+    "build:surveys": "node scripts/build-surveys.mjs",
+    "build:galaxies": "node scripts/build-galaxies.mjs",
+    "fetch:models": "node scripts/fetch-models.mjs"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "@types/openseadragon": "^5.0.2",
+    "astronomy-engine": "^2.1.19",
+    "openseadragon": "^6.1.1",
+    "postprocessing": "^6.39.6",
+    "react": "~19.3",
+    "react-dom": "~19.3",
+    "satellite.js": "^7.2.0",
+    "three": "^0.187.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.12"
+  }
+}

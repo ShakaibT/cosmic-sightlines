@@ -1,0 +1,17 @@
+{
+  "key": "chandra",
+  "horizonsId": "-151",
+  "name": "Chandra X-ray Observatory",
+  "center": "earth",
+  "fetchedUtc": "2026-12-10T02:09:55.839Z",
+  "trajectoryNote": "",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='-151', CENTER='500@399', ICRF, km and km/s, TDB)",
+  "segments": [
+    {
+      "t0": 9708.5,
+      "stepDays": 0.006944444444444445,
+      "count": 43777,
+      "offset": 0
+    }
+  ]
+}

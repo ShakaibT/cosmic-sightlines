@@ -1,0 +1,116 @@
+#!/usr/bin/env node
+/**
+ * Pre-fetch spacecraft trajectories from JPL Horizons into public/data/ephem/.
+ * Horizons sends no CORS headers, so the browser cannot call it; run this script instead:
+ *
+ *   npm run fetch:horizons            # all objects
+ *   npm run fetch:horizons -- roman   # just one
+ *
+ * Re-run periodically: Roman's trajectory is tracking-based only up to the date Horizons states
+ * and a prediction after it, and the files are replaced as tracking comes in.
+ *
+ * Output per object: <key>.json (header) and <key>.bin (Float64 rows x,y,z,vx,vy,vz in km, km/s,
+ * ICRF axes, relative to the listed centre, uniform step per segment, times in TDB).
+ */
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const API = 'https://ssd.jpl.nasa.gov/api/horizons.api';
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data', 'ephem');
+const JD_J2000 = 2451545.0;
+const CENTERS = { earth: '500@399', sun: '500@10', ssb: '500@0' };
+
+/** Segments: [start, stop, step]. Steps are chosen so cubic Hermite error stays well under 1 km. */
+const OBJECTS = [
+  { key: 'roman', id: '-211', name: 'Nancy Grace Roman Space Telescope', center: 'earth',
+    segments: [['2026-08-30 12:00', '2026-09-02 12:00', '5 min'], ['2026-09-02 12:00', '2028-12-06 12:00', '3 h']] },
+  { key: 'jwst', id: '-170', name: 'James Webb Space Telescope', center: 'earth',
+    segments: [['2026-01-01', '2031-12-01', '6 h']] },
+  { key: 'euclid', id: '-680', name: 'Euclid', center: 'earth',
+    segments: [['2026-01-01', '2031-10-01', '6 h']] },
+  { key: 'gaia', id: '-139479', name: 'Gaia (retired, heliocentric)', center: 'sun',
+    segments: [['2025-04-01', '2045-01-01', '2 d']] },
+  { key: 'tess', id: '-95', name: 'TESS', center: 'earth',
+    segments: [['2026-06-01', '2028-06-01', '1 h']] },
+  { key: 'chandra', id: '-151', name: 'Chandra X-ray Observatory', center: 'earth',
+    segments: [['2026-08-01', '2027-06-01', '10 min']] },
+];
+
+const STEP_DAYS = { min: 1 / 1440, h: 1 / 24, d: 1 };
+const stepToDays = (s) => { const [n, u] = s.split(' '); return Number(n) * STEP_DAYS[u]; };
+const MAX_ROWS = 20000;
+
+async function query(params) {
+  const url = new URL(API);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(url);
+    if (res.ok) return res.text();
+    if (attempt >= 4) throw new Error(`Horizons HTTP ${res.status} for ${url}`);
+    await new Promise((r) => setTimeout(r, 2000 * attempt));
+  }
+}
+
+async function fetchRows(obj, startJd, stopJd, step) {
+  const text = await query({
+    format: 'text', COMMAND: `'${obj.id}'`, OBJ_DATA: 'NO', MAKE_EPHEM: 'YES', EPHEM_TYPE: 'VECTORS',
+    CENTER: `'${CENTERS[obj.center]}'`, REF_PLANE: 'FRAME', REF_SYSTEM: 'ICRF', OUT_UNITS: 'KM-S',
+    VEC_TABLE: '2', VEC_CORR: 'NONE', CSV_FORMAT: 'YES', TIME_TYPE: 'TDB',
+    START_TIME: `'JD${startJd}'`, STOP_TIME: `'JD${stopJd}'`, STEP_SIZE: `'${step}'`,
+  });
+  const a = text.indexOf('$$SOE'), b = text.indexOf('$$EOE');
+  if (a < 0 || b < 0) throw new Error(`No data block for ${obj.key}:\n${text.slice(0, 1500)}`);
+  return text.slice(a + 5, b).trim().split('\n').map((line) => {
+    const c = line.split(',');
+    return [Number(c[0]), ...c.slice(2, 8).map(Number)];
+  });
+}
+
+async function objectInfo(obj) {
+  const text = await query({ format: 'text', COMMAND: `'${obj.id}'`, MAKE_EPHEM: 'NO' });
+  const m = text.match(/SPACECRAFT TRAJECTORY:\s*\n([\s\S]*?)\n\s*\n/);
+  return m ? m[1].replace(/\s+/g, ' ').trim() : '';
+}
+
+const toJd = (s) => new Date(s.replace(' ', 'T') + (s.includes(':') ? ':00Z' : 'T00:00:00Z')).getTime() / 86400000 + 2440587.5;
+
+async function run(obj) {
+  const segments = [];
+  const data = [];
+  for (const [start, stop, step] of obj.segments) {
+    const stepDays = stepToDays(step);
+    const jd0 = toJd(start), jd1 = toJd(stop);
+    const total = Math.round((jd1 - jd0) / stepDays) + 1;
+    const rows = [];
+    for (let i = 0; i < total; i += MAX_ROWS - 1) {
+      const n = Math.min(MAX_ROWS, total - i);
+      if (n < 2 && rows.length) break;
+      const part = await fetchRows(obj, jd0 + i * stepDays, jd0 + (i + n - 1) * stepDays, step);
+      if (rows.length) part.shift(); // chunk boundaries overlap by one row
+      rows.push(...part);
+    }
+    for (let i = 0; i < rows.length; i++) {
+      const expected = jd0 + i * stepDays;
+      if (Math.abs(rows[i][0] - expected) > 1e-6) throw new Error(`${obj.key}: row ${i} at JD ${rows[i][0]}, expected ${expected}`);
+    }
+    segments.push({ t0: jd0 - JD_J2000, stepDays, count: rows.length, offset: data.length / 6 });
+    for (const r of rows) data.push(...r.slice(1));
+  }
+  const meta = {
+    key: obj.key, horizonsId: obj.id, name: obj.name, center: obj.center,
+    fetchedUtc: new Date().toISOString(), trajectoryNote: await objectInfo(obj),
+    source: `${API} (COMMAND='${obj.id}', CENTER='${CENTERS[obj.center]}', ICRF, km and km/s, TDB)`,
+    segments,
+  };
+  await writeFile(join(OUT, `${obj.key}.json`), JSON.stringify(meta, null, 2));
+  await writeFile(join(OUT, `${obj.key}.bin`), Buffer.from(new Float64Array(data).buffer));
+  console.log(`${obj.key}: ${data.length / 6} rows, ${(data.length * 8 / 1e6).toFixed(2)} MB`);
+}
+
+const only = process.argv.slice(2);
+await mkdir(OUT, { recursive: true });
+for (const obj of OBJECTS) {
+  if (only.length && !only.includes(obj.key)) continue;
+  try { await run(obj); } catch (e) { console.error(`${obj.key}: FAILED — ${e.message}`); process.exitCode = 1; }
+}

@@ -1,0 +1,35 @@
+# Third-party material
+
+The code is MIT-licensed (see `LICENSE`). Everything under `public/` comes from the sources below
+and keeps its own terms. The app's About panel shows the same credits to every visitor, and
+`public/models/models.json` records the exact source address of each 3D model.
+
+This is an independent, non-commercial educational project. It is not affiliated with, endorsed
+by, produced by or reviewed by NASA, ESA, STScI, JPL, CDS or any other provider named here.
+
+| Material | Source and credit | Terms | Changes made |
+|---|---|---|---|
+| Roman images, previews and zoom tiles | NASA, STScI and the image-processing credits listed per image in the About panel | STScI content policy: free to use with credit | Previews resized. Zoom tiles are not stored here; they are fetched from STScI on request |
+| Spacecraft models: JWST, Chandra | NASA 3D Resources (NASA/Christopher R. Meaney; NASA/Brian E. Kumanchik) | NASA media guidelines; "free and without copyright" | Re-encoded to compressed GLB |
+| Spacecraft models: Roman, Hubble, Euclid, TESS, ISS | NASA/JPL-Caltech, NASA's Eyes on the Solar System | NASA media guidelines, which cover 3D models. NASA's Eyes states no separate terms for its files | Re-encoded to compressed GLB, textures resized |
+| Earth, Moon | NASA Blue Marble, Black Marble, NASA Scientific Visualization Studio (CGI Moon Kit, LRO) | NASA media guidelines | Resized |
+| Sun, planets, Saturn's rings | Solar System Scope | CC BY 4.0 | Resized |
+| Milky Way panorama | NASA/Goddard Space Flight Center Scientific Visualization Studio; Gaia DR2: ESA/Gaia/DPAC | NASA media guidelines | Resized |
+| Milky Way seen from above | NASA/JPL-Caltech/ESO/R. Hurt | CC BY 4.0 | Resized |
+| Andromeda, Triangulum | ESA/Hubble, ESO, Digitized Sky Survey 2 (acknowledgment: Davide De Martin) | CC BY 4.0 | Cropped, resized |
+| Magellanic Clouds | ESO/VISTA VMC Survey | CC BY 4.0 | Cropped, resized |
+| Cosmic microwave background | ESA and the Planck Collaboration | CC BY-SA 3.0 IGO | Border cropped, resized. This file stays under CC BY-SA 3.0 IGO |
+| Star catalogue | HYG v4.4 (David Nash), from Hipparcos, Yale and Gliese catalogues | CC BY-SA 4.0 | Packed to a binary file, magnitude 8 and brighter |
+| Constellation figures | d3-celestial by Olaf Frohn | BSD 3-Clause | Converted to JSON |
+| Galaxy map | 2MASS Redshift Survey (Huchra et al. 2012) | Public catalogue | Converted to positions |
+| Local Group | McConnachie 2012 | Published table | Converted to JSON |
+| Cluster positions | NASA/IPAC Extragalactic Database | Public | — |
+| Spacecraft trajectories | NASA/JPL Horizons | Public | Sampled to binary files |
+| Orbital elements | CelesTrak | Public | Snapshot |
+| Detailed sky when zoomed in (not stored here; fetched live) | Digitized Sky Survey – STScI/NASA, coloured and tiled by CDS; 2MASS – University of Massachusetts and IPAC/Caltech, NASA/NSF, tiled by CDS | DSS: CC BY-NC-SA 4.0, non-commercial use only. Tiling: ODbL 1.0 | None |
+
+Not included: ESA's Gaia model from ESA Scifleet. ESA's general terms do not grant redistribution,
+so the file is excluded from this repository and the app draws its own simple sketch of Gaia.
+`npm run fetch:models` downloads it for private local use.
+
+If you hold rights in anything here and want it credited differently or removed, open an issue.

@@ -1,0 +1,17 @@
+{
+  "key": "euclid",
+  "horizonsId": "-680",
+  "name": "Euclid",
+  "center": "earth",
+  "fetchedUtc": "2026-12-10T02:09:49.589Z",
+  "trajectoryNote": "",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='-680', CENTER='500@399', ICRF, km and km/s, TDB)",
+  "segments": [
+    {
+      "t0": 9496.5,
+      "stepDays": 0.25,
+      "count": 8397,
+      "offset": 0
+    }
+  ]
+}

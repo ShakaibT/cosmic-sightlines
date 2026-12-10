@@ -1,0 +1,170 @@
+{
+  "roman": {
+    "name": "Nancy Grace Roman Space Telescope",
+    "file": "models/roman.glb",
+    "credit": "NASA/JPL-Caltech (NASA's Eyes on the Solar System)",
+    "sourcePage": "https://eyes.nasa.gov/apps/solar-system/#/sc_roman_space_telescope",
+    "sourceUrl": "https://eyes.nasa.gov/assets/static/models/sc_roman_space_telescope/roman.gltf",
+    "terms": "NASA media usage guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/): generally not copyrighted; free for educational/informational use, credit NASA, no implied endorsement.",
+    "bytes": 5135956,
+    "triangles": 344329,
+    "textures": 8,
+    "boundsMin": [
+      -6.4492,
+      -3.6036,
+      -3.3451
+    ],
+    "boundsMax": [
+      6.9567,
+      3.0203,
+      3.6652
+    ]
+  },
+  "jwst": {
+    "name": "James Webb Space Telescope",
+    "file": "models/jwst.glb",
+    "credit": "NASA/Christopher R. Meaney (NASA Goddard Space Flight Center)",
+    "sourcePage": "https://science.nasa.gov/3d-resources/james-webb-space-telescope-b/",
+    "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/james-webb-space-telescope-(b)/James%20Webb%20Space%20Telescope%20(B).glb",
+    "terms": "NASA media usage guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/): generally not copyrighted; free for educational/informational use, credit NASA, no implied endorsement.",
+    "bytes": 1027656,
+    "triangles": 99239,
+    "textures": 0,
+    "boundsMin": [
+      -6.4351,
+      -3.1621,
+      -10.597
+    ],
+    "boundsMax": [
+      6.4354,
+      8.0962,
+      10.3991
+    ]
+  },
+  "hubble": {
+    "name": "Hubble Space Telescope",
+    "file": "models/hubble.glb",
+    "credit": "NASA/JPL-Caltech (NASA's Eyes on the Solar System)",
+    "sourcePage": "https://eyes.nasa.gov/apps/solar-system/#/sc_hubble_space_telescope",
+    "sourceUrl": "https://eyes.nasa.gov/assets/static/models/sc_hubble/Hubble.gltf",
+    "terms": "NASA media usage guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/): generally not copyrighted; free for educational/informational use, credit NASA, no implied endorsement.",
+    "bytes": 837748,
+    "triangles": 21117,
+    "textures": 12,
+    "boundsMin": [
+      -5.5339,
+      -6.215,
+      -6.3435
+    ],
+    "boundsMax": [
+      5.5339,
+      10.512,
+      6.0178
+    ]
+  },
+  "euclid": {
+    "name": "Euclid",
+    "file": "models/euclid.glb",
+    "credit": "NASA/JPL-Caltech (NASA's Eyes on the Solar System); Euclid is an ESA mission",
+    "sourcePage": "https://eyes.nasa.gov/apps/solar-system/#/sc_euclid",
+    "sourceUrl": "https://eyes.nasa.gov/assets/static/models/sc_euclid/euclid.gltf",
+    "terms": "NASA media usage guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/): generally not copyrighted; free for educational/informational use, credit NASA, no implied endorsement.",
+    "bytes": 427344,
+    "triangles": 38652,
+    "textures": 3,
+    "boundsMin": [
+      -2.6093,
+      -2.2972,
+      -2.0179
+    ],
+    "boundsMax": [
+      2.0856,
+      3.9782,
+      2.7089
+    ]
+  },
+  "tess": {
+    "name": "Transiting Exoplanet Survey Satellite (TESS)",
+    "file": "models/tess.glb",
+    "credit": "NASA/JPL-Caltech (NASA's Eyes on the Solar System)",
+    "sourcePage": "https://eyes.nasa.gov/apps/solar-system/#/sc_tess",
+    "sourceUrl": "https://eyes.nasa.gov/assets/static/models/sc_tess/TESS.gltf",
+    "terms": "NASA media usage guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/): generally not copyrighted; free for educational/informational use, credit NASA, no implied endorsement.",
+    "bytes": 530836,
+    "triangles": 16161,
+    "textures": 5,
+    "boundsMin": [
+      -3.6964,
+      -1.2664,
+      -1.5291
+    ],
+    "boundsMax": [
+      3.6975,
+      1.835,
+      1.5273
+    ]
+  },
+  "chandra": {
+    "name": "Chandra X-ray Observatory",
+    "file": "models/chandra.glb",
+    "credit": "NASA/Brian E. Kumanchik (NASA/JPL-Caltech)",
+    "sourcePage": "https://science.nasa.gov/3d-resources/chandra-x-ray-observatory/",
+    "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/chandra-x-ray-observatory/Chandra%20X-ray%20Observatory.glb",
+    "terms": "NASA media usage guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/): generally not copyrighted; free for educational/informational use, credit NASA, no implied endorsement.",
+    "bytes": 291928,
+    "triangles": 30132,
+    "textures": 3,
+    "boundsMin": [
+      -3.1101,
+      -2.5605,
+      -9.7535
+    ],
+    "boundsMax": [
+      10.6701,
+      2.5547,
+      9.7535
+    ]
+  },
+  "gaia": {
+    "name": "Gaia",
+    "file": "models/gaia.glb",
+    "credit": "ESA (ESA Science Satellite Fleet / Scifleet)",
+    "sourcePage": "https://scifleet.esa.int/model-downloads (Gaia)",
+    "sourceUrl": "https://scifleet.esa.int/downloads/gaia/gaia.obj",
+    "terms": "ESA Scifleet: \"free to download and use\" under ESA terms and conditions (https://www.esa.int/Services/Terms_and_conditions): credit ESA; educational/informational, non-commercial use.",
+    "bytes": 654904,
+    "triangles": 45634,
+    "textures": 2,
+    "boundsMin": [
+      -98.7317,
+      -5.9139,
+      -99.3353
+    ],
+    "boundsMax": [
+      98.7317,
+      73.3273,
+      98.1039
+    ]
+  },
+  "iss": {
+    "name": "International Space Station",
+    "file": "models/iss.glb",
+    "credit": "NASA/JPL-Caltech (NASA's Eyes on the Solar System)",
+    "sourcePage": "https://eyes.nasa.gov/apps/solar-system/#/sc_iss",
+    "sourceUrl": "https://eyes.nasa.gov/assets/static/models/sc_iss/ISS_stationary.gltf",
+    "terms": "NASA media usage guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/): generally not copyrighted; free for educational/informational use, credit NASA, no implied endorsement.",
+    "bytes": 6428672,
+    "triangles": 264809,
+    "textures": 25,
+    "boundsMin": [
+      -55.9931,
+      -10.5706,
+      -33.2864
+    ],
+    "boundsMax": [
+      55.9931,
+      20.1937,
+      43.2292
+    ]
+  }
+}

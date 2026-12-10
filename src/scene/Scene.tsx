@@ -1,0 +1,69 @@
+import { Canvas, useFrame } from '@react-three/fiber';
+import { useMemo } from 'react';
+import { SurveySky } from './SurveySky';
+import { Bloom, EffectComposer } from '@react-three/postprocessing';
+import { engine, FAR, NEAR, relToCamera } from '../engine';
+import { useApp } from '../state/store';
+import { Bodies } from './Bodies';
+import { EngineDriver } from './Controls';
+import { Galaxy } from './Galaxy';
+import { ImageSky } from './ImageSky';
+import { LabelProjector } from './labels';
+import { Orbits } from './Orbits';
+import { MilkyWay, SkyLines, Stars } from './Sky';
+import { Telescopes } from './Telescopes';
+
+/** Keeps an eye on float32 health in development: the focus must sit one render unit from the camera. */
+function Invariants() {
+  useFrame(() => {
+    if (!import.meta.env.DEV) return;
+    const p = relToCamera(engine.cam.focus);
+    const d = Math.hypot(p[0], p[1], p[2]) * engine.s;
+    if (!(d > 0.2 && d < 5) && Math.hypot(...engine.cam.blend) === 0) console.warn('focus not at unit render distance', d);
+  });
+  return null;
+}
+
+/** Counts rendered frames and publishes the rate about once a second. */
+function FrameRate() {
+  const acc = useMemo(() => ({ n: 0, t: 0 }), []);
+  useFrame((_, dt) => {
+    acc.n++; acc.t += dt;
+    if (acc.t >= 1) { engine.fps = acc.n / acc.t; acc.n = 0; acc.t = 0; }
+  });
+  return null;
+}
+
+const QUALITY = { low: { dpr: 1, samples: 0, bloom: false }, medium: { dpr: 1.5, samples: 2, bloom: true }, high: { dpr: 2, samples: 4, bloom: true } } as const;
+
+export function Scene() {
+  const q = QUALITY[useApp((s) => s.quality)];
+  return (
+    <Canvas
+      flat
+      gl={{ logarithmicDepthBuffer: true, antialias: false, powerPreference: 'high-performance' }}
+      camera={{ fov: 45, near: NEAR, far: FAR, position: [0, 0, 0] }}
+      dpr={[1, q.dpr]}
+    >
+      <color attach="background" args={['#000000']} />
+      <EngineDriver />
+      <MilkyWay />
+      <SurveySky />
+      <Stars />
+      <SkyLines />
+      <ImageSky />
+      <Bodies />
+      <Orbits />
+      <Telescopes />
+      <Galaxy />
+      <LabelProjector />
+      <Invariants />
+      <FrameRate />
+      {q.bloom && (
+        <EffectComposer key={q.samples} multisampling={q.samples}>
+          <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.9} radius={0.75} />
+        </EffectComposer>
+      )}
+    </Canvas>
+  );
+}

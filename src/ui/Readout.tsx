@@ -1,0 +1,72 @@
+import { EPHEMERIS_VALID_YEARS } from '../ephem/bodies';
+import { earthRotationAngle } from '../core/frames';
+import { PRECESSION_VALID_YEARS } from '../core/precession';
+import { formatDistance, TIERS } from '../core/scale';
+import { ttToJd, ttToUt } from '../core/time';
+import { angleBetween, DEG } from '../core/vec';
+import { engine, focusOn } from '../engine';
+import { BODIES } from '../ephem/system';
+import { useApp } from '../state/store';
+import { Badge } from './Badge';
+import { TelescopeCard } from './TelescopeCard';
+import { ImageCard } from './ImageCard';
+import { useImages } from '../images/catalog';
+import { TELESCOPE_INFO } from '../telescopes/registry';
+import { useTick } from './hooks';
+
+/** Engine readout: the numbers behind the picture, for checking the simulation against sources. */
+export function Readout() {
+  useTick(5);
+  const { tier, focus, ephemerisReal, romanAvailable, rotationClamped, romanMeta, loadError, available } = useApp();
+  const image = useImages((s) => s.images.find((i) => i.id === s.selected));
+  const sys = engine.system;
+  const g = sys.graph;
+  const antiSun = g.relative('earth', 'sun');
+  const t = TIERS[tier - 1];
+  return (
+    <aside className="panel readout">
+      {image && <><h2>Roman image</h2><ImageCard im={image} /></>}
+      <h2>{TELESCOPE_INFO[focus] ? 'Telescope' : 'Engine readout'}</h2>
+      <label className="row">
+        <span>Focus</span>
+        <select value={focus} onChange={(e) => focusOn(e.target.value)}>
+          {BODIES.filter((b) => available[b.id] !== false).map((b) => (
+            <option key={b.id} value={b.id}>{b.label}</option>
+          ))}
+          {[...engine.system.targets.entries()].map(([id, t]) => <option key={id} value={id}>{t.label} (target)</option>)}
+        </select>
+      </label>
+      {TELESCOPE_INFO[focus] && !image && <TelescopeCard id={focus} />}
+      <dl>
+        <dt>Tier</dt><dd>{t.index} · {t.name}</dd>
+        <dt>Julian date (TT)</dt><dd>{Math.abs(engine.tt) < 4e7 ? ttToJd(engine.tt).toFixed(5) : '—'}</dd>
+        <dt>Earth–Sun</dt><dd>{formatDistance(sys.distance('earth', 'sun'))}</dd>
+        <dt>Earth–Moon</dt><dd>{formatDistance(sys.distance('moon', 'earth'))}</dd>
+        <dt>Earth–L2</dt><dd>{formatDistance(sys.distance('sel2', 'earth'))}</dd>
+        <dt>Earth rotation angle</dt><dd>{(earthRotationAngle(ttToUt(engine.tt)) / DEG).toFixed(2)}°</dd>
+        {romanAvailable && (
+          <>
+            <dt>Earth–Roman</dt><dd>{formatDistance(sys.distance('roman', 'earth'))}</dd>
+            <dt>Roman off anti-Sun line</dt><dd>{(angleBetween(g.relative('roman', 'earth'), antiSun) / DEG).toFixed(1)}°</dd>
+          </>
+        )}
+      </dl>
+      <div className="badges">
+        {loadError && <Badge kind="approximate" note={`Roman trajectory failed to load: ${loadError}`} />}
+        {romanMeta && romanAvailable && (
+          <Badge kind="prediction" note={`Roman: JPL Horizons −211, fetched ${romanMeta.fetchedUtc.slice(0, 10)}. ${romanMeta.trajectoryNote}`} />
+        )}
+        {romanMeta && !romanAvailable && (
+          <Badge kind="approximate" note="Roman hidden: this date is outside the trajectory published by JPL Horizons (2026-08-30 to 2028-12-06)." />
+        )}
+        {!ephemerisReal && (
+          <Badge kind="schematic" note={`Beyond ±${EPHEMERIS_VALID_YEARS.toLocaleString()} years the planets and Moon move on matched circular orbits, not the published ephemeris.`} />
+        )}
+        {rotationClamped && (
+          <Badge kind="schematic" note={`Beyond ±${PRECESSION_VALID_YEARS.toLocaleString()} years Earth’s pole is frozen; the precession model is not valid there.`} />
+        )}
+        <Badge kind="simplified" note="Earth orientation omits nutation (≤17″) and polar motion, and takes UT1 = UTC (≤13.5″)." />
+      </div>
+    </aside>
+  );
+}
