@@ -1,0 +1,17 @@
+{
+  "key": "triton",
+  "horizonsId": "801",
+  "name": "Triton",
+  "center": "neptune",
+  "fetchedUtc": "2026-12-11T03:54:31.236Z",
+  "trajectoryNote": "",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='801', CENTER='500@899', ICRF, km and km/s, TDB)",
+  "segments": [
+    {
+      "t0": 7304.5,
+      "stepDays": 0.25,
+      "count": 21917,
+      "offset": 0
+    }
+  ]
+}

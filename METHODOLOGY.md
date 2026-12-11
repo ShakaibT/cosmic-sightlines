@@ -50,12 +50,59 @@ simplified says so on screen. The full research record, with every constant and 
 - The check decides which way up a picture is and roughly where it is. It does not measure arcsecond offsets; the landmark checks put those at about 1 to 3 arcseconds where they could be read.
 - Each image panel shows how that image was confirmed.
 
+### Where the telescopes were pointed
+
+`npm run fetch:pointing` asks the public archive (MAST, CAOM observation table) for the records of
+Roman, Webb and Hubble: start, end, sky position, target name. Roman uses single exposures only. For
+Webb and Hubble the table's single-exposure rows covered only about a fifth of the time, so combined
+products are used too when they span half a day or less (a longer one mixes separate visits); a
+Webb or Hubble pointing can therefore include pauses, such as Earth passing in front of Hubble. Runs of exposures on the same patch of sky
+(within 0.1° for Roman, 0.2° for Webb and Hubble, and no more than 20 minutes apart) are merged into
+one pointing at their mean position. As fetched on 2026-12-10: Roman 37,320 rows into 3,519
+pointings (12 Sep to 2 Dec 2026); Webb 303,471 rows into 13,188 pointings (28 Jan 2022 to 8 Dec
+2026, about 220 days of each year); Hubble 11,735 rows into 1,525 pointings, from 1 Aug 2026 only
+(its full history since 1990 is a longer download: `npm run fetch:pointing -- hubble --from=48000`).
+
+- Roman's archive rows are per detector. Detectors 02 and 10 sit opposite each other about the
+  centre of the array (their midpoint is 61 arcseconds from it, from the same aperture file as the
+  camera outlines), so an exposure's pointing is the midpoint of those two.
+- Roman targets are mostly named "FIELD" in the archive, so the programme title is shown instead.
+- Check: at the midpoint of each of the 1,598 Roman exposures behind the gallery images, the log
+  gives a pointing within 0.25° of that exposure's own detectors (a unit test).
+- Check: Webb's log holds at least one pointing within 0.15° of each of the ten Webb images in the
+  gallery, on dates and target names that match their releases (a unit test checks the positions).
+- The archive answers long requests in pages whose order is not fixed, so a second page can repeat
+  rows and skip others. The script therefore splits a time span until it fits on one page.
+- Not in the log: roll angle, slews, guide-star acquisition, and anything that produced no archived
+  exposure. Those show as gaps ("No exposure in the archive at this moment").
+- On the all-sky map a planned survey cell brightens from the date any real Roman pointing lies
+  within 0.45° of its centre. That is "Roman has looked here", not "the survey has finished here".
+
+### Moons, dwarf planets and deep-space probes
+
+- Io, Europa, Ganymede and Callisto come from the L1.2 theory (Lainey, Duriez, Vienne; IMCCE) built
+  into astronomy-engine. Against JPL Horizons on one date they agree to within about 500 km.
+- Titan, Iapetus, Triton, Charon, Pluto, Ceres, Eris, Makemake, Haumea, Voyager 1 and 2, Pioneer 10
+  and 11 and New Horizons are tables from JPL Horizons (`npm run fetch:horizons`), joined by a smooth
+  curve. Moon tables use about 24 points per orbit, which a unit test holds to within 12 km of
+  Horizons at an instant between points; the others are held to a millionth of their distance.
+- Pluto swings about 2,100 km round the centre of mass it shares with Charon every 6.4 days. Its
+  slow path round the Sun is stored for that centre of mass (1950 to 2100) and its own swing
+  separately (2020 to 2035).
+- Radii are the mean radii on each body's Horizons data sheet. Eris, Makemake and Haumea have none
+  there, so they are dots.
+- Horizons describes the Voyagers' paths before 1981 (Voyager 1) and before August 1989 (Voyager 2)
+  as rough mission-design reconstructions, and everything after 1992 as a prediction from a 2022
+  refit of tracking that ended that year.
+
 ## What is simplified
 
 Each of these carries a badge in the app (About → "What is simplified" lists them all):
 
-- Spacecraft are real NASA models at true size, but their **attitudes are not real**: each simply
-  faces the Sun.
+- Spacecraft are real NASA models at true size. Roman, Webb and Hubble **face their real targets**
+  while an exposure is under way (see "Where the telescopes were pointed"), but the roll about the
+  line of sight, the turn between targets and everything between exposures are not real. The other
+  spacecraft simply face the Sun.
 - The Milky Way seen from outside is an **artist's concept** (R. Hurt), scaled so the Sun sits at
   its measured distance. The Sun's orbit is a circle.
 - Nearby galaxies are **photographs on flat cards**. The microwave background is painted on the

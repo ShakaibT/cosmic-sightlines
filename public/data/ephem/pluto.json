@@ -1,0 +1,17 @@
+{
+  "key": "pluto",
+  "horizonsId": "999",
+  "name": "Pluto",
+  "center": "plutobary",
+  "fetchedUtc": "2026-12-11T03:58:22.259Z",
+  "trajectoryNote": "",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='999', CENTER='500@9', ICRF, km and km/s, TDB)",
+  "segments": [
+    {
+      "t0": 7304.5,
+      "stepDays": 0.25,
+      "count": 21917,
+      "offset": 0
+    }
+  ]
+}

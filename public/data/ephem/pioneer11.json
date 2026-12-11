@@ -1,0 +1,23 @@
+{
+  "key": "pioneer11",
+  "horizonsId": "-24",
+  "name": "Pioneer 11",
+  "center": "sun",
+  "fetchedUtc": "2026-12-11T03:54:39.306Z",
+  "trajectoryNote": "Trajectory provided by JPL Navigation Team. JPL Multimission NAV and Solar System Dynamics Group source files:",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='-24', CENTER='500@10', ICRF, km and km/s, TDB)",
+  "segments": [
+    {
+      "t0": -9765.5,
+      "stepDays": 0.25,
+      "count": 9841,
+      "offset": 0
+    },
+    {
+      "t0": -7305.5,
+      "stepDays": 20,
+      "count": 1279,
+      "offset": 9841
+    }
+  ]
+}

@@ -9,10 +9,13 @@ import { engine } from '../engine';
 import { selectImage } from '../images/actions';
 import { loadSurveys, useImages, type SurveyRegion } from '../images/catalog';
 import { useApp } from '../state/store';
+import { ensurePointing, firstCovered, lastStartedBefore, pointingAt, POINTING_EPOCH_MJD, ttToMjdUtc, usePointing } from '../telescopes/history';
 import { ROMAN_FIELD_OF_REGARD } from '../telescopes/pointing';
 import { Badge } from './Badge';
 
 const W = 960, H = 480;
+/** A survey cell counts as reached when a real Roman pointing lies within this of its centre: half the camera's long side plus half a cell. */
+const REACHED_DEG = 0.45;
 type Projection = 'equirectangular' | 'aitoff';
 
 /** Map (RA, Dec in radians) to canvas pixels. Longitude is measured from RA 12h, positive to the left. */
@@ -69,6 +72,8 @@ export function SkyMap() {
   const selected = useImages((s) => s.selected);
   const [kind, setKind] = useState<Projection>('aitoff');
   const [showFor, setShowFor] = useState(true);
+  const [showDone, setShowDone] = useState(true);
+  const log = usePointing((s) => s.logs.roman);
   const [surveys, setSurveys] = useState<SurveyRegion[]>([]);
   const [sky, setSky] = useState<ImageData | null>(null);
   const [tick, setTick] = useState(0);
@@ -77,6 +82,7 @@ export function SkyMap() {
   useEffect(() => {
     if (!open) return;
     void loadSurveys().then((s) => setSurveys(s.surveys));
+    ensurePointing('roman');
     // The Milky Way panorama, shrunk once, is the backdrop for both projections.
     const img = new Image();
     img.onload = () => {
@@ -115,6 +121,12 @@ export function SkyMap() {
 
   const marks = useMemo(() => images.map((im) => { const { ra, dec } = vecToRaDec(im.dir); return { im, p: project(kind, ra, dec) }; }), [images, kind]);
 
+  // Per survey, when each planned cell was first reached by a real pointing (worked out once per log).
+  const reached = useMemo(() => (log ? surveys.map((s) => firstCovered(log, s.cells, REACHED_DEG)) : null), [log, surveys]);
+  const nowS = (ttToMjdUtc(engine.tt) - POINTING_EPOCH_MJD) * 86_400;
+  const done = reached?.map((r) => { let n = 0; for (const t of r) if (t && t <= nowS) n++; return n; }) ?? null;
+  const upTo = log ? lastStartedBefore(log, ttToMjdUtc(engine.tt)) : -1;
+
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
     if (!ctx || !open) return;
@@ -125,11 +137,30 @@ export function SkyMap() {
     ctx.strokeStyle = 'rgba(140,160,200,0.22)';
     for (let d = -60; d <= 60; d += 30) path(ctx, kind, circle(null, d * DEG));
     for (let r = 0; r < 360; r += 30) { const pts: Vec3[] = []; for (let d = -90; d <= 90; d += 2) pts.push([Math.cos(d * DEG) * Math.cos(r * DEG), Math.cos(d * DEG) * Math.sin(r * DEG), Math.sin(d * DEG)]); path(ctx, kind, pts); }
-    for (const s of surveys) {
+    const fill = showDone && reached;
+    surveys.forEach((s, k) => {
       ctx.fillStyle = s.color;
-      ctx.globalAlpha = 0.55;
-      for (const [ra, dec] of s.cells) { const [x, y] = project(kind, ra * DEG, dec * DEG); ctx.fillRect(x - 1, y - 1, 2.4, 2.4); }
+      // Planned cells are faint; a cell brightens from the date a real pointing first reached it.
+      s.cells.forEach(([ra, dec], i) => {
+        const [x, y] = project(kind, ra * DEG, dec * DEG);
+        const t = fill ? reached[k][i] : 0;
+        ctx.globalAlpha = fill ? (t && t <= nowS ? 1 : 0.28) : 0.55;
+        ctx.fillRect(x - 1, y - 1, 2.4, 2.4);
+      });
       ctx.globalAlpha = 1;
+    });
+    if (showDone && log) {
+      // Every place Roman has really pointed up to the clock's date, and where it is pointed now.
+      ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.85;
+      for (let i = 0; i <= upTo; i++) { const [x, y] = project(kind, log.ra[i] * DEG, log.dec[i] * DEG); ctx.fillRect(x - 0.8, y - 0.8, 1.6, 1.6); }
+      ctx.globalAlpha = 1;
+      const now = pointingAt(log, ttToMjdUtc(engine.tt));
+      if (now) {
+        const [x, y] = project(kind, now.raDeg * DEG, now.decDeg * DEG);
+        ctx.strokeStyle = '#ff5fa2'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x - 11, y); ctx.lineTo(x - 4, y); ctx.moveTo(x + 4, y); ctx.lineTo(x + 11, y); ctx.moveTo(x, y - 11); ctx.lineTo(x, y - 4); ctx.moveTo(x, y + 4); ctx.lineTo(x, y + 11); ctx.stroke();
+        ctx.lineWidth = 1;
+      }
     }
     ctx.strokeStyle = '#ffd166'; path(ctx, kind, circle(transpose(ICRS_TO_ECLIPTIC)));
     ctx.strokeStyle = '#d58cff'; path(ctx, kind, circle(transpose(ICRS_TO_GALACTIC)));
@@ -152,7 +183,7 @@ export function SkyMap() {
       ctx.fillText(im.title.replace(' (coronagraph video)', ''), p[0] + 9, p[1] - 6);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, backdrop, kind, surveys, marks, selected, showFor, romanNow, tick]);
+  }, [open, backdrop, kind, surveys, marks, selected, showFor, romanNow, tick, showDone, reached, log]);
 
   if (!open) return null;
   return (
@@ -163,6 +194,7 @@ export function SkyMap() {
           {(['aitoff', 'equirectangular'] as const).map((k) => <button key={k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>{k === 'aitoff' ? 'Aitoff' : 'Equirectangular'}</button>)}
         </div>
         <label><input type="checkbox" checked={showFor} onChange={(e) => setShowFor(e.target.checked)} /> Roman field of regard now</label>
+        <label><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Where Roman has pointed so far</label>
         <button className="close" onClick={() => set({ skyMapOpen: false })} aria-label="Close sky map">×</button>
       </div>
       <canvas
@@ -178,10 +210,13 @@ export function SkyMap() {
         <li><i style={{ background: '#ffd166' }} />Ecliptic</li>
         <li><i style={{ background: '#d58cff' }} />Galactic plane</li>
         <li><i style={{ background: '#ff5fa2' }} />54° and 126° from the Sun</li>
-        {surveys.map((s) => <li key={s.key}><i style={{ background: s.color }} />{s.name} (~{s.approxAreaSqDeg.toLocaleString()} sq deg)</li>)}
+        {surveys.map((s, k) => <li key={s.key}><i style={{ background: s.color }} />{s.name} (~{s.approxAreaSqDeg.toLocaleString()} sq deg{showDone && done ? `; ${done[k].toLocaleString()} of ${s.cells.length.toLocaleString()} cells reached` : ''})</li>)}
+        {showDone && log && <li><i style={{ background: '#ffffff' }} />Roman’s real pointings up to the clock’s date ({(upTo + 1).toLocaleString()} of {log.n.toLocaleString()})</li>}
+        {showDone && log && <li><i style={{ background: '#ff5fa2' }} />Cross: pointed there now</li>}
       </ul>
       <div className="badges">
         <Badge kind="approximate" note="Survey regions are simulated plans from STScI’s roman_notebooks, binned to half-degree cells; they are not executed observations or exact footprints. Image outlines are to scale and tiny at this size, so each also gets a ring. Click a ring to select the image." />
+        {showDone && log && <Badge kind="approximate" note={`White dots are real: every Roman pointing in the public archive (MAST) up to the clock’s date, log fetched ${log.meta.fetchedUtc.slice(0, 10)}. A planned survey cell brightens once any real pointing lies within ${REACHED_DEG}° of its centre. That exposure may belong to another programme (so far the programme titles in Roman’s log are checkout, calibration and early demonstration work), may be in a different filter, and one exposure is far less than the survey plans for that spot. Run the clock to watch the dots accumulate.`} />}
       </div>
     </div>
   );

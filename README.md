@@ -266,12 +266,13 @@ now runs from January 2022) and for Hubble (on its present orbit only).
 
 | Command | Refreshes |
 |---|---|
-| `npm run fetch:horizons` | Spacecraft trajectories from JPL Horizons (`public/data/ephem/`). Re-run after new Roman tracking data. |
+| `npm run fetch:horizons` | Spacecraft trajectories, and the positions of moons, dwarf planets and deep-space probes, from JPL Horizons (`public/data/ephem/`). Re-run after new Roman tracking data. |
 | `npm run fetch:tles` | Hubble and ISS orbit data from CelesTrak (`public/data/tle/`). The app also refreshes these itself when its copy is more than three days old. |
 | `npm run build:assets` | Sun, Moon and planet maps, the outer-tier pictures (group `deep`: face-on Milky Way, galaxy pictures, microwave background), Milky Way panorama, star catalogue, constellation figures. The microwave-background file has to be downloaded by hand first; the script says from where. |
 | `npm run build:hosted` | The build for the public site: no local tile mirror, every image tile through the `/stsci-tiles` route (see DEPLOY.md). |
 | `npm run fetch:models` | Spacecraft 3D models from NASA and ESA into `public/models/` (needs network access for a converter the first time). |
 | `npm run build:surveys` | Planned survey regions from STScI's simulated pointing lists. |
+| `npm run fetch:pointing` | Where Roman, Webb and Hubble were pointed, from MAST, into `public/data/pointing/`. Re-run to bring the logs up to date. |
 | `npm run build:galaxies` | Local Group catalogue and the 2MASS Redshift Survey galaxy map. |
 | `npm run build:footprints` | Camera detector layouts from STScI's aperture files into `src/telescopes/footprints.generated.ts`. |
 
@@ -320,7 +321,7 @@ The main ones:
   sine-wave bob.
 - The galaxy map uses redshift distances; the expansion scales the whole map and nothing else
   evolves.
-- Spacecraft are real NASA and ESA models at true size, but their attitudes are not real.
+- Spacecraft are real NASA and ESA models at true size. Roman, Webb and Hubble face their real targets during exposures (direction from the archive; roll and slews are not real); the others simply face the Sun.
 - Andromeda, Triangulum and the Magellanic Clouds are photographs on flat cards; the microwave
   background is painted on the edge of the observable universe.
 
@@ -331,8 +332,9 @@ Roman images: NASA, STScI, Caltech/IPAC; each image's own credit line is shown o
 | Data | Source | Licence |
 |---|---|---|
 | Exposure records | MAST, STScI | Public archive |
+| Pointing history (Roman, Webb, Hubble) | MAST, STScI | Public archive |
 | Survey plans | STScI `roman_notebooks` | Open source |
-| Spacecraft trajectories | NASA/JPL Horizons | Public |
+| Spacecraft trajectories; moons, dwarf planets, deep-space probes | NASA/JPL Horizons | Public |
 | Hubble, ISS orbits | CelesTrak; satellite.js | Public; MIT |
 | Sun, Moon, planets | astronomy-engine (Don Cross) | MIT |
 | Earth maps | NASA Blue Marble, Black Marble, cloud composite, GEBCO-derived relief | Public domain |

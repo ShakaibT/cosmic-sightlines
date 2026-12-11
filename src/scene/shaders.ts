@@ -40,6 +40,16 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+/** A body with no surface map: one colour, lit by the Sun. */
+export const PLAIN_FRAG = FRAG_HEAD + /* glsl */ `
+uniform vec3 tint;
+void main() {
+  #include <logdepthbuf_fragment>
+  float ndl = max(dot(normalize(vN), sunDir), 0.0);
+  gl_FragColor = vec4(tint * (ndl + 0.004), 1.0);
+  #include <colorspace_fragment>
+}`;
+
 /** Self-luminous Sun; values above 1 feed the bloom pass. */
 export const SUN_FRAG = FRAG_HEAD + /* glsl */ `
 uniform sampler2D map;

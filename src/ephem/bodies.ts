@@ -4,7 +4,7 @@
  * body is carried on a circular orbit matched to its state at the boundary. That mode is schematic
  * and reported to the caller so the UI can badge it.
  */
-import { BaryState, Body, GeoMoonState, AstroTime } from 'astronomy-engine';
+import { BaryState, Body, GeoMoonState, AstroTime, JupiterMoons } from 'astronomy-engine';
 import { AU_KM, JULIAN_YEAR_DAYS } from '../core/constants';
 import { cross, length, normalize, rotateAbout, type Vec3 } from '../core/vec';
 
@@ -52,3 +52,14 @@ export function bodyPosition(key: BodyKey, ttDays: number): BodyPosition {
 
 /** True when the ephemeris for this instant is the published theory rather than the schematic fallback. */
 export const ephemerisIsReal = (ttDays: number): boolean => Math.abs(ttDays) <= LIMIT_DAYS;
+
+/**
+ * Jupiter's four large moons relative to Jupiter's centre, km (J2000 mean equator axes, treated as ICRS).
+ * From astronomy-engine's JupiterMoons, a translation of the L1.2 theory of Lainey, Duriez and Vienne
+ * (IMCCE). Outside the planetary theory's trusted span the moons are simply held where they were.
+ */
+export function jupiterMoons(ttDays: number): Record<'io' | 'europa' | 'ganymede' | 'callisto', Vec3> {
+  const m = JupiterMoons(AstroTime.FromTerrestrialTime(Math.max(-LIMIT_DAYS, Math.min(LIMIT_DAYS, ttDays))));
+  const km = (s: { x: number; y: number; z: number }): Vec3 => [s.x * AU_KM, s.y * AU_KM, s.z * AU_KM];
+  return { io: km(m.io), europa: km(m.europa), ganymede: km(m.ganymede), callisto: km(m.callisto) };
+}

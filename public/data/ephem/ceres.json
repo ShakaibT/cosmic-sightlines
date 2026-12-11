@@ -1,0 +1,17 @@
+{
+  "key": "ceres",
+  "horizonsId": "1;",
+  "name": "Ceres",
+  "center": "sun",
+  "fetchedUtc": "2026-12-11T03:54:33.358Z",
+  "trajectoryNote": "",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='1;', CENTER='500@10', ICRF, km and km/s, TDB)",
+  "segments": [
+    {
+      "t0": -18262.5,
+      "stepDays": 10,
+      "count": 5480,
+      "offset": 0
+    }
+  ]
+}

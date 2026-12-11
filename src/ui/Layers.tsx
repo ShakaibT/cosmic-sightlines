@@ -8,6 +8,11 @@ import { INSTRUMENTS, MOON_COLOR, MOON_DIAMETER_ARCSEC } from '../telescopes/foo
 
 const ORDER = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
 const PLACES = ORDER.map((id) => BODIES.find((b) => b.id === id)!).filter(Boolean);
+const FAR_GROUPS: [string, string[]][] = [
+  ['Moons', ['io', 'europa', 'ganymede', 'callisto', 'titan', 'iapetus', 'triton', 'charon']],
+  ['Dwarf planets', ['ceres', 'pluto', 'haumea', 'makemake', 'eris']],
+  ['Deep-space probes', ['voyager1', 'voyager2', 'pioneer10', 'pioneer11', 'newhorizons']],
+];
 import { Badge } from './Badge';
 import { Motions } from './Motions';
 
@@ -72,6 +77,22 @@ export function Layers() {
           ))}
         </fieldset>
       </details>
+      {FAR_GROUPS.map(([title, ids]) => (
+        <details className="dest" key={title}>
+          <summary>{title} <small>{ids.length}</small></summary>
+          <fieldset className="scopes places">
+            {ids.map((id) => BODIES.find((b) => b.id === id)!).map((b) => {
+              const off = available[b.id] === false;
+              return (
+                <div key={b.id} className={off ? 'off' : ''} title={off ? 'No position for this date (or still loading)' : undefined}>
+                  <i style={{ background: b.color }} />
+                  <button className={focus === b.id ? 'on' : ''} disabled={off} onClick={() => focusOn(b.id)} title={`Fly to ${b.label}`}>{b.label}</button>
+                </div>
+              );
+            })}
+          </fieldset>
+        </details>
+      ))}
       <details className="dest">
         <summary>Telescopes <small>{TELESCOPES.length}</small></summary>
         <fieldset className="scopes">

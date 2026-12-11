@@ -3,6 +3,7 @@ import { ZOOM_LEVELS } from './core/scale';
 import { dateToTt } from './core/time';
 import { engine, resetView, focusOn, goToLevel, goToTier, initCamera, nudgeView, setFocus, setTime, zoomBy } from './engine';
 import { loadHorizonsTrack } from './ephem/horizons';
+import { TABLED_KEYS } from './ephem/system';
 import { loadTles } from './ephem/tle';
 import { LabelLayer } from './scene/labels';
 import { Scene } from './scene/Scene';
@@ -43,7 +44,7 @@ initCamera();
 // A first visit opens on Earth alone and walks the visitor in; a shared link opens its view instead.
 if (shouldWelcome()) startWelcome(true);
 // Development handle for inspecting the engine from the browser console.
-if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).romanSky = { engine, useApp, setFocus, goToTier, goToLevel, focusOn, captureView, applyView, capture };
+if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).romanSky = { engine, useApp, setTime, setFocus, goToTier, goToLevel, focusOn, captureView, applyView, capture };
 
 export function App() {
   useEffect(() => {
@@ -59,6 +60,17 @@ export function App() {
           app.set({ dataVersion: app.dataVersion + 1, ...(key === 'roman' ? { romanMeta: track.meta } : {}) });
         })
         .catch((e: Error) => useApp.getState().set({ loadError: e.message })));
+    // Moons, dwarf planets and probes (5.6 MB of tables) are not in the opening view, so they wait, unless a shared link may point at one.
+    const loadTabled = () => TABLED_KEYS.map((key) => loadHorizonsTrack(key)
+      .then((track) => {
+        engine.system.tracks[key] = track;
+        const app = useApp.getState();
+        app.set({ dataVersion: app.dataVersion + 1 });
+      })
+      .catch(() => undefined));
+    let tabledLater = 0;
+    if (window.location.hash.length > 1) loads.push(...loadTabled());
+    else tabledLater = window.setTimeout(loadTabled, 2500);
     loads.push(loadTles()
       .then(({ tracks, fetchedUtc }) => {
         Object.assign(engine.system.tles, tracks);
@@ -74,7 +86,7 @@ export function App() {
       openLinkInAddress();
       window.addEventListener('hashchange', onHash);
     });
-    return () => { live = false; window.clearTimeout(later); window.removeEventListener('hashchange', onHash); };
+    return () => { live = false; window.clearTimeout(later); window.clearTimeout(tabledLater); window.removeEventListener('hashchange', onHash); };
   }, []);
 
   useEffect(() => {

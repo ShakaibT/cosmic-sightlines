@@ -13,6 +13,7 @@ import { engine, focusOn } from '../engine';
 import { BODIES } from '../ephem/system';
 import { useApp } from '../state/store';
 import { Badge } from './Badge';
+import { FarBodyCard, hasFarBodyCard } from './FarBodyCard';
 import { TelescopeCard } from './TelescopeCard';
 import { ImageCard } from './ImageCard';
 import { useImages } from '../images/catalog';
@@ -46,6 +47,7 @@ export function Readout() {
         </select>
       </label>
       {TELESCOPE_INFO[focus] && !image && <TelescopeCard id={focus} />}
+      {hasFarBodyCard(focus) && !image && <FarBodyCard id={focus} />}
       <dl>
         <dt>Tier</dt><dd>{t.index} · {t.name}</dd>
         <dt>Julian date (TT)</dt><dd>{Math.abs(engine.tt) < 4e7 ? ttToJd(engine.tt).toFixed(5) : '—'}</dd>

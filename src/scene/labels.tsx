@@ -10,7 +10,7 @@ import { PC_KM } from '../core/constants';
 import { ICRS_TO_ECLIPTIC, ICRS_TO_GALACTIC, raDecToVec } from '../core/frames';
 import { add, apply, DEG, scale, transpose, type Vec3 } from '../core/vec';
 import { engine, relToCamera, focusOn, setFocus, motionTime } from '../engine';
-import { BODIES, BODY_BY_ID } from '../ephem/system';
+import { BODIES, BODY_BY_ID, type BodyInfo } from '../ephem/system';
 import { selectImage, zoomFromHere } from '../images/actions';
 import { shown, useImages } from '../images/catalog';
 import { useSky } from '../sky/data';
@@ -28,10 +28,30 @@ export function useVisibleBodies() {
   const tier = useApp((s) => s.tier);
   const available = useApp((s) => s.available);
   const hidden = useApp((s) => s.hidden);
-  return useMemo(
-    () => BODIES.filter((b) => tier >= b.tiers[0] && tier <= b.tiers[1] && available[b.id] !== false && !hidden[b.id] && (b.kind !== 'spacecraft' || available[b.id])),
-    [tier, available, hidden],
-  );
+  const focus = useApp((s) => s.focus);
+  return useMemo(() => {
+    // Close to a planet or one of its moons the zoom level reads "near Earth", so the family in focus is kept by name:
+    // the focused body, the body it circles, and the moons of either.
+    const centre = BODY_BY_ID.get(focus)?.kind === 'moon' ? BODY_BY_ID.get(focus)!.parent : focus;
+    const family = (b: BodyInfo) => b.id !== 'moon' && (b.id === centre || (b.kind === 'moon' && b.parent === centre));
+    return BODIES.filter((b) => ((tier >= b.tiers[0] && tier <= b.tiers[1]) || (tier < b.tiers[0] && family(b))) && available[b.id] !== false && !hidden[b.id] && (b.kind !== 'spacecraft' || available[b.id]));
+  }, [tier, available, hidden, focus]);
+}
+
+/** Smallest gap on screen, in pixels, between a moon and its planet before the moon gets a dot and a label. */
+const MOON_GAP_PX = 22;
+/**
+ * A moon's dot and label would sit on top of its planet from far away, so they appear only once the
+ * two are far enough apart on screen (or the moon itself is in focus). Everything else is always clear.
+ */
+export function clearOfParent(b: BodyInfo): boolean {
+  if (b.kind !== 'moon' || b.id === 'moon' || !b.parent || engine.cam.focus === b.id) return true;
+  const m = relToCamera(b.id), p = relToCamera(b.parent);
+  const dm = Math.hypot(m[0], m[1], m[2]), dp = Math.hypot(p[0], p[1], p[2]);
+  if (dm === 0 || dp === 0) return true;
+  const cos = (m[0] * p[0] + m[1] * p[1] + m[2] * p[2]) / (dm * dp);
+  const gapPx = Math.acos(Math.max(-1, Math.min(1, cos))) * (engine.view.heightPx / engine.view.fovRad);
+  return gapPx > MOON_GAP_PX;
 }
 
 /** A ground site is hidden when the solid Earth is between it and the camera. */
@@ -102,7 +122,7 @@ export function LabelLayer() {
   return (
     <div className="labels">
       {layers.labels && bodies.map((b) => (
-        <Label key={b.id} id={`body:${b.id}`} where={() => ((engine.cam.mode === 'look' && engine.cam.focus === b.id) || (b.kind === 'site' && !siteFacesCamera(b.id)) ? null : relToCamera(b.id))} className={`${focus === b.id ? 'label-focus' : ''} ${b.kind === 'site' ? 'label-site' : ''}`} color={b.color} onClick={() => (b.kind === 'spacecraft' ? focusOn(b.id) : setFocus(b.id))}>
+        <Label key={b.id} id={`body:${b.id}`} where={() => ((engine.cam.mode === 'look' && engine.cam.focus === b.id) || (b.kind === 'site' && !siteFacesCamera(b.id)) || !clearOfParent(b) ? null : relToCamera(b.id))} className={`${focus === b.id ? 'label-focus' : ''} ${b.kind === 'site' ? 'label-site' : ''}`} color={b.color} onClick={() => (b.kind === 'spacecraft' ? focusOn(b.id) : setFocus(b.id))}>
           {b.label}
         </Label>
       ))}

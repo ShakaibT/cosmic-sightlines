@@ -1,0 +1,23 @@
+{
+  "key": "voyager1",
+  "horizonsId": "-31",
+  "name": "Voyager 1",
+  "center": "sun",
+  "fetchedUtc": "2026-12-11T03:54:35.529Z",
+  "trajectoryNote": "This trajectory is composed of two merged sections:",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='-31', CENTER='500@10', ICRF, km and km/s, TDB)",
+  "segments": [
+    {
+      "t0": -8152.5,
+      "stepDays": 0.25,
+      "count": 4853,
+      "offset": 0
+    },
+    {
+      "t0": -6939.5,
+      "stepDays": 20,
+      "count": 2174,
+      "offset": 4853
+    }
+  ]
+}

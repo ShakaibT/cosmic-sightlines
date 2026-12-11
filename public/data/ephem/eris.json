@@ -1,0 +1,17 @@
+{
+  "key": "eris",
+  "horizonsId": "136199;",
+  "name": "Eris",
+  "center": "sun",
+  "fetchedUtc": "2026-12-11T03:54:33.787Z",
+  "trajectoryNote": "",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='136199;', CENTER='500@10', ICRF, km and km/s, TDB)",
+  "segments": [
+    {
+      "t0": -18262.5,
+      "stepDays": 30,
+      "count": 1827,
+      "offset": 0
+    }
+  ]
+}

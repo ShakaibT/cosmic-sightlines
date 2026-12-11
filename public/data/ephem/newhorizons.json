@@ -1,0 +1,23 @@
+{
+  "key": "newhorizons",
+  "horizonsId": "-98",
+  "name": "New Horizons",
+  "center": "sun",
+  "fetchedUtc": "2026-12-11T03:54:37.752Z",
+  "trajectoryNote": "",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='-98', CENTER='500@10', ICRF, km and km/s, TDB)",
+  "segments": [
+    {
+      "t0": 2210.5,
+      "stepDays": 0.25,
+      "count": 19153,
+      "offset": 0
+    },
+    {
+      "t0": 6998.5,
+      "stepDays": 10,
+      "count": 397,
+      "offset": 19153
+    }
+  ]
+}

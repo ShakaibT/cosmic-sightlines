@@ -27,7 +27,8 @@ by, produced by or reviewed by NASA, ESA, STScI, JPL, CDS or any other provider 
 | Local Group | McConnachie 2012 | Published table | Converted to JSON |
 | Cluster positions | NASA/IPAC Extragalactic Database | Public | — |
 | Camera detector layouts (Roman WFI; Webb NIRCam, MIRI; Hubble ACS, WFC3) | STScI Science Instrument Aperture Files, as distributed with pysiaf (Space Telescope Science Institute, AURA) | BSD 3-Clause | Detector corners converted to sky offsets in arcseconds |
-| Spacecraft trajectories | NASA/JPL Horizons | Public | Sampled to binary files |
+| Pointing history of Roman, Webb and Hubble (`public/data/pointing/`) | Barbara A. Mikulski Archive for Space Telescopes (MAST), observation records | Public archive | Exposures merged into pointings; packed to binary files |
+| Spacecraft trajectories; positions of moons, dwarf planets and deep-space probes | NASA/JPL Horizons | Public | Sampled to binary files |
 | Orbital elements | CelesTrak | Public | Snapshot |
 | Survey sky at ten wavelengths (not stored here; fetched live from CDS) | Radio: Haslam et al. 1982, Remazeilles et al. 2015, NASA LAMBDA. Microwave: ESA and the Planck Collaboration. Far-infrared: IRAS/IRIS, Miville-Deschênes & Lagache 2005, NASA/IPAC. Mid-infrared: WISE – UCLA, JPL/Caltech, NASA. Near-infrared: 2MASS – University of Massachusetts and IPAC/Caltech, NASA/NSF. Visible: Digitized Sky Survey – STScI/NASA. Hydrogen-alpha: Finkbeiner 2003 (WHAM, VTSS, SHASSA). Ultraviolet: GALEX – NASA, Caltech, STScI. X-ray: ROSAT – MPE, via NASA/HEASARC. Gamma rays: Fermi LAT – NASA/DOE, via SkyView/HEASARC. All coloured or tiled by CDS, Strasbourg | Tiles: ODbL 1.0 (each survey's properties file). DSS data: CC BY-NC-SA 4.0, non-commercial use only | None |
 

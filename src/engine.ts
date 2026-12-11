@@ -128,11 +128,25 @@ export function goToLevel(index: number): void {
 /** Focus on a body and move in until it fills a good part of the view, as the Earth does at the start. */
 export function focusOn(id: string): void {
   if (!engine.system.graph.has(id)) return;
+  // A body with no position at this date (or whose table has not loaded yet) cannot be flown to.
+  if (engine.system.status.available[id] === false) return;
   const b = BODY_BY_ID.get(id);
   exitLook();
   setFocus(id);
-  if (b?.radiusKm) engine.cam.targetDist = b.radiusKm * 6.3;
-  else if (b?.kind === 'site') engine.cam.targetDist = 20_000;
+  if (b?.radiusKm) {
+    engine.cam.targetDist = b.radiusKm * 6.3;
+    // Arrive at a moon looking past it at the body it circles.
+    if (b.kind === 'moon' && b.parent) {
+      // Turned 14 degrees off the straight line, or the moon would hide the body behind it.
+      const to = normalize(engine.system.graph.relative(b.parent, id));
+      const side = normalize(Math.abs(to[2]) < 0.9 ? [-to[1], to[0], 0] : [0, -to[2], to[1]]);
+      lookToward(normalize([to[0] + side[0] * 0.25, to[1] + side[1] * 0.25, to[2] + side[2] * 0.25]));
+    }
+  } else if (b?.kind === 'probe' || b?.kind === 'dwarf') {
+    // No size to frame: stand back a tenth of its distance from the Sun and look past it at the Sun.
+    engine.cam.targetDist = engine.system.distance(id, 'sun') * 0.1;
+    lookToward(normalize(engine.system.graph.relative('sun', id)));
+  } else if (b?.kind === 'site') engine.cam.targetDist = 20_000;
   else if (b?.sizeKm) {
     engine.cam.targetDist = b.sizeKm * 2.4;
     // Arrive on the sunlit side, three-quarters on, so the model is lit rather than a silhouette.

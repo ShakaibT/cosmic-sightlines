@@ -19,7 +19,8 @@ export interface HorizonsMeta {
   key: string;
   horizonsId: string;
   name: string;
-  center: 'earth' | 'sun' | 'ssb';
+  /** The body the positions are relative to; it must be the node's parent in the scene graph. */
+  center: string;
   fetchedUtc: string;
   trajectoryNote: string;
   source: string;

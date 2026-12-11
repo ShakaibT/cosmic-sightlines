@@ -232,6 +232,8 @@ works on a plain test page.
 
 ## Phase 15: More objects
 
+**Status: part one (15a) built 2026-12-10, awaiting review (not committed, not pushed).** Built: Io, Europa, Ganymede, Callisto (the astronomy library's L1.2 theory), Titan, Iapetus, Triton, Charon, Pluto, Ceres, Eris, Makemake, Haumea, Voyager 1 and 2, Pioneer 10 and 11, New Horizons (JPL Horizons tables), with Go-to entries, info cards, search, and labels that appear once a moon is clear of its planet. What differed from the plan: Pluto needed its swing round the Pluto-Charon centre of mass stored separately; moons are plain spheres (no surface maps yet); fast small moons (Phobos, Deimos, Enceladus, Rhea) were left out because their tables would be megabytes each. **Not built (15b):** comets and asteroids from orbital elements (`src/ephem/kepler.ts`), exoplanet host stars, surface maps, orbit lines for the new moons.
+
 **Goal.** Major moons, dwarf planets, comets, notable asteroids, the Voyagers and New Horizons, and stars
 known to have planets.
 
@@ -260,6 +262,8 @@ direction at the right distance.
 ---
 
 ## Phase 16: Real pointing history, Roman survey footprints
+
+**Status: built 2026-12-10, awaiting review (not committed, not pushed).** Roman's observation log is public in MAST. Built: `scripts/fetch-pointing.mjs` and `public/data/pointing/` for Roman, Webb and Hubble; `src/telescopes/history.ts` reads them (the plan named `pointing.ts`, which stays the field-of-regard maths); models face their real target, a sightline is drawn, the card names the target; the all-sky map shows every real Roman pointing up to the clock's date and brightens planned survey cells Roman has reached. What differed: slews are not interpolated (the model jumps); survey regions fill in on the all-sky map only, not as outlines on the 3D sky; Hubble's log starts 1 Aug 2026; Webb and Hubble use short combined products as well as single exposures. Found on the way: the archive's pages have no fixed order, which silently drops rows from multi-page requests; `scripts/fetch-exposures.mjs` (phase 5) pages the same way and should be re-checked.
 
 **Goal.** Replace the simplified spacecraft attitude with where each telescope was really pointed, and
 show Roman's surveys filling in.

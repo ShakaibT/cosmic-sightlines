@@ -19,6 +19,7 @@
     "scaffold:image": "node scripts/scaffold-image.mjs",
     "scaffold:nasa": "node scripts/scaffold-nasa-image.mjs",
     "fetch:exposures": "node scripts/fetch-exposures.mjs",
+    "fetch:pointing": "node scripts/fetch-pointing.mjs",
     "mirror:tiles": "node scripts/mirror-tiles.mjs",
     "build:surveys": "node scripts/build-surveys.mjs",
     "build:footprints": "node scripts/build-footprints.mjs",

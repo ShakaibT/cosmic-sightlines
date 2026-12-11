@@ -9,8 +9,8 @@ import { BODIES, SATURN_RING_TEXTURE_KM, type BodyInfo } from '../ephem/system';
 import { useApp } from '../state/store';
 import { Anchored, apparentRadiusPx, placement } from './Anchored';
 import { latLonSphere, lineObject, loadTexture, sharpen, setRotation } from './geometry';
-import { ATMOSPHERE_FRAG, BODY_FRAG, BODY_VERT, EARTH_FRAG, RING_FRAG, RING_VERT, SUN_FRAG } from './shaders';
-import { siteFacesCamera, useVisibleBodies } from './labels';
+import { ATMOSPHERE_FRAG, BODY_FRAG, BODY_VERT, EARTH_FRAG, RING_FRAG, PLAIN_FRAG, RING_VERT, SUN_FRAG } from './shaders';
+import { clearOfParent, siteFacesCamera, useVisibleBodies } from './labels';
 
 const sphere = latLonSphere(128, 64);
 
@@ -122,6 +122,18 @@ function TexturedBody({ body }: { body: BodyInfo }) {
   );
 }
 
+/** A moon or dwarf planet with no surface map: a sphere of its true size in one colour, lit by the Sun. */
+function PlainBody({ body }: { body: BodyInfo }) {
+  const available = useApp((s) => s.available[body.id] !== false);
+  const mat = useMemo(() => new THREE.ShaderMaterial({ vertexShader: BODY_VERT, fragmentShader: PLAIN_FRAG, uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, tint: { value: new THREE.Color(body.color) } } }), [body]);
+  useFrame(() => setSunDir(mat, body.id));
+  return (
+    <Anchored id={body.id} visible={available}>
+      <mesh geometry={sphere} material={mat} scale={body.radiusKm} />
+    </Anchored>
+  );
+}
+
 function SaturnRings() {
   const { inner, outer } = SATURN_RING_TEXTURE_KM;
   const geom = useMemo(() => new THREE.RingGeometry(inner, outer, 256, 1), [inner, outer]);
@@ -169,7 +181,7 @@ function Marker({ body }: { body: BodyInfo }) {
     if (engine.cam.mode === 'look' && engine.cam.focus === body.id) ref.current.visible = false;
     else if (body.kind === 'site') ref.current.visible = siteFacesCamera(body.id);
     else if (body.sizeKm) ref.current.visible = apparentRadiusPx(body.id, body.sizeKm / 2) < 6;
-    else ref.current.visible = !body.radiusKm || apparentRadiusPx(body.id, body.radiusKm) < 2.5;
+    else ref.current.visible = (!body.radiusKm || apparentRadiusPx(body.id, body.radiusKm) < 2.5) && clearOfParent(body);
   });
   // The Sun's dot is drawn above 1.0 so it still blooms when the disc is sub-pixel.
   const color = useMemo(() => (body.id === 'sun' ? new THREE.Color(4, 3.4, 2.4) : new THREE.Color(body.color)), [body]);
@@ -189,6 +201,9 @@ export function Bodies() {
       <Earth />
       {BODIES.filter((b) => b.texture).map((b) => (
         <TexturedBody key={b.id} body={b} />
+      ))}
+      {BODIES.filter((b) => !b.texture && b.radiusKm && (b.kind === 'moon' || b.kind === 'dwarf')).map((b) => (
+        <PlainBody key={b.id} body={b} />
       ))}
       {visible.map((b) => (
         <Marker key={b.id} body={b} />

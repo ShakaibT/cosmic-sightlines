@@ -1,0 +1,17 @@
+{
+  "key": "titan",
+  "horizonsId": "606",
+  "name": "Titan",
+  "center": "saturn",
+  "fetchedUtc": "2026-12-11T03:58:19.725Z",
+  "trajectoryNote": "",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='606', CENTER='500@699', ICRF, km and km/s, TDB)",
+  "segments": [
+    {
+      "t0": 7304.5,
+      "stepDays": 0.5,
+      "count": 10959,
+      "offset": 0
+    }
+  ]
+}

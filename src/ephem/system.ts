@@ -9,22 +9,22 @@ import { NodeGraph } from '../core/nodes';
 import { ttToUt } from '../core/time';
 import { add, apply, cross, DEG, dot, length, normalize, scale, sub, transpose, type Mat3, type Vec3 } from '../core/vec';
 import type { TleTrack, TleQuality } from './tle';
-import { bodyPosition, ephemerisIsReal, type BodyKey } from './bodies';
+import { bodyPosition, ephemerisIsReal, jupiterMoons, type BodyKey } from './bodies';
 import type { HorizonsTrack } from './horizons';
 
 export interface BodyInfo {
   id: string;
   parent: string | null;
   label: string;
-  kind: 'star' | 'planet' | 'moon' | 'spacecraft' | 'site' | 'point' | 'galactic';
+  kind: 'star' | 'planet' | 'moon' | 'dwarf' | 'probe' | 'spacecraft' | 'site' | 'point' | 'galactic';
   radiusKm?: number;
   color: string;
   /** Tiers (1-6) in which the marker and label are shown. */
   tiers: [number, number];
   /** File in public/textures, if the body is drawn textured. */
   texture?: string;
-  /** Spacecraft: where its position comes from. */
-  source?: 'horizons' | 'tle';
+  /** Where a position that is not from the planetary theory comes from: a JPL Horizons table, an orbit element set, or the astronomy library's theory of Jupiter's moons. */
+  source?: 'horizons' | 'tle' | 'jupiterMoons';
   /** Spacecraft: longest dimension in km, for the schematic model and the closest zoom. */
   sizeKm?: number;
   /** Ground site: geodetic latitude and longitude in degrees (east positive), height in km. */
@@ -57,6 +57,28 @@ export const BODIES: BodyInfo[] = [
   { id: 'hubble', parent: 'earth', label: 'Hubble', kind: 'spacecraft', color: '#7df0d0', tiers: [1, 1], source: 'tle', sizeKm: 0.0132 },
   { id: 'iss', parent: 'earth', label: 'ISS', kind: 'spacecraft', color: '#f2f2f2', tiers: [1, 1], source: 'tle', sizeKm: 0.109 },
   { id: 'gaia', parent: 'sun', label: 'Gaia', kind: 'spacecraft', color: '#ffe36e', tiers: [3, 3], source: 'horizons', sizeKm: 0.010 },
+  // Moons, dwarf planets and deep-space probes. Radii are the mean radii on each body's JPL Horizons data sheet (read 2026-12-10);
+  // Eris, Makemake and Haumea have none there and are drawn as dots only.
+  { id: 'io', parent: 'jupiter', label: 'Io', kind: 'moon', radiusKm: 1821.49, color: '#e8d27a', tiers: [3, 3], source: 'jupiterMoons' },
+  { id: 'europa', parent: 'jupiter', label: 'Europa', kind: 'moon', radiusKm: 1560.8, color: '#d9c9b0', tiers: [3, 3], source: 'jupiterMoons' },
+  { id: 'ganymede', parent: 'jupiter', label: 'Ganymede', kind: 'moon', radiusKm: 2631.2, color: '#a89f94', tiers: [3, 3], source: 'jupiterMoons' },
+  { id: 'callisto', parent: 'jupiter', label: 'Callisto', kind: 'moon', radiusKm: 2410.3, color: '#7d7468', tiers: [3, 3], source: 'jupiterMoons' },
+  { id: 'titan', parent: 'saturn', label: 'Titan', kind: 'moon', radiusKm: 2575.5, color: '#e0a94f', tiers: [3, 3], source: 'horizons' },
+  { id: 'iapetus', parent: 'saturn', label: 'Iapetus', kind: 'moon', radiusKm: 734.5, color: '#b5ada0', tiers: [3, 3], source: 'horizons' },
+  { id: 'triton', parent: 'neptune', label: 'Triton', kind: 'moon', radiusKm: 1352.6, color: '#d8c8c0', tiers: [3, 3], source: 'horizons' },
+  // The centre of mass of Pluto and Charon: a hidden node that carries both round the Sun.
+  { id: 'plutobary', parent: 'sun', label: 'Pluto system', kind: 'point', color: '#d9b99b', tiers: [9, 9], source: 'horizons' },
+  { id: 'pluto', parent: 'plutobary', label: 'Pluto', kind: 'dwarf', radiusKm: 1188.3, color: '#d9b99b', tiers: [3, 3], source: 'horizons' },
+  { id: 'charon', parent: 'pluto', label: 'Charon', kind: 'moon', radiusKm: 606, color: '#a8a39e', tiers: [3, 3], source: 'horizons' },
+  { id: 'ceres', parent: 'sun', label: 'Ceres', kind: 'dwarf', radiusKm: 469.7, color: '#9c9a94', tiers: [3, 3], source: 'horizons' },
+  { id: 'eris', parent: 'sun', label: 'Eris', kind: 'dwarf', color: '#e6e6e6', tiers: [3, 3], source: 'horizons' },
+  { id: 'makemake', parent: 'sun', label: 'Makemake', kind: 'dwarf', color: '#d6a38a', tiers: [3, 3], source: 'horizons' },
+  { id: 'haumea', parent: 'sun', label: 'Haumea', kind: 'dwarf', color: '#e0e0e0', tiers: [3, 3], source: 'horizons' },
+  { id: 'voyager1', parent: 'sun', label: 'Voyager 1', kind: 'probe', color: '#ffd166', tiers: [3, 4], source: 'horizons' },
+  { id: 'voyager2', parent: 'sun', label: 'Voyager 2', kind: 'probe', color: '#ffd166', tiers: [3, 4], source: 'horizons' },
+  { id: 'newhorizons', parent: 'sun', label: 'New Horizons', kind: 'probe', color: '#ffd166', tiers: [3, 4], source: 'horizons' },
+  { id: 'pioneer10', parent: 'sun', label: 'Pioneer 10', kind: 'probe', color: '#ffd166', tiers: [3, 4], source: 'horizons' },
+  { id: 'pioneer11', parent: 'sun', label: 'Pioneer 11', kind: 'probe', color: '#ffd166', tiers: [3, 4], source: 'horizons' },
   // Ground observatories: coordinates and sources in PLAN.md section 4.5.
   { id: 'rubin', parent: 'earth', label: 'Rubin', kind: 'site', color: '#ff9d6e', tiers: [1, 1], geodetic: [-30.244633, -70.749417, 2.647] },
   { id: 'keck', parent: 'earth', label: 'Keck', kind: 'site', color: '#ff9d6e', tiers: [1, 1], geodetic: [19.825947, -155.474719, 4.16] },
@@ -66,6 +88,10 @@ export const BODIES: BodyInfo[] = [
 export const TELESCOPES = BODIES.filter((b) => b.kind === 'spacecraft' || b.kind === 'site');
 const SITES = BODIES.filter((b) => b.kind === 'site').map((b) => ({ id: b.id, fixed: geodeticToEarthFixed(b.geodetic![0] * DEG, b.geodetic![1] * DEG, b.geodetic![2]) }));
 const CRAFT = BODIES.filter((b) => b.kind === 'spacecraft');
+/** Moons, dwarf planets and probes placed from a Horizons table, and the keys of those tables. */
+export const TABLED = BODIES.filter((b) => b.kind !== 'spacecraft' && b.source === 'horizons');
+export const TABLED_KEYS = TABLED.map((b) => b.id);
+const JUPITER_MOONS = ['io', 'europa', 'ganymede', 'callisto'] as const;
 
 /** Saturn's main rings, km from the planet's centre. NASA NSSDC Saturnian Rings Fact Sheet. */
 export const SATURN_RINGS = { cInner: 74_658, bInner: 91_975, bOuter: 117_507, aInner: 122_340, aOuter: 136_780 };
@@ -210,6 +236,21 @@ export class SolarSystem {
       if (this.tles[c.id]) tleQuality[c.id] = pos ? this.tles[c.id].quality(t) : null;
       key += pos ? (tleQuality[c.id] === 'frozen' ? 'f' : '1') : '0';
     }
+    // Jupiter's four large moons from the library's theory; the other moons, dwarf planets and probes from their tables.
+    const moons = jupiterMoons(at('helio'));
+    for (const id of JUPITER_MOONS) g.set(id, moons[id]);
+    for (const b of TABLED) {
+      let pos = this.tracks[b.id]?.positionAt(at('helio')) ?? null;
+      // Outside the years its own swing is tabled for, Pluto is put at the centre of mass (up to about 2,100 km off).
+      if (!pos && b.id === 'pluto' && available.plutobary) pos = [0, 0, 0];
+      if (pos) g.set(b.id, pos);
+      available[b.id] = pos !== null;
+      key += pos ? '1' : '0';
+    }
+    // A moon is only as available as the body it circles.
+    if (!available.pluto) available.charon = false;
+    // The centre of mass is never offered as a place to go.
+    available.plutobary = false;
     // Ground sites ride on the rotating Earth.
     const toIcrs = transpose(icrsToEarthFixed(at('precession'), ttToUt(at('rotation'))).matrix);
     for (const site of SITES) g.set(site.id, apply(toIcrs, site.fixed));

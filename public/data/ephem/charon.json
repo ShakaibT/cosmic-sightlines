@@ -1,0 +1,17 @@
+{
+  "key": "charon",
+  "horizonsId": "901",
+  "name": "Charon",
+  "center": "pluto",
+  "fetchedUtc": "2026-12-11T03:54:32.458Z",
+  "trajectoryNote": "",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='901', CENTER='500@999', ICRF, km and km/s, TDB)",
+  "segments": [
+    {
+      "t0": 7304.5,
+      "stepDays": 0.25,
+      "count": 21917,
+      "offset": 0
+    }
+  ]
+}

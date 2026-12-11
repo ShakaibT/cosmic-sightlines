@@ -7,9 +7,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { ICRS_TO_ECLIPTIC } from '../core/frames';
 import { apply, cross, DEG, dot, normalize, scale, sub, transpose, type Mat3, type Vec3 } from '../core/vec';
-import { engine } from '../engine';
+import { engine, MAX_RENDER_DISTANCE } from '../engine';
 import { BODY_BY_ID, sunEarthFrame, type BodyInfo } from '../ephem/system';
 import { useApp } from '../state/store';
+import { ensurePointing, facingAt, pointingAt, pointingLog, POINTING_CRAFT, targetFrame, ttToMjdUtc } from '../telescopes/history';
 import { earthBlockedRadiusDeg, JWST_FIELD_OF_REGARD, ROMAN_FIELD_OF_REGARD, type SunAngleLimits } from '../telescopes/pointing';
 import { Anchored, apparentRadiusPx, placement } from './Anchored';
 import { hasCraftModel, loadCraftModel, prepareEnvironment } from './craftModels';
@@ -200,8 +201,14 @@ function CraftModel({ body }: { body: BodyInfo }) {
     if (!g) return;
     g.visible = apparentRadiusPx(body.id, body.sizeKm! / 2) > 3 && !(engine.cam.mode === 'look' && engine.cam.focus === body.id);
     if (g.visible && !wanted) setWanted(true);
-    if (g.visible) setRotation(g, sunPointingFrame(engine.system.graph.relative('sun', body.id)));
+    if (!g.visible) return;
+    const toSun = engine.system.graph.relative('sun', body.id);
+    // Face the real target while the archive has an exposure (and for a while after); otherwise the plain Sun-facing pose.
+    const log = pointingLog(body.id);
+    const facing = log ? facingAt(log, ttToMjdUtc(engine.tt)) : null;
+    setRotation(g, facing ? targetFrame(facing.pointing.dir, toSun) : sunPointingFrame(toSun));
   });
+  useEffect(() => { if (wanted) ensurePointing(body.id); }, [wanted, body.id]);
   return (
     <Anchored id={body.id} visible={!!(available && on && shown)}>
       <group ref={rot} matrixAutoUpdate={false}>
@@ -252,6 +259,38 @@ function CraftLight() {
       <ambientLight intensity={0.07} />
     </>
   );
+}
+
+/** Line from a telescope to the patch of sky it is exposing on at this moment, from the archive's log. */
+function PointingLine({ id }: { id: string }) {
+  const body = BODY_BY_ID.get(id)!;
+  const on = useApp((st) => st.layers.lineOfSight);
+  const available = useApp((st) => st.available[id]);
+  const tier = useApp((st) => st.tier);
+  const shown = useShown(id);
+  const focused = useApp((st) => st.focus === id);
+  useEffect(() => { if (focused || id === 'roman') ensurePointing(id); }, [focused, id]);
+  const line = useMemo(() => {
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3).setUsage(THREE.DynamicDrawUsage));
+    const l = new THREE.Line(geom, new THREE.LineBasicMaterial({ color: body.color, transparent: true, opacity: 0.75, depthWrite: false }));
+    l.frustumCulled = false;
+    return l;
+  }, [body]);
+  const visible = !!(on && available && shown && tier <= 3);
+  useFrame(() => {
+    const log = visible && engine.cam.mode === 'orbit' ? pointingLog(id) : undefined;
+    const p = log ? pointingAt(log, ttToMjdUtc(engine.tt)) : null;
+    line.visible = !!p;
+    if (!p) return;
+    const a = placement(id), r = MAX_RENDER_DISTANCE * 0.5;
+    const attr = line.geometry.getAttribute('position') as THREE.BufferAttribute;
+    attr.setXYZ(0, a.x, a.y, a.z);
+    // The target is on the sky, so its far end sits in the same direction from the camera as from the telescope.
+    attr.setXYZ(1, p.dir[0] * r, p.dir[1] * r, p.dir[2] * r);
+    attr.needsUpdate = true;
+  });
+  return <primitive object={line} />;
 }
 
 // ---------- sky overlays ----------
@@ -370,6 +409,9 @@ export function Telescopes() {
       <PeriodTrail id="gaia" periodDays={() => 372} maxTier={3} />
       {CRAFT_BODIES.map((b) => (
         <CraftModel key={b.id} body={b} />
+      ))}
+      {POINTING_CRAFT.map((id) => (
+        <PointingLine key={id} id={id} />
       ))}
       <FieldOfRegard id="roman" limits={ROMAN_FIELD_OF_REGARD} layer="forRoman" tint={[0.05, 0.4, 0.2, 0.22]} />
       <FieldOfRegard id="jwst" limits={JWST_FIELD_OF_REGARD} layer="forJwst" tint={[0.4, 0.28, 0.05, 0.22]} />
