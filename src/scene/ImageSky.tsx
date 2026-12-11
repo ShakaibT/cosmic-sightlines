@@ -14,7 +14,7 @@ import { PC_KM } from '../core/constants';
 import { raDecToVec } from '../core/frames';
 import { ARCSEC, DEG, type Vec3 } from '../core/vec';
 import { engine, MAX_RENDER_DISTANCE, relToCamera } from '../engine';
-import { useImages, type SkyImage } from '../images/catalog';
+import { shown, useImages, type SkyImage } from '../images/catalog';
 import { dziLevelSize, dziMaxLevel, dziTileRect , tileUrl, TILE_PROXY } from '../images/wcs';
 import { useApp } from '../state/store';
 import { placement } from './Anchored';
@@ -37,11 +37,12 @@ class TileSet {
   private readonly top: number;
   private readonly deepest: number;
 
-  constructor(private readonly im: SkyImage, private readonly maxAnisotropy: number) {
+  /** @param rank position among all images from largest to smallest on the sky: smaller frames draw over larger ones. */
+  constructor(private readonly im: SkyImage, private readonly maxAnisotropy: number, private readonly rank = 0) {
     const t = im.m.tiles!;
     this.top = dziMaxLevel(t);
     // Levels beyond the local mirror exist only where the tile route does.
-    this.deepest = TILE_PROXY ? this.top : Math.min(this.top, t.mirroredMaxLevel ?? 0);
+    this.deepest = t.local || TILE_PROXY ? this.top : Math.min(this.top, t.mirroredMaxLevel ?? 0);
     this.group.position.set(im.dir[0] * R, im.dir[1] * R, im.dir[2] * R);
   }
 
@@ -78,7 +79,7 @@ class TileSet {
     const mesh = new THREE.Mesh(geom, mat);
     mesh.frustumCulled = false;
     mesh.visible = false;
-    mesh.renderOrder = -4 + level * 0.01;
+    mesh.renderOrder = -4 + this.rank * 0.04 + level * 0.002;
     const tile: Tile = { mesh, level, lastUsed: 0, ready: false };
     this.loading++;
     loader.load(
@@ -210,7 +211,7 @@ function comparisonLines(c: Vec3): THREE.Group {
   return g;
 }
 
-function ImagePatch({ im }: { im: SkyImage }) {
+function ImagePatch({ im, rank }: { im: SkyImage; rank: number }) {
   const gl = useThree((s) => s.gl);
   const size = useThree((s) => s.size);
   const dpr = useThree((s) => s.viewport.dpr);
@@ -219,7 +220,7 @@ function ImagePatch({ im }: { im: SkyImage }) {
   const exposure = useImages((s) => (s.selected === im.id ? s.exposures[im.id]?.[s.exposureIndex] : undefined));
   const frame = useRef(0);
 
-  const tiles = useMemo(() => (im.wcs && im.m.tiles ? new TileSet(im, gl.capabilities.getMaxAnisotropy()) : null), [im, gl]);
+  const tiles = useMemo(() => (im.wcs && im.m.tiles ? new TileSet(im, gl.capabilities.getMaxAnisotropy(), rank) : null), [im, gl, rank]);
   useEffect(() => () => tiles?.dispose(), [tiles]);
 
   const group = useMemo(() => {
@@ -271,11 +272,12 @@ function ImagePatch({ im }: { im: SkyImage }) {
   );
 }
 
-/** Straight line from Roman to the selected target at its catalogued distance. */
+/** Straight line from the telescope that took the selected image (Roman or Webb) to the target at its catalogued distance. */
 function LineOfSight() {
   const im = useImages((s) => s.images.find((i) => i.id === s.selected));
   const on = useApp((s) => s.layers.lineOfSight);
-  const available = useApp((s) => s.available.roman);
+  const craft = im?.telescope === 'JWST' ? 'jwst' : 'roman';
+  const available = useApp((s) => s.available[craft]);
   const mode = useApp((s) => s.viewMode);
   const line = useMemo(() => {
     const geom = new THREE.BufferGeometry();
@@ -284,11 +286,11 @@ function LineOfSight() {
     l.frustumCulled = false;
     return l;
   }, []);
-  const visible = !!(im && on && available && mode === 'orbit');
+  const visible = !!(im && im.telescope !== 'Hubble' && on && available && mode === 'orbit');
   useFrame(() => {
     line.visible = visible;
     if (!visible || !im) return;
-    const a = placement('roman');
+    const a = placement(craft);
     // Far end: the target's 3D position if a distance is known, otherwise far along the direction.
     const sun = relToCamera('ssb');
     const dist = im.distanceKm ?? 1e6 * PC_KM;
@@ -307,13 +309,17 @@ function LineOfSight() {
 
 export function ImageSky() {
   const images = useImages((s) => s.images);
+  const only = useImages((s) => s.only);
   const tier = useApp((s) => s.tier);
+  const rank = useMemo(() => new Map([...images].sort((a, b) => b.sizeRad - a.sizeRad).map((im, i) => [im.id, i])), [images]);
   // The patches show the sky as seen from the Sun's neighbourhood, so they are hidden from far outside it.
   return (
     <>
       <group visible={tier <= 3}>
         {images.map((im) => (
-          <ImagePatch key={im.id} im={im} />
+          <group key={im.id} visible={shown(im, only)}>
+            <ImagePatch im={im} rank={rank.get(im.id) ?? 0} />
+          </group>
         ))}
       </group>
       <LineOfSight />

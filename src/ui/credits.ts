@@ -12,6 +12,8 @@ export const REPO_URL: string = 'https://github.com/ShakaibT/cosmic-sightlines';
 
 export const CREDITS: Credit[] = [
   { what: 'Roman first images, tiles and astrometry', source: 'NASA, STScI, Caltech/IPAC (per-image credit lines are shown on each image panel)', url: 'https://science.nasa.gov/mission/roman-space-telescope/first-images/', licence: 'Public domain, credit requested (STScI content policy)' },
+  { what: 'Webb images and their astrometry', source: 'NASA, ESA, CSA, STScI, from NASA Science image pages (per-image credit lines are shown on each image panel and below)', url: 'https://science.nasa.gov/mission/webb/multimedia/images/', licence: 'STScI content policy: free to use with credit; the Ring Nebula is ESA/Webb’s, CC BY 4.0' },
+  { what: 'Hubble images and their astrometry', source: 'ESA/Hubble image archive (per-image credit lines are shown on each image panel and below)', url: 'https://esahubble.org/images/', licence: 'CC BY 4.0; resized and cut into tiles for this site' },
   { what: 'Exposure times and detector outlines', source: 'Barbara A. Mikulski Archive for Space Telescopes (MAST), Roman observation records', url: 'https://mast.stsci.edu/', licence: 'Public archive' },
   { what: 'Planned survey regions', source: 'STScI roman_notebooks, simulated survey pointing lists', url: 'https://github.com/spacetelescope/roman_notebooks', licence: 'Open source' },
   { what: 'Roman pointing limits and instrument figures', source: 'Roman Documentation System (RDox), WFI Quick Reference; roman-technical-information', url: 'https://roman-docs.stsci.edu/', licence: 'Public' },
@@ -50,6 +52,7 @@ export const CAVEATS: Caveat[] = [
   { area: 'Spacecraft models', kind: 'simplified', note: 'Real NASA and ESA models at true size, but they simply face the Sun; attitudes are not real. JWST\u2019s viewing direction in its model is my reading of the file.' },
   { area: 'Field of regard', kind: 'simplified', note: 'Only the Sun-angle limits are drawn (Roman 54°–126°, JWST 85°–135°). Roll limits, Earth and Moon avoidance and scheduling are not.' },
   { area: 'Image placement', kind: 'simplified', note: 'Each image is placed by the astrometry published in its own file (gnomonic projection), checked against the archive’s detector outlines to about 100 pixels.' },
+  { area: 'Webb and Hubble images', kind: 'simplified', note: 'Shown at up to 4,096 pixels across, reduced from originals several times larger (the source page has the full file). Webb is placed from whole observing days, not exact times. Hubble’s place on its orbit when a picture was taken is not reconstructed, and its exposure dates are not listed. ESA marks three Hubble positions (Orion, Whirlpool, Sombrero) as good to about 5 arcseconds.' },
   { area: 'Beta Carinae', kind: 'approximate', note: 'Released as a video with no astrometry or date: a marker at the star’s catalogue position only.' },
   { area: 'Hubble, JWST, Moon comparison', kind: 'approximate', note: 'Drawn north-up at the image centre. The gap between JWST’s two NIRCam modules is not to scale.' },
   { area: 'Ground view', kind: 'simplified', note: 'No horizon, refraction, daylight or weather; altitude and rise and set times are geometric.' },

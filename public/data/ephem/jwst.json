@@ -3,15 +3,21 @@
   "horizonsId": "-170",
   "name": "James Webb Space Telescope",
   "center": "earth",
-  "fetchedUtc": "2026-12-10T02:09:47.662Z",
+  "fetchedUtc": "2026-12-11T00:43:15.559Z",
   "trajectoryNote": "",
   "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='-170', CENTER='500@399', ICRF, km and km/s, TDB)",
   "segments": [
     {
+      "t0": 8060.5,
+      "stepDays": 0.5,
+      "count": 2873,
+      "offset": 0
+    },
+    {
       "t0": 9496.5,
       "stepDays": 0.25,
       "count": 8641,
-      "offset": 0
+      "offset": 2873
     }
   ]
 }

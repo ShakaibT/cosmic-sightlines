@@ -98,7 +98,7 @@ async function scaffold(url, manifest) {
   const prev = manifest.images.find((i) => i.id === id);
   if (prev?.tiles && tiles) tiles.mirroredMaxLevel = prev.tiles.mirroredMaxLevel ?? null;
   const entry = {
-    id, title, kind: 'image', pageUrl: url, pageId,
+    id, title, kind: 'image', telescope: 'Roman', pageUrl: url, pageId,
     releaseDate: between(body, 'Release Date', 'Permissions'),
     preview: { file: `/images/${id}.jpg`, thumb: `/images/${id}_thumb.jpg`, width: preview.width, height: preview.height, sourceUrl: preview.url },
     /** Astrometry as published in the image's AVM tags. Pixel values refer to referenceDimension. */

@@ -95,6 +95,8 @@ driven end to end on a phone; a keyboard-only pass reaches every control.
 
 ## Phase 11: JWST and Hubble images
 
+**Status: built 2026-12-10.** What differed from the plan below: the Webb and Hubble pages no longer offer STScI's tiles, so the site cuts and stores its own (up to 4,096 pixels); Hubble pictures and positions come from ESA/Hubble's archive; Hubble has no exposure dates and is viewed from its present orbit only; the constellation test was not written (there is no constellation-boundary lookup yet).
+
 **Goal.** The gallery holds images from three telescopes, each placed on the sky and viewable from where
 that telescope actually was.
 

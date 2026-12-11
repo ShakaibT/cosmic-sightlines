@@ -90,7 +90,7 @@ export function applyView(v: ViewLink): void {
   useApp.getState().setClearView(false);
   useApp.getState().set({ layers });
   const image = v.image && imageById(v.image) ? v.image : null;
-  useImages.setState({ selected: image, exposureIndex: 0 });
+  useImages.setState({ selected: image, exposureIndex: 0, only: null });
   if (image) void loadExposures(image);
 
   // A tour step sets up its own camera, clock and layers, so it replaces the camera fields.

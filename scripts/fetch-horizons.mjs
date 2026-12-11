@@ -26,7 +26,8 @@ const OBJECTS = [
   { key: 'roman', id: '-211', name: 'Nancy Grace Roman Space Telescope', center: 'earth',
     segments: [['2026-08-30 12:00', '2026-09-02 12:00', '5 min'], ['2026-09-02 12:00', '2028-12-06 12:00', '3 h']] },
   { key: 'jwst', id: '-170', name: 'James Webb Space Telescope', center: 'earth',
-    segments: [['2026-01-01', '2031-12-01', '6 h']] },
+    // From just after arrival at L2 (24 January 2022), so images taken since then can be viewed from where Webb was.
+    segments: [['2022-01-26', '2026-01-01', '12 h'], ['2026-01-01', '2031-12-01', '6 h']] },
   { key: 'euclid', id: '-680', name: 'Euclid', center: 'earth',
     segments: [['2026-01-01', '2031-10-01', '6 h']] },
   { key: 'gaia', id: '-139479', name: 'Gaia (retired, heliocentric)', center: 'sun',

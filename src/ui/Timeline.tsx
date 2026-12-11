@@ -56,7 +56,7 @@ export function Timeline() {
             aria-label="Scrub through Roman's published trajectory"
             onChange={(e) => span && setTime(span.start + Number(e.target.value) * (span.end - span.start))}
           />
-          {span && images.filter((im) => im.obs).map((im) => (
+          {span && images.filter((im) => im.obs && im.obs.mid >= span.start && im.obs.mid <= span.end).map((im) => (
             <button
               key={im.id} className={`obsmark ${selected === im.id ? 'active' : ''}`} title={`${im.title}: taken ${formatInstant(im.obs!.mid).slice(0, 16)} UTC`}
               style={{ left: `${((im.obs!.mid - span.start) / (span.end - span.start)) * 100}%`, background: im.color }}

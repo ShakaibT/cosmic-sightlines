@@ -25,7 +25,7 @@ export function Readout() {
   const t = TIERS[tier - 1];
   return (
     <aside className="panel readout">
-      {image && <><h2>Roman image</h2><ImageCard im={image} /></>}
+      {image && <><h2>{image.telescope === 'JWST' ? 'Webb' : image.telescope} image</h2><ImageCard im={image} /></>}
       <h2>{TELESCOPE_INFO[focus] ? 'Telescope' : 'Engine readout'}</h2>
       <label className="row">
         <span>Focus</span>

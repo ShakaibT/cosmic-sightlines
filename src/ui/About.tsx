@@ -26,7 +26,7 @@ export function About() {
       <h3>Images</h3>
       <ul className="credits">
         {images.map((im) => (
-          <li key={im.id}><b>{im.title}</b> — {im.m.release.credit ?? 'NASA'}{im.m.release.imageProcessing ? `; image processing: ${im.m.release.imageProcessing}` : ''}. <a href={im.m.pageUrl} target="_blank" rel="noreferrer">Source page</a></li>
+          <li key={im.id}><b>{im.title}</b> <span className="dim">({im.telescope === 'JWST' ? 'Webb' : im.telescope})</span> — {im.m.release.credit ?? 'NASA'}{im.m.release.imageProcessing ? `; image processing: ${im.m.release.imageProcessing}` : ''}. <a href={im.m.pageUrl} target="_blank" rel="noreferrer">Source page</a>{im.m.licence ? <span className="dim"> · {im.m.licence.replace('Creative Commons Attribution 4.0 International License', 'CC BY 4.0')}{im.m.tiles?.local ? '; resized and cut into tiles for this site' : ''}</span> : im.m.tiles?.local ? <span className="dim"> · resized and cut into tiles for this site</span> : null}</li>
         ))}
       </ul>
 

@@ -10,30 +10,44 @@ import { ImageWcs, type AvmWcs, type DziInfo } from './wcs';
 export interface ManifestImage {
   id: string; title: string; kind: 'image' | 'marker'; pageUrl: string; releaseDate?: string;
   preview?: { file: string; thumb?: string; width: number; height: number; sourceUrl: string };
-  wcs: AvmWcs | null;
-  tiles: (DziInfo & { stsciId: string; format: string; mirroredMaxLevel: number | null }) | null;
+  wcs: (AvmWcs & { approximate?: string | null }) | null;
+  /** `local`: the pyramid was cut by this app from a reduced copy and is served from /pyramids; `original` is the source's size. */
+  tiles: (DziInfo & { stsciId: string; format: string; mirroredMaxLevel: number | null; local?: boolean }) | null;
+  original?: { width: number; height: number };
+  licence?: string | null;
+  /** Whole-day observing dates read from a release page, for images with no archive exposure list. */
+  dates?: { mjdStart: number; mjdEnd: number; source: string } | null;
   position?: { ra: number; dec: number; source: string };
   fieldArcsec?: number;
   instrument?: string;
   /** Which telescope took it; absent means Roman. */
-  telescope?: string;
+  telescope?: Telescope;
   release: Partial<Record<'objectName' | 'objectDescription' | 'constellation' | 'distance' | 'dimensions' | 'exposureDates' | 'colours' | 'credit' | 'imageProcessing', string | null>> & { filters?: string[] | null; ra?: number | null; dec?: number | null };
   program: string | null;
   observation: { mjdStart: number; mjdEnd: number; exposures: number; exposureSeconds: number; filters: string[]; programExposures: number; source: string } | null;
   curated: { title?: string; summary?: string; distancePc?: number; distanceSource?: string; tier?: number; order?: number };
 }
 
+export type Telescope = 'Roman' | 'JWST' | 'Hubble';
+export const TELESCOPES: { key: Telescope; label: string; craft: string }[] = [
+  { key: 'Roman', label: 'Roman', craft: 'roman' },
+  { key: 'JWST', label: 'Webb', craft: 'jwst' },
+  { key: 'Hubble', label: 'Hubble', craft: 'hubble' },
+];
+export const telescopeInfo = (t: Telescope) => TELESCOPES.find((x) => x.key === t)!;
+
 export interface Exposure { id: string; mjdStart: number; mjdEnd: number; exptime: number; filter: string; detectors: Record<string, number[]> }
 
 export interface SkyImage {
   id: string; title: string; m: ManifestImage;
+  telescope: Telescope;
   wcs: ImageWcs | null;
   /** Unit vector to the centre of the frame (or the marker position). */
   dir: Vec3;
   /** Largest extent of the frame on the sky, radians. */
   sizeRad: number;
-  /** Observation start, end and midpoint in TT days since J2000, from the archive; null if unpublished. */
-  obs: { start: number; end: number; mid: number } | null;
+  /** Observation start, end and midpoint in TT days since J2000; null if unpublished. `exact` is false when only whole days are known. */
+  obs: { start: number; end: number; mid: number; exact: boolean } | null;
   /** Distance used to place the target in 3D, km. */
   distanceKm: number | null;
   color: string;
@@ -48,21 +62,25 @@ export function toSkyImage(m: ManifestImage, index = 0): SkyImage {
   const wcs = m.wcs ? new ImageWcs(m.wcs) : null;
   const dir = wcs ? wcs.center : raDecToVec(m.position!.ra * DEG, m.position!.dec * DEG);
   const sizeRad = wcs ? Math.max(...wcs.fieldSize) : ((m.fieldArcsec ?? 10) / 3600) * DEG;
-  const o = m.observation;
-  const obs = o ? { start: mjdUtcToTt(o.mjdStart), end: mjdUtcToTt(o.mjdEnd), mid: mjdUtcToTt((o.mjdStart + o.mjdEnd) / 2) } : null;
-  return { id: m.id, title: m.curated.title ?? m.title, m, wcs, dir, sizeRad, obs, distanceKm: m.curated.distancePc ? m.curated.distancePc * PC_KM : null, color: COLORS[index % COLORS.length] };
+  const o = m.observation ?? m.dates ?? null;
+  const obs = o ? { start: mjdUtcToTt(o.mjdStart), end: mjdUtcToTt(o.mjdEnd), mid: mjdUtcToTt((o.mjdStart + o.mjdEnd) / 2), exact: !!m.observation } : null;
+  return { id: m.id, title: m.curated.title ?? m.title, m, telescope: m.telescope ?? 'Roman', wcs, dir, sizeRad, obs, distanceKm: m.curated.distancePc ? m.curated.distancePc * PC_KM : null, color: COLORS[index % COLORS.length] };
 }
 
 interface ImageState {
   images: SkyImage[];
   selected: string | null;
+  /** Which telescope's images the gallery and the sky show; null shows all. */
+  only: Telescope | null;
   /** Exposure lists by image id, loaded on demand. */
   exposures: Record<string, Exposure[]>;
   /** Index of the exposure whose detector outlines are drawn for the selected image. */
   exposureIndex: number;
   error: string | null;
 }
-export const useImages = create<ImageState>(() => ({ images: [], selected: null, exposures: {}, exposureIndex: 0, error: null }));
+export const useImages = create<ImageState>(() => ({ images: [], selected: null, only: null, exposures: {}, exposureIndex: 0, error: null }));
+/** Whether an image passes the telescope filter. */
+export const shown = (im: SkyImage, only: Telescope | null): boolean => only === null || im.telescope === only;
 export const imageById = (id: string | null): SkyImage | null => useImages.getState().images.find((i) => i.id === id) ?? null;
 
 export async function loadImages(): Promise<void> {

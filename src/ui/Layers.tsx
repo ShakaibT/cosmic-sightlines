@@ -13,7 +13,7 @@ import { Motions } from './Motions';
 const GROUPS: [string, LayerKey[]][] = [
   ['Sky', ['stars', 'starNames', 'milkyWay', 'survey', 'constellations', 'constellationNames']],
   ['Reference', ['grid', 'equator', 'ecliptic', 'galactic', 'orbits', 'eclipticPlane']],
-  ['Roman images', ['images', 'footprints', 'detectors', 'compare', 'lineOfSight']],
+  ['Telescope images', ['images', 'footprints', 'detectors', 'compare', 'lineOfSight']],
   ['Galaxy and beyond', ['galaxyModel', 'sunOrbit', 'targets3d', 'localGroup', 'galaxyMap', 'horizon']],
   ['Telescope overlays', ['trails', 'haloFrame', 'models', 'forRoman', 'forJwst', 'hubbleSky']],
   ['Earth', ['atmosphere', 'clouds', 'earthGrid']],

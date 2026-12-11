@@ -52,7 +52,7 @@ export const WELCOME_STEPS: WelcomeStep[] = [
   },
   {
     title: 'Where they look',
-    text: 'Roman’s images are pinned to the sky exactly where they were taken. Here is one of them, among the stars around it. Pick any image from the strip at the top; double-click one to zoom in like this.',
+    text: 'Images from Roman, Webb and Hubble are pinned to the sky exactly where they were taken. Here is Roman’s Orion Nebula, with Hubble’s closer view laid over its heart. Pick any image from the strip at the top; double-click one to zoom in like this.',
     reveal: ['gallery'],
     layers: { images: true, footprints: true, lineOfSight: true },
     // Turn to the first image and narrow the view onto it, so it is seen sitting among its stars.

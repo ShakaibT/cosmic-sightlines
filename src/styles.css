@@ -116,6 +116,10 @@ input[type='datetime-local'] { color-scheme: dark; }
 
 .gallery { position: absolute; top: var(--top); left: var(--left); right: var(--right); display: flex; gap: 6px; align-items: stretch; justify-content: safe center; pointer-events: none; overflow-x: auto; scrollbar-width: none; }
 .gallery button { flex: none; }
+.gallery { justify-content: safe center; }
+.gallery-filter { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; align-self: center; flex: none; margin-right: 2px; }
+.gallery .gallery-filter button { width: auto; flex-direction: row; justify-content: center; gap: 4px; padding: 3px 7px; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 10px; white-space: nowrap; }
+.gallery .gallery-filter button.on { background: rgba(120, 160, 255, 0.28); border-color: rgba(150, 180, 255, 0.8); }
 .gallery > * { pointer-events: auto; }
 .gallery-title { align-self: center; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); text-align: right; margin-right: 4px; text-shadow: 0 0 6px #000; }
 .gallery-title small { letter-spacing: 0; text-transform: none; }
@@ -223,8 +227,9 @@ button.link { background: none; border: none; padding: 0; margin: 0; color: #7fb
   .scalehud { bottom: 158px; }
   .tour { bottom: 220px; }
   .scrub > .dim { display: none; }
-  .gallery-title, .gallery button > span:not(.nothumb) { display: none; }
-  .gallery button { width: 60px; }
+  .gallery-title, .gallery button.thumb > span:not(.nothumb) { display: none; }
+  .gallery button.thumb { width: 60px; }
+  .gallery { justify-content: flex-start; }
   .gallery img, .gallery .nothumb { width: 50px; height: 34px; }
   .about .keys, .about .caveats { grid-template-columns: 1fr; }
   .scalebar .dim { display: none; }
@@ -238,7 +243,10 @@ button.link { background: none; border: none; padding: 0; margin: 0; color: #7fb
 .viewer-head > * { pointer-events: auto; }
 .viewer-head b { display: block; font-size: 14px; letter-spacing: 0.06em; }
 .viewer-head small { color: var(--dim); }
-.viewer-head nav { display: flex; gap: 4px; margin-left: auto; }
+.viewer-head > div:first-child { flex: 0 1 auto; min-width: 220px; }
+.viewer-head nav { display: flex; gap: 4px; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.viewer-head nav button { flex: none; }
+.viewer-head .viewer-close { flex: none; }
 .viewer-head nav button { padding: 2px; line-height: 0; }
 .viewer-head nav img { width: 44px; height: 30px; object-fit: cover; border-radius: 2px; }
 .viewer-close { border-color: rgba(160, 180, 220, 0.5); white-space: nowrap; }

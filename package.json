@@ -16,6 +16,7 @@
     "build:lowres": "node scripts/build-lowres.mjs",
     "fetch:tles": "node scripts/fetch-tles.mjs",
     "scaffold:image": "node scripts/scaffold-image.mjs",
+    "scaffold:nasa": "node scripts/scaffold-nasa-image.mjs",
     "fetch:exposures": "node scripts/fetch-exposures.mjs",
     "mirror:tiles": "node scripts/mirror-tiles.mjs",
     "build:surveys": "node scripts/build-surveys.mjs",

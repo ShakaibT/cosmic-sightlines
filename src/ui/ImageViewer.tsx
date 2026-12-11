@@ -6,7 +6,7 @@ import OpenSeadragon from 'openseadragon';
 import { useEffect, useRef, useState } from 'react';
 import { vecToRaDec } from '../core/frames';
 import { DEG } from '../core/vec';
-import { imageById, useImages, type SkyImage } from '../images/catalog';
+import { imageById, shown, useImages, type SkyImage } from '../images/catalog';
 import { dziMaxLevel, tileUrl } from '../images/wcs';
 import { formatDec, formatRa, niceAngle } from '../images/format';
 import { useApp } from '../state/store';
@@ -80,7 +80,7 @@ function Viewer({ im }: { im: SkyImage }) {
         {hud.bar && <span className="viewer-bar"><i style={{ width: hud.bar.px }} />{hud.bar.label}</span>}
         <span>{hud.zoom >= 1 ? `${(hud.zoom * 100).toFixed(0)}% of full resolution` : `1 screen pixel = ${(1 / hud.zoom).toFixed(hud.zoom > 0.2 ? 1 : 0)} image pixels`}</span>
         <span className="viewer-coord">{hud.inside ? `RA ${hud.ra}  Dec ${hud.dec}` : 'Move over the image for sky coordinates'}</span>
-        {failed > 0 && <span className="viewer-warn" title="The finest levels load from STScI through the development server">Some full-resolution tiles could not be loaded</span>}
+        {failed > 0 && <span className="viewer-warn" title="Some tiles did not arrive; zooming out and in again retries them">Some tiles could not be loaded</span>}
       </div>
     </>
   );
@@ -91,7 +91,9 @@ export function ImageViewer() {
   const set = useApp((s) => s.set);
   const images = useImages((s) => s.images);
   const im = imageById(id);
-  const list = images.filter((i) => i.m.tiles && i.wcs);
+  const only = useImages((s) => s.only);
+  // The strip offers the telescope's own pictures when the gallery is filtered, and always the one on show.
+  const list = images.filter((i) => i.m.tiles && i.wcs && (shown(i, only) || i.id === id));
   useEffect(() => {
     if (!id) return;
     const step = (d: number) => { const i = list.findIndex((x) => x.id === id); const n = list[(i + d + list.length) % list.length]; if (n) { set({ viewer: n.id }); useImages.setState({ selected: n.id }); } };
@@ -113,7 +115,7 @@ export function ImageViewer() {
       <header className="viewer-head">
         <div>
           <b>{im.title}</b>
-          <small>{im.m.telescope ?? 'Roman'}{im.m.instrument ? ` · ${im.m.instrument}` : ''} · {t.width.toLocaleString('en-US')} × {t.height.toLocaleString('en-US')} pixels · {im.m.release.credit ?? 'NASA'}</small>
+          <small>{im.telescope === 'JWST' ? 'Webb' : im.telescope}{im.m.instrument ? ` · ${im.m.instrument}` : ''} · {t.width.toLocaleString('en-US')} × {t.height.toLocaleString('en-US')} pixels · {im.m.release.credit ?? 'NASA'}</small>
         </div>
         <nav>
           {list.map((x) => (

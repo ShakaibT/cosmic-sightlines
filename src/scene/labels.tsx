@@ -12,7 +12,7 @@ import { add, apply, DEG, scale, transpose, type Vec3 } from '../core/vec';
 import { engine, relToCamera, focusOn, setFocus, motionTime } from '../engine';
 import { BODIES } from '../ephem/system';
 import { selectImage, zoomFromHere } from '../images/actions';
-import { useImages } from '../images/catalog';
+import { shown, useImages } from '../images/catalog';
 import { useSky } from '../sky/data';
 import { localGalaxyPosKpc, useGalaxies } from '../sky/galaxies';
 import { KPC_KM, MPC_KM } from '../core/constants';
@@ -94,6 +94,7 @@ export function LabelLayer() {
   const pin = useApp((s) => s.pin);
   const localGroup = useGalaxies((s) => s.local);
   const selectedImage = useImages((s) => s.selected);
+  const onlyTelescope = useImages((s) => s.only);
   // Constellation figures are only meaningful from near the Sun.
   const nearSun = tier <= 3;
   return (
@@ -103,12 +104,12 @@ export function LabelLayer() {
           {b.label}
         </Label>
       ))}
-      {layers.footprints && images.map((im) => {
+      {layers.footprints && images.filter((im) => shown(im, onlyTelescope)).map((im) => {
         // Placed at the target's catalogued 3D position: from near the Sun that is its direction on the sky.
         const far = im.distanceKm ?? 1e9 * PC_KM;
         return (
           <Label key={im.id} id={`image:${im.id}`} where={() => { if (engine.cam.mode === 'look' && im.sizeRad > engine.view.fovRad * 0.15) return null; if (tier >= 4 && engine.system.graph.has(`target:${im.id}`)) return im.distanceKm! * 150 < engine.cam.dist ? null : relToCamera(`target:${im.id}`); const s = relToCamera('ssb'); return [s[0] + im.dir[0] * far, s[1] + im.dir[1] * far, s[2] + im.dir[2] * far]; }} className={`label-image ${selectedImage === im.id ? 'label-focus' : ''}`} color={im.color} onClick={() => selectImage(im.id)} onDoubleClick={() => { if (useApp.getState().tier <= 3) zoomFromHere(im.id); }}>
-            {im.title}
+            {im.telescope === 'Roman' ? im.title : `${im.title} · ${im.telescope === 'JWST' ? 'Webb' : 'Hubble'}`}
           </Label>
         );
       })}

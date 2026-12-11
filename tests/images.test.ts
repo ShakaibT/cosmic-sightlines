@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { raDecToVec, vecToRaDec } from '../src/core/frames';
@@ -7,13 +7,15 @@ import { DEG } from '../src/core/vec';
 import { mjdUtcToTt, toSkyImage, type Exposure, type ManifestImage } from '../src/images/catalog';
 import { altAz, craftToSun, riseSet } from '../src/images/observing';
 import { dziLevelSize, dziMaxLevel, dziTileRect, ImageWcs } from '../src/images/wcs';
-import { inFieldOfRegard, ROMAN_FIELD_OF_REGARD, sunAngleDeg } from '../src/telescopes/pointing';
+import { inFieldOfRegard, JWST_FIELD_OF_REGARD, ROMAN_FIELD_OF_REGARD, sunAngleDeg } from '../src/telescopes/pointing';
 import { loadTrack } from './helpers';
 
 const dir = join(__dirname, '..', 'public', 'data', 'images');
 const manifest = JSON.parse(readFileSync(join(dir, 'images.json'), 'utf8')) as { images: ManifestImage[] };
 const images = manifest.images.map(toSkyImage);
-const mapped = images.filter((i) => i.wcs);
+const everyMapped = images.filter((i) => i.wcs);
+// Roman's frames have an archive exposure list to check against; the others are covered in 'three telescopes'.
+const mapped = everyMapped.filter((i) => i.telescope === 'Roman');
 const exposures = (id: string) => (JSON.parse(readFileSync(join(dir, 'exposures', `${id}.json`), 'utf8')) as { exposures: Exposure[] }).exposures;
 
 describe('image astrometry', () => {
@@ -29,7 +31,7 @@ describe('image astrometry', () => {
   });
 
   it('pixel -> sky -> pixel round-trips to a thousandth of a pixel on every image', () => {
-    for (const im of mapped) {
+    for (const im of everyMapped) {
       const [w, h] = im.m.wcs!.referenceDimension;
       for (const [x, y] of [[0, 0], [w, 0], [w, h], [0, h], [w / 2, h / 2], [w * 0.31, h * 0.77]]) {
         const p = im.wcs!.vecToPixel(im.wcs!.pixelToVec(x, y))!;
@@ -98,7 +100,7 @@ describe('observation times and geometry', () => {
     expect(formatInstant(mjdUtcToTt(61321.5)).slice(0, 16)).toBe('2026-10-08 12:00');
   });
   it('every dated image was taken after launch, before release, with Roman inside its field of regard', () => {
-    for (const im of images.filter((i) => i.obs)) {
+    for (const im of images.filter((i) => i.obs && i.telescope === 'Roman')) {
       expect(im.obs!.start, im.id).toBeGreaterThan(roman.start);
       expect(formatInstant(im.obs!.end) < '2026-12-07', im.id).toBe(true);
       for (const t of [im.obs!.start, im.obs!.mid, im.obs!.end]) {
@@ -132,5 +134,92 @@ describe('ground view', () => {
     const lmc = riseSet(raDecToVec(80.3 * DEG, -69.5 * DEG), -30.24, -70.75, 9800);
     expect(lmc.rise).toBeNull();
     expect(lmc.set).toBeNull();
+  });
+});
+
+describe('three telescopes', () => {
+  const by = (id: string) => images.find((i) => i.id === id)!;
+  const sepArcmin = (a: string, b: string) => { const p = by(a).dir, q = by(b).dir; return (Math.acos(Math.min(1, p[0] * q[0] + p[1] * q[1] + p[2] * q[2])) / DEG) * 60; };
+  const others = images.filter((i) => i.telescope !== 'Roman');
+
+  it('every entry names its telescope and carries a position, a credit and a source page', () => {
+    expect(new Set(images.map((i) => i.telescope))).toEqual(new Set(['Roman', 'JWST', 'Hubble']));
+    for (const t of ['JWST', 'Hubble']) expect(images.filter((i) => i.telescope === t).length, t).toBeGreaterThanOrEqual(10);
+    for (const im of images) {
+      expect(Math.hypot(...im.dir), im.id).toBeCloseTo(1, 9);
+      expect(im.m.pageUrl, im.id).toMatch(/^https:\/\//);
+      if (im.m.kind === 'image') expect(im.m.release.credit, im.id).toBeTruthy();
+      expect(im.m.curated.summary, im.id).toBeTruthy();
+    }
+  });
+
+  it('pictures taken from ESA carry its licence, and their credit is kept word for word', () => {
+    const esa = others.filter((i) => /esahubble\.org/.test(i.m.pageUrl));
+    expect(esa.length).toBe(10);
+    for (const im of esa) expect(im.m.licence, im.id).toBe('Creative Commons Attribution 4.0 International License');
+    expect(by('hubble-pillars').m.release.credit).toBe('NASA, ESA/Hubble and the Hubble Heritage Team');
+  });
+
+  it('each stored pyramid matches its astrometry grid, is no larger than 4096 pixels, and has all its files', () => {
+    for (const im of others) {
+      const t = im.m.tiles!;
+      expect(t.local, im.id).toBe(true);
+      expect([t.width, t.height], im.id).toEqual(im.m.wcs!.referenceDimension);
+      expect(Math.max(t.width, t.height), im.id).toBeLessThanOrEqual(4096);
+      // Same shape as the original, so nothing was cropped on the way.
+      expect((t.width / t.height) / (im.m.original!.width / im.m.original!.height), im.id).toBeCloseTo(1, 2);
+      const top = dziMaxLevel(t), L = dziLevelSize(t, top);
+      for (const [c, r] of [[0, 0], [L.cols - 1, L.rows - 1]]) expect(existsSync(join(__dirname, '..', 'public', 'pyramids', im.id, String(top), `${c}_${r}.jpeg`)), im.id).toBe(true);
+      expect(existsSync(join(__dirname, '..', 'public', 'pyramids', im.id, '9', '0_0.jpeg')), im.id).toBe(true);
+      expect(existsSync(join(__dirname, '..', 'public', im.m.preview!.thumb!)), im.id).toBe(true);
+    }
+  });
+
+  it('rescaling the astrometry to the stored grid leaves the frame where the published grid put it', () => {
+    for (const im of others) {
+      const pub = (im.m.wcs as unknown as { published: { referenceDimension: [number, number]; referencePixel: [number, number]; scale: [number, number] } }).published;
+      const orig = new ImageWcs({ ...im.m.wcs!, ...pub } as never);
+      const kx = pub.referenceDimension[0] / im.m.wcs!.referenceDimension[0], ky = pub.referenceDimension[1] / im.m.wcs!.referenceDimension[1];
+      for (const [fx, fy] of [[0, 0], [1, 1], [0.5, 0.5], [0.2, 0.9]]) {
+        const a = im.wcs!.pixelToVec(fx * im.wcs!.width, fy * im.wcs!.height), b = orig.pixelToVec(fx * im.wcs!.width * kx, fy * im.wcs!.height * ky);
+        // To half a stored pixel.
+        expect(Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), im.id).toBeLessThan(im.wcs!.pixelScale * 0.5);
+      }
+    }
+  });
+
+  it('independent sources agree: the same object from two telescopes lands in the same place', () => {
+    expect(sepArcmin('hubble-pillars', 'jwst-pillars')).toBeLessThan(2);
+    expect(sepArcmin('hubble-crab', 'jwst-crab')).toBeLessThan(1);
+    expect(sepArcmin('hubble-tarantula', 'jwst-tarantula')).toBeLessThan(4);
+    // Close-ups sit inside Roman's wide frames of the same regions.
+    expect(by('orion-nebula').wcs!.contains(by('hubble-orion').dir)).toBe(true);
+    expect(by('carina-nebula-complex').wcs!.contains(by('jwst-cosmic-cliffs').dir)).toBe(true);
+    expect(by('galactic-center').wcs!.contains(by('jwst-sagittarius-c').dir)).toBe(true);
+  });
+
+  it('Webb was on its trajectory and inside its 85-135 degree Sun-angle band on every listed date', () => {
+    const jwst = loadTrack('jwst');
+    const dated = images.filter((i) => i.telescope === 'JWST');
+    expect(dated.every((i) => i.obs && !i.obs.exact)).toBe(true);
+    for (const im of dated) {
+      expect(jwst.covers(im.obs!.mid), im.id).toBe(true);
+      expect(formatInstant(im.obs!.start) > '2022-05', im.id).toBe(true);
+      // A single observation must be inside the band; a composite's midpoint need not be, so test its first day.
+      const a = sunAngleDeg(im.dir, craftToSun(jwst, im.obs!.start + 0.5)!);
+      expect(inFieldOfRegard(a, JWST_FIELD_OF_REGARD), `${im.id} ${a.toFixed(1)}`).toBe(true);
+    }
+  });
+
+  it('release-page date text is read as whole days', async () => {
+    const { parseExposureDates } = (await import('../scripts/scaffold-nasa-image.mjs' as string)) as { parseExposureDates: (s: string | null) => { mjdStart: number; mjdEnd: number } | null };
+    expect(parseExposureDates('3 June 2022')).toEqual({ mjdStart: 59733, mjdEnd: 59734 });
+    expect(parseExposureDates('10-11 June 2022')).toEqual({ mjdStart: 59740, mjdEnd: 59742 });
+    expect(parseExposureDates('NIRCam: 11 June 2022; MIRI: 11-12 June, 1 July 2022')).toEqual({ mjdStart: 59741, mjdEnd: 59762 });
+    expect(parseExposureDates('31 Oct 2022, 24 Feb 2023, 17 Mar 2023')).toEqual({ mjdStart: 59883, mjdEnd: 60021 });
+    expect(parseExposureDates('April 1-2, 2015')).toEqual({ mjdStart: 57113, mjdEnd: 57115 });
+    expect(parseExposureDates('September 2014')).toEqual({ mjdStart: 56901, mjdEnd: 56931 });
+    expect(parseExposureDates('not listed')).toBeNull();
+    expect(parseExposureDates(null)).toBeNull();
   });
 });

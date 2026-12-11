@@ -1,14 +1,16 @@
 /** What the interface can do with an image: select it, fly to it, change the viewpoint. */
+import { dateToTt } from '../core/time';
 import { cross, DEG, normalize, type Vec3 } from '../core/vec';
 import { BODY_BY_ID } from '../ephem/system';
 import { engine, enterLook, exitLook, lookFromHere, lookToward, setFocus, setTime } from '../engine';
 import { useApp } from '../state/store';
-import { imageById, loadExposures, useImages } from './catalog';
+import { imageById, loadExposures, shown, telescopeInfo, useImages } from './catalog';
 
 /** Select an image and swing the view so it is centred. Passing null clears the selection. */
 export function selectImage(id: string | null): void {
-  useImages.setState({ selected: id, exposureIndex: 0 });
   const im = imageById(id);
+  // Selecting an image the filter hides (from search, a link or a tour) shows every telescope again.
+  useImages.setState({ selected: id, exposureIndex: 0, ...(im && !shown(im, useImages.getState().only) ? { only: null } : {}) });
   if (!im) return;
   void loadExposures(im.id);
   lookToward(clearOfFocus(im.dir));
@@ -41,15 +43,25 @@ export function goToObservation(id: string): void {
   useApp.getState().set({ playing: false });
 }
 
-/** Sit at Roman when the image was taken and look at the target. */
-export function viewFromRoman(id: string): void {
+/**
+ * Sit at the telescope that took the image and look at the target. Roman and Webb are placed where
+ * they were when it was taken; Hubble's place on its orbit at a past date is not known to this app,
+ * so it is shown at the present (or at the shown time if that is close to the present). Returns false if the telescope's position is not available.
+ */
+export function viewFromTelescope(id: string): boolean {
   const im = imageById(id);
-  if (!im) return;
-  if (im.obs) goToObservation(id);
+  if (!im) return false;
+  const craft = telescopeInfo(im.telescope).craft;
+  if (im.telescope === 'Hubble') {
+    // Hubble's orbit is only trustworthy near the date of its orbital elements; anywhere else, come back to the present.
+    if (engine.system.tles.hubble?.quality(engine.tt) !== 'nominal') setTime(dateToTt(new Date()));
+  } else if (im.obs) goToObservation(id);
   engine.system.update(engine.tt);
-  if (!engine.system.status.available.roman) return;
-  enterLook('roman', im.dir, framingFov(im.sizeRad));
+  if (!engine.system.status.available[craft]) return false;
+  enterLook(craft, im.dir, framingFov(im.sizeRad));
+  return true;
 }
+export const viewFromRoman = viewFromTelescope;
 
 /**
  * Stay exactly where the camera is, turn to the image and zoom the view onto it, so it is seen in
@@ -58,14 +70,16 @@ export function viewFromRoman(id: string): void {
 export function zoomFromHere(id: string): void {
   const im = imageById(id);
   if (!im) return;
-  if (useImages.getState().selected !== id) { useImages.setState({ selected: id, exposureIndex: 0 }); void loadExposures(id); }
+  if (useImages.getState().selected !== id) { useImages.setState({ selected: id, exposureIndex: 0, ...(shown(im, useImages.getState().only) ? {} : { only: null }) }); void loadExposures(id); }
   lookFromHere(im.dir, Math.min(40, framingFov(im.sizeRad) * 1.7));
 }
 
 /** The image under a sky direction (the smallest, if frames overlap), or null. */
 export function imageAt(dir: Vec3): string | null {
   let best: { id: string; size: number } | null = null;
-  for (const im of useImages.getState().images) {
+  const { images, only } = useImages.getState();
+  for (const im of images) {
+    if (!shown(im, only)) continue;
     const hit = im.wcs ? im.wcs.contains(dir) : dir[0] * im.dir[0] + dir[1] * im.dir[1] + dir[2] * im.dir[2] > Math.cos(0.4 * DEG);
     if (hit && (!best || im.sizeRad < best.size)) best = { id: im.id, size: im.sizeRad };
   }

@@ -15,7 +15,7 @@ import { Gallery } from './ui/Gallery';
 import { Layers } from './ui/Layers';
 import { SkyMap } from './ui/SkyMap';
 import { exitLook } from './engine';
-import { godView, selectImage, viewFromRoman } from './images/actions';
+import { godView, selectImage, viewFromTelescope } from './images/actions';
 import { imageById, useImages } from './images/catalog';
 import { endTour, startTour, tourStep } from './tours';
 import { About } from './ui/About';
@@ -107,7 +107,7 @@ export function App() {
       else if (e.key === 'ArrowLeft' && app.tour) tourStep(-1);
       else if (e.key === 'l' || e.key === 'L') app.toggleLayer('labels');
       else if (e.key === 'g' || e.key === 'G') godView();
-      else if (e.key === 'f' || e.key === 'F') { const id = useImages.getState().selected; if (id) viewFromRoman(id); }
+      else if (e.key === 'f' || e.key === 'F') { const id = useImages.getState().selected; if (id) viewFromTelescope(id); }
       else if (e.key === '0') resetView();
       else if (/^[1-9]$/.test(e.key) && Number(e.key) <= ZOOM_LEVELS.length) goToLevel(Number(e.key));
     };

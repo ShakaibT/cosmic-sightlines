@@ -66,7 +66,8 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
   coordinates under the pointer.
 - **Clear view** (C): hides every panel and the guide lines (orbits, trails, grids, zones), leaving
   only the simulation. C or Esc brings them back.
-- **First images** (strip under the top bar): click one to select it. The panel on the right then
+- **Telescope filter** (left of the image strip): All, Roman, Webb or Hubble. Choosing one telescope limits both the strip and what is drawn on the sky, so overlapping pictures (Hubble's Orion inside Roman's, for example) can be seen one at a time.
+- **Images** (strip under the top bar): click one to select it. The panel on the right then
   offers three viewpoints: **From Roman** (at the observation time; drag to pan, scroll to zoom to
   single detector pixels), **From Earth** (a ground observatory, with altitude and rise/set), and
   **God view** (outside, with the line of sight). **Show its distance in 3D** steps back until the
@@ -177,12 +178,30 @@ mirrored levels unless you mirror more or put the same proxy rule in front of th
 
 ### Images from other telescopes
 
-The viewer and the sky placement only need two things from an image: published astrometry (AVM
-tags) and a Deep Zoom tile set. STScI publishes both for Webb and Hubble releases in the same form
-as Roman's, so `npm run scaffold:image` works on those pages too. Set `"telescope": "JWST"` (or
-`"Hubble"`) in the entry so the viewer labels it. Not yet built for other telescopes: the exposure
-fetch (`fetch:exposures` queries Roman's archive records), the "From Roman" viewpoint and the
-Sun-angle check, which are all Roman-specific.
+Ten Webb and ten Hubble images are in the catalogue. Their pages no longer offer STScI's Deep Zoom
+tiles (webbtelescope.org and hubblesite.org now redirect to science.nasa.gov), so a second script
+fetches each picture, reads its published astrometry, and cuts this site's own tile pyramid:
+
+```
+npm run scaffold:nasa -- JWST   <id>=https://science.nasa.gov/asset/webb/<page>/
+npm run scaffold:nasa -- Hubble <id>=https://esahubble.org/images/<heic-id>/
+npm run scaffold:nasa -- --probe JWST <id>=<url>     # report only, write nothing
+```
+
+- **Webb**: NASA Science asset pages. Astrometry comes from the AVM tags in the page's smallest
+  uncropped download and is checked against the page's own R.A./Dec.; observing dates come from
+  the page's "Exposure Dates" (whole days).
+- **Hubble**: ESA/Hubble's archive (`/api/json/` on each image page), because most classic Hubble
+  pictures on NASA's site carry no astrometry (4 of 21 tried did). ESA's records are CC BY 4.0 and
+  list no exposure dates.
+- The picture is stored at up to 4,096 pixels on its long side under `public/pyramids/<id>/`
+  (about 2.5 MB each) and the astrometry is rescaled to that grid; the published values are kept
+  under `wcs.published`. A page with no usable astrometry is reported and skipped.
+- Then add `curated.title` and `curated.summary` by hand, as for Roman images.
+
+Roman-only for now: the archive exposure list, detector outlines, the yearly visibility strip, and
+the 3D distance view. "View it from" works for Webb (placed on its JPL Horizons trajectory, which
+now runs from January 2022) and for Hubble (on its present orbit only).
 
 ## Refreshing other data
 

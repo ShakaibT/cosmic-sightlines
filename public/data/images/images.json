@@ -32,8 +32,8 @@
           -5.75880723219
         ],
         "scale": [
-          -0.00003055555555556,
-          0.00003055555555556
+          -3.055555555556e-05,
+          3.055555555556e-05
         ],
         "rotation": -29.957295
       },
@@ -89,7 +89,8 @@
         "programExposures": 230,
         "source": "MAST archive (CAOM), level-2 exposures inside the image frame",
         "fetchedUtc": "2026-12-10T03:02:53.677Z"
-      }
+      },
+      "telescope": "Roman"
     },
     {
       "id": "galactic-center",
@@ -122,8 +123,8 @@
           -28.4497401326
         ],
         "scale": [
-          -0.00003055555555556,
-          0.00003055555555556
+          -3.055555555556e-05,
+          3.055555555556e-05
         ],
         "rotation": -119.563515
       },
@@ -182,7 +183,8 @@
         "programExposures": 504,
         "source": "MAST archive (CAOM), level-2 exposures inside the image frame",
         "fetchedUtc": "2026-12-10T03:03:07.857Z"
-      }
+      },
+      "telescope": "Roman"
     },
     {
       "id": "carina-nebula-complex",
@@ -215,8 +217,8 @@
           -58.2054963096
         ],
         "scale": [
-          -0.00003055555555556,
-          0.00003055555555556
+          -3.055555555556e-05,
+          3.055555555556e-05
         ],
         "rotation": -79.873535
       },
@@ -278,7 +280,8 @@
         "programExposures": 144,
         "source": "MAST archive (CAOM), level-2 exposures inside the image frame",
         "fetchedUtc": "2026-12-10T03:03:08.145Z"
-      }
+      },
+      "telescope": "Roman"
     },
     {
       "id": "abell-3128",
@@ -311,8 +314,8 @@
           -52.591604721498385
         ],
         "scale": [
-          -0.000030211405771072354,
-          0.00003020555569838125
+          -3.0211405771072354e-05,
+          3.020555569838125e-05
         ],
         "rotation": 75.48144740963062
       },
@@ -366,7 +369,8 @@
         "programExposures": 3,
         "source": "MAST archive (CAOM), level-2 exposures inside the image frame",
         "fetchedUtc": "2026-12-10T03:03:08.194Z"
-      }
+      },
+      "telescope": "Roman"
     },
     {
       "id": "large-magellanic-cloud",
@@ -399,8 +403,8 @@
           -69.4588501401
         ],
         "scale": [
-          -0.00003055555555556,
-          0.00003055555555556
+          -3.055555555556e-05,
+          3.055555555556e-05
         ],
         "rotation": -82.345232
       },
@@ -463,7 +467,8 @@
         "programExposures": 744,
         "source": "MAST archive (CAOM), level-2 exposures inside the image frame",
         "fetchedUtc": "2026-12-10T03:03:29.040Z"
-      }
+      },
+      "telescope": "Roman"
     },
     {
       "id": "fornax-a",
@@ -496,8 +501,8 @@
           -37.1624376742
         ],
         "scale": [
-          -0.00003055555555556,
-          0.00003055555555556
+          -3.055555555556e-05,
+          3.055555555556e-05
         ],
         "rotation": 57.00555
       },
@@ -552,7 +557,8 @@
         "programExposures": 90,
         "source": "MAST archive (CAOM), level-2 exposures inside the image frame",
         "fetchedUtc": "2026-12-10T03:03:29.686Z"
-      }
+      },
+      "telescope": "Roman"
     },
     {
       "id": "beta-carinae",
@@ -582,6 +588,1965 @@
         "distanceSource": "HYG v4.4 (Hipparcos parallax), 34.7 pc",
         "tier": 4,
         "order": 7
+      },
+      "telescope": "Roman"
+    },
+    {
+      "id": "jwst-cosmic-cliffs",
+      "title": "“Cosmic Cliffs” in the Carina Nebula (NIRCam Image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/",
+      "releaseDate": "2022-07-12T11:22:00-04:00",
+      "licence": null,
+      "preview": {
+        "file": "/images/jwst-cosmic-cliffs.jpg",
+        "thumb": "/images/jwst-cosmic-cliffs_thumb.jpg",
+        "width": 2000,
+        "height": 1158,
+        "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2022/07/STScI-01GA6KKWG229B16K4Q38CH3BXS.png/jcr:content/renditions/Full%20Res%20(For%20Print).tif"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4096,
+          2371
+        ],
+        "referencePixel": [
+          2051.7631851159504,
+          1177.7055971507061
+        ],
+        "referenceValue": [
+          159.21261854583,
+          -58.62001801087
+        ],
+        "scale": [
+          -2.9654111389160158e-05,
+          2.9668708760016874e-05
+        ],
+        "rotation": -102.98495181249,
+        "published": {
+          "referenceDimension": [
+            14575,
+            8441
+          ],
+          "referencePixel": [
+            7299.61155348266,
+            4191.47108627124
+          ],
+          "scale": [
+            -8.33367e-06,
+            8.33367e-06
+          ],
+          "from": "2000 × 1158"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 4096,
+        "height": 2371,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 14575,
+        "height": 8441
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": 159.24583333333334,
+        "dec": -58.61666666666667,
+        "constellation": "Carina",
+        "distance": "7,600 lightyears away (2,300 parsecs)",
+        "dimensions": "Image is about 7.3 arcminutes across (16 light-years)",
+        "exposureDates": "3 June 2022",
+        "filters": [
+          "F090W",
+          "F187N",
+          "F200W",
+          "F335M",
+          "F444W",
+          "F470N"
+        ],
+        "colours": "Red: F444W, Orange: F335M, Yellow: F470N, Green: F200W, Cyan: F187N, Blue: F090W",
+        "credit": "NASA, ESA, CSA, STScI",
+        "imageProcessing": null
+      },
+      "program": "2731",
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": {
+        "mjdStart": 59733,
+        "mjdEnd": 59734,
+        "source": "Exposure dates on the release page; whole days, not exact times"
+      },
+      "curated": {
+        "title": "Cosmic Cliffs (Carina)",
+        "summary": "The edge of a giant bubble in the Carina Nebula, carved by the radiation of young stars above the frame. One of Webb’s first five images."
+      }
+    },
+    {
+      "id": "jwst-sagittarius-c",
+      "title": "Sagittarius C (NIRCam Image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://science.nasa.gov/asset/webb/sagittarius-c-nircam-image/",
+      "releaseDate": "2023-11-20T10:00:00-05:00",
+      "licence": null,
+      "preview": {
+        "file": "/images/jwst-sagittarius-c.jpg",
+        "thumb": "/images/jwst-sagittarius-c_thumb.jpg",
+        "width": 2000,
+        "height": 757,
+        "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2023/11/STScI-01HF7P3B6PW5DS5N9M9XD1EY27.png/jcr:content/renditions/Full%20Res%20(For%20Print).tif"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4096,
+          1550
+        ],
+        "referencePixel": [
+          2054.733592519324,
+          779.3692760455687
+        ],
+        "referenceValue": [
+          266.17032660119,
+          -29.44766069844
+        ],
+        "scale": [
+          -2.436837123779297e-05,
+          2.4363089593548387e-05
+        ],
+        "rotation": -91.57021004645,
+        "published": {
+          "referenceDimension": [
+            5733,
+            2169
+          ],
+          "referencePixel": [
+            2875.72489890461,
+            1090.41449015667
+          ],
+          "scale": [
+            -1.741023e-05,
+            1.741023e-05
+          ],
+          "from": "Full Res (For Print), 5733 × 2169"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 4096,
+        "height": 1550,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 5733,
+        "height": 2169
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": 266.1679166666667,
+        "dec": -29.470813888888888,
+        "constellation": "Sagittarius",
+        "distance": "26,000 lightyears",
+        "dimensions": "This image is about 5.8 arcminutes across (44 lightyears)",
+        "exposureDates": "22 Sept 2023",
+        "filters": [
+          "F162M",
+          "F360M",
+          "F405N",
+          "F470N"
+        ],
+        "colours": "Blue: F162M, Cyan: F405N, Orange: F360M, Red: F470N",
+        "credit": "NASA, ESA, CSA, STScI, Samuel Crowe (UVA)",
+        "imageProcessing": null
+      },
+      "program": "4147",
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": {
+        "mjdStart": 60209,
+        "mjdEnd": 60210,
+        "source": "Exposure dates on the release page; whole days, not exact times"
+      },
+      "curated": {
+        "title": "Sagittarius C",
+        "summary": "A star-forming region close to the centre of the Milky Way. NASA estimates that 500,000 stars shine in this one frame."
+      }
+    },
+    {
+      "id": "jwst-tarantula",
+      "title": "Tarantula Nebula (NIRCam Image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://science.nasa.gov/asset/webb/tarantula-nebula-nircam-image/",
+      "releaseDate": "2022-09-06T10:00:00-04:00",
+      "licence": null,
+      "preview": {
+        "file": "/images/jwst-tarantula.jpg",
+        "thumb": "/images/jwst-tarantula_thumb.jpg",
+        "width": 2000,
+        "height": 1156,
+        "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2022/09/STScI-01GA76Q01D09HFEV174SVMQDMV.png/jcr:content/renditions/Full%20Res%20(For%20Print).tif"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4096,
+          2368
+        ],
+        "referencePixel": [
+          2062.5558255205,
+          1198.6701534906597
+        ],
+        "referenceValue": [
+          84.69695784079,
+          -69.09492271267
+        ],
+        "scale": [
+          -2.9606862490234374e-05,
+          2.9614723074324325e-05
+        ],
+        "rotation": 13.45735091192,
+        "published": {
+          "referenceDimension": [
+            14557,
+            8418
+          ],
+          "referencePixel": [
+            7328.95377248582,
+            4259.87345949509
+          ],
+          "scale": [
+            -8.33068e-06,
+            8.33068e-06
+          ],
+          "from": "2000 × 1157"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 4096,
+        "height": 2368,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 14557,
+        "height": 8418
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": 84.67666666666666,
+        "dec": -69.10093055555555,
+        "constellation": "Dorado",
+        "distance": "170,000 light-years (52,000 parsecs)",
+        "dimensions": "Image is 7.24 arcmin across (about 360 light-years)",
+        "exposureDates": "2 June 2022",
+        "filters": [
+          "F090W",
+          "F200W",
+          "F335M",
+          "F444W"
+        ],
+        "colours": "Red: F444W Orange: F335M Green: F200W Blue: F090W",
+        "credit": "NASA, ESA, CSA, STScI, Webb ERO Production Team",
+        "imageProcessing": null
+      },
+      "program": "2729",
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": {
+        "mjdStart": 59732,
+        "mjdEnd": 59733,
+        "source": "Exposure dates on the release page; whole days, not exact times"
+      },
+      "curated": {
+        "title": "Tarantula Nebula",
+        "summary": "The largest and brightest star-forming region in our neighbourhood of galaxies, in the Large Magellanic Cloud."
+      }
+    },
+    {
+      "id": "jwst-pillars",
+      "title": "Pillars of Creation (NIRCam Image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-image/",
+      "releaseDate": "2022-10-19T10:00:00-04:00",
+      "licence": null,
+      "preview": {
+        "file": "/images/jwst-pillars.jpg",
+        "thumb": "/images/jwst-pillars_thumb.jpg",
+        "width": 1155,
+        "height": 2000,
+        "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2022/10/STScI-01GGF8H15VZ09MET9HFBRQX4S3.png/jcr:content/renditions/Full%20Res%20(For%20Print).tif"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          2365,
+          4096
+        ],
+        "referencePixel": [
+          1193.157260629827,
+          2050.163889873926
+        ],
+        "referenceValue": [
+          274.72992785796,
+          -13.85173905846
+        ],
+        "scale": [
+          -2.968557244820296e-05,
+          2.9687617705078126e-05
+        ],
+        "rotation": -2.56461230281,
+        "published": {
+          "referenceDimension": [
+            8423,
+            14589
+          ],
+          "referencePixel": [
+            4248.17530921143,
+            7300.92638900652
+          ],
+          "scale": [
+            -8.33508e-06,
+            8.33508e-06
+          ],
+          "from": "Full Res (For Print), 8423 × 14589"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 2365,
+        "height": 4096,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 8423,
+        "height": 14589
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": 274.70070833333335,
+        "dec": -13.807230555555556,
+        "constellation": "Serpens",
+        "distance": "6,500 light-years (2,000 parsecs)",
+        "dimensions": "Image is approximately 8 light-years across.",
+        "exposureDates": "14 Aug 2022",
+        "filters": [
+          "F090W",
+          "F187N",
+          "F200W",
+          "F335M",
+          "F444W",
+          "F470N"
+        ],
+        "colours": "Purple: F090W, Blue: F187N, Cyan: F200W, Yellow: F335M, Orange: F444W, Red: F470N",
+        "credit": "NASA, ESA, CSA, STScI",
+        "imageProcessing": "Joseph DePasquale (STScI), Anton Koekemoer (STScI), Alyssa Pagan (STScI)"
+      },
+      "program": "2739",
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": {
+        "mjdStart": 59805,
+        "mjdEnd": 59806,
+        "source": "Exposure dates on the release page; whole days, not exact times"
+      },
+      "curated": {
+        "title": "Pillars of Creation",
+        "summary": "Columns of cool gas and dust in the Eagle Nebula where stars are forming, seen in near-infrared light that passes through much of the dust."
+      }
+    },
+    {
+      "id": "jwst-southern-ring",
+      "title": "Southern Ring Nebula (NIRCam Image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://science.nasa.gov/asset/webb/southern-ring-nebula-nircam-image/",
+      "releaseDate": "2022-07-12T11:01:00-04:00",
+      "licence": null,
+      "preview": {
+        "file": "/images/jwst-southern-ring.jpg",
+        "thumb": "/images/jwst-southern-ring_thumb.jpg",
+        "width": 2000,
+        "height": 1863,
+        "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2022/07/STScI-01G8GZQ3ZFJRD8YF8YZWMAXCE3.png/jcr:content/renditions/Full%20Res%20(For%20Print).tif"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4096,
+          3815
+        ],
+        "referencePixel": [
+          2035.2789591048536,
+          2010.4725408767358
+        ],
+        "referenceValue": [
+          151.7570552015,
+          -40.43643336052
+        ],
+        "scale": [
+          -9.834022265625e-06,
+          9.833062752293578e-06
+        ],
+        "rotation": -111.98886592188,
+        "published": {
+          "referenceDimension": [
+            4833,
+            4501
+          ],
+          "referencePixel": [
+            2401.40007552582,
+            2371.89879593347
+          ],
+          "scale": [
+            -8.3344e-06,
+            8.3344e-06
+          ],
+          "from": "2000 × 1863"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 4096,
+        "height": 3815,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 4833,
+        "height": 4501
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": 151.74391666666668,
+        "dec": -40.43333333333333,
+        "constellation": "Vela",
+        "distance": "2,000 light-years (590 parsecs)",
+        "dimensions": "Image is about 2.4 arcmin across (1.4 light-years)",
+        "exposureDates": "3 June 2022",
+        "filters": [
+          "NIRCam&gt",
+          "F090W",
+          "F187N",
+          "F212N",
+          "F356W",
+          "F405N",
+          "F470N"
+        ],
+        "colours": "Red: F470N, Red: F405N, Yellow: F356W, Green: F212N, Cyan: F187N, Blue: F090W",
+        "credit": "NASA, ESA, CSA, STScI",
+        "imageProcessing": null
+      },
+      "program": "2733",
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": {
+        "mjdStart": 59733,
+        "mjdEnd": 59734,
+        "source": "Exposure dates on the release page; whole days, not exact times"
+      },
+      "curated": {
+        "title": "Southern Ring Nebula",
+        "summary": "Shells of gas thrown off by a dying star, with the star and its companion visible at the centre."
+      }
+    },
+    {
+      "id": "jwst-stephans-quintet",
+      "title": "Stephan’s Quintet (NIRCam and MIRI Composite Image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://science.nasa.gov/asset/webb/stephans-quintet-nircam-and-miri-composite-image/",
+      "releaseDate": "2022-07-12T11:13:00-04:00",
+      "licence": null,
+      "preview": {
+        "file": "/images/jwst-stephans-quintet.jpg",
+        "thumb": "/images/jwst-stephans-quintet_thumb.jpg",
+        "width": 2000,
+        "height": 1917,
+        "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2022/07/STScI-01G8H49RQ0E48YDM8WKW9PP5XS.png/jcr:content/renditions/Full%20Res%20(For%20Print).tif"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4096,
+          3926
+        ],
+        "referencePixel": [
+          1967.6953161113097,
+          1942.1811123291636
+        ],
+        "referenceValue": [
+          338.99822512414,
+          33.95839892526
+        ],
+        "scale": [
+          -2.5783451806640623e-05,
+          2.5790234029546612e-05
+        ],
+        "rotation": 118.05459665170476,
+        "published": {
+          "referenceDimension": [
+            12654,
+            12132
+          ],
+          "referencePixel": [
+            6077.86560792786,
+            6000.62105317815
+          ],
+          "scale": [
+            -8.3459e-06,
+            8.3459e-06
+          ],
+          "from": "2000 × 1917"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 4096,
+        "height": 3926,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 12654,
+        "height": 12132
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": 338.98954166666664,
+        "dec": 33.96,
+        "constellation": "Pegasus",
+        "distance": "290 million light-years (89 million parsecs)",
+        "dimensions": "Image is about 7.4 arcmin across (about 620,000 light-years)",
+        "exposureDates": "NIRCam: 11 June 2022; MIRI: 11-12 June, 1 July 2022",
+        "filters": [
+          "NIRCam&gt",
+          "F090W",
+          "F150W",
+          "F200W",
+          "F277W",
+          "F365W",
+          "F444WMIRI&gt",
+          "F770W",
+          "F1000W"
+        ],
+        "colours": "Red: F356W+ F444W Orange: F1000W Yellow: F277W + F770W Green: F200W Blue: F090W + F150W",
+        "credit": "NASA, ESA, CSA, STScI",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam, MIRI",
+      "observation": null,
+      "dates": {
+        "mjdStart": 59741,
+        "mjdEnd": 59762,
+        "source": "Exposure dates on the release page; whole days, not exact times"
+      },
+      "curated": {
+        "title": "Stephan’s Quintet",
+        "summary": "Five galaxies close together on the sky; four of them are interacting, and one is a much nearer foreground galaxy."
+      }
+    },
+    {
+      "id": "jwst-deep-field",
+      "title": "Webb’s First Deep Field Unveiled (NIRCam Image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://science.nasa.gov/asset/webb/webbs-first-deep-field-unveiled-nircam-image/",
+      "releaseDate": "2022-07-11T18:21:00-04:00",
+      "licence": null,
+      "preview": {
+        "file": "/images/jwst-deep-field.jpg",
+        "thumb": "/images/jwst-deep-field_thumb.jpg",
+        "width": 1960,
+        "height": 2000,
+        "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2022/07/STScI-01G8H15R2PGEXQD7TYYBFJ3FT4.png/jcr:content/renditions/Full%20Res%20(For%20Print).tif"
+      },
+      "wcs": {
+        "frame": "FK5",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4014,
+          4096
+        ],
+        "referencePixel": [
+          2799.7282419923386,
+          3137.6176700881556
+        ],
+        "referenceValue": [
+          110.785677941,
+          -73.4497732804
+        ],
+        "scale": [
+          -9.416151142749252e-06,
+          9.416793629161377e-06
+        ],
+        "rotation": 34.968546008628266,
+        "published": {
+          "referenceDimension": [
+            4537,
+            4630
+          ],
+          "referencePixel": [
+            3164.45080566,
+            3546.60713196
+          ],
+          "scale": [
+            -8.3307098715e-06,
+            8.3307098715e-06
+          ],
+          "from": "1960 × 2000"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 4014,
+        "height": 4096,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 4537,
+        "height": 4630
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": 110.83125000000001,
+        "dec": -73.45433333333334,
+        "constellation": "Volans",
+        "distance": "Redshift of cluster is z=0.39 (about 4.24 billion light-years)",
+        "dimensions": "Image is about 2.4 arcmin across",
+        "exposureDates": "7 June 2022",
+        "filters": [
+          "F090W",
+          "F150W",
+          "F200W",
+          "F277W",
+          "F356W",
+          "F444W"
+        ],
+        "colours": "Red: F444W Orange: F356W Green: F200W + F277W Blue: F090W + F150W",
+        "credit": "NASA, ESA, CSA, STScI",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": {
+        "mjdStart": 59737,
+        "mjdEnd": 59738,
+        "source": "Exposure dates on the release page; whole days, not exact times"
+      },
+      "curated": {
+        "title": "Webb’s First Deep Field",
+        "summary": "Galaxy cluster SMACS 0723, whose gravity magnifies thousands of far more distant galaxies behind it. The first Webb image shown to the public."
+      }
+    },
+    {
+      "id": "jwst-cartwheel",
+      "title": "Cartwheel Galaxy (NIRCam and MIRI Composite Image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://science.nasa.gov/asset/webb/cartwheel-galaxy-nircam-and-miri-composite-image/",
+      "releaseDate": "2022-08-02T10:00:00-04:00",
+      "licence": null,
+      "preview": {
+        "file": "/images/jwst-cartwheel.jpg",
+        "thumb": "/images/jwst-cartwheel_thumb.jpg",
+        "width": 2000,
+        "height": 1841,
+        "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2022/08/STScI-01G9G4J23CDPVNGCYDJRZTTJQN.png/jcr:content/renditions/Full%20Res%20(For%20Print).tif"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4096,
+          3770
+        ],
+        "referencePixel": [
+          2060.120483874991,
+          1912.2751681209413
+        ],
+        "referenceValue": [
+          9.42321092732,
+          -33.71306150293
+        ],
+        "scale": [
+          -9.531424328613282e-06,
+          9.531155586206898e-06
+        ],
+        "rotation": 27.97402144102,
+        "published": {
+          "referenceDimension": [
+            4685,
+            4312
+          ],
+          "referencePixel": [
+            2356.29149583846,
+            2187.12454242374
+          ],
+          "scale": [
+            -8.33313e-06,
+            8.33313e-06
+          ],
+          "from": "2000 × 1841"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 4096,
+        "height": 3770,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 4685,
+        "height": 4312
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": 9.421208333333333,
+        "dec": -33.71638888888889,
+        "constellation": "Sculptor",
+        "distance": "500 million light-years (150 Mpc)",
+        "dimensions": "Image is 2.34 arcmin across (about 340,000 light-years)",
+        "exposureDates": "10-11 June 2022",
+        "filters": [
+          "NIRCam&gt",
+          "F090W",
+          "F150W",
+          "F200W",
+          "F277W",
+          "F356W",
+          "F444WMIRI&gt",
+          "F770W",
+          "F1000W",
+          "F1280W",
+          "F1800W"
+        ],
+        "colours": "Red: F444W + F356W Orange: F770W + F1000W + F1280W + F1800W Yellow: F277W Green: F200W Blue: F150W + F090W",
+        "credit": "NASA, ESA, CSA, STScI, Webb ERO Production Team",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "MIRI, NIRCam",
+      "observation": null,
+      "dates": {
+        "mjdStart": 59740,
+        "mjdEnd": 59742,
+        "source": "Exposure dates on the release page; whole days, not exact times"
+      },
+      "curated": {
+        "title": "Cartwheel Galaxy",
+        "summary": "A ring galaxy shaped by a head-on collision with a smaller galaxy, with two companions beside it."
+      }
+    },
+    {
+      "id": "jwst-crab",
+      "title": "Crab Nebula (NIRCam and MIRI Image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://science.nasa.gov/asset/webb/crab-nebula-nircam-and-miri-image/",
+      "releaseDate": "2023-10-30T10:00:00-04:00",
+      "licence": null,
+      "preview": {
+        "file": "/images/jwst-crab.jpg",
+        "thumb": "/images/jwst-crab_thumb.jpg",
+        "width": 2000,
+        "height": 1741,
+        "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2023/10/STScI-01HBBMF6GFYQG7ECGX1WD3W92B.png"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4096,
+          3565
+        ],
+        "referencePixel": [
+          2052.873893154054,
+          1540.740137919974
+        ],
+        "referenceValue": [
+          83.63514468279,
+          22.01126048902
+        ],
+        "scale": [
+          -2.225670732421875e-05,
+          2.2267347769985975e-05
+        ],
+        "rotation": -2.168428,
+        "published": {
+          "referenceDimension": [
+            10509,
+            9151
+          ],
+          "referencePixel": [
+            5266.22198319237,
+            3954.14305809416
+          ],
+          "scale": [
+            -8.6748e-06,
+            8.6748e-06
+          ],
+          "from": "2000 × 1742"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 4096,
+        "height": 3565,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 10509,
+        "height": 9151
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": 83.63333333333333,
+        "dec": 22.014444444444443,
+        "constellation": "Taurus",
+        "distance": "6500 light-years",
+        "dimensions": "Image is about 5.5 arcmin across (about 10 light-years)",
+        "exposureDates": "31 Oct 2022, 24 Feb 2023, 17 Mar 2023",
+        "filters": [
+          "NIRCam: F162M",
+          "F480M",
+          "MIRI: F560W",
+          "F1130W",
+          "F1800W",
+          "F2100W"
+        ],
+        "colours": "Blue: F162M, Light Blue: F480M, Cyan: F560W, Green: F1130W, Orange: F1800W, Red: F2100W",
+        "credit": "NASA, ESA, CSA, STScI, Tea Temim (Princeton University)",
+        "imageProcessing": "Joseph DePasquale (STScI)"
+      },
+      "program": null,
+      "instrument": "NIRCam, MIRI",
+      "observation": null,
+      "dates": {
+        "mjdStart": 59883,
+        "mjdEnd": 60021,
+        "source": "Exposure dates on the release page; whole days, not exact times"
+      },
+      "curated": {
+        "title": "Crab Nebula",
+        "summary": "The expanding remains of an exploded star, with a rapidly spinning neutron star at the centre."
+      }
+    },
+    {
+      "id": "jwst-ring",
+      "title": "Ring Nebula (NIRCam Image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://science.nasa.gov/asset/webb/ring-nebula-nircam-image/",
+      "releaseDate": "2023-08-21T10:00:00-04:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/jwst-ring.jpg",
+        "thumb": "/images/jwst-ring_thumb.jpg",
+        "width": 1972,
+        "height": 2000,
+        "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/missions/webb/outreach/migrated/2023/STScI-01H82GA3NGYKC2E6PN815BF8B4.png"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4038,
+          4096
+        ],
+        "referencePixel": [
+          2019.0072003905298,
+          2048.007218479307
+        ],
+        "referenceValue": [
+          283.39505352742856,
+          33.02927859098513
+        ],
+        "scale": [
+          -8.847448338569143e-06,
+          8.847773106273632e-06
+        ],
+        "rotation": -140.2000000000003,
+        "published": {
+          "referenceDimension": [
+            4097,
+            4156
+          ],
+          "referencePixel": [
+            2048.5,
+            2078
+          ],
+          "scale": [
+            -8.720038172111838e-06,
+            8.720038172111838e-06
+          ],
+          "from": "1972 × 2000"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 4038,
+        "height": 4096,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 4097,
+        "height": 4156
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": 283.3958333333333,
+        "dec": 33.02916666666667,
+        "constellation": "Lyra",
+        "distance": "2,300 light-years",
+        "dimensions": "2.14 x 2.17 arcminutes",
+        "exposureDates": "4 August 2022",
+        "filters": [
+          "F162M",
+          "F212N",
+          "F300M",
+          "F335M"
+        ],
+        "colours": "Blue: F162M, Cyan: F212N, Green: F300M, Red: F335M",
+        "credit": "ESA/Webb, NASA, CSA, M. Barlow (UCL), N. Cox (ACRI-ST), R. Wesson (Cardiff University)",
+        "imageProcessing": null
+      },
+      "program": "1558",
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": {
+        "mjdStart": 59795,
+        "mjdEnd": 59796,
+        "source": "Exposure dates on the release page; whole days, not exact times"
+      },
+      "curated": {
+        "title": "Ring Nebula",
+        "summary": "A shell of glowing gas shed by a Sun-like star at the end of its life, seen almost face-on."
+      }
+    },
+    {
+      "id": "hubble-orion",
+      "title": "Hubble's sharpest view of the Orion Nebula",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic0601a/",
+      "releaseDate": "2006-01-11T16:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-orion.jpg",
+        "thumb": "/images/hubble-orion_thumb.jpg",
+        "width": 2000,
+        "height": 2000,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic0601a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4000,
+          4000
+        ],
+        "referencePixel": [
+          2000.3888888888887,
+          2000.3888888888887
+        ],
+        "referenceValue": [
+          83.7905320053,
+          -5.41397796614
+        ],
+        "scale": [
+          -0.00012511266445665,
+          0.00012511266445665
+        ],
+        "rotation": 0,
+        "published": {
+          "referenceDimension": [
+            18000,
+            18000
+          ],
+          "referencePixel": [
+            9000,
+            9000
+          ],
+          "scale": [
+            -2.78028143237e-05,
+            2.78028143237e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": "Data is calculated based on Simbad coordinates! Using this image as an overlay on a DSS background, a 5 arcsec (or so) difference is expected to be seen!"
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 4000,
+        "height": 4000,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 18000,
+        "height": 18000
+      },
+      "release": {
+        "objectName": "Messier 42, Messier 43, Orion Nebula",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "1,350 light-years (Distance in light years to the Orion Nebula.)",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "B",
+          "V",
+          "H-alpha",
+          "I",
+          "Z"
+        ],
+        "colours": "Blue: B (435 nm), Green: V (555 nm), Orange: H-alpha (658 nm), Red: I (775 nm), Red: Z (850 nm)",
+        "credit": "NASA, ESA, M. Robberto ( Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "ACS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Orion Nebula",
+        "summary": "A mosaic of the nearest large stellar nursery, built from many Hubble exposures plus ground-based data at the edges."
+      }
+    },
+    {
+      "id": "hubble-carina",
+      "title": "Star birth in the extreme",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic0707a/",
+      "releaseDate": "2007-04-24T15:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-carina.jpg",
+        "thumb": "/images/hubble-carina_thumb.jpg",
+        "width": 2000,
+        "height": 969,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic0707a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4000,
+          1937
+        ],
+        "referencePixel": [
+          2000.4323547317867,
+          968.9323720410587
+        ],
+        "referenceValue": [
+          161.120000825,
+          -59.5965242562
+        ],
+        "scale": [
+          -0.0001025051787660347,
+          0.00010253141480887857
+        ],
+        "rotation": -50.32000000000004,
+        "published": {
+          "referenceDimension": [
+            29566,
+            14321
+          ],
+          "referencePixel": [
+            14783,
+            7160.5
+          ],
+          "scale": [
+            -1.38679806218e-05,
+            1.38679806218e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 4000,
+        "height": 1937,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 29566,
+        "height": 14321
+      },
+      "release": {
+        "objectName": "Carina Nebula, NGC 3372",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "7,500 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Oiii",
+          "H-alpha + Nii",
+          "Sii"
+        ],
+        "colours": "Blue: Oiii (501 nm), Green: H-alpha + Nii (658 nm), Red: Sii (672 nm), Luminosity: H-alpha + Nii (658 nm)",
+        "credit": "NASA, ESA, N. Smith (University of California, Berkeley), and The Hubble Heritage Team (STScI/AURA)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "ACS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Carina Nebula",
+        "summary": "A panorama of the central Carina Nebula, where massive stars are born and die."
+      }
+    },
+    {
+      "id": "hubble-pillars",
+      "title": "New view of the Pillars of Creation — visible",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic1501a/",
+      "releaseDate": "2015-01-05T23:15:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-pillars.jpg",
+        "thumb": "/images/hubble-pillars_thumb.jpg",
+        "width": 1918,
+        "height": 2000,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic1501a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          3835,
+          4000
+        ],
+        "referencePixel": [
+          1917.7171828908554,
+          1999.9343091500493
+        ],
+        "referenceValue": [
+          274.719656784,
+          -13.8394365494
+        ],
+        "scale": [
+          -1.9682828083095176e-05,
+          1.9680857622982876e-05
+        ],
+        "rotation": 34.98000000000001,
+        "published": {
+          "referenceDimension": [
+            6780,
+            7071
+          ],
+          "referencePixel": [
+            3390,
+            3535
+          ],
+          "scale": [
+            -1.11332810765e-05,
+            1.11332810765e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 3835,
+        "height": 4000,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 6780,
+        "height": 7071
+      },
+      "release": {
+        "objectName": "Eagle Nebula, M 16, Messier 16",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "7,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Oiii",
+          "H-alpha",
+          "Sii"
+        ],
+        "colours": "Blue: Oiii (502 nm), Green: H-alpha (657 nm), Red: Sii (673 nm)",
+        "credit": "NASA, ESA/Hubble and the Hubble Heritage Team",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "WFC3",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Pillars of Creation",
+        "summary": "Hubble’s 2014 visible-light return to the columns of gas in the Eagle Nebula that it first made famous in 1995."
+      }
+    },
+    {
+      "id": "hubble-tarantula",
+      "title": "Hubble's panoramic view of a star-forming region",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic1206a/",
+      "releaseDate": "2012-04-17T15:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-tarantula.jpg",
+        "thumb": "/images/hubble-tarantula_thumb.jpg",
+        "width": 2000,
+        "height": 1600,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic1206a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4000,
+          3200
+        ],
+        "referencePixel": [
+          2000.4015893322837,
+          1600.4015929638967
+        ],
+        "referenceValue": [
+          84.5711688876,
+          -69.1258976867
+        ],
+        "scale": [
+          -5.5893848651678576e-05,
+          5.589591135829123e-05
+        ],
+        "rotation": 35.01999999999994,
+        "published": {
+          "referenceDimension": [
+            20323,
+            16259
+          ],
+          "referencePixel": [
+            10161.5,
+            8129.5
+          ],
+          "scale": [
+            -1.10011019341e-05,
+            1.10011019341e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 4000,
+        "height": 3200,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 20323,
+        "height": 16259
+      },
+      "release": {
+        "objectName": "30 Doradus, Tarantula Nebula",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "170,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "I",
+          "OIII",
+          "H-alpha"
+        ],
+        "colours": "Luminosity: I (775 nm), Luminosity: I (775 nm), Blue: OIII (501 nm), Red: H-alpha (656 nm)",
+        "credit": "NASA, ESA, ESO, D. Lennon and E. Sabbi (ESA/STScI), J. Anderson, S. E. de Mink, R. van der Marel, T. Sohn, and N. Walborn (STScI), N. Bastian (Excellence Cluster, Munich), L. Bedin (INAF, Padua), E. Bressert (ESO), P. Crowther (Sheffield), A. de Koter (Amsterdam), C. Evans (UKATC/STFC, Edinburgh), A. Herrero (IAC, Tenerife), N. Langer (AifA, Bonn), I. Platais (JHU) and H. Sana (Amsterdam)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "ACS, WFC3, WFI",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Tarantula Nebula",
+        "summary": "A wide mosaic of the 30 Doradus star-forming region in the Large Magellanic Cloud."
+      }
+    },
+    {
+      "id": "hubble-whirlpool",
+      "title": "Out of this whirl: The Whirlpool Galaxy (M51) and companion galaxy",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic0506a/",
+      "releaseDate": "2005-04-25T06:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-whirlpool.jpg",
+        "thumb": "/images/hubble-whirlpool_thumb.jpg",
+        "width": 2000,
+        "height": 1388,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic0506a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4000,
+          2776
+        ],
+        "referencePixel": [
+          2000.6742615666114,
+          1388.6742623979912
+        ],
+        "referenceValue": [
+          202.468074158,
+          47.213174399
+        ],
+        "scale": [
+          -3.98401474335333e-05,
+          3.9839957362173637e-05
+        ],
+        "rotation": -91.90815078800014,
+        "published": {
+          "referenceDimension": [
+            11477,
+            7965
+          ],
+          "referencePixel": [
+            5739.5,
+            3983.5
+          ],
+          "scale": [
+            -1.38852130116e-05,
+            1.38852130116e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": "Data calculated based on Simbad coordinates! Using this image as an overlay on a DSS background, a 5 arcsec (or so) difference is expected to be seen!"
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 4000,
+        "height": 2776,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 11477,
+        "height": 7965
+      },
+      "release": {
+        "objectName": "Messier 51, Whirlpool Galaxy",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "26,193,618 light-years (Distance in light years from NED)",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "B",
+          "V",
+          "H-alpha + Nii",
+          "I"
+        ],
+        "colours": "Blue: B (435 nm), Green: V (555 nm), ?: H-alpha + Nii (658 nm), ?: I (814 nm)",
+        "credit": "NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "ACS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Whirlpool Galaxy",
+        "summary": "The spiral galaxy M51 and its smaller companion NGC 5195, whose pull has sharpened the spiral arms."
+      }
+    },
+    {
+      "id": "hubble-sombrero",
+      "title": "Hubble mosaic of the majestic Sombrero Galaxy",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/opo0328a/",
+      "releaseDate": "2004-10-02T06:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-sombrero.jpg",
+        "thumb": "/images/hubble-sombrero_thumb.jpg",
+        "width": 2000,
+        "height": 1121,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/opo0328a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4000,
+          2242
+        ],
+        "referencePixel": [
+          2000.674337517434,
+          1121.6743661533674
+        ],
+        "referenceValue": [
+          189.997030464,
+          -11.6227458432
+        ],
+        "scale": [
+          -3.98831253008532e-05,
+          3.9876575345406824e-05
+        ],
+        "rotation": -5.019999999999993,
+        "published": {
+          "referenceDimension": [
+            11472,
+            6429
+          ],
+          "referencePixel": [
+            5737,
+            3215.5
+          ],
+          "scale": [
+            -1.39062501049e-05,
+            1.39062501049e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": "Data is calculated based on Simbad coordinates! Using this image as an overlay on a DSS background, a 5 arcsec (or so) difference is expected to be seen!"
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 4000,
+        "height": 2242,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 11472,
+        "height": 6429
+      },
+      "release": {
+        "objectName": "M 104, Sombrero Galaxy",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "30,000,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "B",
+          "V",
+          "R"
+        ],
+        "colours": "Blue: B (435 nm), Green: V (555 nm), Red: R (850 nm)",
+        "credit": "NASA/ESA and The Hubble Heritage Team (STScI/AURA)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "ACS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Sombrero Galaxy",
+        "summary": "M104, a galaxy seen nearly edge-on, with a bright bulge and a thick lane of dust around its rim."
+      }
+    },
+    {
+      "id": "hubble-helix",
+      "title": "A new view of the Helix Nebula",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/opo0432d/",
+      "releaseDate": "2004-12-16T16:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-helix.jpg",
+        "thumb": "/images/hubble-helix_thumb.jpg",
+        "width": 1856,
+        "height": 2000,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/opo0432d.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          3711,
+          4000
+        ],
+        "referencePixel": [
+          1855.3960943856796,
+          1999.8960440887815
+        ],
+        "referenceValue": [
+          337.424659005,
+          -20.8370238994
+        ],
+        "scale": [
+          -0.00012242988538959122,
+          0.00012241968954030755
+        ],
+        "rotation": 0.2999999999999994,
+        "published": {
+          "referenceDimension": [
+            6145,
+            6623
+          ],
+          "referencePixel": [
+            3072,
+            3311
+          ],
+          "scale": [
+            -7.39360951474e-05,
+            7.39360951474e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 3711,
+        "height": 4000,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 6145,
+        "height": 6623
+      },
+      "release": {
+        "objectName": "Helix Nebula, NGC 7293",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "700 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Oiii",
+          "H-alpha"
+        ],
+        "colours": "?: Oiii (502 nm), ?: H-alpha (658 nm)",
+        "credit": "NASA, ESA, C.R. O'Dell (Vanderbilt University), and M. Meixner, P. McCullough, and G. Bacon ( Space Telescope Science Institute)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "ACS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Helix Nebula",
+        "summary": "One of the nearest planetary nebulae, combining Hubble images of the ring with a wider ground-based view."
+      }
+    },
+    {
+      "id": "hubble-crab",
+      "title": "Most detailed image of the Crab Nebula",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic0515a/",
+      "releaseDate": "2005-12-01T10:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-crab.jpg",
+        "thumb": "/images/hubble-crab_thumb.jpg",
+        "width": 2000,
+        "height": 2000,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic0515a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          3864,
+          3864
+        ],
+        "referencePixel": [
+          1933.0,
+          1933.0
+        ],
+        "referenceValue": [
+          83.6355343,
+          22.0152411
+        ],
+        "scale": [
+          -2.76551527063e-05,
+          2.76381692778e-05
+        ],
+        "rotation": 0,
+        "published": {
+          "referenceDimension": [
+            3864,
+            3864
+          ],
+          "referencePixel": [
+            1933,
+            1933
+          ],
+          "scale": [
+            -2.76551527063e-05,
+            2.76381692778e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 3864,
+        "height": 3864,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 3864,
+        "height": 3864
+      },
+      "release": {
+        "objectName": "Crab Nebula, Messier 1",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "6,500 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "OIII",
+          "SII",
+          "OI"
+        ],
+        "colours": "Red: OIII (502 nm), Green: SII (673 nm), Blue: OI (631 nm)",
+        "credit": "NASA, ESA and Allison Loll/Jeff Hester (Arizona State University). Acknowledgement: Davide De Martin (ESA/Hubble)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "WFPC2",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Crab Nebula",
+        "summary": "A mosaic of the filaments of the Crab supernova remnant in visible light."
+      }
+    },
+    {
+      "id": "hubble-horsehead",
+      "title": "New infrared view of the Horsehead Nebula — Hubble’s 23rd anniversary image",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic1307a/",
+      "releaseDate": "2013-04-19T15:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-horsehead.jpg",
+        "thumb": "/images/hubble-horsehead_thumb.jpg",
+        "width": 1914,
+        "height": 2000,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic1307a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          2704,
+          2826
+        ],
+        "referencePixel": [
+          1352.0,
+          1413.0
+        ],
+        "referenceValue": [
+          85.2541296679,
+          -2.45331220032
+        ],
+        "scale": [
+          -3.56475762814e-05,
+          3.56475762814e-05
+        ],
+        "rotation": 103.00000000000006,
+        "published": {
+          "referenceDimension": [
+            2704,
+            2826
+          ],
+          "referencePixel": [
+            1352,
+            1413
+          ],
+          "scale": [
+            -3.56475762814e-05,
+            3.56475762814e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 2704,
+        "height": 2826,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 2704,
+        "height": 2826
+      },
+      "release": {
+        "objectName": "Barnard 33, Horsehead Nebula",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "1,300 light-years (from paper)",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "J",
+          "H"
+        ],
+        "colours": "Cyan: J (1100 nm), Red: H (1600 nm)",
+        "credit": "NASA, ESA, and the Hubble Heritage Team (AURA/STScI)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "WFC3",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Horsehead Nebula",
+        "summary": "The dark cloud in Orion, seen in infrared light that turns it translucent. Hubble’s 23rd anniversary image."
+      }
+    },
+    {
+      "id": "hubble-udf",
+      "title": "Hubble’s colourful view of the Universe",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic1411a/",
+      "releaseDate": "2014-06-03T20:15:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-udf.jpg",
+        "thumb": "/images/hubble-udf_thumb.jpg",
+        "width": 2000,
+        "height": 1826,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic1411a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          2300,
+          2100
+        ],
+        "referencePixel": [
+          1150.0,
+          1050.0
+        ],
+        "referenceValue": [
+          53.1604751397,
+          -27.7833393796
+        ],
+        "scale": [
+          -1.668839242e-05,
+          1.668839242e-05
+        ],
+        "rotation": 52.25999999999995,
+        "published": {
+          "referenceDimension": [
+            2300,
+            2100
+          ],
+          "referencePixel": [
+            1150,
+            1050
+          ],
+          "scale": [
+            -1.668839242e-05,
+            1.668839242e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 256,
+        "overlap": 1,
+        "width": 2300,
+        "height": 2100,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 2300,
+        "height": 2100
+      },
+      "release": {
+        "objectName": "Universe",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": null,
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "U",
+          "B",
+          "V",
+          "I",
+          "z",
+          "Y",
+          "J"
+        ],
+        "colours": "Blue: U (150 nm), Blue: U (225 nm), Blue: U (275 nm), Blue: U (336 nm), Green: B (435 nm), Green: V (606 nm), Green: I (775 nm), Green: I (814 nm), Green: z (850 nm), Red: Y (1050 nm), Red: J (1250 nm)",
+        "credit": "NASA, ESA, H. Teplitz and M. Rafelski (IPAC/Caltech), A. Koekemoer (STScI), R. Windhorst (Arizona State University), and Z. Levay (STScI)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "ACS, WFC3",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Hubble Ultra Deep Field",
+        "summary": "Thousands of galaxies in a patch of sky about a tenth the width of the full Moon, seen from ultraviolet to near-infrared light."
       }
     }
   ]

@@ -34,7 +34,7 @@ export const LAYERS = {
   galaxyMap: 'Galaxy map (2MRS)',
   horizon: 'Edge of the observable universe',
   targets3d: 'Roman targets at their distances',
-  images: 'Roman images on the sky',
+  images: 'Telescope images on the sky',
   footprints: 'Image outlines',
   detectors: 'Detector outlines on the selected image',
   compare: 'Hubble, JWST and Moon for scale',

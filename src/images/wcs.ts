@@ -132,7 +132,9 @@ export const HOSTED = env.VITE_HOSTED === '1';
 /** Whether the `/stsci-tiles` route exists where this build runs. Set VITE_TILE_PROXY=off for a host without it. */
 export const TILE_PROXY = env.VITE_TILE_PROXY !== 'off';
 
-export function tileUrl(id: string, t: { stsciId: string; format: string; mirroredMaxLevel: number | null }, level: number, col: number, row: number, hosted = HOSTED): string {
+export function tileUrl(id: string, t: { stsciId: string; format: string; mirroredMaxLevel: number | null; local?: boolean }, level: number, col: number, row: number, hosted = HOSTED): string {
+  // Pyramids this app cut itself (JWST and Hubble pictures) ship with every build.
+  if (t.local) return `/pyramids/${id}/${level}/${col}_${row}.${t.format}`;
   return !hosted && t.mirroredMaxLevel !== null && level <= t.mirroredMaxLevel
     ? `/tiles/${id}/${level}/${col}_${row}.${t.format}`
     : `/stsci-tiles/${t.stsciId}/manifest_files/${level}/${col}_${row}.${t.format}`;
