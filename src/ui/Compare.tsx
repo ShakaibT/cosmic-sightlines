@@ -56,7 +56,7 @@ export function Compare() {
             aria-label={`Divider: ${la} on the left, ${lb} on the right`} aria-orientation="horizontal"
             aria-valuemin={2} aria-valuemax={98} aria-valuenow={Math.round(c.split * 100)} aria-valuetext={`${Math.round(c.split * 100)}% ${la}`}
             title="Drag, or use the left and right arrow keys"
-            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag(e); }}
+            onPointerDown={(e) => { e.preventDefault(); e.currentTarget.focus(); e.currentTarget.setPointerCapture(e.pointerId); drag(e); }}
             onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) drag(e); }}
             onKeyDown={key}
           >⇔</div>

@@ -1,7 +1,12 @@
 import { EPHEMERIS_VALID_YEARS } from '../ephem/bodies';
 import { earthRotationAngle } from '../core/frames';
 import { PRECESSION_VALID_YEARS } from '../core/precession';
+import { formatDuration } from '../core/cosmology';
 import { formatDistance, TIERS } from '../core/scale';
+import { LIGHT_TIME_BODIES, seenFromEarth } from '../ephem/lighttime';
+import { BODY_BY_ID } from '../ephem/system';
+import { motionTime } from '../engine';
+import type { BodyKey } from '../ephem/bodies';
 import { ttToJd, ttToUt } from '../core/time';
 import { angleBetween, DEG } from '../core/vec';
 import { engine, focusOn } from '../engine';
@@ -23,6 +28,9 @@ export function Readout() {
   const g = sys.graph;
   const antiSun = g.relative('earth', 'sun');
   const t = TIERS[tier - 1];
+  // Light-time for the focused Sun, Moon or planet: how old the light reaching Earth is, and how far the body has moved since.
+  const seen = (LIGHT_TIME_BODIES as string[]).includes(focus) ? seenFromEarth(focus as BodyKey, motionTime(focus === 'moon' ? 'orbiters' : 'helio')) : null;
+  const width = BODY_BY_ID.get(focus)?.radiusKm ? 2 * BODY_BY_ID.get(focus)!.radiusKm! : null;
   return (
     <aside className="panel readout" aria-label="Details">
       <button className="sheet-close" onClick={() => useApp.getState().set({ rightOpen: false })} aria-label="Close this panel">×</button>
@@ -41,6 +49,8 @@ export function Readout() {
       <dl>
         <dt>Tier</dt><dd>{t.index} · {t.name}</dd>
         <dt>Julian date (TT)</dt><dd>{Math.abs(engine.tt) < 4e7 ? ttToJd(engine.tt).toFixed(5) : '—'}</dd>
+        {seen && <><dt>Light to Earth takes</dt><dd>{formatDuration(seen.seconds)}</dd>
+          <dt>Seen from Earth</dt><dd>where it was then: {formatDistance(seen.movedKm)} from where it is now{width ? ` (${(seen.movedKm / width).toFixed(seen.movedKm / width < 10 ? 2 : 0)} of its width)` : ''}</dd></>}
         <dt>Earth–Sun</dt><dd>{formatDistance(sys.distance('earth', 'sun'))}</dd>
         <dt>Earth–Moon</dt><dd>{formatDistance(sys.distance('moon', 'earth'))}</dd>
         <dt>Earth–L2</dt><dd>{formatDistance(sys.distance('sel2', 'earth'))}</dd>

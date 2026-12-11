@@ -72,6 +72,16 @@ Each of these carries a badge in the app (About → "What is simplified" lists t
 - The sky at other wavelengths is **false colour**: the colours were chosen by each map's makers for
   light no eye sees, each map is stretched in brightness its own way, and detail ranges from a few
   arcseconds (WISE, GALEX) to about a degree (radio, gamma rays). GALEX covers 79% of the sky.
+- **Light-travel times.** Up to a megaparsec: distance divided by the speed of light. Beyond: the
+  lookback time at the redshift that present-day distance corresponds to, in the same flat matter +
+  dark-energy model the galaxy map uses (Planck 2018: H₀ 67.4, Ωm 0.315; radiation left out, which
+  matters only in the first few hundred thousand years). The microwave background is taken at
+  redshift 1089.92 (Planck 2018 VI, Table 2). The model's age, 13.79 billion years, is within
+  Planck's 13.797 ± 0.023; other redshifts are tested against a direct numerical integral, not
+  against a published table. "Light crosses the bar" ignores expansion and says so at the largest
+  scales. Where Earth sees a planet is solved from the same ephemeris and agrees with the
+  astronomy library's own light-time correction to under an arcsecond; aberration (the tilt from
+  Earth's own motion, about 20 arcseconds) is not included, and the observer is Earth's centre.
 - **Saved pictures and videos** credit sources by rule, not by looking at the pixels: the images inside
   the field of view (three by name, the rest counted), the sky survey or panorama, the star catalogue,
   and the maps and data for the current zoom level. Looking out at the sky from one spot, planet maps

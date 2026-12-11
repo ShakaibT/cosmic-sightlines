@@ -451,3 +451,15 @@ button.primary { display: block; width: 100%; margin-bottom: 6px; border-color: 
 .embed-credit span { color: var(--accent); margin-left: 6px; white-space: nowrap; }
 .embed-credit:hover span, .embed-credit:focus-visible span { text-decoration: underline; }
 .capture-menu .share-manual { width: auto; padding: 4px 0 0; }
+
+/* Text on the page is controls and name tags over the view, so dragging never highlights it. Text worth
+   copying stays selectable: the details and About panels (numbers, credits), tour and welcome text, and
+   any field made to be copied (links, embed code). */
+.app { -webkit-user-select: none; user-select: none; }
+.readout, .about, .tour p, .welcome p, .wl-about, .app input, .app textarea { -webkit-user-select: text; user-select: text; }
+
+/* ---- Phase 17: light-travel time ---- */
+.lighttime { font-size: 11px; }
+.label-seen { pointer-events: none; cursor: default; font-size: 10px; color: #ffe9a8; }
+.label-seen span { left: 12px; top: -7px; background: rgba(4, 6, 10, 0.6); border-radius: 3px; }
+.label-seen::before { content: ''; position: absolute; left: -7px; top: -7px; width: 12px; height: 12px; border: 1px dashed #ffe9a8; border-radius: 50%; }

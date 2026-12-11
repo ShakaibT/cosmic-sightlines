@@ -28,7 +28,41 @@ Size is a rough guide: S is about a session, M two or three, L more.
 | 17 | Light-travel time | M |
 | 18 | More tours, captions, narration, kiosk mode | M |
 | 19 | Night-sky mode from your location | M |
-| 20 | Other languages | M |
+| 20 | Other languages (runs last, after every other phase) | M |
+| 21 | Hardening and automated browser tests | M |
+| 22 | Automatic data refresh | M |
+| 23 | More telescopes' images (Euclid, Chandra, Spitzer, Rubin) | M |
+| 24 | Identify and measure | M |
+| 25 | Gaia stars in motion | L |
+| 26 | Exoplanet systems close-up | M |
+| 27 | Eclipses, shadows and phases | M |
+| 28 | Mission timelines, past and future | L |
+| 29 | Ground observatories properly | M |
+| 30 | Roman science explainers | L |
+| 31 | Filters and colour | L |
+| 32 | Live sky | M |
+| 33 | The sky beyond light | M |
+| 34 | Cosmic web upgrade | L |
+| 35 | Milky Way upgrade | L |
+| 36 | Build your own tour | M |
+| 37 | Classroom pack | M |
+| 38 | Deeper accessibility | M |
+| 39 | Offline and installable | S |
+| 40 | Headset and dome output | L |
+| 41 | Live survey alerts on the sky | M |
+| 42 | Science-grade data workbench | L |
+| 43 | Bring your own model | L |
+| 44 | Vetting and reporting candidates | M |
+| 45 | Shared candidate lists (needs a server) | L |
+
+**Reassessed 2026-12-10, after Phase 14.** Order agreed with the author: 17, 16, 15, 18, 19, then the
+proposed phases 21 onward; Phase 20 (other languages) runs last of all, after every other phase. Phase 17 is the smallest and feeds later tours. Phase 16 is the heart of the "sightlines"
+idea and the site already reads Roman observation records from the archive. Phase 15 splits into 15a
+(moons and deep-space probes, existing Horizons pipeline) and 15b (comets, asteroids, exoplanet hosts: new
+orbit solver, new archive). Phase 18 can now use compare (12), wavelengths (13) and recording (14), and
+kiosk mode can share the embed plumbing. Phase 20 goes to the very end, because every feature phase adds text to translate.
+Phases 21 to 45 are proposals, written the same day; none is researched yet and every source named in
+them is from memory. First picks: 21, 22, 23, 24, 36.
 
 Phases 9 and 10 come first because the site is already public: links get shared and most are opened on
 phones. After that the order follows what builds on what; 13, 14, 17, 18 and 20 are independent and can move.
@@ -253,6 +287,8 @@ images already in the gallery).
 
 ## Phase 17: Light-travel time
 
+**Status: built 2026-12-10, awaiting review (not committed, not pushed).** What differed from the plan below: the readout times light across the scale bar, not the whole view; "where you see it" is a dashed marker beside the body (the body stays where it is), because the gap is smaller than a planet's width and moving the body would show nothing; the cosmology was already in `src/core/galactic.ts`, so `src/core/cosmology.ts` adds lookback times on top of it; only the age of the universe is checked against a published number.
+
 **Goal.** Make it felt that looking far is looking back in time.
 
 **How.**
@@ -317,6 +353,8 @@ bright stars.
 
 ## Phase 20: Other languages
 
+**Runs last of all, after every other phase including the proposed ones (decided 2026-12-10).** The number is kept so earlier notes still point at it.
+
 **Goal.** The interface, captions and tours in more than English.
 
 **How.** Move every visible string into per-language tables (`src/i18n/`), with a language menu and the
@@ -326,6 +364,92 @@ language to prove the structure.
 **Tests.** Every key exists in every language; no visible string remains hard-coded.
 
 **Needs from you.** Which language first, and who reviews the translation.
+
+---
+
+## Proposed phases 21 to 40 (not yet researched)
+
+Each gets a full write-up (how, to verify, badges, tests, done when) when it is chosen.
+
+- **21. Hardening and automated browser tests.** Work through the "not checked" lists in `PROGRESS.md`
+  on Safari, Firefox and real phones (touch drag on the compare divider, video capture formats, the
+  release build), and add scripted browser tests so they stay checked.
+- **22. Automatic data refresh.** Scheduled jobs that update trajectories and element sets, detect new
+  Roman image releases, and open a pull request for review. Nothing deploys without approval.
+- **23. More telescopes' images.** Euclid, Chandra, Spitzer and Rubin pictures through the Phase 11
+  pipeline, so the compare divider can show one object in X-ray, visible and infrared. Licences first.
+- **24. Identify and measure.** Click the sky to name what is there (a CDS lookup); an angular ruler,
+  physical size at the object's distance, cursor coordinates, go to coordinates.
+- **25. Gaia stars in motion.** Many more stars with measured motions; run the clock 100,000 years and
+  watch the constellations deform. Badge: straight-line motion only.
+- **26. Exoplanet systems close-up.** Fly into TRAPPIST-1 and others: orbits to scale, habitable zone,
+  comparison with our solar system. Builds on 15b.
+- **27. Eclipses, shadows and phases.** Solar and lunar eclipses, Earth's shadow on Hubble, Roman's
+  sunshade. Removes the "no eclipses or shadows" caveat.
+- **28. Mission timelines, past and future.** Roman's and Webb's launch and cruise to L2; retired
+  telescopes (Spitzer, Kepler, Herschel, Planck); planned ones (Habitable Worlds Observatory, LISA),
+  clearly marked as plans.
+- **29. Ground observatories properly.** Rubin, ELT, Keck, VLT, ALMA: what sky each can reach tonight,
+  and Rubin's survey filling in beside Roman's. Builds on 16 and 19.
+- **30. Roman science explainers.** Interactive pieces on microlensing, weak lensing, the supernova
+  survey and the coronagraph, anchored to the real survey fields.
+- **31. Filters and colour.** Each camera's filters against the spectrum; rebuild an image's colour from
+  its separate filter layers. Needs per-filter data, not the released colour picture.
+- **32. Live sky.** Current comets, recent supernovae and public alerts placed on the sky with dates.
+  The foundation for 41.
+- **33. The sky beyond light.** Gravitational-wave localisations, neutrino events, pulsars and fast radio
+  bursts as layers.
+- **34. Cosmic web upgrade.** SDSS and DESI galaxies; the volumes Roman and Euclid will map, at true scale.
+- **35. Milky Way upgrade.** Gaia-based dust and spiral arms, clusters, stellar streams, and the stars
+  orbiting the central black hole.
+- **36. Build your own tour.** Visitors assemble steps from saved views with their own captions and
+  share the tour as a link. Builds on share links and tours; no server needed if the tour fits in a link.
+- **37. Classroom pack.** Lesson plans, worksheets, a quiz mode in tours, a teacher's link builder.
+- **38. Deeper accessibility.** Spoken descriptions of the sky for screen readers, sonification of
+  images, high-contrast and colour-blind palettes.
+- **39. Offline and installable.** Install as an app; core views work without a connection (survey
+  tiles still need one).
+- **40. Headset and dome output.** VR headset mode and fisheye output for planetarium domes.
+
+---
+
+## Proposed phases 41 to 45: a discovery workbench (idea of 2026-12-10, not yet researched)
+
+**The idea.** People use the site on live sky-survey data and run their own AI models on it to look for
+new things.
+
+**What changes.** Today the site shows released colour pictures, which are made for looking at, not for
+measuring. Finding something new needs the surveys' measured data, a way to run a model on it, and a way
+to tell "new" from "already known". Each phase below is useful by itself.
+
+- **41. Live survey alerts on the sky.** Nightly alerts from public surveys (Rubin and ZTF through their
+  public brokers, Gaia alerts, the Transient Name Server) drawn where they are, filterable by age, type
+  and brightness, each with its light curve and discovery cutouts. Builds on 32.
+- **42. Science-grade data workbench.** For any patch of sky, fetch calibrated cutouts (FITS) from the
+  archives instead of the colour picture: Roman and Webb from MAST, surveys through CDS. Show them with
+  adjustable stretch, blink epochs, and keep the numbers intact for a model to read.
+- **43. Bring your own model.** Two ways in. (a) Load a model file that runs in the visitor's own
+  browser on the cutouts or alerts in view; nothing leaves their machine. (b) Give the address of the
+  visitor's own service, which receives cutouts and returns detections. The site draws what comes back
+  as an overlay with scores. A documented input and output format, and one small example model.
+- **44. Vetting and reporting candidates.** Cross-match every candidate against known objects (SIMBAD,
+  the Transient Name Server, the Minor Planet Center), keep a shortlist with notes, export it, and link
+  to the official reporting routes. Everything is labelled "candidate", never "discovery".
+- **45. Shared candidate lists.** People publish shortlists, others confirm or reject. This is the first
+  phase that needs a server, accounts and moderation, which the site does not have today.
+
+**To verify before any of it.** Which alert streams are open to a public web page without a key and
+under what terms; whether archives allow cutout requests straight from a browser (cross-origin rules)
+or need forwarding; Roman's data-release schedule and whether its data are public at once; in-browser
+model runtimes and their size limits; the reporting rules of the Transient Name Server and the Minor
+Planet Center.
+
+**Honesty.** A model's output is a list of things to check. Most candidates from any model are
+artefacts or known objects; the site says so next to every result and shows what it was matched against.
+
+**Needs from you.** Who it is for (curious visitors, students, amateur astronomers, researchers);
+whether a server with accounts is acceptable (cost, moderation, privacy); whether visitors' own services
+may be called from the page.
 
 ---
 

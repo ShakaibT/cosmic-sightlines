@@ -9,3 +9,6 @@ public/tiles
 public/models/gaia.glb
 .claude
 .wrangler
+
+# Private notes: the repository is public, so these stay on this machine.
+OUTREACH.md

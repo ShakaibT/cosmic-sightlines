@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { PC_KM } from '../core/constants';
 import { vecToRaDec } from '../core/frames';
+import { COSMOLOGY_NAME, dependsOnCosmology, formatYears, lightTravelYears } from '../core/cosmology';
 import { formatDistance } from '../core/scale';
 import { formatInstant } from '../core/time';
 import { DEG } from '../core/vec';
@@ -137,7 +138,7 @@ export function ImageCard({ im }: { im: SkyImage }) {
         <div><dt>Constellation</dt><dd>{m.release.constellation ?? '—'}</dd></div>
         {im.wcs && <div><dt>Field</dt><dd>{(im.wcs.fieldSize[0] / DEG * 60).toFixed(0)}′ × {(im.wcs.fieldSize[1] / DEG * 60).toFixed(0)}′; image “up” is {((im.wcs.upPositionAngle + 360) % 360).toFixed(1)}° east of north</dd></div>}
         {!im.wcs && <div><dt>Field</dt><dd>{m.fieldArcsec}″ across ({m.instrument})</dd></div>}
-        <div><dt>Distance</dt><dd>{m.curated.distancePc ? formatDistance(m.curated.distancePc * PC_KM) : '—'}<small> {m.curated.distanceSource}</small>{m.release.distance && <small> Release text: {m.release.distance}.</small>}</dd></div>
+        <div><dt>Distance</dt><dd>{m.curated.distancePc ? formatDistance(m.curated.distancePc * PC_KM) : '—'}<small> {m.curated.distanceSource}</small>{m.release.distance && <small> Release text: {m.release.distance}.</small>}{im.distanceKm && <small> The light arriving now left {formatYears(lightTravelYears(im.distanceKm))} ago{dependsOnCosmology(im.distanceKm) ? ` (${COSMOLOGY_NAME})` : ''}.</small>}</dd></div>
       </dl>
 
       <h4>When and from where</h4>

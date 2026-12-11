@@ -40,10 +40,11 @@ export const LAYERS = {
   detectors: 'Detector outlines on the selected image',
   compare: 'Camera fields of view, with the Moon',
   lineOfSight: 'Line of sight from Roman',
+  lightTime: 'Light-travel times (how old the light is)',
 } as const;
 export type LayerKey = keyof typeof LAYERS;
 /** Guide lines, grids, zones and annotations that clear view switches off (and puts back afterwards). */
-export const CLEAR_VIEW_OFF: LayerKey[] = ['equator', 'ecliptic', 'galactic', 'grid', 'earthGrid', 'eclipticPlane', 'orbits', 'trails', 'haloFrame', 'constellations', 'constellationNames', 'starNames', 'forRoman', 'forJwst', 'hubbleSky', 'footprints', 'detectors', 'compare', 'lineOfSight', 'sunOrbit'];
+export const CLEAR_VIEW_OFF: LayerKey[] = ['equator', 'ecliptic', 'galactic', 'grid', 'earthGrid', 'eclipticPlane', 'orbits', 'trails', 'haloFrame', 'constellations', 'constellationNames', 'starNames', 'forRoman', 'forJwst', 'hubbleSky', 'footprints', 'detectors', 'compare', 'lineOfSight', 'sunOrbit', 'lightTime'];
 
 export interface AppState {
   layers: Record<LayerKey, boolean>;
@@ -119,7 +120,7 @@ export const useApp = create<AppState>((set, get) => ({
     equator: true, ecliptic: true, galactic: true, orbits: true, eclipticPlane: false, atmosphere: true, clouds: true,
     earthGrid: false, labels: true, trails: true, haloFrame: true, models: true, forRoman: false, forJwst: false, hubbleSky: false,
     galaxyModel: true, sunOrbit: true, localGroup: true, galaxyMap: true, horizon: true, targets3d: true,
-    images: true, footprints: true, detectors: false, compare: false, lineOfSight: true,
+    images: true, footprints: true, detectors: false, compare: false, lineOfSight: true, lightTime: true,
   },
   toggleLayer: (k) => set({ layers: { ...get().layers, [k]: !get().layers[k] } }),
   hidden: {},

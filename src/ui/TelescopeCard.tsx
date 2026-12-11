@@ -1,4 +1,5 @@
 import { R_EARTH_EQ_KM } from '../core/constants';
+import { formatDuration, lightSeconds } from '../core/cosmology';
 import { formatDistance } from '../core/scale';
 import { angleBetween, DEG } from '../core/vec';
 import { engine, zoomToCraft } from '../engine';
@@ -32,6 +33,7 @@ export function TelescopeCard({ id }: { id: string }) {
       <h4>Right now</h4>
       <dl>
         {craft && <div><dt>From Earth’s centre</dt><dd>{formatDistance(dEarth)}</dd></div>}
+        {craft && <div><dt>Signal to Earth</dt><dd>{formatDuration(lightSeconds(dEarth))} at the speed of light</dd></div>}
         {craft && dEarth < 1e5 && <div><dt>Altitude</dt><dd>{formatDistance(dEarth - R_EARTH_EQ_KM)}</dd></div>}
         {craft && <div><dt>From the Sun</dt><dd>{formatDistance(sys.distance(id, 'sun'))}</dd></div>}
         {(id === 'roman' || id === 'jwst' || id === 'euclid') && <div><dt>From Sun–Earth L2</dt><dd>{formatDistance(sys.distance(id, 'sel2'))}</dd></div>}

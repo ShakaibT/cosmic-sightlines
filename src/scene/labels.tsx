@@ -10,13 +10,15 @@ import { PC_KM } from '../core/constants';
 import { ICRS_TO_ECLIPTIC, ICRS_TO_GALACTIC, raDecToVec } from '../core/frames';
 import { add, apply, DEG, scale, transpose, type Vec3 } from '../core/vec';
 import { engine, relToCamera, focusOn, setFocus, motionTime } from '../engine';
-import { BODIES } from '../ephem/system';
+import { BODIES, BODY_BY_ID } from '../ephem/system';
 import { selectImage, zoomFromHere } from '../images/actions';
 import { shown, useImages } from '../images/catalog';
 import { useSky } from '../sky/data';
 import { localGalaxyPosKpc, useGalaxies } from '../sky/galaxies';
 import { KPC_KM, MPC_KM } from '../core/constants';
-import { STRUCTURES, structurePosMpc } from '../sky/structures';
+import { STRUCTURES, structureDistanceMpc, structurePosMpc } from '../sky/structures';
+import { formatDuration, formatYears, lightTravelYears } from '../core/cosmology';
+import { LIGHT_TIME_BODIES, seenFromEarth } from '../ephem/lighttime';
 import { useApp } from '../state/store';
 
 /** Each label supplies a camera-relative vector (any length); null hides it. */
@@ -115,12 +117,24 @@ export function LabelLayer() {
       })}
       {layers.galaxyMap && tier >= 6 && STRUCTURES.map((st) => (
         <Label key={st.name} id={`structure:${st.name}`} where={() => { if (engine.cam.dist < 25 * MPC_KM || engine.cam.dist > 3000 * MPC_KM) return null; const c = relToCamera('ssb'), p = structurePosMpc(st), k = MPC_KM * engine.system.expansion; return [c[0] + p[0] * k, c[1] + p[1] * k, c[2] + p[2] * k]; }} className="label-sky label-structure">
-          {st.name}
+          {layers.lightTime ? `${st.name} · light left ${formatYears(lightTravelYears(structureDistanceMpc(st) * MPC_KM))} ago` : st.name}
         </Label>
       ))}
       {layers.localGroup && tier >= 5 && localGroup.filter((g) => g.absMagV === null || g.absMagV <= (tier >= 6 ? -11 : -13)).map((g) => (
         <Label key={g.name} id={`lg:${g.name}`} where={() => { if (engine.cam.dist > 12_000 * KPC_KM) return null; const c = relToCamera('galcenter'), p = localGalaxyPosKpc(g, motionTime('expansion')); return [c[0] + p[0] * KPC_KM, c[1] + p[1] * KPC_KM, c[2] + p[2] * KPC_KM]; }} className="label-sky label-galaxy">
-          {g.label}
+          {layers.lightTime && (g.absMagV === null || g.absMagV <= -16) ? `${g.label} · ${formatYears(lightTravelYears(g.distKpc * KPC_KM))}` : g.label}
+        </Label>
+      ))}
+      {layers.lightTime && tier <= 3 && LIGHT_TIME_BODIES.filter((k) => k === focus || bodies.some((b) => b.id === k)).map((k) => (
+        // Where Earth sees the body: where it was when the light now arriving set out. Shown once the gap is wide enough to see.
+        <Label key={`seen:${k}`} id={`seen:${k}`} className="label-seen" where={() => {
+          const seen = seenFromEarth(k, motionTime(k === 'moon' ? 'orbiters' : 'helio'));
+          if (!seen) return null;
+          const c = relToCamera(k), d = Math.hypot(c[0], c[1], c[2]);
+          if ((seen.movedKm / d) * (engine.view.heightPx / engine.view.fovRad) < 14) return null;
+          return add(c, seen.offset);
+        }}>
+          {`${BODY_BY_ID.get(k)!.label} as Earth sees it now · light left ${formatDuration(seenFromEarth(k, motionTime(k === 'moon' ? 'orbiters' : 'helio'))?.seconds ?? 0)} ago`}
         </Label>
       ))}
       {pin && <Label id="pin" where={fixed(pin.dir)} className="label-pin" onClick={() => useApp.getState().set({ pin: null })}>{pin.label}</Label>}

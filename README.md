@@ -61,6 +61,17 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
   from the single panorama to an all-sky survey loaded in tiles that get finer as you zoom, down to
   about 1 arcsecond. The tiles come live from CDS, Strasbourg, so this needs a network connection;
   nothing is mirrored.
+- **Light-travel time** (Layers → Interface → "Light-travel times", on by default): looking far is
+  looking back.
+  - The scale readout says how long light takes to cross the scale bar, from thousandths of a second
+    at Earth to billions of years.
+  - A selected image says when the light now arriving left it (Carina: about 7,700 years ago).
+  - Focus the Sun, the Moon or a planet and the details panel gives the light-time to Earth and how
+    far the body has moved since; zoomed in close, a dashed ring marks where Earth sees it now.
+  - A telescope's card gives the signal time to Earth.
+  - Galaxy clusters and the larger Local Group galaxies carry the age of their light, and the
+    outermost zoom level reads 13.8 billion years for the microwave background, with the cosmology
+    named (flat ΛCDM, Planck 2018: H₀ 67.4 km/s/Mpc, Ωm 0.315).
 - **Capture** (top bar): take the view with you, with credit attached.
   - *Save picture* (or press P): a PNG at screen resolution with the name labels drawn in and a strip
     underneath naming the site, its author, what is shown and the sources of what is on screen (the

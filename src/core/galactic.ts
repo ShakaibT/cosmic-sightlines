@@ -46,7 +46,7 @@ export function sunFromGalacticCentreKm(ttDays: number): Vec3 {
 /** Matter density parameter, base LCDM. Planck 2018 VI, A&A 641, A6. */
 export const OMEGA_M = 0.315;
 const OMEGA_L = 1 - OMEGA_M; // flat universe, radiation neglected
-const HUBBLE_TIME_GYR = (MPC_KM / H0_KM_S_MPC / (JULIAN_YEAR_DAYS * SECONDS_PER_DAY)) / 1e9;
+export const HUBBLE_TIME_GYR = (MPC_KM / H0_KM_S_MPC / (JULIAN_YEAR_DAYS * SECONDS_PER_DAY)) / 1e9;
 /** DERIVED: age of the universe in this model, Gyr (13.79; Planck 2018 gives 13.797 ± 0.023). */
 export const AGE_GYR = ((2 / (3 * Math.sqrt(OMEGA_L))) * Math.asinh(Math.sqrt(OMEGA_L / OMEGA_M))) * HUBBLE_TIME_GYR;
 
