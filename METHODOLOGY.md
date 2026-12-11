@@ -36,7 +36,7 @@ simplified says so on screen. The full research record, with every constant and 
 - Ten Webb images come from NASA Science image pages; their sky positions are the AVM tags in the files, each checked against the position printed on its page.
 - Ten Hubble images come from ESA/Hubble's archive, which records a position for each. ESA notes that three of them (Orion, Whirlpool, Sombrero) are placed from catalogue coordinates and may be off by about 5 arcseconds.
 - Independent checks: the same object from two sources lands in the same place (Pillars of Creation within 1 arcminute between Hubble and Webb frame centres, Crab Nebula within 0.1), close-ups fall inside Roman's wide frames of the same regions, and on every listed date Webb's Sun angle for its target is inside its 85 to 135 degree limit.
-- Pictures are stored at up to 4,096 pixels across, far below the originals. Each panel links to the full file.
+- Pictures are stored at the full published resolution (up to 29,566 × 14,321 pixels for Hubble's Carina), cut into 512-pixel JPEG tiles at quality 82. Webb's come from NASA's lossless TIFF or PNG where one is offered; Hubble's from ESA's full-size JPG. Each panel links to the original file.
 
 ## What is simplified
 

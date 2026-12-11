@@ -10,8 +10,8 @@ by, produced by or reviewed by NASA, ESA, STScI, JPL, CDS or any other provider 
 | Material | Source and credit | Terms | Changes made |
 |---|---|---|---|
 | Roman images, previews and zoom tiles | NASA, STScI and the image-processing credits listed per image in the About panel | STScI content policy: free to use with credit | Previews resized. Zoom tiles are not stored here; they are fetched from STScI on request |
-| Webb images (10), previews and zoom tiles | NASA, ESA, CSA, STScI and the per-image credits listed in the About panel; the Ring Nebula is ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson | STScI content policy: free to use with credit. Ring Nebula: CC BY 4.0 | Resized to at most 4,096 pixels and cut into tiles |
-| Hubble images (10), previews and zoom tiles | ESA/Hubble image archive, with each image's credit line kept as ESA gives it (About panel and image panel) | CC BY 4.0 | Resized to at most 4,096 pixels and cut into tiles |
+| Webb images (10), previews and zoom tiles | NASA, ESA, CSA, STScI and the per-image credits listed in the About panel; the Ring Nebula is ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson | STScI content policy: free to use with credit. Ring Nebula: CC BY 4.0 | Kept at full resolution, re-encoded as JPEG and cut into tiles; previews resized |
+| Hubble images (10), previews and zoom tiles | ESA/Hubble image archive, with each image's credit line kept as ESA gives it (About panel and image panel) | CC BY 4.0 | Kept at full resolution, re-encoded as JPEG and cut into tiles; previews resized |
 | Spacecraft models: JWST, Chandra | NASA 3D Resources (NASA/Christopher R. Meaney; NASA/Brian E. Kumanchik) | NASA media guidelines; "free and without copyright" | Re-encoded to compressed GLB |
 | Spacecraft models: Roman, Hubble, Euclid, TESS, ISS | NASA/JPL-Caltech, NASA's Eyes on the Solar System | NASA media guidelines, which cover 3D models. NASA's Eyes states no separate terms for its files | Re-encoded to compressed GLB, textures resized |
 | Earth, Moon | NASA Blue Marble, Black Marble, NASA Scientific Visualization Studio (CGI Moon Kit, LRO) | NASA media guidelines | Resized |

@@ -160,12 +160,14 @@ describe('three telescopes', () => {
     expect(by('hubble-pillars').m.release.credit).toBe('NASA, ESA/Hubble and the Hubble Heritage Team');
   });
 
-  it('each stored pyramid matches its astrometry grid, is no larger than 4096 pixels, and has all its files', () => {
+  it('each stored pyramid matches its astrometry grid, is at full resolution, and has all its files', () => {
     for (const im of others) {
       const t = im.m.tiles!;
       expect(t.local, im.id).toBe(true);
       expect([t.width, t.height], im.id).toEqual(im.m.wcs!.referenceDimension);
-      expect(Math.max(t.width, t.height), im.id).toBeLessThanOrEqual(4096);
+      // Full resolution: the deepest level is the published picture, pixel for pixel.
+      expect([t.width, t.height], im.id).toEqual([im.m.original!.width, im.m.original!.height]);
+      expect(t.tileSize, im.id).toBe(512);
       // Same shape as the original, so nothing was cropped on the way.
       expect((t.width / t.height) / (im.m.original!.width / im.m.original!.height), im.id).toBeCloseTo(1, 2);
       const top = dziMaxLevel(t), L = dziLevelSize(t, top);

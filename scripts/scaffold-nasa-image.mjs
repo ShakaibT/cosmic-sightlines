@@ -10,14 +10,17 @@
  *   1. reads the title, the "About the Object / About the Data" facts, the credit and the downloads;
  *   2. reads the astrometry (AVM tags in the XMP block) from the smallest uncropped rendition that
  *      carries it, and checks it against the page's own R.A./Dec.;
- *   3. fetches the picture at up to MAX_SIDE pixels on its long side from NASA's image service and
+ *   3. fetches the picture at full resolution (NASA's largest download, or ESA's full-size JPG) and
  *      cuts it into this app's own tile pyramid under public/pyramids/<id>/ (same layout as STScI's);
  *   4. rescales the astrometry to that pyramid's pixel grid and writes the entry.
  *
  * Nothing is guessed: a page with no usable astrometry is reported and skipped. `--probe` stops after
  * step 2 and writes nothing. "curated" blocks in existing entries are kept.
  */
+import { createWriteStream } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,9 +31,14 @@ const MANIFEST = join(ROOT, 'public', 'data', 'images', 'images.json');
 const PREVIEWS = join(ROOT, 'public', 'images');
 const PYRAMIDS = join(ROOT, 'public', 'pyramids');
 const UA = { 'user-agent': 'cosmic-sightlines-scaffold/1.0' };
-/** Long side of the picture this app stores. The original stays on NASA's page, which every card links to. */
-const MAX_SIDE = 4096;
-const TILE = 256, OVERLAP = 1;
+/**
+ * Pictures are stored at full resolution: the deepest tile level is the published picture pixel for pixel.
+ * MAX_SIDE (environment variable) caps the long side for a quick trial run.
+ */
+const MAX_SIDE = Number(process.env.MAX_SIDE) || Infinity;
+/** 512-pixel tiles keep the file count of twenty full-size pictures inside the host's 20,000-file limit. */
+const TILE = 512, OVERLAP = 1, TILE_QUALITY = 82;
+const SCRATCH = process.env.SCRATCH || tmpdir();
 
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&minus;|&#8722;/g, '-').replace(/&ndash;|&#8211;/g, '–').replace(/&nbsp;|&#160;/g, ' ').replace(/&#0?39;|&rsquo;|&lsquo;|&#x27;|&#8217;|&#8216;/g, '’').replace(/&#8220;|&#8221;|&quot;/g, '"').replace(/&#215;|&times;/g, '×');
 const text = (s) => decode(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
@@ -133,12 +141,13 @@ async function fromNasa(id, url) {
     avm = a; avmFrom = d; break;
   }
   if (!avm) { console.log(`SKIP ${id}: no rendition with complete astrometry (${downloads.map((d) => d.label).join(' | ')})`); return null; }
-  const side = Math.min(MAX_SIDE, Math.max(full.width, full.height));
+  const side = Math.max(full.width, full.height);
   return {
     title, avm, avmFrom: avmFrom.label, full, approximate: null,
     // Pictures credited first to ESA/Webb or ESA/Hubble are ESA's, released under CC BY 4.0 (esawebb.org/copyright, esahubble.org/copyright).
     licence: /^ESA\/(Webb|Hubble)/.test(credit ?? '') ? 'Creative Commons Attribution 4.0 International License' : null,
-    pixels: [full.url.replace('/content/dam/science/', '/dynamicimage/assets/science/').split('/jcr:content')[0] + `?w=${side}&h=${side}&fit=clip&fm=jpg&q=95`, avmFrom.url],
+    // The full-resolution file itself (lossless where NASA offers a TIFF or PNG), then NASA's image service as a fallback.
+    pixels: [full.url, full.url.replace('/content/dam/science/', '/dynamicimage/assets/science/').split('/jcr:content')[0] + `?w=${side}&h=${side}&fit=clip&fm=jpg&q=95`, avmFrom.url],
     released: /"datePublished":"([^"]+)"/.exec(html)?.[1] ?? null,
     release: {
       objectName: facts['Object Name'] ?? null, objectDescription: facts['Object Description'] ?? null,
@@ -185,7 +194,8 @@ async function fromEsa(id, url) {
     title: esaText(j.Title), avm, avmFrom: 'ESA archive record', full: { width: W, height: H, url: formats.large ?? formats.original }, licence: esaText(j.Rights),
     approximate: /simbad|expected|approx/i.test(notes ?? '') ? notes : null,
     // 'large' is the full picture as a JPG; 'publicationjpg' is a 4000-pixel copy that only exists for bigger originals.
-    pixels: (Math.max(W, H) <= 6000 ? [formats.large, formats.publicationjpg] : [formats.publicationjpg, formats.large]).filter(Boolean),
+    // 'large' is the full picture as a JPG.
+    pixels: [formats.large].filter(Boolean),
     released: j.Date ?? null,
     release: {
       objectName: uniq(j['Subject.Name']).join(', ') || null, objectDescription: null, ra: null, dec: null, constellation: null,
@@ -209,28 +219,43 @@ async function scaffold(telescope, id, url, manifest, probe) {
   if (sep !== null && sep > Math.max(fieldDeg, 0.05)) { console.log(`SKIP ${id}: astrometry centre is ${sep.toFixed(3)}° from the page's stated position, more than the image is wide`); return false; }
   if (probe) return true;
 
-  // The picture itself, at most MAX_SIDE on the long side.
-  let bytes = null;
-  for (const u of src.pixels) { try { bytes = await get(u); break; } catch (e) { console.warn(`  ${id}: ${e.message}`); } }
-  if (!bytes) throw new Error('no picture could be fetched');
-  let img = sharp(bytes, { limitInputPixels: false }).flatten({ background: '#000' });
-  let meta = await img.metadata();
-  if (Math.max(meta.width, meta.height) > MAX_SIDE) { img = sharp(await img.resize(MAX_SIDE, MAX_SIDE, { fit: 'inside' }).png().toBuffer()); meta = await img.metadata(); }
-  const W = meta.width, H = meta.height;
-  if (Math.abs((W / H) / (full.width / full.height) - 1) > 0.01) throw new Error(`fetched picture is ${W}x${H}, not the shape of the ${full.width}x${full.height} original`);
+  // The picture itself, at full size. It is streamed to disk: the largest are several hundred megabytes.
+  await mkdir(SCRATCH, { recursive: true });
+  const file = join(SCRATCH, `source-${id}`);
+  let fetched = false;
+  for (const u of src.pixels) {
+    try {
+      const r = await fetch(u, { headers: UA });
+      if (!r.ok) throw new Error(`HTTP ${r.status} for ${u}`);
+      await pipeline(Readable.fromWeb(r.body), createWriteStream(file));
+      const m = await sharp(file, { limitInputPixels: false }).metadata();
+      if (Math.abs((m.width / m.height) / (full.width / full.height) - 1) > 0.01) throw new Error(`${u} is ${m.width}x${m.height}, not the shape of the ${full.width}x${full.height} original`);
+      if (Math.max(m.width, m.height) < Math.min(MAX_SIDE, Math.max(full.width, full.height)) * 0.999) throw new Error(`${u} is only ${m.width}x${m.height}, smaller than the ${full.width}x${full.height} original`);
+      fetched = true; break;
+    } catch (e) { console.warn(`  ${id}: ${e.message}`); }
+  }
+  if (!fetched) throw new Error('no full-size picture could be fetched');
+  const open = () => {
+    const im = sharp(file, { limitInputPixels: false }).flatten({ background: '#000' }).toColourspace('srgb');
+    return Number.isFinite(MAX_SIDE) ? im.resize(MAX_SIDE, MAX_SIDE, { fit: 'inside', withoutEnlargement: true }) : im;
+  };
+  const sm = await sharp(file, { limitInputPixels: false }).metadata();
+  const shrink = Math.min(1, MAX_SIDE / Math.max(sm.width, sm.height));
+  const { width: W, height: H } = shrink < 1 ? (await open().jpeg({ quality: 50 }).toBuffer({ resolveWithObject: true })).info : sm;
 
   await mkdir(PREVIEWS, { recursive: true });
-  await img.clone().resize(2000, 2000, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 86, mozjpeg: true }).toFile(join(PREVIEWS, `${id}.jpg`));
-  await img.clone().resize(192, 192, { fit: 'cover' }).jpeg({ quality: 80 }).toFile(join(PREVIEWS, `${id}_thumb.jpg`));
+  await open().resize(2000, 2000, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 86, mozjpeg: true }).toFile(join(PREVIEWS, `${id}.jpg`));
+  await sharp(join(PREVIEWS, `${id}.jpg`)).resize(192, 192, { fit: 'cover' }).jpeg({ quality: 80 }).toFile(join(PREVIEWS, `${id}_thumb.jpg`));
   const pv = await sharp(join(PREVIEWS, `${id}.jpg`)).metadata();
 
-  const tmp = join(tmpdir(), `pyramid-${id}-${Date.now()}`);
+  const tmp = join(SCRATCH, `pyramid-${id}-${Date.now()}`);
   await mkdir(tmp, { recursive: true });
-  await img.clone().jpeg({ quality: 84, mozjpeg: true }).tile({ size: TILE, overlap: OVERLAP, layout: 'dz', depth: 'onepixel' }).toFile(join(tmp, 'p'));
+  await open().jpeg({ quality: TILE_QUALITY, mozjpeg: true }).tile({ size: TILE, overlap: OVERLAP, layout: 'dz', depth: 'onepixel' }).toFile(join(tmp, 'p'));
   await rm(join(PYRAMIDS, id), { recursive: true, force: true });
   await mkdir(PYRAMIDS, { recursive: true });
   await cp(join(tmp, 'p_files'), join(PYRAMIDS, id), { recursive: true });
   await rm(tmp, { recursive: true, force: true });
+  await rm(file, { force: true });
 
   await rm(join(PYRAMIDS, id, 'vips-properties.xml'), { force: true });
 
@@ -270,7 +295,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const manifest = JSON.parse(await readFile(MANIFEST, 'utf8'));
   for (const a of args) {
     const [id, url] = [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)];
-    try { await scaffold(telescope, id, url, manifest, probe); } catch (e) { console.log(`FAIL ${id}: ${e.message}`); }
+    try { if (await scaffold(telescope, id, url, manifest, probe) && !probe) await writeFile(MANIFEST, JSON.stringify(manifest, null, 2)); } catch (e) { console.log(`FAIL ${id}: ${e.message}`); }
   }
   if (!probe) await writeFile(MANIFEST, JSON.stringify(manifest, null, 2));
 }

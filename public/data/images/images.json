@@ -32,8 +32,8 @@
           -5.75880723219
         ],
         "scale": [
-          -3.055555555556e-05,
-          3.055555555556e-05
+          -0.00003055555555556,
+          0.00003055555555556
         ],
         "rotation": -29.957295
       },
@@ -123,8 +123,8 @@
           -28.4497401326
         ],
         "scale": [
-          -3.055555555556e-05,
-          3.055555555556e-05
+          -0.00003055555555556,
+          0.00003055555555556
         ],
         "rotation": -119.563515
       },
@@ -217,8 +217,8 @@
           -58.2054963096
         ],
         "scale": [
-          -3.055555555556e-05,
-          3.055555555556e-05
+          -0.00003055555555556,
+          0.00003055555555556
         ],
         "rotation": -79.873535
       },
@@ -314,8 +314,8 @@
           -52.591604721498385
         ],
         "scale": [
-          -3.0211405771072354e-05,
-          3.020555569838125e-05
+          -0.000030211405771072354,
+          0.00003020555569838125
         ],
         "rotation": 75.48144740963062
       },
@@ -403,8 +403,8 @@
           -69.4588501401
         ],
         "scale": [
-          -3.055555555556e-05,
-          3.055555555556e-05
+          -0.00003055555555556,
+          0.00003055555555556
         ],
         "rotation": -82.345232
       },
@@ -501,8 +501,8 @@
           -37.1624376742
         ],
         "scale": [
-          -3.055555555556e-05,
-          3.055555555556e-05
+          -0.00003055555555556,
+          0.00003055555555556
         ],
         "rotation": 57.00555
       },
@@ -611,20 +611,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          4096,
-          2371
+          14575,
+          8441
         ],
         "referencePixel": [
-          2051.7631851159504,
-          1177.7055971507061
+          7299.61155348266,
+          4191.47108627124
         ],
         "referenceValue": [
           159.21261854583,
           -58.62001801087
         ],
         "scale": [
-          -2.9654111389160158e-05,
-          2.9668708760016874e-05
+          -0.00000833367,
+          0.00000833367
         ],
         "rotation": -102.98495181249,
         "published": {
@@ -637,8 +637,8 @@
             4191.47108627124
           ],
           "scale": [
-            -8.33367e-06,
-            8.33367e-06
+            -0.00000833367,
+            0.00000833367
           ],
           "from": "2000 × 1158"
         },
@@ -648,11 +648,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 4096,
-        "height": 2371,
-        "mirroredMaxLevel": 12
+        "width": 14575,
+        "height": 8441,
+        "mirroredMaxLevel": 14
       },
       "original": {
         "width": 14575,
@@ -712,20 +712,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          4096,
-          1550
+          5733,
+          2169
         ],
         "referencePixel": [
-          2054.733592519324,
-          779.3692760455687
+          2875.72489890461,
+          1090.41449015667
         ],
         "referenceValue": [
           266.17032660119,
           -29.44766069844
         ],
         "scale": [
-          -2.436837123779297e-05,
-          2.4363089593548387e-05
+          -0.00001741023,
+          0.00001741023
         ],
         "rotation": -91.57021004645,
         "published": {
@@ -738,8 +738,8 @@
             1090.41449015667
           ],
           "scale": [
-            -1.741023e-05,
-            1.741023e-05
+            -0.00001741023,
+            0.00001741023
           ],
           "from": "Full Res (For Print), 5733 × 2169"
         },
@@ -749,11 +749,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 4096,
-        "height": 1550,
-        "mirroredMaxLevel": 12
+        "width": 5733,
+        "height": 2169,
+        "mirroredMaxLevel": 13
       },
       "original": {
         "width": 5733,
@@ -803,7 +803,7 @@
         "file": "/images/jwst-tarantula.jpg",
         "thumb": "/images/jwst-tarantula_thumb.jpg",
         "width": 2000,
-        "height": 1156,
+        "height": 1157,
         "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2022/09/STScI-01GA76Q01D09HFEV174SVMQDMV.png/jcr:content/renditions/Full%20Res%20(For%20Print).tif"
       },
       "wcs": {
@@ -811,20 +811,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          4096,
-          2368
+          14557,
+          8418
         ],
         "referencePixel": [
-          2062.5558255205,
-          1198.6701534906597
+          7328.95377248582,
+          4259.87345949509
         ],
         "referenceValue": [
           84.69695784079,
           -69.09492271267
         ],
         "scale": [
-          -2.9606862490234374e-05,
-          2.9614723074324325e-05
+          -0.00000833068,
+          0.00000833068
         ],
         "rotation": 13.45735091192,
         "published": {
@@ -837,8 +837,8 @@
             4259.87345949509
           ],
           "scale": [
-            -8.33068e-06,
-            8.33068e-06
+            -0.00000833068,
+            0.00000833068
           ],
           "from": "2000 × 1157"
         },
@@ -848,11 +848,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 4096,
-        "height": 2368,
-        "mirroredMaxLevel": 12
+        "width": 14557,
+        "height": 8418,
+        "mirroredMaxLevel": 14
       },
       "original": {
         "width": 14557,
@@ -910,20 +910,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          2365,
-          4096
+          8423,
+          14589
         ],
         "referencePixel": [
-          1193.157260629827,
-          2050.163889873926
+          4248.17530921143,
+          7300.92638900652
         ],
         "referenceValue": [
           274.72992785796,
           -13.85173905846
         ],
         "scale": [
-          -2.968557244820296e-05,
-          2.9687617705078126e-05
+          -0.00000833508,
+          0.00000833508
         ],
         "rotation": -2.56461230281,
         "published": {
@@ -936,8 +936,8 @@
             7300.92638900652
           ],
           "scale": [
-            -8.33508e-06,
-            8.33508e-06
+            -0.00000833508,
+            0.00000833508
           ],
           "from": "Full Res (For Print), 8423 × 14589"
         },
@@ -947,11 +947,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 2365,
-        "height": 4096,
-        "mirroredMaxLevel": 12
+        "width": 8423,
+        "height": 14589,
+        "mirroredMaxLevel": 14
       },
       "original": {
         "width": 8423,
@@ -979,7 +979,7 @@
         "imageProcessing": "Joseph DePasquale (STScI), Anton Koekemoer (STScI), Alyssa Pagan (STScI)"
       },
       "program": "2739",
-      "instrument": "NIRCam",
+      "instrument": "JWST&gt;NIRCam",
       "observation": null,
       "dates": {
         "mjdStart": 59805,
@@ -1011,20 +1011,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          4096,
-          3815
+          4833,
+          4501
         ],
         "referencePixel": [
-          2035.2789591048536,
-          2010.4725408767358
+          2401.40007552582,
+          2371.89879593347
         ],
         "referenceValue": [
           151.7570552015,
           -40.43643336052
         ],
         "scale": [
-          -9.834022265625e-06,
-          9.833062752293578e-06
+          -0.0000083344,
+          0.0000083344
         ],
         "rotation": -111.98886592188,
         "published": {
@@ -1037,8 +1037,8 @@
             2371.89879593347
           ],
           "scale": [
-            -8.3344e-06,
-            8.3344e-06
+            -0.0000083344,
+            0.0000083344
           ],
           "from": "2000 × 1863"
         },
@@ -1048,11 +1048,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 4096,
-        "height": 3815,
-        "mirroredMaxLevel": 12
+        "width": 4833,
+        "height": 4501,
+        "mirroredMaxLevel": 13
       },
       "original": {
         "width": 4833,
@@ -1113,20 +1113,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          4096,
-          3926
+          12654,
+          12132
         ],
         "referencePixel": [
-          1967.6953161113097,
-          1942.1811123291636
+          6077.86560792786,
+          6000.62105317815
         ],
         "referenceValue": [
           338.99822512414,
           33.95839892526
         ],
         "scale": [
-          -2.5783451806640623e-05,
-          2.5790234029546612e-05
+          -0.0000083459,
+          0.0000083459
         ],
         "rotation": 118.05459665170476,
         "published": {
@@ -1139,8 +1139,8 @@
             6000.62105317815
           ],
           "scale": [
-            -8.3459e-06,
-            8.3459e-06
+            -0.0000083459,
+            0.0000083459
           ],
           "from": "2000 × 1917"
         },
@@ -1150,11 +1150,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 4096,
-        "height": 3926,
-        "mirroredMaxLevel": 12
+        "width": 12654,
+        "height": 12132,
+        "mirroredMaxLevel": 14
       },
       "original": {
         "width": 12654,
@@ -1217,20 +1217,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          4014,
-          4096
+          4537,
+          4630
         ],
         "referencePixel": [
-          2799.7282419923386,
-          3137.6176700881556
+          3164.45080566,
+          3546.60713196
         ],
         "referenceValue": [
           110.785677941,
           -73.4497732804
         ],
         "scale": [
-          -9.416151142749252e-06,
-          9.416793629161377e-06
+          -0.0000083307098715,
+          0.0000083307098715
         ],
         "rotation": 34.968546008628266,
         "published": {
@@ -1243,8 +1243,8 @@
             3546.60713196
           ],
           "scale": [
-            -8.3307098715e-06,
-            8.3307098715e-06
+            -0.0000083307098715,
+            0.0000083307098715
           ],
           "from": "1960 × 2000"
         },
@@ -1254,11 +1254,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 4014,
-        "height": 4096,
-        "mirroredMaxLevel": 12
+        "width": 4537,
+        "height": 4630,
+        "mirroredMaxLevel": 13
       },
       "original": {
         "width": 4537,
@@ -1318,20 +1318,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          4096,
-          3770
+          4685,
+          4312
         ],
         "referencePixel": [
-          2060.120483874991,
-          1912.2751681209413
+          2356.29149583846,
+          2187.12454242374
         ],
         "referenceValue": [
           9.42321092732,
           -33.71306150293
         ],
         "scale": [
-          -9.531424328613282e-06,
-          9.531155586206898e-06
+          -0.00000833313,
+          0.00000833313
         ],
         "rotation": 27.97402144102,
         "published": {
@@ -1344,8 +1344,8 @@
             2187.12454242374
           ],
           "scale": [
-            -8.33313e-06,
-            8.33313e-06
+            -0.00000833313,
+            0.00000833313
           ],
           "from": "2000 × 1841"
         },
@@ -1355,11 +1355,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 4096,
-        "height": 3770,
-        "mirroredMaxLevel": 12
+        "width": 4685,
+        "height": 4312,
+        "mirroredMaxLevel": 13
       },
       "original": {
         "width": 4685,
@@ -1416,7 +1416,7 @@
         "file": "/images/jwst-crab.jpg",
         "thumb": "/images/jwst-crab_thumb.jpg",
         "width": 2000,
-        "height": 1741,
+        "height": 1742,
         "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2023/10/STScI-01HBBMF6GFYQG7ECGX1WD3W92B.png"
       },
       "wcs": {
@@ -1424,20 +1424,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          4096,
-          3565
+          10509,
+          9151
         ],
         "referencePixel": [
-          2052.873893154054,
-          1540.740137919974
+          5266.22198319237,
+          3954.14305809416
         ],
         "referenceValue": [
           83.63514468279,
           22.01126048902
         ],
         "scale": [
-          -2.225670732421875e-05,
-          2.2267347769985975e-05
+          -0.0000086748,
+          0.0000086748
         ],
         "rotation": -2.168428,
         "published": {
@@ -1450,8 +1450,8 @@
             3954.14305809416
           ],
           "scale": [
-            -8.6748e-06,
-            8.6748e-06
+            -0.0000086748,
+            0.0000086748
           ],
           "from": "2000 × 1742"
         },
@@ -1461,11 +1461,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 4096,
-        "height": 3565,
-        "mirroredMaxLevel": 12
+        "width": 10509,
+        "height": 9151,
+        "mirroredMaxLevel": 14
       },
       "original": {
         "width": 10509,
@@ -1525,20 +1525,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          4038,
-          4096
+          4097,
+          4156
         ],
         "referencePixel": [
-          2019.0072003905298,
-          2048.007218479307
+          2048.5,
+          2078
         ],
         "referenceValue": [
           283.39505352742856,
           33.02927859098513
         ],
         "scale": [
-          -8.847448338569143e-06,
-          8.847773106273632e-06
+          -0.000008720038172111838,
+          0.000008720038172111838
         ],
         "rotation": -140.2000000000003,
         "published": {
@@ -1551,8 +1551,8 @@
             2078
           ],
           "scale": [
-            -8.720038172111838e-06,
-            8.720038172111838e-06
+            -0.000008720038172111838,
+            0.000008720038172111838
           ],
           "from": "1972 × 2000"
         },
@@ -1562,11 +1562,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 4038,
-        "height": 4096,
-        "mirroredMaxLevel": 12
+        "width": 4097,
+        "height": 4156,
+        "mirroredMaxLevel": 13
       },
       "original": {
         "width": 4097,
@@ -1592,7 +1592,7 @@
         "imageProcessing": null
       },
       "program": "1558",
-      "instrument": "NIRCam",
+      "instrument": "NIRCam (Near-Infrared Camera)",
       "observation": null,
       "dates": {
         "mjdStart": 59795,
@@ -1624,20 +1624,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          4000,
-          4000
+          18000,
+          18000
         ],
         "referencePixel": [
-          2000.3888888888887,
-          2000.3888888888887
+          9000,
+          9000
         ],
         "referenceValue": [
           83.7905320053,
           -5.41397796614
         ],
         "scale": [
-          -0.00012511266445665,
-          0.00012511266445665
+          -0.0000278028143237,
+          0.0000278028143237
         ],
         "rotation": 0,
         "published": {
@@ -1650,8 +1650,8 @@
             9000
           ],
           "scale": [
-            -2.78028143237e-05,
-            2.78028143237e-05
+            -0.0000278028143237,
+            0.0000278028143237
           ],
           "from": "ESA archive record"
         },
@@ -1661,11 +1661,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 4000,
-        "height": 4000,
-        "mirroredMaxLevel": 12
+        "width": 18000,
+        "height": 18000,
+        "mirroredMaxLevel": 15
       },
       "original": {
         "width": 18000,
@@ -1720,20 +1720,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          4000,
-          1937
+          29566,
+          14321
         ],
         "referencePixel": [
-          2000.4323547317867,
-          968.9323720410587
+          14783,
+          7160.5
         ],
         "referenceValue": [
           161.120000825,
           -59.5965242562
         ],
         "scale": [
-          -0.0001025051787660347,
-          0.00010253141480887857
+          -0.0000138679806218,
+          0.0000138679806218
         ],
         "rotation": -50.32000000000004,
         "published": {
@@ -1746,8 +1746,8 @@
             7160.5
           ],
           "scale": [
-            -1.38679806218e-05,
-            1.38679806218e-05
+            -0.0000138679806218,
+            0.0000138679806218
           ],
           "from": "ESA archive record"
         },
@@ -1757,11 +1757,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 4000,
-        "height": 1937,
-        "mirroredMaxLevel": 12
+        "width": 29566,
+        "height": 14321,
+        "mirroredMaxLevel": 15
       },
       "original": {
         "width": 29566,
@@ -1814,20 +1814,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          3835,
-          4000
+          6780,
+          7071
         ],
         "referencePixel": [
-          1917.7171828908554,
-          1999.9343091500493
+          3390,
+          3535
         ],
         "referenceValue": [
           274.719656784,
           -13.8394365494
         ],
         "scale": [
-          -1.9682828083095176e-05,
-          1.9680857622982876e-05
+          -0.0000111332810765,
+          0.0000111332810765
         ],
         "rotation": 34.98000000000001,
         "published": {
@@ -1840,8 +1840,8 @@
             3535
           ],
           "scale": [
-            -1.11332810765e-05,
-            1.11332810765e-05
+            -0.0000111332810765,
+            0.0000111332810765
           ],
           "from": "ESA archive record"
         },
@@ -1851,11 +1851,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 3835,
-        "height": 4000,
-        "mirroredMaxLevel": 12
+        "width": 6780,
+        "height": 7071,
+        "mirroredMaxLevel": 13
       },
       "original": {
         "width": 6780,
@@ -1908,20 +1908,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          4000,
-          3200
+          20323,
+          16259
         ],
         "referencePixel": [
-          2000.4015893322837,
-          1600.4015929638967
+          10161.5,
+          8129.5
         ],
         "referenceValue": [
           84.5711688876,
           -69.1258976867
         ],
         "scale": [
-          -5.5893848651678576e-05,
-          5.589591135829123e-05
+          -0.0000110011019341,
+          0.0000110011019341
         ],
         "rotation": 35.01999999999994,
         "published": {
@@ -1934,8 +1934,8 @@
             8129.5
           ],
           "scale": [
-            -1.10011019341e-05,
-            1.10011019341e-05
+            -0.0000110011019341,
+            0.0000110011019341
           ],
           "from": "ESA archive record"
         },
@@ -1945,11 +1945,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 4000,
-        "height": 3200,
-        "mirroredMaxLevel": 12
+        "width": 20323,
+        "height": 16259,
+        "mirroredMaxLevel": 15
       },
       "original": {
         "width": 20323,
@@ -2002,20 +2002,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          4000,
-          2776
+          11477,
+          7965
         ],
         "referencePixel": [
-          2000.6742615666114,
-          1388.6742623979912
+          5739.5,
+          3983.5
         ],
         "referenceValue": [
           202.468074158,
           47.213174399
         ],
         "scale": [
-          -3.98401474335333e-05,
-          3.9839957362173637e-05
+          -0.0000138852130116,
+          0.0000138852130116
         ],
         "rotation": -91.90815078800014,
         "published": {
@@ -2028,8 +2028,8 @@
             3983.5
           ],
           "scale": [
-            -1.38852130116e-05,
-            1.38852130116e-05
+            -0.0000138852130116,
+            0.0000138852130116
           ],
           "from": "ESA archive record"
         },
@@ -2039,11 +2039,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 4000,
-        "height": 2776,
-        "mirroredMaxLevel": 12
+        "width": 11477,
+        "height": 7965,
+        "mirroredMaxLevel": 14
       },
       "original": {
         "width": 11477,
@@ -2097,20 +2097,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          4000,
-          2242
+          11472,
+          6429
         ],
         "referencePixel": [
-          2000.674337517434,
-          1121.6743661533674
+          5737,
+          3215.5
         ],
         "referenceValue": [
           189.997030464,
           -11.6227458432
         ],
         "scale": [
-          -3.98831253008532e-05,
-          3.9876575345406824e-05
+          -0.0000139062501049,
+          0.0000139062501049
         ],
         "rotation": -5.019999999999993,
         "published": {
@@ -2123,8 +2123,8 @@
             3215.5
           ],
           "scale": [
-            -1.39062501049e-05,
-            1.39062501049e-05
+            -0.0000139062501049,
+            0.0000139062501049
           ],
           "from": "ESA archive record"
         },
@@ -2134,11 +2134,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 4000,
-        "height": 2242,
-        "mirroredMaxLevel": 12
+        "width": 11472,
+        "height": 6429,
+        "mirroredMaxLevel": 14
       },
       "original": {
         "width": 11472,
@@ -2191,20 +2191,20 @@
         "projection": "TAN",
         "quality": "Full",
         "referenceDimension": [
-          3711,
-          4000
+          6145,
+          6623
         ],
         "referencePixel": [
-          1855.3960943856796,
-          1999.8960440887815
+          3072,
+          3311
         ],
         "referenceValue": [
           337.424659005,
           -20.8370238994
         ],
         "scale": [
-          -0.00012242988538959122,
-          0.00012241968954030755
+          -0.0000739360951474,
+          0.0000739360951474
         ],
         "rotation": 0.2999999999999994,
         "published": {
@@ -2217,8 +2217,8 @@
             3311
           ],
           "scale": [
-            -7.39360951474e-05,
-            7.39360951474e-05
+            -0.0000739360951474,
+            0.0000739360951474
           ],
           "from": "ESA archive record"
         },
@@ -2228,11 +2228,11 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
-        "width": 3711,
-        "height": 4000,
-        "mirroredMaxLevel": 12
+        "width": 6145,
+        "height": 6623,
+        "mirroredMaxLevel": 13
       },
       "original": {
         "width": 6145,
@@ -2288,16 +2288,16 @@
           3864
         ],
         "referencePixel": [
-          1933.0,
-          1933.0
+          1933,
+          1933
         ],
         "referenceValue": [
           83.6355343,
           22.0152411
         ],
         "scale": [
-          -2.76551527063e-05,
-          2.76381692778e-05
+          -0.0000276551527063,
+          0.0000276381692778
         ],
         "rotation": 0,
         "published": {
@@ -2310,8 +2310,8 @@
             1933
           ],
           "scale": [
-            -2.76551527063e-05,
-            2.76381692778e-05
+            -0.0000276551527063,
+            0.0000276381692778
           ],
           "from": "ESA archive record"
         },
@@ -2321,7 +2321,7 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
         "width": 3864,
         "height": 3864,
@@ -2382,16 +2382,16 @@
           2826
         ],
         "referencePixel": [
-          1352.0,
-          1413.0
+          1352,
+          1413
         ],
         "referenceValue": [
           85.2541296679,
           -2.45331220032
         ],
         "scale": [
-          -3.56475762814e-05,
-          3.56475762814e-05
+          -0.0000356475762814,
+          0.0000356475762814
         ],
         "rotation": 103.00000000000006,
         "published": {
@@ -2404,8 +2404,8 @@
             1413
           ],
           "scale": [
-            -3.56475762814e-05,
-            3.56475762814e-05
+            -0.0000356475762814,
+            0.0000356475762814
           ],
           "from": "ESA archive record"
         },
@@ -2415,7 +2415,7 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
         "width": 2704,
         "height": 2826,
@@ -2475,16 +2475,16 @@
           2100
         ],
         "referencePixel": [
-          1150.0,
-          1050.0
+          1150,
+          1050
         ],
         "referenceValue": [
           53.1604751397,
           -27.7833393796
         ],
         "scale": [
-          -1.668839242e-05,
-          1.668839242e-05
+          -0.00001668839242,
+          0.00001668839242
         ],
         "rotation": 52.25999999999995,
         "published": {
@@ -2497,8 +2497,8 @@
             1050
           ],
           "scale": [
-            -1.668839242e-05,
-            1.668839242e-05
+            -0.00001668839242,
+            0.00001668839242
           ],
           "from": "ESA archive record"
         },
@@ -2508,7 +2508,7 @@
         "local": true,
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 256,
+        "tileSize": 512,
         "overlap": 1,
         "width": 2300,
         "height": 2100,

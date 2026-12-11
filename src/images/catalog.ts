@@ -11,7 +11,7 @@ export interface ManifestImage {
   id: string; title: string; kind: 'image' | 'marker'; pageUrl: string; releaseDate?: string;
   preview?: { file: string; thumb?: string; width: number; height: number; sourceUrl: string };
   wcs: (AvmWcs & { approximate?: string | null }) | null;
-  /** `local`: the pyramid was cut by this app from a reduced copy and is served from /pyramids; `original` is the source's size. */
+  /** `local`: the pyramid was cut by this app from the full-resolution picture and is served from /pyramids; `original` is the source's size. */
   tiles: (DziInfo & { stsciId: string; format: string; mirroredMaxLevel: number | null; local?: boolean }) | null;
   original?: { width: number; height: number };
   licence?: string | null;

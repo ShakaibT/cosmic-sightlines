@@ -198,8 +198,10 @@ npm run scaffold:nasa -- --probe JWST <id>=<url>     # report only, write nothin
 - **Hubble**: ESA/Hubble's archive (`/api/json/` on each image page), because most classic Hubble
   pictures on NASA's site carry no astrometry (4 of 21 tried did). ESA's records are CC BY 4.0 and
   list no exposure dates.
-- The picture is stored at up to 4,096 pixels on its long side under `public/pyramids/<id>/`
-  (about 2.5 MB each) and the astrometry is rescaled to that grid; the published values are kept
+- The picture is stored at full resolution under `public/pyramids/<id>/` as 512-pixel tiles
+  (about 0.2 bytes per pixel; the 20 pictures total about 2 gigapixels). The 512-pixel tile size
+  keeps the site under the host's 20,000-file limit. `MAX_SIDE=4096` in the environment makes a
+  small trial copy, and the astrometry is then rescaled to that grid; the published values are kept
   under `wcs.published`. A page with no usable astrometry is reported and skipped.
 - Then add `curated.title` and `curated.summary` by hand, as for Roman images.
 
