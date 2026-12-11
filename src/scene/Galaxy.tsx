@@ -15,7 +15,7 @@ import { localGalaxyPosKpc, useGalaxies } from '../sky/galaxies';
 import { GALAXY_CARDS } from '../sky/structures';
 import { useApp } from '../state/store';
 import { Anchored, placement } from './Anchored';
-import { loadTexture, setRotation, sharpen } from './geometry';
+import { bindTexture, loadTexture, setRotation, sharpen, textureUniform } from './geometry';
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -191,10 +191,9 @@ void main() {
   #include <colorspace_fragment>
 }`;
 function pictureMaterial(file: string, blackLevel: number, vignette: number): THREE.ShaderMaterial {
-  const map = loadTexture(file);
   return new THREE.ShaderMaterial({
     vertexShader: PICTURE_VERT, fragmentShader: PICTURE_FRAG,
-    uniforms: { map: { value: map }, opacity: { value: 1 }, blackLevel: { value: blackLevel }, vignette: { value: vignette } },
+    uniforms: { map: textureUniform(file), opacity: { value: 1 }, blackLevel: { value: blackLevel }, vignette: { value: vignette } },
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
   });
 }
@@ -370,7 +369,7 @@ void main() {
   gl_FragColor = vec4(c, opacity);
   #include <colorspace_fragment>
 }`,
-      uniforms: { map: { value: map }, toGalactic: { value: new THREE.Matrix3().set(...(GAL_TO_ICRS as [number, number, number, number, number, number, number, number, number])).transpose() }, opacity: { value: 0.5 } },
+      uniforms: { map: bindTexture({ value: map }, 'cmb.jpg'), toGalactic: { value: new THREE.Matrix3().set(...(GAL_TO_ICRS as [number, number, number, number, number, number, number, number, number])).transpose() }, opacity: { value: 0.5 } },
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
     });
     const obj = new THREE.Mesh(new THREE.SphereGeometry((OBSERVABLE_RADIUS_GPC * GPC_KM) / MPC_KM, 96, 48), mat);

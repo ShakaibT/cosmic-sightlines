@@ -1,6 +1,6 @@
 import { EarthTiles } from './EarthTiles';
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { R_EARTH_EQ_KM, R_EARTH_POL_KM } from '../core/constants';
 import { geodeticToEarthFixed } from '../core/frames';
@@ -9,7 +9,7 @@ import { engine, relToCamera } from '../engine';
 import { BODIES, SATURN_RING_TEXTURE_KM, type BodyInfo } from '../ephem/system';
 import { useApp } from '../state/store';
 import { Anchored, apparentRadiusPx, placement } from './Anchored';
-import { latLonSphere, lineObject, loadTexture, sharpen, setRotation } from './geometry';
+import { latLonSphere, lineObject, bindTexture, textureUniform, sharpen, sharpenLater, setRotation } from './geometry';
 import { ATMOSPHERE_FRAG, BODY_FRAG, BODY_VERT, EARTH_FRAG, RING_FRAG, PLAIN_FRAG, RING_VERT, SUN_FRAG } from './shaders';
 import { clearOfParent, siteFacesCamera, useVisibleBodies } from './labels';
 
@@ -39,6 +39,10 @@ function graticule(): THREE.Group {
   return g;
 }
 
+const EARTH_MAPS = ['earth_day.jpg', 'earth_night.jpg', 'earth_bathymetry.jpg', 'earth_clouds.jpg'];
+/** The visitor has asked their browser to save data: full-size maps are fetched only when zoomed in on. */
+const SAVE_DATA = typeof navigator !== 'undefined' && !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+
 function Earth() {
   const rot = useRef<THREE.Group>(null);
   const atmo = useRef<THREE.Mesh>(null);
@@ -51,10 +55,10 @@ function Earth() {
         fragmentShader: EARTH_FRAG,
         uniforms: {
           sunDir: { value: new THREE.Vector3(1, 0, 0) },
-          dayMap: { value: loadTexture('earth_day.jpg', true, true) },
-          nightMap: { value: loadTexture('earth_night.jpg', true, true) },
-          cloudMap: { value: loadTexture('earth_clouds.jpg', false, true) },
-          bathyMap: { value: loadTexture('earth_bathymetry.jpg', false, true) },
+          dayMap: textureUniform('earth_day.jpg'),
+          nightMap: textureUniform('earth_night.jpg'),
+          cloudMap: textureUniform('earth_clouds.jpg', false),
+          bathyMap: textureUniform('earth_bathymetry.jpg', false),
           cloudAmount: { value: 1 },
         },
       }),
@@ -74,7 +78,11 @@ function Earth() {
       }),
     [],
   );
+  // The 8192-pixel maps follow in the background once the page has settled (the opening view cannot show the difference)...
+  useEffect(() => { if (!SAVE_DATA) sharpenLater(...EARTH_MAPS); }, []);
   useFrame(() => {
+    // ...or straight away if Earth is already large on screen, as when a shared link opens close in.
+    if (apparentRadiusPx('earth', R_EARTH_EQ_KM) > 320) for (const f of EARTH_MAPS) sharpen(f);
     if (rot.current) { setRotation(rot.current, engine.orient.earth); rot.current.visible = !engine.night.on; }
     setSunDir(surface, 'earth');
     surface.uniforms.cloudAmount.value = layers.clouds ? 1 : 0;
@@ -116,7 +124,7 @@ function TexturedBody({ body }: { body: BodyInfo }) {
       new THREE.ShaderMaterial({
         vertexShader: BODY_VERT,
         fragmentShader: body.id === 'sun' ? SUN_FRAG : BODY_FRAG,
-        uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, map: { value: lazy ? swatch(body.color) : loadTexture(body.texture!) } },
+        uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, map: lazy ? { value: swatch(body.color) } : textureUniform(body.texture!) },
       }),
     [body, lazy],
   );
@@ -126,7 +134,7 @@ function TexturedBody({ body }: { body: BodyInfo }) {
     if (body.id !== 'sun') setSunDir(mat, body.id);
     if (!loaded.current && available && apparentRadiusPx(body.id, body.radiusKm!) > 2) {
       loaded.current = true;
-      mat.uniforms.map.value = loadTexture(body.texture!);
+      bindTexture(mat.uniforms.map, body.texture!);
     }
     // The full-size map is fetched only once the body is big enough on screen to show the difference.
     if (apparentRadiusPx(body.id, body.radiusKm!) > 90) sharpen(body.texture!);
@@ -162,7 +170,7 @@ function SaturnRings() {
         vertexShader: RING_VERT,
         fragmentShader: RING_FRAG,
         uniforms: {
-          map: { value: loadTexture('saturn_ring.png') },
+          map: textureUniform('saturn_ring.png'),
           sunDir: { value: new THREE.Vector3(1, 0, 0) },
           planetPos: { value: new THREE.Vector3() },
           planetRadius: { value: 1 },

@@ -33,6 +33,7 @@ Then open http://localhost:5173.
 |---|---|
 | `npm run dev` | Development server. Needed for full-resolution zoom (see "Deep zoom" below). |
 | `npm test` | Unit tests (frames, time, ephemerides, pointing, image astrometry, galactic motion). |
+| `npm run test:e2e` | Browser tests: builds the release, then drives it in Chromium, Firefox and WebKit (Safari's engine) and at two phone sizes. First run `npx playwright install chromium firefox webkit` (about 1.2 GB, kept outside the project). `npm run test:e2e:quick` runs Chromium only against the last build. |
 | `npm run typecheck` | TypeScript check. |
 | `npm run build` | Type-check and production build into `dist/`. |
 | `npm run preview` | Serve the production build. |
@@ -133,7 +134,7 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
 - **Sky map** (M): all-sky Aitoff or equirectangular map with image positions, planned survey
   regions and Roman's current field of regard.
 - **Search** (/): telescopes, planets, images, Local Group galaxies, named stars, constellations.
-- **Quality** (top right): low, medium or high, with a live frame-rate readout.
+- **Settings** (top right): music, and picture quality (low, medium or high) with a live frame-rate readout.
 - **About** (?): shortcuts, every simplification, and credits.
 
 ### Keyboard
@@ -213,9 +214,11 @@ see `tests/nightsky.test.ts`.
 
 ## Music
 
-*Music* in the top bar: on/off, volume, and three moods (Wonder, In orbit, Deep space). It is generated in the
-browser as it plays, so nothing is downloaded. It is off until you turn it on, the choice is remembered on your
-device, it rests while the tab is hidden, and it never plays in an embedded view.
+*Settings* in the top bar holds the music controls: on/off, volume, and three moods (Wonder, In orbit, Deep
+space). It is generated in the browser as it plays, so nothing is downloaded. It is on unless you switch it off,
+and starts with your first click or key press (browsers do not let a page make sound before that). The choice
+is remembered on your device, it rests while the tab is hidden, it never plays in an embedded view, and a kiosk
+screen stays silent unless `music=1` is added to its address.
 
 ## Kiosk mode (classroom or museum screen)
 
@@ -388,6 +391,21 @@ Downloads are cached in `.cache/`.
   | `src/ui/` | Panels, timeline, search, tours, About |
   | `scripts/` | Data preparation (Node) |
   | `tests/` | Unit tests |
+  | `e2e/` | Browser tests (Playwright) |
+
+- **Start-up:** a loading note in `index.html` shows before any script runs; the panels are drawn first and
+  the 3D view fades in a moment later. The scene is mounted in stages (sky, stars and Earth first) so the
+  shaders are not all compiled in one frame. Textures are decoded off the main thread and start as
+  2048-pixel copies; the 8192-pixel Earth and Milky Way maps follow in the background and are handed to
+  the graphics card a strip per frame, then swapped in whole (`src/scene/geometry.ts`). On a 2026 laptop
+  the page is frozen for about 0.1 s in total while loading, down from about 2 s.
+- **Security:** `public/_headers` sets a content security policy listing the only hosts the site may load
+  code, pictures and data from, plus the usual hardening headers. `npm run preview` sends the same headers,
+  so the browser tests run under the policy and fail if it blocks something: add a host there when adding a
+  live data source. The only server-side code is the STScI tile forwarder
+  (`functions/stsci-tiles/[[path]].ts`): it accepts only STScI tile addresses, passes on only JPEG and PNG,
+  and caches each tile under its bare address. There are no accounts, cookies or forms; a visitor's place
+  for the night sky stays in their browser.
 
 `PLAN.md` holds the research behind the data sources and constants. `PROGRESS.md` records what
 each phase built, the decisions made, and the known limits.

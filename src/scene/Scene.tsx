@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { attachCanvas, useCapture } from '../capture/capture';
 import { SurveySky } from './SurveySky';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
@@ -16,6 +16,7 @@ import { Orbits } from './Orbits';
 import { MilkyWay, SkyLines, Stars } from './Sky';
 import { Telescopes } from './Telescopes';
 import { NightGround } from './NightGround';
+import { sceneSettled, setTextureRenderer, texturesReady } from './geometry';
 
 /** Keeps an eye on float32 health in development: the focus must sit one render unit from the camera. */
 function Invariants() {
@@ -52,16 +53,78 @@ function FrameRate() {
 /** Hands the canvas to the picture and video capture. */
 function CaptureHook() {
   const gl = useThree((s) => s.gl);
-  useEffect(() => { attachCanvas(gl.domElement); return () => attachCanvas(null); }, [gl]);
+  useEffect(() => { attachCanvas(gl.domElement); setTextureRenderer(gl); return () => { attachCanvas(null); setTextureRenderer(null); }; }, [gl]);
   return null;
+}
+
+/**
+ * How much of the scene is mounted. Everything at once means every shader is compiled inside one frame,
+ * which freezes the page for a second or more; instead the opening view (sky, stars, Earth) goes first and
+ * the rest follows a few frames apart, in the same order as before so nothing changes in how it is drawn.
+ */
+const STAGES = 5;
+function useStages(): number {
+  const [stage, setStage] = useState(1);
+  useFrame(() => { if (stage < STAGES) setStage(stage + 1); });
+  return stage;
+}
+/** Marks the canvas as showing its first picture, so it can fade in instead of popping in piece by piece. */
+function FirstPicture({ onReady }: { onReady: () => void }) {
+  useEffect(() => {
+    let frames = 0, raf = 0, done = false;
+    const go = () => { if (!done) { done = true; onReady(); sceneSettled(); } };
+    // Wait for the small Earth and Milky Way maps, then two drawn frames; never longer than a second and a half.
+    void texturesReady(['earth_day.jpg', 'milkyway.jpg']).then(() => { const tick = () => { if (++frames >= 2) go(); else raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); });
+    const cap = window.setTimeout(go, 1500);
+    return () => { done = true; cancelAnimationFrame(raf); window.clearTimeout(cap); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
+function Staged({ onReady }: { onReady: () => void }) {
+  const q = QUALITY[useApp((s) => s.quality)];
+  const stage = useStages();
+  return (
+    <>
+      <EngineDriver />
+      <MilkyWay />
+      <SurveySky />
+      <Stars />
+      {stage >= 3 && <PlanetHosts />}
+      <SkyLines />
+      {stage >= 2 && <ImageSky />}
+      <Bodies />
+      {stage >= 2 && <Orbits />}
+      {stage >= 3 && <Telescopes />}
+      {stage >= 4 && <Galaxy />}
+      {stage >= 4 && <NightGround />}
+      <LabelProjector />
+      <Invariants />
+      <FrameRate />
+      <CaptureHook />
+      <FirstPicture onReady={onReady} />
+      {q.bloom && stage >= STAGES && (
+        <EffectComposer key={q.samples} multisampling={q.samples}>
+          <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.9} radius={0.75} />
+        </EffectComposer>
+      )}
+    </>
+  );
 }
 
 export function Scene() {
   const q = QUALITY[useApp((s) => s.quality)];
   // While an export is drawn at its own size the view takes a box of that shape and pixel density.
   const stage = useCapture((s) => s.stage);
+  const [lit, setLit] = useState(false);
+  const lightUp = () => {
+    setLit(true);
+    // The loading note in index.html has done its job.
+    const boot = document.getElementById('boot');
+    if (boot) { boot.classList.add('done'); window.setTimeout(() => boot.remove(), 500); }
+  };
   return (
-    <div className="stage" style={stage ? { width: stage.cssW, height: stage.cssH, right: 'auto', bottom: 'auto' } : undefined}>
+    <div className={lit ? 'stage lit' : 'stage'} style={stage ? { width: stage.cssW, height: stage.cssH, right: 'auto', bottom: 'auto' } : undefined}>
     <Canvas
       flat
       gl={{ logarithmicDepthBuffer: true, antialias: false, powerPreference: 'high-performance' }}
@@ -69,27 +132,7 @@ export function Scene() {
       dpr={stage ? stage.dpr : [1, q.dpr]}
     >
       <color attach="background" args={['#000000']} />
-      <EngineDriver />
-      <MilkyWay />
-      <SurveySky />
-      <Stars />
-      <PlanetHosts />
-      <SkyLines />
-      <ImageSky />
-      <Bodies />
-      <Orbits />
-      <Telescopes />
-      <Galaxy />
-      <NightGround />
-      <LabelProjector />
-      <Invariants />
-      <FrameRate />
-      <CaptureHook />
-      {q.bloom && (
-        <EffectComposer key={q.samples} multisampling={q.samples}>
-          <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.9} radius={0.75} />
-        </EffectComposer>
-      )}
+      <Staged onReady={lightUp} />
     </Canvas>
     </div>
   );

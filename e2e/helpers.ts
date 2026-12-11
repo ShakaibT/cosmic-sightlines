@@ -1,0 +1,40 @@
+import { expect, type Page } from '@playwright/test';
+
+/** Errors the page raised, minus noise that is not the app's: analytics blocked on localhost, and live map or survey tiles the test machine may not reach. */
+export function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  // Visitor counting is not for test runs: keep it from loading at all.
+  void page.route(/cloudflareinsights\.com/, (r) => r.abort());
+  const noise = /cloudflareinsights|beacon\.min\.js|gibs\.earthdata|tiles\.maps\.eox|basemap\.nationalmap|elevation-tiles-prod|alasky|cds\.unistra|Failed to load resource|net::ERR|NetworkError|Load failed|access control checks|Access-Control-Allow-Origin/i;
+  page.on('pageerror', (e) => { if (!noise.test(e.message)) errors.push(`pageerror: ${e.message}`); });
+  // Anything the content security policy blocks is always an error, whatever it was.
+  page.on('console', (m) => { if (/Content Security Policy|Content-Security-Policy|violates the following/i.test(m.text())) errors.push(`policy: ${m.text()}`); });
+  page.on('console', (m) => { if (m.type() === 'error' && !noise.test(m.text())) errors.push(`console: ${m.text()}`); });
+  return errors;
+}
+
+/** Open the app with the first-visit welcome already seen, and wait until the scene is drawing. */
+export async function open(page: Page, path = '/'): Promise<void> {
+  await page.addInitScript(() => { try { window.localStorage.setItem('cosmic-sightlines:welcomed', '1'); } catch { /* ignore */ } });
+  await page.goto(path);
+  await expect(page.locator('canvas').first()).toBeVisible();
+  // The clock line shows a UTC time once the engine has stepped.
+  await expect(page.getByText(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC/).first()).toBeVisible();
+}
+
+export const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1000) < 760;
+
+/** A top-bar tool: on a phone the tools are folded into one menu, opened first. */
+export async function tool(page: Page, name: string | RegExp) {
+  const button = page.locator('.topbar').getByRole('button', { name, exact: typeof name === 'string' });
+  if (!(await button.first().isVisible())) await page.locator('.tools-toggle').click();
+  return button.first();
+}
+
+/** Whether the picture on the canvas is more than a blank frame: counts distinct colours in a screenshot of it. */
+export async function canvasHasPicture(page: Page): Promise<boolean> {
+  const shot = await page.locator('canvas').first().screenshot();
+  const seen = new Set<number>();
+  for (let i = 0; i < shot.length; i += 997) seen.add(shot[i]);
+  return shot.length > 20_000 && seen.size > 40;
+}

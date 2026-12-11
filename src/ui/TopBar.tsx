@@ -23,9 +23,14 @@ function Menu({ label, title, children }: { label: React.ReactNode; title: strin
   useEffect(() => {
     if (!open) return;
     const off = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    // Safari does not focus a button when it is clicked, so Esc is heard on the window, not only inside the menu.
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !ref.current?.contains(e.target as Node)) setOpen(false); };
     window.addEventListener('pointerdown', off);
-    return () => window.removeEventListener('pointerdown', off);
+    window.addEventListener('keydown', esc);
+    return () => { window.removeEventListener('pointerdown', off); window.removeEventListener('keydown', esc); };
   }, [open]);
+  // In the phone's folded tool list a menu opens in place, often below the fold: bring it into view.
+  useEffect(() => { if (open) ref.current?.querySelector('.menu-body')?.scrollIntoView({ block: 'nearest' }); }, [open]);
   // Esc closes the menu and hands the keyboard back to its button.
   const onKey = (e: React.KeyboardEvent) => { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); ref.current?.querySelector('button')?.focus(); } };
   return (
@@ -226,23 +231,12 @@ export function TopBar() {
         <button onClick={() => useApp.getState().setClearView(true)} title="Hide the panels and guide lines and show only the simulation (C). Choose what it keeps under Clear view in the left menu.">Clear view</button>
         <button className={leftOpen ? 'active' : ''} onClick={() => panel('leftOpen')} title="Show or hide the telescopes, motions and layers panel">Layers</button>
         <button className={rightOpen ? 'active' : ''} onClick={() => panel('rightOpen')} title="Show or hide the details panel">Details</button>
-        <Menu label="Quality" title="Rendering quality and frame rate">
+        <Menu label="Settings" title="Music and picture quality">
           {() => (
-            <div className="settings">
-              {(['low', 'medium', 'high'] as const).map((k) => (
-                <label key={k}><input type="radio" name="quality" checked={quality === k} onChange={() => pickQuality(k)} /> <b>{k}</b>
-                  <small>{{ low: 'one screen pixel per point, no glow, no smoothing; fewer image tiles', medium: 'up to 1.5× pixel density, glow, light smoothing', high: 'full pixel density, glow, 4× smoothing' }[k]}</small>
-                </label>
-              ))}
-              <Fps />
-            </div>
-          )}
-        </Menu>
-        <Menu label={music.on ? 'Music ♪' : 'Music'} title="Background music, made in the browser as it plays. Off until you turn it on.">
-          {() => (
-            <div className="settings music">
+            <div className="settings all">
+              <h4>Music</h4>
               <label><input type="checkbox" checked={music.on} onChange={(e) => setMusicOn(e.target.checked)} /> <b>Play music</b>
-                <small>{music.on && !music.sounding ? 'Starts with your next click on the page.' : 'Generated here as it plays; nothing is downloaded. Your choice is remembered.'}</small>
+                <small>{music.on && !music.sounding ? 'Starts with your next click or key press: browsers do not let a page make sound before that.' : 'Generated here as it plays; nothing is downloaded. Your choice is remembered.'}</small>
               </label>
               <label className="volume"><b>Volume</b> <input type="range" min={0} max={100} step={1} value={Math.round(music.volume * 100)} onChange={(e) => setMusicVolume(Number(e.target.value) / 100)} aria-label="Music volume" /> <span>{Math.round(music.volume * 100)}%</span></label>
               {(Object.keys(MOODS) as MoodId[]).map((k) => (
@@ -250,6 +244,14 @@ export function TopBar() {
                   <small>{MOODS[k].note}</small>
                 </label>
               ))}
+              <hr />
+              <h4>Picture quality</h4>
+              {(['low', 'medium', 'high'] as const).map((k) => (
+                <label key={k}><input type="radio" name="quality" checked={quality === k} onChange={() => pickQuality(k)} /> <b>{k}</b>
+                  <small>{{ low: 'one screen pixel per point, no glow, no smoothing; fewer image tiles', medium: 'up to 1.5× pixel density, glow, light smoothing', high: 'full pixel density, glow, 4× smoothing' }[k]}</small>
+                </label>
+              ))}
+              <Fps />
             </div>
           )}
         </Menu>

@@ -11,12 +11,16 @@
   color: var(--text);
 }
 * { box-sizing: border-box; }
-html, body, #root { height: 100%; margin: 0; background: var(--bg); overflow: hidden; }
+html, body, #root { height: 100%; margin: 0; overflow: hidden; }
+html, body { background: var(--bg); }
 .app { position: relative; height: 100%; --left: 250px; --right: 344px; --top: 58px; }
 .app.no-left { --left: 14px; }
 .app.no-right { --right: 14px; }
 .app canvas { display: block; touch-action: none; cursor: grab; }
 .stage { position: absolute; inset: 0; }
+/* The view fades in once its first picture is drawn, so its parts do not pop in one by one. */
+.stage canvas { opacity: 0; transition: opacity 0.45s ease; }
+.stage.lit canvas { opacity: 1; }
 .app canvas:active { cursor: grabbing; }
 button, select, input { font: inherit; color: inherit; }
 button, select, input[type='datetime-local'] {
@@ -225,7 +229,9 @@ button.link { background: none; border: none; padding: 0; margin: 0; color: #7fb
 .menu-item small, .settings small { color: var(--dim); font-size: 10px; line-height: 1.35; display: block; }
 .settings { display: flex; flex-direction: column; gap: 8px; }
 .settings label { cursor: pointer; }
-.settings.music { min-width: 220px; }
+.settings.all { min-width: 240px; max-height: min(70vh, 560px); overflow: auto; }
+.settings h4 { margin: 0; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
+.settings hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 2px 0; }
 .settings .volume { display: flex; align-items: center; gap: 8px; }
 .settings .volume input { flex: 1; min-width: 0; }
 .settings .volume span { font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; color: var(--dim); }
@@ -420,6 +426,9 @@ button.primary { display: block; width: 100%; margin-bottom: 6px; border-color: 
   .tools.open { display: flex; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 6px; position: fixed; top: var(--top); left: 8px; right: 8px; max-height: calc(100dvh - var(--top) - 16px); overflow: auto; margin: 0; padding: 8px; background: #0c1018; border: 1px solid var(--line); border-radius: 8px; z-index: 40; }
   .tools.open > button, .tools.open .menu > button { width: 100%; text-align: left; }
   .tools.open .menu-body { position: static; width: auto; max-height: none; margin-top: 6px; }
+  .tools.open .settings.all { max-height: none; overflow: visible; }
+  /* The open menu sits above the bottom sheets, which would otherwise cover its lower half. */
+  .topbar:has(.tools.open) { z-index: 41; }
   .settings label { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center; min-height: 44px; }
   .settings label small { grid-column: 2; }
 

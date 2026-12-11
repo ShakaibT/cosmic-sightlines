@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_MOOD, DEFAULT_MUSIC, MOODS, readMusicSettings, semitone, useMusic } from '../src/music';
 
 describe('music', () => {
-  it('offers three moods with Wonder as the default, and is off until asked for', () => {
+  it('offers three moods with Wonder as the default, and is on unless switched off', () => {
     expect(Object.keys(MOODS).sort()).toEqual(['deep', 'orbit', 'wonder']);
     expect(DEFAULT_MOOD).toBe('wonder');
-    expect(DEFAULT_MUSIC.on).toBe(false);
-    expect(useMusic.getState()).toMatchObject({ on: false, mood: 'wonder', sounding: false });
+    expect(DEFAULT_MUSIC.on).toBe(true);
+    expect(useMusic.getState()).toMatchObject({ on: true, mood: 'wonder', sounding: false });
   });
   it('keeps every mood inside what speakers and ears handle', () => {
     for (const [id, m] of Object.entries(MOODS)) {
@@ -31,7 +31,9 @@ describe('music', () => {
     expect(readMusicSettings('not json')).toEqual(DEFAULT_MUSIC);
     expect(readMusicSettings('null')).toEqual(DEFAULT_MUSIC);
     expect(readMusicSettings('{"on":true,"volume":0.3,"mood":"deep"}')).toEqual({ on: true, volume: 0.3, mood: 'deep' });
-    expect(readMusicSettings('{"on":"yes","volume":7,"mood":"polka"}')).toEqual({ on: false, volume: 1, mood: 'wonder' });
+    expect(readMusicSettings('{"on":"yes","volume":7,"mood":"polka"}')).toEqual({ on: true, volume: 1, mood: 'wonder' });
+    // A visitor who switched it off stays switched off.
+    expect(readMusicSettings('{"on":false,"volume":0.5,"mood":"wonder"}').on).toBe(false);
     expect(readMusicSettings('{"volume":-2}').volume).toBe(0);
   });
 });

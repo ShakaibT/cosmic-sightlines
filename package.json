@@ -26,7 +26,9 @@
     "build:surveys": "node scripts/build-surveys.mjs",
     "build:footprints": "node scripts/build-footprints.mjs",
     "build:galaxies": "node scripts/build-galaxies.mjs",
-    "fetch:models": "node scripts/fetch-models.mjs"
+    "fetch:models": "node scripts/fetch-models.mjs",
+    "test:e2e": "npm run build && playwright test",
+    "test:e2e:quick": "playwright test --project=chromium"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -44,6 +46,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

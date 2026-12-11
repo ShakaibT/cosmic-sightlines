@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { ZOOM_LEVELS } from './core/scale';
 import { dateToTt } from './core/time';
 import { engine, resetView, focusOn, goToLevel, goToTier, initCamera, nudgeView, setFocus, setTime, zoomBy } from './engine';
@@ -157,6 +157,9 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // The panels are painted first; the 3D view (a WebGL context, then its shaders) starts a moment later, so the page is never blank while it warms up.
+  const [sceneOn, setSceneOn] = useState(false);
+  useEffect(() => { const id = requestAnimationFrame(() => window.setTimeout(() => setSceneOn(true), 0)); return () => cancelAnimationFrame(id); }, []);
   useEffect(() => (KIOSK.on ? runKiosk(KIOSK) : undefined), []);
   useEffect(() => (EMBED ? undefined : initMusic()), []);
 
@@ -175,7 +178,7 @@ export function App() {
   }
   return (
     <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? `clear ${keepClasses}` : ''} ${EMBED ? 'embed' : ''} ${KIOSK.on ? 'kiosk' : ''} ${touring ? 'touring' : ''} ${stage}`}>
-      <Scene />
+      {sceneOn && <Scene />}
       <LabelLayer />
       <Compare />
       <TopBar />

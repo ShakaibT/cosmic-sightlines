@@ -33,7 +33,7 @@ describe('tour and credit text', () => {
   });
 });
 
-import { upstreamFor } from '../functions/stsci-tiles/[[path]]';
+import { cacheKey, imageType, upstreamFor } from '../functions/stsci-tiles/[[path]]';
 import { tileUrl as tileUrlFor } from '../src/images/wcs';
 
 describe('public release', () => {
@@ -46,5 +46,13 @@ describe('public release', () => {
     expect(upstreamFor(['STScI-01M8PTVR3M16AVNEX6S6D1HV45', 'manifest_files', '14', '10_3.jpg'])).toBe('https://stsci-opo.org/STScI-01M8PTVR3M16AVNEX6S6D1HV45/manifest_files/14/10_3.jpg');
     for (const bad of [['..', 'etc', 'passwd'], ['STScI-01M8PTVR3M16AVNEX6S6D1HV45', 'manifest.dzi'], ['evil.example', 'manifest_files', '1', '0_0.jpg'], ['STScI-01M8PTVR3M16AVNEX6S6D1HV45', 'manifest_files', '1', '0_0.jpg?x=1'], undefined])
       expect(upstreamFor(bad as string[] | undefined)).toBeNull();
+  });
+  it('caches a tile under its bare address and passes on only pictures', () => {
+    expect(cacheKey('https://site.example/stsci-tiles/STScI-X/manifest_files/9/1_2.jpg?bust=123#x')).toBe('https://site.example/stsci-tiles/STScI-X/manifest_files/9/1_2.jpg');
+    expect(imageType('image/jpeg', 'a.jpg')).toBe('image/jpeg');
+    expect(imageType('IMAGE/PNG; charset=binary', 'a.png')).toBe('image/png');
+    expect(imageType(null, 'a.png')).toBe('image/png');
+    expect(imageType('application/octet-stream', 'a.jpg')).toBe('image/jpeg');
+    for (const bad of ['text/html', 'application/xml', 'image/svg+xml', 'application/javascript']) expect(imageType(bad, 'a.jpg')).toBeNull();
   });
 });

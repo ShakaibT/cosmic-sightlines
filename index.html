@@ -19,12 +19,24 @@
     <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- Start fetching the first pictures and the sky-survey connection while the script is still loading. -->
-    <link rel="preload" as="image" href="/textures/lo/earth_day.jpg" crossorigin="anonymous" />
-    <link rel="preload" as="image" href="/textures/lo/milkyway.jpg" crossorigin="anonymous" />
+    <link rel="preload" as="fetch" href="/textures/lo/earth_day.jpg" crossorigin="anonymous" />
+    <link rel="preload" as="fetch" href="/textures/lo/milkyway.jpg" crossorigin="anonymous" />
+    <link rel="preload" as="fetch" href="/data/sky/stars.bin" crossorigin="anonymous" />
+    <style>
+      /* Shown at once, before any script has loaded; the app fades it out when the first picture is drawn. */
+      html, body { margin: 0; height: 100%; background: #000; }
+      #boot { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; color: #8b93a7; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; transition: opacity 0.4s ease; }
+      #boot b { display: block; color: #e8ebf2; font-weight: 600; letter-spacing: 0.22em; margin-bottom: 10px; }
+      #boot i { display: block; width: 120px; height: 1px; margin: 12px auto 0; background: linear-gradient(90deg, transparent, #8b93a7, transparent); background-size: 200% 100%; animation: boot 1.4s linear infinite; }
+      #boot.done { opacity: 0; }
+      @keyframes boot { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+      @media (prefers-reduced-motion: reduce) { #boot i { animation: none; } }
+    </style>
     <link rel="preconnect" href="https://alasky.cds.unistra.fr" crossorigin />
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot" role="status"><div><b>Cosmic Sightlines</b>Loading the sky<i></i></div></div>
     <noscript>Cosmic Sightlines is an interactive 3D model and needs JavaScript and WebGL 2.</noscript>
     <script type="module" src="/src/main.tsx"></script>
     <!-- Cloudflare Web Analytics: counts visits without cookies and without identifying anyone. Disclosed in the About panel. -->

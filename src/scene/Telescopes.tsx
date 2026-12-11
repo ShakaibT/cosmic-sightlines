@@ -33,19 +33,29 @@ function HaloTrail({ id, stepDays }: { id: string; stepDays: number }) {
   const only = useApp((s) => s.trailOnly);
   const shown = useShown(id) && (!only || only.includes(id));
   const rot = useRef<THREE.Group>(null);
-  const objs = useMemo(() => {
-    const track = engine.system.tracks[id];
-    if (!track) return null;
+  // Thousands of points, each needing the Sun-Earth frame at its own time: worked out a few milliseconds
+  // at a time between frames, so the trail appears a moment after the scene and never holds up a frame.
+  const [objs, setObjs] = useState<{ inertial: THREE.Line; rotating: THREE.Line } | null>(null);
+  // `version` ticks whenever any data file arrives; the trail is rebuilt only when its own track does.
+  const track = version >= 0 ? engine.system.tracks[id] : undefined;
+  useEffect(() => {
+    if (!track) { setObjs(null); return; }
     const color = BODY_BY_ID.get(id)!.color;
     const inertial: Vec3[] = [], rotating: Vec3[] = [];
-    for (let t = track.start; t <= track.end; t += stepDays) {
-      const p = track.positionAt(t)!;
-      inertial.push(p);
-      rotating.push(apply(transpose(sunEarthFrame(t)), p));
-    }
-    return { inertial: lineObject(inertial, color, 0.4), rotating: lineObject(rotating, color, 0.55) };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, stepDays, version]);
+    let t = track.start, timer = 0;
+    const slice = () => {
+      const until = performance.now() + 4;
+      for (; t <= track.end && performance.now() < until; t += stepDays) {
+        const p = track.positionAt(t)!;
+        inertial.push(p);
+        rotating.push(apply(transpose(sunEarthFrame(t)), p));
+      }
+      if (t <= track.end) timer = window.setTimeout(slice, 0);
+      else setObjs({ inertial: lineObject(inertial, color, 0.4), rotating: lineObject(rotating, color, 0.55) });
+    };
+    timer = window.setTimeout(slice, 0);
+    return () => window.clearTimeout(timer);
+  }, [id, stepDays, track]);
   useFrame(() => {
     if (rot.current) setRotation(rot.current, sunEarthFrame(engine.tt));
   });

@@ -406,6 +406,11 @@ Each gets a full write-up (how, to verify, badges, tests, done when) when it is 
 - **21. Hardening and automated browser tests.** Work through the "not checked" lists in `PROGRESS.md`
   on Safari, Firefox and real phones (touch drag on the compare divider, video capture formats, the
   release build), and add scripted browser tests so they stay checked.
+  **Status (2026-12-12).** Built, awaiting review; not pushed. Browser tests (`e2e/`, Playwright) drive the
+  release build in Chromium, Firefox, WebKit and at two phone sizes; a GitHub workflow runs them on each
+  push. Added at the user's request in the same stretch: music on by default, one Settings menu, a security
+  review (content security policy and headers, tile forwarder hardened) and a start-up speed pass. Still
+  not done: real Safari and real phones (WebKit and phone-size emulation only), slow-connection behaviour.
 - **22. Automatic data refresh.** Scheduled jobs that update trajectories and element sets, detect new
   Roman image releases, and open a pull request for review. Nothing deploys without approval.
 - **23. More telescopes' images.** Euclid, Chandra, Spitzer and Rubin pictures through the Phase 11

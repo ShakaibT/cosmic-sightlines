@@ -31,20 +31,28 @@ export type MoodId = keyof typeof MOODS;
 export const DEFAULT_MOOD: MoodId = 'wonder';
 
 export interface MusicSettings { on: boolean; volume: number; mood: MoodId }
-export const DEFAULT_MUSIC: MusicSettings = { on: false, volume: 0.5, mood: DEFAULT_MOOD };
+/** On unless the visitor turns it off. A browser only lets sound start after a click or key press, so it begins with the first one. */
+export const DEFAULT_MUSIC: MusicSettings = { on: true, volume: 0.5, mood: DEFAULT_MOOD };
 /** Settings as read back from storage: anything missing or out of range falls back to the default. */
 export function readMusicSettings(raw: string | null): MusicSettings {
   let v: Partial<MusicSettings> = {};
   try { v = raw ? (JSON.parse(raw) as Partial<MusicSettings>) ?? {} : {}; } catch { /* unreadable: defaults */ }
   if (typeof v !== 'object') v = {};
   const volume = typeof v.volume === 'number' && Number.isFinite(v.volume) ? Math.max(0, Math.min(1, v.volume)) : DEFAULT_MUSIC.volume;
-  return { on: v.on === true, volume, mood: typeof v.mood === 'string' && v.mood in MOODS ? v.mood : DEFAULT_MOOD };
+  return { on: typeof v.on === 'boolean' ? v.on : DEFAULT_MUSIC.on, volume, mood: typeof v.mood === 'string' && v.mood in MOODS ? v.mood : DEFAULT_MOOD };
 }
 /** Frequency a number of semitones above a root. */
 export const semitone = (rootHz: number, semis: number): number => rootHz * 2 ** (semis / 12);
 
 const KEY = 'cosmic-sightlines:music';
-const initial = (): MusicSettings => { try { return readMusicSettings(window.localStorage.getItem(KEY)); } catch { return DEFAULT_MUSIC; } };
+/** An unattended kiosk screen has no controls to silence it, so there music plays only if it was switched on by hand earlier (or with `music=1`). */
+const kioskQuiet = (): boolean => { const q = new URLSearchParams(window.location.search); return q.get('kiosk') === '1' && q.get('music') !== '1'; };
+const initial = (): MusicSettings => {
+  let raw: string | null = null;
+  try { raw = window.localStorage.getItem(KEY); } catch { /* private browsing */ }
+  const m = readMusicSettings(raw);
+  return kioskQuiet() && !/"on":true/.test(raw ?? '') ? { ...m, on: false } : m;
+};
 /** `on` is the visitor's wish; `sounding` is whether sound is being made (a browser may hold it back until the first click). */
 export const useMusic = create<MusicSettings & { sounding: boolean }>(() => ({ ...(typeof window === 'undefined' ? DEFAULT_MUSIC : initial()), sounding: false }));
 const save = (): void => { const { on, volume, mood } = useMusic.getState(); try { window.localStorage.setItem(KEY, JSON.stringify({ on, volume, mood })); } catch { /* private browsing */ } };
@@ -62,13 +70,24 @@ function build(): boolean {
   filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
   filter.Q.value = 0.4;
-  // The echo of a very large room: six seconds of fading noise.
-  const n = Math.floor(ctx.sampleRate * 6), buf = ctx.createBuffer(2, n, ctx.sampleRate);
-  for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2.6; }
   const echo = ctx.createConvolver(), wet = ctx.createGain(), dry = ctx.createGain();
-  echo.buffer = buf; wet.gain.value = 0.75; dry.gain.value = 0.5;
+  wet.gain.value = 0.75; dry.gain.value = 0.5;
   filter.connect(dry); filter.connect(echo); echo.connect(wet);
   dry.connect(master); wet.connect(master); master.connect(ctx.destination);
+  // The echo of a very large room: six seconds of fading noise. Half a million random samples, made a
+  // slice at a time so the page never stalls; the echo joins in when it is ready (a second or so).
+  const c = ctx, n = Math.floor(c.sampleRate * 6), buf = c.createBuffer(2, n, c.sampleRate);
+  const left = buf.getChannelData(0), right = buf.getChannelData(1);
+  let i = 0;
+  const slice = () => {
+    const until = performance.now() + 3;
+    while (i < n && performance.now() < until) {
+      for (const end = Math.min(n, i + 4096); i < end; i++) { const fade = (1 - i / n) ** 2.6; left[i] = (Math.random() * 2 - 1) * fade; right[i] = (Math.random() * 2 - 1) * fade; }
+    }
+    if (i < n) window.setTimeout(slice, 0);
+    else if (c.state !== 'closed') echo.buffer = buf;
+  };
+  window.setTimeout(slice, 0);
   return true;
 }
 const track = (...o: OscillatorNode[]): void => { for (const x of o) { live.push(x); x.onended = () => { live = live.filter((y) => y !== x); }; } };
@@ -158,6 +177,7 @@ export function initMusic(): () => void {
   window.addEventListener('pointerdown', wake);
   window.addEventListener('keydown', wake);
   document.addEventListener('visibilitychange', hidden);
-  wake();
-  return () => { window.removeEventListener('pointerdown', wake); window.removeEventListener('keydown', wake); document.removeEventListener('visibilitychange', hidden); halt(); };
+  // Not during start-up: a browser that already allows this site sound starts it a moment after the view is up.
+  const first = window.setTimeout(wake, 2500);
+  return () => { window.clearTimeout(first); window.removeEventListener('pointerdown', wake); window.removeEventListener('keydown', wake); document.removeEventListener('visibilitychange', hidden); halt(); };
 }

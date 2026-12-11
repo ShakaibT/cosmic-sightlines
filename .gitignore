@@ -12,3 +12,7 @@ public/models/gaia.glb
 
 # Private notes: the repository is public, so these stay on this machine.
 OUTREACH.md
+
+# Browser test output
+test-results
+playwright-report
