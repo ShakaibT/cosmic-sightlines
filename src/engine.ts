@@ -147,7 +147,7 @@ export function focusOn(id: string): void {
       const side = normalize(Math.abs(sun[2]) < 0.9 ? [-sun[1], sun[0], 0] : [0, -sun[2], sun[1]]);
       lookToward(normalize([to[0] * 0.7 - sun[0] + side[0] * 0.3, to[1] * 0.7 - sun[1] + side[1] * 0.3, to[2] * 0.7 - sun[2] + side[2] * 0.3]));
     }
-  } else if (b?.kind === 'dwarf') {
+  } else if (b?.kind === 'dwarf' || b?.kind === 'comet' || b?.kind === 'asteroid') {
     // No size to frame: stand back a tenth of its distance from the Sun and look past it at the Sun.
     engine.cam.targetDist = engine.system.distance(id, 'sun') * 0.1;
     lookToward(normalize(engine.system.graph.relative('sun', id)));

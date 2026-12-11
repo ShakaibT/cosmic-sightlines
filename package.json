@@ -15,6 +15,8 @@
     "fetch:horizons": "node scripts/fetch-horizons.mjs",
     "build:assets": "node scripts/build-assets.mjs",
     "build:lowres": "node scripts/build-lowres.mjs",
+    "fetch:smallbodies": "node scripts/fetch-smallbodies.mjs",
+    "fetch:exoplanets": "node scripts/fetch-exoplanets.mjs",
     "fetch:tles": "node scripts/fetch-tles.mjs",
     "scaffold:image": "node scripts/scaffold-image.mjs",
     "scaffold:nasa": "node scripts/scaffold-nasa-image.mjs",

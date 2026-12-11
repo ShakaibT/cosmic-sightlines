@@ -41,10 +41,12 @@ export const LAYERS = {
   compare: 'Camera fields of view, with the Moon',
   lineOfSight: 'Line of sight from Roman',
   lightTime: 'Light-travel times (how old the light is)',
+  smallBodies: 'Comets and asteroids',
+  planetHosts: 'Stars known to have planets',
 } as const;
 export type LayerKey = keyof typeof LAYERS;
 /** Guide lines, grids, zones and annotations that clear view switches off (and puts back afterwards). */
-export const CLEAR_VIEW_OFF: LayerKey[] = ['equator', 'ecliptic', 'galactic', 'grid', 'earthGrid', 'eclipticPlane', 'orbits', 'trails', 'haloFrame', 'constellations', 'constellationNames', 'starNames', 'forRoman', 'forJwst', 'hubbleSky', 'footprints', 'detectors', 'compare', 'lineOfSight', 'sunOrbit', 'lightTime'];
+export const CLEAR_VIEW_OFF: LayerKey[] = ['equator', 'ecliptic', 'galactic', 'grid', 'earthGrid', 'eclipticPlane', 'orbits', 'trails', 'haloFrame', 'constellations', 'constellationNames', 'starNames', 'forRoman', 'forJwst', 'hubbleSky', 'footprints', 'detectors', 'compare', 'lineOfSight', 'sunOrbit', 'lightTime', 'planetHosts'];
 
 /** Parts of the interface that clear view hides unless the visitor chooses to keep them. */
 export const CLEAR_PARTS = { timeline: 'Timeline and clock', scalehud: 'Scale bar', gallery: 'Image strip', readout: 'Details panel' } as const;
@@ -79,6 +81,8 @@ export interface AppState {
   /** Bumped whenever a trajectory or element set finishes loading. */
   dataVersion: number;
   tleFetchedUtc: string | null;
+  /** When the comet and asteroid orbits were fetched from JPL Horizons. */
+  smallBodiesFetchedUtc: string | null;
   viewMode: 'orbit' | 'look';
   /** Rendering quality: pixel density, bloom and anti-aliasing. */
   quality: Quality;
@@ -143,7 +147,7 @@ export const useApp = create<AppState>((set, get) => ({
     equator: true, ecliptic: true, galactic: true, orbits: true, eclipticPlane: false, atmosphere: true, clouds: true,
     earthGrid: false, labels: true, trails: true, haloFrame: true, models: true, forRoman: false, forJwst: false, hubbleSky: false,
     galaxyModel: true, sunOrbit: true, localGroup: true, galaxyMap: true, horizon: true, targets3d: true,
-    images: true, footprints: true, detectors: false, compare: false, lineOfSight: true, lightTime: true,
+    images: true, footprints: true, detectors: false, compare: false, lineOfSight: true, lightTime: true, smallBodies: true, planetHosts: true,
   },
   toggleLayer: (k) => set({ layers: { ...get().layers, [k]: !get().layers[k] } }),
   hidden: {},
@@ -153,6 +157,7 @@ export const useApp = create<AppState>((set, get) => ({
   statusKey: '',
   dataVersion: 0,
   tleFetchedUtc: null,
+  smallBodiesFetchedUtc: null,
   viewMode: 'orbit',
   quality: typeof window === 'undefined' ? 'high' : (savedQuality() ?? chooseQuality(thisDevice())),
   qualityChosen: typeof window !== 'undefined' && savedQuality() !== null,

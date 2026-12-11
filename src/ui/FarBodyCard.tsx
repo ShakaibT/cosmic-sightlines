@@ -2,7 +2,10 @@ import { formatDuration, lightSeconds } from '../core/cosmology';
 import { formatDistance } from '../core/scale';
 import { ttToDate } from '../core/time';
 import { engine } from '../engine';
+import { AU_KM, JULIAN_YEAR_DAYS } from '../core/constants';
+import { nearestSet, periodDays } from '../ephem/kepler';
 import { BODY_BY_ID } from '../ephem/system';
+import { useApp } from '../state/store';
 import { Badge } from './Badge';
 
 /**
@@ -29,6 +32,23 @@ const INFO: Record<string, { what: string; facts: [string, string][]; note?: str
   newhorizons: { what: 'Probe that flew past Pluto and Charon.', facts: [['Launched', '19 Jan 2006'], ['Jupiter gravity assist', '28 Feb 2007'], ['Pluto flyby', '14 Jul 2015']] },
   pioneer10: { what: 'Deep-space probe leaving the solar system.', facts: [['Launched', '3 Mar 1972'], ['Closest to Jupiter', '4 Dec 1973'], ['Last full signal', '3 Mar 2002']], note: 'JPL Horizons: the trajectory came from the JPL navigation team; positions after contact was lost are a prediction.' },
   pioneer11: { what: 'Deep-space probe leaving the solar system.', facts: [['Launched', '6 Apr 1973'], ['Science ended', '30 Sep 1995']], note: 'JPL Horizons: the trajectory came from the JPL navigation team; positions after contact was lost are a prediction.' },
+  // Comets and asteroids. Sizes are the diameters in JPL's Small-Body Database and the classes its orbit classes (read 2026-12-11);
+  // bodies with no diameter there have none here. Orbit figures are worked out from the elements in use.
+  halley: { what: 'Periodic comet that returns about every 76 years.', facts: [['Nucleus', 'about 11 km across']] },
+  encke: { what: 'Periodic comet with one of the shortest known orbits.', facts: [['Nucleus', 'about 4.8 km across']] },
+  chury: { what: 'Periodic comet 67P/Churyumov–Gerasimenko.', facts: [['Nucleus', 'about 3.4 km across']] },
+  halebopp: { what: 'Long-period comet, C/1995 O1.', facts: [['Nucleus', '60 km across, give or take 20']] },
+  neowise: { what: 'Long-period comet, C/2020 F3.', facts: [] },
+  oumuamua: { what: 'The first known visitor from another star. It is on an open path and will not return.', facts: [] },
+  borisov: { what: 'The second known visitor from another star, a comet. It is on an open path and will not return.', facts: [] },
+  atlas3i: { what: 'The third known visitor from another star, a comet (C/2025 N1). It is on an open path and will not return.', facts: [] },
+  vesta: { what: 'Asteroid in the main belt between Mars and Jupiter.', facts: [['Size', '569 × 554 × 453 km']] },
+  pallas: { what: 'Asteroid in the main belt between Mars and Jupiter.', facts: [['Diameter', 'about 513 km']] },
+  psyche: { what: 'Asteroid in the main belt between Mars and Jupiter.', facts: [['Size', '278 × 238 × 171 km']] },
+  eros: { what: 'Near-Earth asteroid (Amor class: it stays outside Earth’s orbit).', facts: [['Size', '34.4 × 11.2 × 11.2 km']] },
+  bennu: { what: 'Near-Earth asteroid (Apollo class: its path crosses Earth’s orbit).', facts: [['Diameter', '484 m']] },
+  ryugu: { what: 'Near-Earth asteroid (Apollo class: its path crosses Earth’s orbit).', facts: [['Diameter', '896 m']] },
+  apophis: { what: 'Near-Earth asteroid that passes close to Earth on 13 April 2029.', facts: [['Diameter', 'about 340 m'], ['2029 pass', '38,011 km from Earth’s centre']], note: 'JPL’s close-approach table gives the 13 April 2029 pass as 38,011 km from Earth’s centre at 21:46. Here the asteroid follows a Sun-only orbit that switches from the before-pass orbit to the after-pass orbit on that day, so for a few days either side of the pass its distance from Earth can be wrong by tens of thousands of km (about 61,000 km is shown at the moment of the real 38,011 km pass).' },
 };
 export const hasFarBodyCard = (id: string): boolean => id in INFO;
 
@@ -53,6 +73,8 @@ const MAP_NOTE: Record<string, string> = {
 export function FarBodyCard({ id }: { id: string }) {
   const info = INFO[id], body = BODY_BY_ID.get(id)!;
   const sys = engine.system, track = sys.tracks[id];
+  const fetched = useApp((s) => s.smallBodiesFetchedUtc);
+  const orbit = sys.orbits[id], set = orbit ? nearestSet(orbit.sets, engine.tt) : null, period = set ? periodDays(set) : null;
   const dEarth = sys.distance(id, 'earth'), parent = body.kind === 'moon' ? BODY_BY_ID.get(body.parent!)! : null;
   return (
     <section className="card">
@@ -60,6 +82,8 @@ export function FarBodyCard({ id }: { id: string }) {
       <p>{info.what}</p>
       <dl>
         {info.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+        {set && <div><dt>Closest to the Sun</dt><dd>{(set[2] / AU_KM).toFixed(2)} AU, on {day(set[6])}</dd></div>}
+        {set && <div><dt>One orbit takes</dt><dd>{period ? (period > 3 * JULIAN_YEAR_DAYS ? `${Math.round(period / JULIAN_YEAR_DAYS).toLocaleString('en-US')} years` : `${(period / JULIAN_YEAR_DAYS).toFixed(2)} years`) : 'It never comes back'}</dd></div>}
       </dl>
       <h4>Right now</h4>
       <dl>
@@ -70,9 +94,11 @@ export function FarBodyCard({ id }: { id: string }) {
       </dl>
       <div className="badges">
         {track && <Badge kind="simplified" note={`Position: JPL Horizons table (object ${track.meta.horizonsId.replace(';', '')}), fetched ${track.meta.fetchedUtc.slice(0, 10)}, covering ${day(track.start)} to ${day(track.end)}; outside those dates it is hidden. Points are ${track.meta.segments.at(-1)!.stepDays >= 1 ? `${track.meta.segments.at(-1)!.stepDays} days` : `${track.meta.segments.at(-1)!.stepDays * 24} hours`} apart and joined by a smooth curve.`} />}
+        {orbit && set && <Badge kind="simplified" note={`Position: a Sun-only orbit from JPL Horizons orbital elements (object ${orbit.horizonsId.replace('DES=', '').replace(';CAP', '')}) for ${day(set[0])}, the nearest of ${orbit.sets.length} sets two years apart from 1950 to 2100${fetched ? `, fetched ${fetched.slice(0, 10)}` : ''}. The pull of the planets between sets is left out: a year from a set, the position was within 0.4% of the distance from the Sun at every date checked against Horizons. Before 1950 and after 2100 it drifts further.`} />}
+        {orbit && <Badge kind="simplified" note={`Shown as a point: no shape${body.kind === 'comet' ? ', glow or tail' : ''} is drawn.`} />}
         {body.source === 'jupiterMoons' && <Badge kind="simplified" note="Position: the L1.2 theory of Jupiter’s moons (Lainey, Duriez and Vienne, IMCCE) as implemented in astronomy-engine." />}
         {info.note && <Badge kind="prediction" note={info.note} />}
-        {body.texture ? <Badge kind="simplified" note={MAP_NOTE[body.id]} /> : <Badge kind="simplified" note={body.kind === 'probe' ? 'The 3D model is a real NASA model at true size, lit by the Sun at full strength (out there sunlight is really thousands of times fainter). Its attitude is simplified: the dish is kept on Earth, the turn about that line is arbitrary, and it does not spin.' : 'Shown as a dot. No spacecraft has visited it, so no picture of its surface exists, and none is invented here.'} />}
+        {orbit ? null : body.texture ? <Badge kind="simplified" note={MAP_NOTE[body.id]} /> : <Badge kind="simplified" note={body.kind === 'probe' ? 'The 3D model is a real NASA model at true size, lit by the Sun at full strength (out there sunlight is really thousands of times fainter). Its attitude is simplified: the dish is kept on Earth, the turn about that line is arbitrary, and it does not spin.' : 'Shown as a dot. No spacecraft has visited it, so no picture of its surface exists, and none is invented here.'} />}
       </div>
     </section>
   );

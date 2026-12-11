@@ -6,6 +6,7 @@ import { engine, enterLook, exitLook, goToTier, lookToward, focusOn, setFocus } 
 import { BODIES, type BodyInfo } from '../ephem/system';
 import { selectImage } from '../images/actions';
 import { useImages } from '../images/catalog';
+import { hostDistancePc, planetCount, useHosts } from '../sky/hosts';
 import { useSky } from '../sky/data';
 import { useGalaxies } from '../sky/galaxies';
 import { useApp } from '../state/store';
@@ -16,7 +17,7 @@ function focusBody(b: BodyInfo): void {
   exitLook();
   if (b.id === 'galcenter') return goToTier(5);
   if (b.id === 'ssb') return goToTier(4);
-  if (b.kind === 'spacecraft') return focusOn(b.id);
+  if (b.kind === 'spacecraft' || b.kind === 'comet' || b.kind === 'asteroid') return focusOn(b.id);
   setFocus(b.id);
   // Close enough to see the thing, far enough to see where it is.
   engine.cam.targetDist = b.radiusKm ? b.radiusKm * 7 : b.kind === 'site' ? 20_000 : b.parent === 'earth' && engine.system.distance(b.id, 'earth') < 1e5 ? 40_000 : 5e5;
@@ -38,14 +39,16 @@ export function Search() {
   const stars = useSky((s) => s.namedStars);
   const constellations = useSky((s) => s.constellations);
   const galaxies = useGalaxies((s) => s.local);
+  const hosts = useHosts((s) => s.hosts);
 
   const index = useMemo<Hit[]>(() => [
     ...images.map((im) => ({ label: im.title, kind: `${im.telescope === 'JWST' ? 'Webb' : im.telescope} image`, go: () => selectImage(im.id) })),
     ...BODIES.map((b) => ({ label: b.label, kind: b.kind === 'spacecraft' ? 'telescope' : b.kind === 'site' ? 'observatory' : b.kind === 'galactic' || b.kind === 'point' ? 'place' : b.kind, go: () => focusBody(b) })),
     ...galaxies.map((g) => ({ label: g.label, kind: 'galaxy', go: () => { const d = Math.hypot(...g.pos); pinSky(g.label, [g.pos[0] / d, g.pos[1] / d, g.pos[2] / d]); } })),
     ...constellations.map((c) => ({ label: c.name, kind: 'constellation', go: () => pinSky(c.name, raDecToVec(c.label[0] * DEG, c.label[1] * DEG)) })),
+    ...hosts.map((h) => ({ label: h[0], kind: `star with ${planetCount(h[4])}`, go: () => { const d = hostDistancePc(h); pinSky(h[0], [h[1] / d, h[2] / d, h[3] / d]); } })),
     ...stars.map((s) => ({ label: s.name, kind: `star in ${s.con}`, go: () => pinSky(s.name, raDecToVec(s.ra * DEG, s.dec * DEG)) })),
-  ], [images, stars, constellations, galaxies]);
+  ], [images, stars, constellations, galaxies, hosts]);
 
   const hits = useMemo(() => {
     const t = q.trim().toLowerCase();

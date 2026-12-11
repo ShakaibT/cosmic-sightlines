@@ -139,9 +139,9 @@ describe('durations in words', () => {
 });
 
 describe('the light-travel layer', () => {
-  it('is the last layer, so older links keep their meaning, and is on by default', () => {
+  it('keeps its place in the layer list, with later layers added after it, so older links keep their meaning, and is on by default', () => {
     const keys = Object.keys(LAYERS);
-    expect(keys[keys.length - 1]).toBe('lightTime');
+    expect(keys.slice(-3)).toEqual(['lightTime', 'smallBodies', 'planetHosts']);
     expect(useApp.getState().layers.lightTime).toBe(true);
     expect(Object.keys(useApp.getState().layers).sort()).toEqual([...keys].sort());
   });

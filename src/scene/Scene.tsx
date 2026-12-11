@@ -11,6 +11,7 @@ import { EngineDriver } from './Controls';
 import { Galaxy } from './Galaxy';
 import { ImageSky } from './ImageSky';
 import { LabelProjector } from './labels';
+import { PlanetHosts } from './PlanetHosts';
 import { Orbits } from './Orbits';
 import { MilkyWay, SkyLines, Stars } from './Sky';
 import { Telescopes } from './Telescopes';
@@ -71,6 +72,7 @@ export function Scene() {
       <MilkyWay />
       <SurveySky />
       <Stars />
+      <PlanetHosts />
       <SkyLines />
       <ImageSky />
       <Bodies />

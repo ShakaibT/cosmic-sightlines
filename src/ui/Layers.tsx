@@ -1,6 +1,7 @@
 import { SURVEY_ORDER, SURVEYS, type Survey } from '../sky/surveys';
 import { useSky } from '../sky/data';
 import { useGalaxies } from '../sky/galaxies';
+import { useHosts } from '../sky/hosts';
 import { useState } from 'react';
 import { CLEAR_PARTS, CLEAR_VIEW_CHOICES, LAYERS, useApp, type ClearPart, type LayerKey } from '../state/store';
 import { focusOn } from '../engine';
@@ -13,15 +14,18 @@ const FAR_GROUPS: [string, string[]][] = [
   ['Moons', ['io', 'europa', 'ganymede', 'callisto', 'titan', 'iapetus', 'triton', 'charon']],
   ['Dwarf planets', ['ceres', 'pluto', 'haumea', 'makemake', 'eris']],
   ['Deep-space probes', ['voyager1', 'voyager2', 'pioneer10', 'pioneer11', 'newhorizons']],
+  ['Comets', ['halley', 'encke', 'chury', 'halebopp', 'neowise']],
+  ['Visitors from other stars', ['oumuamua', 'borisov', 'atlas3i']],
+  ['Asteroids', ['vesta', 'pallas', 'psyche', 'eros', 'bennu', 'ryugu', 'apophis']],
 ];
 import { Badge } from './Badge';
 import { Motions } from './Motions';
 
 const GROUPS: [string, LayerKey[]][] = [
   ['Sky', ['stars', 'starNames', 'milkyWay', 'survey', 'constellations', 'constellationNames']],
-  ['Reference', ['grid', 'equator', 'ecliptic', 'galactic', 'orbits', 'eclipticPlane']],
+  ['Reference', ['grid', 'equator', 'ecliptic', 'galactic', 'orbits', 'eclipticPlane', 'smallBodies']],
   ['Telescope images', ['images', 'footprints', 'detectors', 'compare', 'lineOfSight']],
-  ['Galaxy and beyond', ['galaxyModel', 'sunOrbit', 'targets3d', 'localGroup', 'galaxyMap', 'horizon']],
+  ['Galaxy and beyond', ['galaxyModel', 'sunOrbit', 'targets3d', 'planetHosts', 'localGroup', 'galaxyMap', 'horizon']],
   ['Telescope overlays', ['trails', 'haloFrame', 'models', 'forRoman', 'forJwst', 'hubbleSky']],
   ['Earth', ['atmosphere', 'clouds', 'earthGrid']],
   ['Interface', ['labels', 'lightTime']],
@@ -107,6 +111,7 @@ export function Layers() {
   const toggle = useApp((s) => s.toggleLayer);
   const sky = useSky();
   const galaxies = useGalaxies();
+  const hostMeta = useHosts((s) => s.meta);
   const hidden = useApp((s) => s.hidden);
   const available = useApp((s) => s.available);
   const toggleTelescope = useApp((s) => s.toggleTelescope);
@@ -191,6 +196,7 @@ export function Layers() {
         {sky.starCount > 0 && (
           <Badge kind="simplified" note={`${sky.starCount.toLocaleString()} stars to magnitude 8 (HYG v4.4). ${sky.starsWithoutDistance.toLocaleString()} have no measured distance and are drawn at a fixed far distance.`} />
         )}
+        {hostMeta && <Badge kind="simplified" note={`Stars with planets: ${hostMeta.count.toLocaleString()} stars with ${hostMeta.planets.toLocaleString()} confirmed planets between them (NASA Exoplanet Archive, fetched ${hostMeta.fetchedUtc.slice(0, 10)}), ringed in the solar neighbourhood view. ${hostMeta.onCatalogueStars} of the rings sit on stars of the star layer; the other stars are too faint for that layer and are placed from the archive’s own distance. ${hostMeta.withoutDistance} with no measured distance are left out. The planets themselves are not drawn. The rings crowd where telescopes have searched, such as the Kepler field, not where planets are commonest.`} />}
         <Badge kind="schematic" note="The Milky Way seen from outside is an illustration (disc, bar and four arms sketched, not fitted to data). Local Group positions are catalogue values (McConnachie 2012); marker sizes are not to scale." />
         {galaxies.mapMeta && <Badge kind="approximate" note={`Galaxy map: ${galaxies.mapMeta.count.toLocaleString()} galaxies from the 2MASS Redshift Survey, placed by redshift (Hubble’s law, CMB frame). Clusters are stretched along the line of sight, the band hidden behind the Milky Way is empty, and the map thins with distance because only bright galaxies were measured. ${galaxies.mapMeta.droppedBelow500KmS} very nearby galaxies are left out.`} />}
         {galaxies.error && <Badge kind="approximate" note={`Galaxy data failed to load: ${galaxies.error}`} />}

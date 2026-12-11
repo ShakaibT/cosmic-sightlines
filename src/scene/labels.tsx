@@ -14,6 +14,7 @@ import { BODIES, BODY_BY_ID, type BodyInfo } from '../ephem/system';
 import { selectImage, zoomFromHere } from '../images/actions';
 import { shown, useImages } from '../images/catalog';
 import { useSky } from '../sky/data';
+import { NAMED_HOSTS, planetCount, useHosts } from '../sky/hosts';
 import { localGalaxyPosKpc, useGalaxies } from '../sky/galaxies';
 import { KPC_KM, MPC_KM } from '../core/constants';
 import { STRUCTURES, structureDistanceMpc, structurePosMpc } from '../sky/structures';
@@ -29,13 +30,16 @@ export function useVisibleBodies() {
   const available = useApp((s) => s.available);
   const hidden = useApp((s) => s.hidden);
   const focus = useApp((s) => s.focus);
+  const small = useApp((s) => s.layers.smallBodies);
   return useMemo(() => {
     // Close to a planet or one of its moons the zoom level reads "near Earth", so the family in focus is kept by name:
     // the focused body, the body it circles, and the moons of either.
     const centre = BODY_BY_ID.get(focus)?.kind === 'moon' ? BODY_BY_ID.get(focus)!.parent : focus;
     const family = (b: BodyInfo) => b.id !== 'moon' && (b.id === centre || (b.kind === 'moon' && b.parent === centre));
-    return BODIES.filter((b) => ((tier >= b.tiers[0] && tier <= b.tiers[1]) || (tier < b.tiers[0] && family(b))) && available[b.id] !== false && !hidden[b.id] && (b.kind !== 'spacecraft' || available[b.id]));
-  }, [tier, available, hidden, focus]);
+    // Comets and asteroids can be switched off as a group; the one in focus stays.
+    const wanted = (b: BodyInfo) => (b.kind !== 'comet' && b.kind !== 'asteroid') || small || b.id === focus;
+    return BODIES.filter((b) => wanted(b) && ((tier >= b.tiers[0] && tier <= b.tiers[1]) || (tier < b.tiers[0] && family(b))) && available[b.id] !== false && !hidden[b.id] && (b.kind !== 'spacecraft' || available[b.id]));
+  }, [tier, available, hidden, focus, small]);
 }
 
 /** Smallest gap on screen, in pixels, between a moon and its planet before the moon gets a dot and a label. */
@@ -112,6 +116,7 @@ export function LabelLayer() {
   const layers = useApp((s) => s.layers);
   const constellations = useSky((s) => s.constellations);
   const namedStars = useSky((s) => s.namedStars);
+  const hosts = useHosts((s) => s.hosts);
   const images = useImages((s) => s.images);
   const pin = useApp((s) => s.pin);
   const localGroup = useGalaxies((s) => s.local);
@@ -163,6 +168,15 @@ export function LabelLayer() {
           {c.name}
         </Label>
       ))}
+      {layers.planetHosts && tier === 4 && hosts.slice(0, NAMED_HOSTS).map((h) => {
+        // The nearest hosts are named, and only from close enough that the names do not pile up on the Sun.
+        const posKm: Vec3 = [h[1] * PC_KM, h[2] * PC_KM, h[3] * PC_KM];
+        return (
+          <Label key={`host:${h[0]}`} id={`host:${h[0]}`} where={() => (engine.cam.dist > 40 * PC_KM ? null : add(posKm, relToCamera('ssb')))} className="label-sky label-host">
+            {`${h[0]} · ${planetCount(h[4])}`}
+          </Label>
+        );
+      })}
       {layers.starNames && tier <= 4 && namedStars.map((s, i) => {
         const dir = raDecToVec(s.ra * DEG, s.dec * DEG);
         const posKm = s.distPc ? scale(dir, s.distPc * PC_KM) : null;

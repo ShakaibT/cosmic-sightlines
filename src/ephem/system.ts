@@ -11,20 +11,21 @@ import { add, apply, cross, DEG, dot, length, normalize, scale, sub, transpose, 
 import type { TleTrack, TleQuality } from './tle';
 import { bodyPosition, ephemerisIsReal, jupiterMoons, type BodyKey } from './bodies';
 import type { HorizonsTrack } from './horizons';
+import { smallBodyPosition, type SmallBodyOrbit } from './kepler';
 
 export interface BodyInfo {
   id: string;
   parent: string | null;
   label: string;
-  kind: 'star' | 'planet' | 'moon' | 'dwarf' | 'probe' | 'spacecraft' | 'site' | 'point' | 'galactic';
+  kind: 'star' | 'planet' | 'moon' | 'dwarf' | 'comet' | 'asteroid' | 'probe' | 'spacecraft' | 'site' | 'point' | 'galactic';
   radiusKm?: number;
   color: string;
   /** Tiers (1-6) in which the marker and label are shown. */
   tiers: [number, number];
   /** File in public/textures, if the body is drawn textured. */
   texture?: string;
-  /** Where a position that is not from the planetary theory comes from: a JPL Horizons table, an orbit element set, or the astronomy library's theory of Jupiter's moons. */
-  source?: 'horizons' | 'tle' | 'jupiterMoons';
+  /** Where a position that is not from the planetary theory comes from: a JPL Horizons table, an orbit element set, the astronomy library's theory of Jupiter's moons, or (comets and asteroids) orbital elements moved along a two-body orbit. */
+  source?: 'horizons' | 'tle' | 'jupiterMoons' | 'elements';
   /** Spacecraft: longest dimension in km, for the schematic model and the closest zoom. */
   sizeKm?: number;
   /** Ground site: geodetic latitude and longitude in degrees (east positive), height in km. */
@@ -79,6 +80,22 @@ export const BODIES: BodyInfo[] = [
   { id: 'newhorizons', parent: 'sun', label: 'New Horizons', kind: 'probe', color: '#ffd166', tiers: [3, 4], source: 'horizons', sizeKm: 0.003 },
   { id: 'pioneer10', parent: 'sun', label: 'Pioneer 10', kind: 'probe', color: '#ffd166', tiers: [3, 4], source: 'horizons', sizeKm: 0.0082 },
   { id: 'pioneer11', parent: 'sun', label: 'Pioneer 11', kind: 'probe', color: '#ffd166', tiers: [3, 4], source: 'horizons', sizeKm: 0.0082 },
+  // Comets and asteroids, moved along two-body orbits from JPL Horizons elements (see ephem/kepler.ts). Drawn as points: no shapes or tails.
+  { id: 'halley', parent: 'sun', label: 'Halley’s Comet', kind: 'comet', color: '#9fe3ff', tiers: [3, 3], source: 'elements' },
+  { id: 'encke', parent: 'sun', label: 'Comet Encke', kind: 'comet', color: '#9fe3ff', tiers: [3, 3], source: 'elements' },
+  { id: 'chury', parent: 'sun', label: 'Comet 67P', kind: 'comet', color: '#9fe3ff', tiers: [3, 3], source: 'elements' },
+  { id: 'halebopp', parent: 'sun', label: 'Comet Hale–Bopp', kind: 'comet', color: '#9fe3ff', tiers: [3, 3], source: 'elements' },
+  { id: 'neowise', parent: 'sun', label: 'Comet NEOWISE', kind: 'comet', color: '#9fe3ff', tiers: [3, 3], source: 'elements' },
+  { id: 'oumuamua', parent: 'sun', label: '1I/ʻOumuamua', kind: 'comet', color: '#ff9de1', tiers: [3, 3], source: 'elements' },
+  { id: 'borisov', parent: 'sun', label: '2I/Borisov', kind: 'comet', color: '#ff9de1', tiers: [3, 3], source: 'elements' },
+  { id: 'atlas3i', parent: 'sun', label: '3I/ATLAS', kind: 'comet', color: '#ff9de1', tiers: [3, 3], source: 'elements' },
+  { id: 'vesta', parent: 'sun', label: 'Vesta', kind: 'asteroid', color: '#c2b8a3', tiers: [3, 3], source: 'elements' },
+  { id: 'pallas', parent: 'sun', label: 'Pallas', kind: 'asteroid', color: '#c2b8a3', tiers: [3, 3], source: 'elements' },
+  { id: 'psyche', parent: 'sun', label: 'Psyche', kind: 'asteroid', color: '#c2b8a3', tiers: [3, 3], source: 'elements' },
+  { id: 'eros', parent: 'sun', label: 'Eros', kind: 'asteroid', color: '#c2b8a3', tiers: [3, 3], source: 'elements' },
+  { id: 'bennu', parent: 'sun', label: 'Bennu', kind: 'asteroid', color: '#c2b8a3', tiers: [3, 3], source: 'elements' },
+  { id: 'ryugu', parent: 'sun', label: 'Ryugu', kind: 'asteroid', color: '#c2b8a3', tiers: [3, 3], source: 'elements' },
+  { id: 'apophis', parent: 'sun', label: 'Apophis', kind: 'asteroid', color: '#c2b8a3', tiers: [3, 3], source: 'elements' },
   // Ground observatories: coordinates and sources in PLAN.md section 4.5.
   { id: 'rubin', parent: 'earth', label: 'Rubin', kind: 'site', color: '#ff9d6e', tiers: [1, 1], geodetic: [-30.244633, -70.749417, 2.647] },
   { id: 'keck', parent: 'earth', label: 'Keck', kind: 'site', color: '#ff9d6e', tiers: [1, 1], geodetic: [19.825947, -155.474719, 4.16] },
@@ -92,6 +109,13 @@ const CRAFT = BODIES.filter((b) => b.kind === 'spacecraft');
 export const TABLED = BODIES.filter((b) => b.kind !== 'spacecraft' && b.source === 'horizons');
 export const TABLED_KEYS = TABLED.map((b) => b.id);
 const JUPITER_MOONS = ['io', 'europa', 'ganymede', 'callisto'] as const;
+/** Comets and asteroids, placed from orbital elements. */
+export const SMALL_BODIES = BODIES.filter((b) => b.source === 'elements');
+/**
+ * Time for one trip round the parent, in days, for the moons whose orbits are drawn. Jupiter's moons, Titan,
+ * Iapetus, Triton and Charon: the revolution periods on their JPL Horizons data sheets (read 2026-12-10).
+ */
+export const MOON_PERIOD_DAYS: Record<string, number> = { io: 1.769138, europa: 3.551181, ganymede: 7.154553, callisto: 16.689018, titan: 15.945421, iapetus: 79.33, triton: 5.876854, charon: 6.3872 };
 
 /** Saturn's main rings, km from the planet's centre. NASA NSSDC Saturnian Rings Fact Sheet. */
 export const SATURN_RINGS = { cInner: 74_658, bInner: 91_975, bOuter: 117_507, aInner: 122_340, aOuter: 136_780 };
@@ -171,6 +195,8 @@ export class SolarSystem {
   readonly graph = new NodeGraph(BODIES);
   /** Horizons trajectories by spacecraft id, added as they load. */
   readonly tracks: Record<string, HorizonsTrack> = {};
+  /** Orbital elements of comets and asteroids by id, once loaded. */
+  readonly orbits: Record<string, SmallBodyOrbit> = {};
   /** SGP4 element sets by spacecraft id. */
   readonly tles: Record<string, TleTrack> = {};
   status: SystemStatus = { ephemerisReal: true, romanAvailable: false, available: {}, tleQuality: {}, key: '' };
@@ -247,6 +273,12 @@ export class SolarSystem {
       available[b.id] = pos !== null;
       key += pos ? '1' : '0';
     }
+    for (const b of SMALL_BODIES) {
+      const orbit = this.orbits[b.id];
+      if (orbit) g.set(b.id, smallBodyPosition(orbit, at('helio')));
+      available[b.id] = !!orbit;
+      key += orbit ? '1' : '0';
+    }
     // A moon is only as available as the body it circles.
     if (!available.pluto) available.charon = false;
     // The centre of mass is never offered as a place to go.
@@ -257,6 +289,12 @@ export class SolarSystem {
 
     const real = ephemerisIsReal(at('helio'));
     this.status = { ephemerisReal: real, romanAvailable: available.roman, available, tleQuality, key: key + (real ? 'r' : 's') };
+  }
+
+  /** A moon's position relative to the body it circles at any time (km, ICRS axes), for drawing its orbit; null if unknown then. */
+  moonPosition(id: string, ttDays: number): Vec3 | null {
+    if ((JUPITER_MOONS as readonly string[]).includes(id)) return jupiterMoons(ttDays)[id as (typeof JUPITER_MOONS)[number]];
+    return this.tracks[id]?.positionAt(ttDays) ?? null;
   }
 
   distance(a: string, b: string): number {

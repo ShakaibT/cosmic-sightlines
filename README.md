@@ -282,6 +282,8 @@ now runs from January 2022) and for Hubble (on its present orbit only).
 | Command | Refreshes |
 |---|---|
 | `npm run fetch:horizons` | Spacecraft trajectories, and the positions of moons, dwarf planets and deep-space probes, from JPL Horizons (`public/data/ephem/`). Re-run after new Roman tracking data. |
+| `npm run fetch:smallbodies` | Orbital elements of comets and asteroids from JPL Horizons, every two years from 1950 to 2100 (`public/data/ephem/smallbodies.json`), and the positions the tests compare against. |
+| `npm run fetch:exoplanets` | Stars known to have planets from NASA's Exoplanet Archive, joined to the star catalogue (`public/data/sky/planethosts.json`). Re-run to pick up new discoveries. |
 | `npm run fetch:tles` | Hubble and ISS orbit data from CelesTrak (`public/data/tle/`). The app also refreshes these itself when its copy is more than three days old. |
 | `npm run build:assets` | Sun, Moon and planet maps, the outer-tier pictures (group `deep`: face-on Milky Way, galaxy pictures, microwave background), Milky Way panorama, star catalogue, constellation figures. The microwave-background file has to be downloaded by hand first; the script says from where. |
 | `npm run build:hosted` | The build for the public site: no local tile mirror, every image tile through the `/stsci-tiles` route (see DEPLOY.md). |
@@ -350,6 +352,8 @@ Roman images: NASA, STScI, Caltech/IPAC; each image's own credit line is shown o
 | Pointing history (Roman, Webb, Hubble) | MAST, STScI | Public archive |
 | Survey plans | STScI `roman_notebooks` | Open source |
 | Spacecraft trajectories; moons, dwarf planets, deep-space probes | NASA/JPL Horizons | Public |
+| Orbits of comets and asteroids | NASA/JPL Horizons and Small-Body Database | Public |
+| Stars known to have planets | NASA Exoplanet Archive (Caltech/IPAC) | Public |
 | Hubble, ISS orbits | CelesTrak; satellite.js | Public; MIT |
 | MP4 files for video export | mp4-muxer (Vanilagy) | MIT |
 | Sun, Moon, planets | astronomy-engine (Don Cross) | MIT |

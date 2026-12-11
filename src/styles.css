@@ -90,6 +90,7 @@ input[type='datetime-local'] { color-scheme: dark; }
 .label-con { color: #8fb0d8; text-transform: uppercase; letter-spacing: 0.12em; }
 .label-con span { transform: translateX(-50%); left: 0; }
 .label-star { color: #cfd8e6; }
+.label-host { color: #8dffbf; }
 .label-eq { color: #58a6ff; }
 .label-ecl { color: #ffd166; }
 .label-gal { color: #d58cff; }

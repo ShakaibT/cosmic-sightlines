@@ -112,6 +112,38 @@ pointings (12 Sep to 2 Dec 2026); Webb 303,471 rows into 13,188 pointings (28 Ja
   as rough mission-design reconstructions, and everything after 1992 as a prediction from a 2022
   refit of tracking that ended that year.
 
+
+### Comets and asteroids
+
+Fifteen small bodies (five comets, the three known interstellar visitors and seven asteroids) are moved along
+two-body orbits round the Sun (`src/ephem/kepler.ts`). Kepler's equation is solved in its universal form, which
+covers closed, parabolic and open orbits with one routine. A two-body orbit ignores the planets, so instead of one
+set of orbital elements each body has 76 (JPL Horizons' own full integration, sampled every two years from 1950 to
+2100) and the set nearest in time is used. Checked against Horizons positions a year from the nearest set, the
+worst error was 0.35% of the distance from the Sun (Apophis); most were under 0.1%. Where one set hands over to the
+next the position steps by that drift. Before 1950 and after 2100 only the end sets are available and the drift grows.
+
+Apophis has two extra sets, ten days either side of its pass by Earth on 13 April 2029, so its orbit changes on
+that day as the real one does. The pass itself cannot be right in a Sun-only model: the site shows about 61,000 km
+from Earth's centre at the moment JPL gives 38,011 km.
+
+The bodies are points. No shape, coma or tail is drawn. Sizes on the cards are JPL Small-Body Database values.
+
+### Orbit lines for moons, comets and asteroids
+
+A moon's line is one trip round its planet centred on the date shown, sampled from the same table or theory that
+places the moon, and is drawn only while that planet or one of its moons is in focus. A comet's or asteroid's line
+is the single two-body orbit in use (an open path is drawn out to 120 AU), shown while that body is in focus.
+
+### Stars with planets
+
+`scripts/fetch-exoplanets.mjs` reads NASA's Exoplanet Archive (the Planetary Systems Composite Parameters table,
+one row per confirmed planet) and gathers the rows by host star. A host that is in the star layer (HYG, magnitude 8
+and brighter, with a distance) is joined by Hipparcos number and its ring is put on that star. Other hosts are too
+faint for the star layer and are placed from the archive's own right ascension, declination and distance. Hosts
+with no distance are left out and counted in the menu's notes. The rings show where planets have been found, which
+follows where surveys looked (the Kepler field stands out); it is not a map of where planets are.
+
 ## What is simplified
 
 Each of these carries a badge in the app (About → "What is simplified" lists them all):

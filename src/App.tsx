@@ -4,12 +4,14 @@ import { dateToTt } from './core/time';
 import { engine, resetView, focusOn, goToLevel, goToTier, initCamera, nudgeView, setFocus, setTime, zoomBy } from './engine';
 import { loadHorizonsTrack } from './ephem/horizons';
 import { TABLED_KEYS } from './ephem/system';
+import type { SmallBodyFile } from './ephem/kepler';
 import { loadTles } from './ephem/tle';
 import { LabelLayer } from './scene/labels';
 import { Scene } from './scene/Scene';
 import { loadImages } from './images/catalog';
 import { loadSkyData } from './sky/data';
 import { loadGalaxies } from './sky/galaxies';
+import { loadHosts } from './sky/hosts';
 import { DEFAULT_SURVEY, nextSurvey } from './sky/surveys';
 import { useApp, CLEAR_PARTS } from './state/store';
 import { applyView, captureView, openLinkInAddress } from './state/share';
@@ -50,7 +52,7 @@ export function App() {
   useEffect(() => {
     void loadSkyData();
     // The galaxy catalogue is not on screen at the start (search and the far zoom levels use it), so it lets the first view load first.
-    const later = window.setTimeout(() => void loadGalaxies(), 1500);
+    const later = window.setTimeout(() => { void loadGalaxies(); void loadHosts(); }, 1500);
     const loads: Promise<unknown>[] = [loadImages()];
     for (const key of HORIZONS_CRAFT)
       loads.push(loadHorizonsTrack(key)
@@ -68,9 +70,17 @@ export function App() {
         app.set({ dataVersion: app.dataVersion + 1 });
       })
       .catch(() => undefined));
+    const loadSmallBodies = () => fetch('/data/ephem/smallbodies.json')
+      .then((r) => (r.ok ? (r.json() as Promise<SmallBodyFile>) : Promise.reject(new Error('smallbodies.json'))))
+      .then((file) => {
+        Object.assign(engine.system.orbits, file.bodies);
+        const app = useApp.getState();
+        app.set({ dataVersion: app.dataVersion + 1, smallBodiesFetchedUtc: file.fetchedUtc });
+      })
+      .catch(() => undefined);
     let tabledLater = 0;
-    if (window.location.hash.length > 1) loads.push(...loadTabled());
-    else tabledLater = window.setTimeout(loadTabled, 2500);
+    if (window.location.hash.length > 1) loads.push(...loadTabled(), loadSmallBodies());
+    else tabledLater = window.setTimeout(() => { loadTabled(); void loadSmallBodies(); }, 2500);
     loads.push(loadTles()
       .then(({ tracks, fetchedUtc }) => {
         Object.assign(engine.system.tles, tracks);
