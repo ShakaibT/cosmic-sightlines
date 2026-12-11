@@ -46,6 +46,26 @@ export type LayerKey = keyof typeof LAYERS;
 /** Guide lines, grids, zones and annotations that clear view switches off (and puts back afterwards). */
 export const CLEAR_VIEW_OFF: LayerKey[] = ['equator', 'ecliptic', 'galactic', 'grid', 'earthGrid', 'eclipticPlane', 'orbits', 'trails', 'haloFrame', 'constellations', 'constellationNames', 'starNames', 'forRoman', 'forJwst', 'hubbleSky', 'footprints', 'detectors', 'compare', 'lineOfSight', 'sunOrbit', 'lightTime'];
 
+/** Parts of the interface that clear view hides unless the visitor chooses to keep them. */
+export const CLEAR_PARTS = { timeline: 'Timeline and clock', scalehud: 'Scale bar', gallery: 'Image strip', readout: 'Details panel' } as const;
+export type ClearPart = keyof typeof CLEAR_PARTS;
+/** Layers the visitor can choose to keep or drop in clear view. Body labels are kept unless they say otherwise. */
+export const CLEAR_VIEW_CHOICES: LayerKey[] = [...CLEAR_VIEW_OFF, 'labels'];
+const CLEAR_KEEP_DEFAULT: Record<string, boolean> = { labels: true };
+const CLEAR_KEEP_KEY = 'cosmic-sightlines:clear-keep', LEFT_KEY = 'cosmic-sightlines:left-open';
+function stored<T>(key: string, fallback: T): T {
+  try { const v = window.localStorage.getItem(key); return v === null ? fallback : (JSON.parse(v) as T); } catch { return fallback; }
+}
+function store(key: string, value: unknown): void {
+  try { window.localStorage.setItem(key, JSON.stringify(value)); } catch { /* private browsing: the choice lasts for this visit only */ }
+}
+/** The layers as clear view shows them: every choice the visitor has not kept is switched off. */
+export function clearViewLayers(layers: Record<LayerKey, boolean>, keep: Record<string, boolean>): Record<LayerKey, boolean> {
+  const out = { ...layers };
+  for (const k of CLEAR_VIEW_CHOICES) if (!keep[k]) out[k] = false;
+  return out;
+}
+
 export interface AppState {
   layers: Record<LayerKey, boolean>;
   toggleLayer: (k: LayerKey) => void;
@@ -73,6 +93,9 @@ export interface AppState {
   clearView: boolean;
   savedLayers: Record<LayerKey, boolean> | null;
   setClearView: (on: boolean) => void;
+  /** What clear view keeps on screen: layer keys and interface parts. Remembered on this device. */
+  clearKeep: Record<string, boolean>;
+  setClearKeep: (k: LayerKey | ClearPart, on: boolean) => void;
   /** Image shown in the full-screen deep-zoom viewer. */
   viewer: string | null;
   /** A search result marked on the sky. */
@@ -141,15 +164,20 @@ export const useApp = create<AppState>((set, get) => ({
   setClearView: (on) => {
     const s = get();
     if (on === s.clearView) return;
-    if (on) {
-      const layers = { ...s.layers };
-      for (const k of CLEAR_VIEW_OFF) layers[k] = false;
-      set({ clearView: true, savedLayers: s.layers, layers });
-    } else set({ clearView: false, layers: s.savedLayers ?? s.layers, savedLayers: null });
+    if (on) set({ clearView: true, savedLayers: s.layers, layers: clearViewLayers(s.layers, s.clearKeep) });
+    else set({ clearView: false, layers: s.savedLayers ?? s.layers, savedLayers: null });
+  },
+  clearKeep: typeof window === 'undefined' ? CLEAR_KEEP_DEFAULT : { ...CLEAR_KEEP_DEFAULT, ...stored<Record<string, boolean>>(CLEAR_KEEP_KEY, {}) },
+  setClearKeep: (k, on) => {
+    const s = get(), clearKeep = { ...s.clearKeep, [k]: on };
+    store(CLEAR_KEEP_KEY, clearKeep);
+    // Changed while in clear view: the view follows at once.
+    set(s.clearView && s.savedLayers ? { clearKeep, layers: clearViewLayers(s.savedLayers, clearKeep) } : { clearKeep });
   },
   viewer: null,
   pin: null,
-  leftOpen: typeof window === 'undefined' || window.innerWidth >= 1150,
+  // On a wide screen the left menu stays as the visitor left it last time.
+  leftOpen: typeof window === 'undefined' || (window.innerWidth >= 1150 && stored(LEFT_KEY, true)),
   rightOpen: typeof window === 'undefined' || window.innerWidth >= 1150,
   frozen: {},
   toggleMotion: (k, ttDays) => {
@@ -181,3 +209,5 @@ export const useApp = create<AppState>((set, get) => ({
     set({ tier, ...(get().autoRate ? { rateIndex: nearestRateIndex(TIERS[tier - 1].rate) } : {}) });
   },
 }));
+
+if (typeof window !== 'undefined') useApp.subscribe((s, was) => { if (s.leftOpen !== was.leftOpen && window.innerWidth >= 1150 && s.welcome === null) store(LEFT_KEY, s.leftOpen); });

@@ -1,7 +1,8 @@
 import { SURVEY_ORDER, SURVEYS, type Survey } from '../sky/surveys';
 import { useSky } from '../sky/data';
 import { useGalaxies } from '../sky/galaxies';
-import { LAYERS, useApp, type LayerKey } from '../state/store';
+import { useState } from 'react';
+import { CLEAR_PARTS, CLEAR_VIEW_CHOICES, LAYERS, useApp, type ClearPart, type LayerKey } from '../state/store';
 import { focusOn } from '../engine';
 import { BODIES, TELESCOPES } from '../ephem/system';
 import { INSTRUMENTS, MOON_COLOR, MOON_DIAMETER_ARCSEC } from '../telescopes/footprints';
@@ -26,6 +27,54 @@ const GROUPS: [string, LayerKey[]][] = [
   ['Interface', ['labels', 'lightTime']],
 ];
 const SWATCH: Partial<Record<LayerKey, string>> = { forRoman: '#ff5fa2', forJwst: '#ffb347', hubbleSky: '#7df0d0', equator: '#58a6ff', ecliptic: '#ffd166', galactic: '#d58cff', grid: '#5d7fb8', constellations: '#8fb0d8' };
+
+/** Which sections of the menu are open, remembered on this device. */
+const OPEN_KEY = 'cosmic-sightlines:menu-open';
+const OPEN_DEFAULT: Record<string, boolean> = { 'Go to': true, 'Sun, Moon and planets': true, Sky: true, 'Telescope images': true };
+let openState: Record<string, boolean> = (() => {
+  try { return { ...OPEN_DEFAULT, ...(JSON.parse(window.localStorage.getItem(OPEN_KEY) ?? '{}') as Record<string, boolean>) }; } catch { return { ...OPEN_DEFAULT }; }
+})();
+
+/** A part of the menu that folds away; `main` marks the top-level headings. */
+function Section({ title, count, main, children }: { title: string; count?: number; main?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(!!openState[title]);
+  const onToggle = (e: React.SyntheticEvent<HTMLDetailsElement>) => {
+    const now = e.currentTarget.open;
+    if (now === open) return;
+    setOpen(now);
+    openState = { ...openState, [title]: now };
+    try { window.localStorage.setItem(OPEN_KEY, JSON.stringify(openState)); } catch { /* private browsing */ }
+  };
+  return (
+    <details className={main ? 'dest sec' : 'dest'} open={open} onToggle={onToggle}>
+      <summary>{title}{count !== undefined && <small>{count}</small>}</summary>
+      {open && children}
+    </details>
+  );
+}
+
+/** What clear view keeps on screen. The choices are remembered on this device. */
+function ClearViewOptions() {
+  const keep = useApp((s) => s.clearKeep);
+  const setKeep = useApp((s) => s.setClearKeep);
+  const row = (k: LayerKey | ClearPart, label: string) => (
+    <label key={k}><input type="checkbox" checked={!!keep[k]} onChange={(e) => setKeep(k, e.target.checked)} />{label}</label>
+  );
+  return (
+    <>
+      <button className="primary" onClick={() => useApp.getState().setClearView(true)} title="Hide the panels and guide lines (C)">Enter clear view</button>
+      <p className="dim">Clear view hides the panels and guide lines. Tick anything it should keep. A layer that is switched off stays off.</p>
+      <fieldset>
+        <legend>Keep on screen</legend>
+        {(Object.keys(CLEAR_PARTS) as ClearPart[]).map((k) => row(k, CLEAR_PARTS[k]))}
+      </fieldset>
+      {GROUPS.map(([title, keys]) => {
+        const mine = keys.filter((k) => CLEAR_VIEW_CHOICES.includes(k));
+        return mine.length ? <fieldset key={title}><legend>Keep: {title.toLowerCase()}</legend>{mine.map((k) => row(k, LAYERS[k]))}</fieldset> : null;
+      })}
+    </>
+  );
+}
 
 /** The sky at every wavelength on offer, from radio to gamma rays, with what the chosen one shows. */
 function Wavelengths() {
@@ -65,9 +114,9 @@ export function Layers() {
   return (
     <aside className="panel layers" aria-label="Places, motions and layers">
       <button className="sheet-close" onClick={() => useApp.getState().set({ leftOpen: false })} aria-label="Close this panel">×</button>
-      <h2>Go to</h2>
-      <details className="dest" open>
-        <summary>Sun, Moon and planets</summary>
+      <button className="panel-hide" onClick={() => useApp.getState().set({ leftOpen: false })} title="Hide this menu; a tab at the edge of the screen brings it back">‹ Hide</button>
+      <Section title="Go to" main>
+      <Section title="Sun, Moon and planets">
         <fieldset className="scopes places">
           {PLACES.map((b) => (
             <div key={b.id}>
@@ -76,10 +125,9 @@ export function Layers() {
             </div>
           ))}
         </fieldset>
-      </details>
+      </Section>
       {FAR_GROUPS.map(([title, ids]) => (
-        <details className="dest" key={title}>
-          <summary>{title} <small>{ids.length}</small></summary>
+        <Section key={title} title={title} count={ids.length}>
           <fieldset className="scopes places">
             {ids.map((id) => BODIES.find((b) => b.id === id)!).map((b) => {
               const off = available[b.id] === false;
@@ -91,10 +139,9 @@ export function Layers() {
               );
             })}
           </fieldset>
-        </details>
+        </Section>
       ))}
-      <details className="dest">
-        <summary>Telescopes <small>{TELESCOPES.length}</small></summary>
+      <Section title="Telescopes" count={TELESCOPES.length}>
         <fieldset className="scopes">
         {TELESCOPES.map((t) => {
           const off = available[t.id] === false;
@@ -108,13 +155,15 @@ export function Layers() {
           );
         })}
       </fieldset>
-      </details>
-      <h2>Motions</h2>
-      <Motions />
-      <h2>Layers</h2>
+      </Section>
+      </Section>
+      <Section title="Motions" main>
+        <Motions />
+      </Section>
+      <Section title="Layers" main>
       {GROUPS.map(([title, keys]) => (
-        <fieldset key={title}>
-          <legend>{title}</legend>
+        <Section key={title} title={title}>
+        <fieldset>
           {keys.map((k) => (
             <label key={k}>
               <input type="checkbox" checked={layers[k]} onChange={() => toggle(k)} />
@@ -130,7 +179,13 @@ export function Layers() {
           )}
           {title === 'Sky' && <Wavelengths />}
         </fieldset>
+        </Section>
       ))}
+      </Section>
+      <Section title="Clear view" main>
+        <ClearViewOptions />
+      </Section>
+      <Section title="Notes" main>
       <div className="badges">
         {sky.error && <Badge kind="approximate" note={`Sky data failed to load: ${sky.error}`} />}
         {sky.starCount > 0 && (
@@ -144,6 +199,7 @@ export function Layers() {
         <Badge kind="simplified" note="Atmosphere: single-scattering model. Clouds: one static NASA composite, not live weather. No eclipses or shadows between bodies." />
         <Badge kind="approximate" note="Saturn ring texture is scaled to NASA’s ring radii by eye-fit; planets other than Earth are drawn as spheres." />
       </div>
+      </Section>
     </aside>
   );
 }

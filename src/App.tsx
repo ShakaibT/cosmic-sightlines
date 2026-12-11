@@ -11,7 +11,7 @@ import { loadImages } from './images/catalog';
 import { loadSkyData } from './sky/data';
 import { loadGalaxies } from './sky/galaxies';
 import { DEFAULT_SURVEY, nextSurvey } from './sky/surveys';
-import { useApp } from './state/store';
+import { useApp, CLEAR_PARTS } from './state/store';
 import { applyView, captureView, openLinkInAddress } from './state/share';
 import { Gallery } from './ui/Gallery';
 import { Layers } from './ui/Layers';
@@ -146,6 +146,7 @@ export function App() {
   const leftOpen = useApp((s) => s.leftOpen);
   const rightOpen = useApp((s) => s.rightOpen);
   const clearView = useApp((s) => s.clearView);
+  const keepClasses = useApp((s) => (Object.keys(CLEAR_PARTS) as (keyof typeof CLEAR_PARTS)[]).filter((k) => s.clearKeep[k]).map((k) => `keep-${k}`).join(' '));
   const welcome = useApp((s) => s.welcome);
   const viewerOpen = useApp((s) => s.viewer !== null);
   // While the welcome runs, parts of the interface stay hidden until their step, and the newest is marked.
@@ -155,7 +156,7 @@ export function App() {
     stage = 'welcome ' + UI_PARTS.map((p) => (!now.has(p) ? `hide-${p}` : !was.has(p) ? `new-${p}` : '')).join(' ');
   }
   return (
-    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? 'clear' : ''} ${EMBED ? 'embed' : ''} ${stage}`}>
+    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? `clear ${keepClasses}` : ''} ${EMBED ? 'embed' : ''} ${stage}`}>
       <Scene />
       <LabelLayer />
       <Compare />
@@ -173,6 +174,7 @@ export function App() {
       <TourPanel />
       <Welcome />
       {leftOpen && <Layers />}
+      {!leftOpen && !clearView && !EMBED && <button className="menu-tab" onClick={() => useApp.getState().set({ leftOpen: true })} title="Show the menu: places to go, motions, layers and clear-view options">Menu ›</button>}
       {rightOpen && <Readout />}
       <ScaleHud />
       <Timeline />

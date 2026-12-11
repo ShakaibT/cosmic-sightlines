@@ -263,7 +263,24 @@ button.primary { display: block; width: 100%; margin-bottom: 6px; border-color: 
 .label-structure { color: #ffd9a0; letter-spacing: 0.04em; }
 
 /* ---- Clear view: only the simulation ---- */
-.app.clear .topbar, .app.clear .gallery, .app.clear .layers, .app.clear .readout, .app.clear .scalehud, .app.clear .timeline { display: none; }
+.app.clear .topbar, .app.clear .layers, .app.clear:not(.keep-gallery) .gallery, .app.clear:not(.keep-readout) .readout, .app.clear:not(.keep-scalehud) .scalehud, .app.clear:not(.keep-timeline) .timeline { display: none; }
+/* With the top bar gone, whatever is kept moves up into its place; the exit buttons move clear of a kept timeline. */
+.app.clear { --top: 14px; --left: 14px; }
+.app.clear.keep-timeline .clear-exit { bottom: auto; top: 14px; }
+.app.clear.keep-timeline.keep-readout .clear-exit { right: 348px; }
+
+/* ---- Left menu: folding sections, a hide button, and a tab that brings it back ---- */
+.dest.sec { margin: 0 0 4px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.dest.sec:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.dest.sec > summary { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; padding: 4px 0; }
+.dest.sec > .dest, .dest.sec > fieldset, .dest.sec > p, .dest.sec > .badges { margin-left: 2px; }
+.dest.sec .dest > fieldset { margin-left: 16px; }
+.layers p.dim { margin: 4px 0 8px; font-size: 11px; }
+.panel-hide { position: absolute; top: 8px; right: 8px; z-index: 2; font-size: 10px; padding: 2px 6px; opacity: 0.7; }
+.panel-hide:hover { opacity: 1; }
+.menu-tab { position: absolute; left: 0; top: calc(var(--top) + 84px); z-index: 11; padding: 8px 7px; background: var(--panel); border: 1px solid var(--line); border-left: none; border-radius: 0 6px 6px 0; writing-mode: vertical-rl; letter-spacing: 0.12em; text-transform: uppercase; font-size: 10px; color: var(--dim); backdrop-filter: blur(6px); }
+.menu-tab:hover { color: var(--accent); }
+.app.hide-panels .menu-tab { display: none; }
 .clear-exit { position: absolute; right: 14px; bottom: 14px; z-index: 20; display: flex; gap: 6px; opacity: 0.55; }
 .clear-exit button { background: var(--panel); }
 .clear-exit:hover { opacity: 1; }
@@ -336,6 +353,8 @@ button.primary { display: block; width: 100%; margin-bottom: 6px; border-color: 
   .label { font-size: 12px; }
   .obsmark::after { content: ''; position: absolute; inset: -16px -8px; }
   .close, .sheet-close { min-width: 44px; }
+  .panel-hide, .menu-tab { display: none; }
+  .dest > summary { min-height: 36px; }
 
   /* Top bar: zoom level, search and one menu holding the tools. */
   .topbar { flex-wrap: nowrap; gap: 8px; padding: 8px; }

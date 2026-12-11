@@ -95,7 +95,12 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
 - **Quality** is chosen for the device (`src/quality.ts`) and steps down one level if drawing stays under 28 frames a second for six seconds; a quality you pick yourself is remembered and left alone. Add `?fps` to the address for a frame-time readout.
 - **Reduced motion**: if the system asks for less motion, fly-to animations become jumps.
 - **Clear view** (C): hides every panel and the guide lines (orbits, trails, grids, zones), leaving
-  only the simulation. C or Esc brings them back.
+  only the simulation. C or Esc brings them back. Under **Clear view** in the left menu you choose
+  what it keeps: the timeline, scale bar, image strip or details panel, and any of the guide layers
+  or the body labels. The choices are remembered on your device; they are not part of a copied link.
+- **Left menu**: Go to, Motions, Layers, Clear view and Notes each fold away, and the menu remembers
+  which are open. "Hide" tucks the whole menu into a small tab at the left edge; the Layers button
+  in the top bar does the same. On a wide screen it reopens as you left it.
 - **Compare two telescopes.** When two pictures cover the same sky (Orion from Roman and Hubble; the Pillars of Creation, the Crab and the Tarantula from Hubble and Webb; Webb's Cosmic Cliffs and Sagittarius C inside Roman's frames), the image panel offers "Compare with ...". A divider appears over the sky: one telescope's picture on its left, the other's on its right. Drag it, or focus it and use the arrow keys. "Blink" shows the two in turn, "Swap" changes sides, Esc or "Done" ends it. It works at every zoom, and "Copy link" keeps the pair and the divider's place.
 - **Camera fields of view** (Layers → Telescope images, or Overlays on an image panel): the detector layout of Roman's Wide Field Instrument, Hubble's ACS and WFC3 and Webb's NIRCam and MIRI, drawn to scale with the full Moon's disc, around the selected image or the middle of the view. Shapes and sizes are from STScI's aperture files; the roll is illustrative.
 - **Telescope filter** (left of the image strip): All, Roman, Webb or Hubble. Choosing one telescope limits both the strip and what is drawn on the sky, so overlapping pictures (Hubble's Orion inside Roman's, for example) can be seen one at a time.
