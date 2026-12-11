@@ -4,7 +4,7 @@
  *
  *   npm run build:assets              # everything that is missing
  *   npm run build:assets -- --force   # rebuild everything
- *   npm run build:assets -- stars     # one group: textures | sky | stars | constellations
+ *   npm run build:assets -- stars     # one group: textures | moons | sky | stars | constellations
  *
  * Originals are cached in .cache/ (git-ignored); outputs go to public/textures and public/data/sky.
  * Sources and licences are listed in PLAN.md section 4.4 and shown in the app's credits.
@@ -72,6 +72,49 @@ async function textures() {
   if (!existsSync(ring) || FORCE) {
     await sharp(await download(`${SSS}/8k_saturn_ring_alpha.png`, 'sss_8k_saturn_ring_alpha.png')).resize({ width: 4096, height: 64, fit: 'fill' }).png().toFile(ring);
     console.log('  wrote textures/saturn_ring.png');
+  }
+}
+
+
+/**
+ * Moons and dwarf planets a spacecraft has mapped: real mosaics from USGS Astrogeology and NASA's
+ * Photojournal (all public domain). Each is written 4096 pixels wide with longitude 0 in the middle
+ * and east to the right, the layout every body map here uses; `centre` is the longitude at the
+ * middle of the source file (from its GeoTIFF header), so a 180 means the picture is rolled half way.
+ * Unmapped ground is left black, as in the sources. Eris, Makemake and Haumea have never been
+ * visited, so no map of them exists.
+ */
+const USGS = 'https://planetarymaps.usgs.gov/mosaic';
+const PJ = 'https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia';
+const MOON_MAPS = [
+  ['io', `${USGS}/Io_GalileoSSI-Voyager_Global_Mosaic_ClrMerge_1km.tif`, 0],
+  ['europa', `${USGS}/Europa_Voyager_GalileoSSI_global_mosaic_500m.tif`, 180],
+  ['ganymede', `${USGS}/Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m.tif`, 180],
+  ['callisto', `${USGS}/Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif`, 180],
+  ['titan', `${USGS}/Titan_ISS_P19658_Mosaic_Global_4km.tif`, 180],
+  ['iapetus', `${USGS}/Iapetus_Cassini_Voyager_mosaic_global_783m.tif`, 0],
+  ['triton', `${USGS}/Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif`, 0],
+  ['pluto', `${PJ}/pia11/pia11707/PIA11707.tif`, 180],
+  ['charon', `${USGS}/Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif`, 0],
+  ['ceres', `${USGS}/Ceres_Dawn_FC_DLR_global_20ppd_Oct2015.tif`, 180],
+];
+
+async function moons() {
+  console.log('moons and dwarf planets');
+  const W = 4096, H = 2048;
+  for (const [id, url, centre] of MOON_MAPS) {
+    const dest = join(TEX, `${id}.jpg`);
+    if (existsSync(dest) && !FORCE) continue;
+    const src = await download(url, `moonmap_${id}.tif`);
+    const { data, info } = await sharp(src, { limitInputPixels: false }).resize({ width: W, height: H, fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const c = info.channels, out = Buffer.alloc(data.length);
+    const shift = centre === 180 ? W / 2 : 0;
+    for (let y = 0; y < H; y++) {
+      const row = y * W * c;
+      for (let x = 0; x < W; x++) data.copy(out, row + ((x + shift) % W) * c, row + x * c, row + x * c + c);
+    }
+    await sharp(out, { raw: { width: W, height: H, channels: c } }).jpeg({ quality: 86, mozjpeg: true }).toFile(dest);
+    console.log(`  wrote textures/${id}.jpg`);
   }
 }
 
@@ -229,7 +272,7 @@ async function constellations() {
 }
 
 for (const d of [CACHE, TEX, SKY]) await mkdir(d, { recursive: true });
-const groups = { textures, deep, sky, stars, constellations };
+const groups = { textures, moons, deep, sky, stars, constellations };
 for (const [name, fn] of Object.entries(groups)) {
   if (!want(name)) continue;
   try { await fn(); } catch (e) { console.error(`${name}: FAILED — ${e.message}`); process.exitCode = 1; }

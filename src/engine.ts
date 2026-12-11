@@ -7,7 +7,8 @@ import { icrsToEarthFixed } from './core/frames';
 import { levelForDistance, MAX_CAMERA_DISTANCE_KM, tierForDistance, TIERS, ZOOM_LEVELS } from './core/scale';
 import { dateToTt, RATES, ttToUt } from './core/time';
 import { apply, add, IDENTITY, length, normalize, scale, sub, transpose, type Mat3, type Vec3 } from './core/vec';
-import { bodyToIcrs, ORIENTED_BODIES } from './ephem/orientation';
+import { bodyToIcrs, ceresToIcrs, lockedFrame, ORIENTED_BODIES } from './ephem/orientation';
+import { jupiterMoons } from './ephem/bodies';
 import { BODY_BY_ID, SolarSystem } from './ephem/system';
 import type { MotionKey } from './ephem/system';
 import { GAL_TO_ICRS } from './core/galactic';
@@ -19,6 +20,9 @@ export const FAR = 1e10;
 /** Anything farther than this in render units is drawn at this distance with its angular size preserved. */
 export const MAX_RENDER_DISTANCE = 1e9;
 const MAX_TT_DAYS = 5e9 * JULIAN_YEAR_DAYS;
+
+/** Bodies drawn with the same face always turned to their partner. */
+const LOCKED = ['io', 'europa', 'ganymede', 'callisto', 'titan', 'iapetus', 'triton', 'pluto', 'charon'];
 
 export const engine = {
   system: new SolarSystem(),
@@ -135,14 +139,15 @@ export function focusOn(id: string): void {
   setFocus(id);
   if (b?.radiusKm) {
     engine.cam.targetDist = b.radiusKm * 6.3;
-    // Arrive at a moon looking past it at the body it circles.
-    if (b.kind === 'moon' && b.parent) {
-      // Turned 14 degrees off the straight line, or the moon would hide the body behind it.
-      const to = normalize(engine.system.graph.relative(b.parent, id));
-      const side = normalize(Math.abs(to[2]) < 0.9 ? [-to[1], to[0], 0] : [0, -to[2], to[1]]);
-      lookToward(normalize([to[0] + side[0] * 0.25, to[1] + side[1] * 0.25, to[2] + side[2] * 0.25]));
+    // Arrive at a far moon or dwarf planet on its sunlit side, leaning toward the body it circles so
+    // that body is in view when the geometry allows; a little off the line so neither hides the other.
+    if ((b.kind === 'moon' && b.parent && id !== 'moon') || b.kind === 'dwarf') {
+      const sun = normalize(engine.system.graph.relative('sun', id));
+      const to = b.kind === 'moon' ? normalize(engine.system.graph.relative(b.parent!, id)) : [0, 0, 0];
+      const side = normalize(Math.abs(sun[2]) < 0.9 ? [-sun[1], sun[0], 0] : [0, -sun[2], sun[1]]);
+      lookToward(normalize([to[0] * 0.7 - sun[0] + side[0] * 0.3, to[1] * 0.7 - sun[1] + side[1] * 0.3, to[2] * 0.7 - sun[2] + side[2] * 0.3]));
     }
-  } else if (b?.kind === 'probe' || b?.kind === 'dwarf') {
+  } else if (b?.kind === 'dwarf') {
     // No size to frame: stand back a tenth of its distance from the Sun and look past it at the Sun.
     engine.cam.targetDist = engine.system.distance(id, 'sun') * 0.1;
     lookToward(normalize(engine.system.graph.relative('sun', id)));
@@ -276,6 +281,15 @@ export function stepEngine(dt: number): void {
   engine.earthFixed = ef.matrix;
   engine.orient.earth = transpose(ef.matrix);
   for (const id of ORIENTED_BODIES) engine.orient[id] = bodyToIcrs(id, at('helio'));
+  // Moons that keep one face to their planet (and Pluto and Charon to each other), then Ceres.
+  const th = at('helio'), later = th + 0.02;
+  const jNow = jupiterMoons(th), jLater = jupiterMoons(later);
+  for (const id of LOCKED) {
+    const r = id in jNow ? jNow[id as keyof typeof jNow] : system.tracks[id]?.positionAt(th);
+    const r2 = id in jNow ? jLater[id as keyof typeof jNow] : system.tracks[id]?.positionAt(later);
+    if (r && r2) engine.orient[id] = lockedFrame(r, r2, id === 'pluto' || id === 'charon');
+  }
+  engine.orient.ceres = ceresToIcrs(th);
 
   // Zoom in log space; focus glide decays exponentially.
   // Camera easing uses real elapsed time (not the clamped simulation step) so it converges even at low frame rates.

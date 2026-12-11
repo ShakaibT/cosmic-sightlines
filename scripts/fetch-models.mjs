@@ -137,6 +137,34 @@ const MODELS = [
     credit: "NASA/JPL-Caltech (NASA's Eyes on the Solar System)",
     terms: NASA_TERMS,
   },
+  // Deep-space probes. One model serves both Voyagers and one both Pioneers: each pair was built alike.
+  {
+    id: 'voyager',
+    name: 'Voyager',
+    kind: 'glb',
+    url: `${NASA_3D}/voyager-probe-(b)/Voyager%20Probe%20(B).glb`,
+    page: 'https://science.nasa.gov/3d-resources/voyager-probe-b/',
+    credit: 'NASA/Michael D. Carbajal',
+    terms: NASA_TERMS,
+  },
+  {
+    id: 'pioneer',
+    name: 'Pioneer 10 and 11',
+    kind: 'gltf',
+    url: `${EYES}/sc_pioneer/pioneer.gltf`,
+    page: 'https://eyes.nasa.gov/apps/solar-system/#/sc_pioneer_10',
+    credit: "NASA/JPL-Caltech (NASA's Eyes on the Solar System)",
+    terms: NASA_TERMS,
+  },
+  {
+    id: 'newhorizons',
+    name: 'New Horizons',
+    kind: 'gltf',
+    url: `${EYES}/sc_new_horizons/new_horizons.gltf`,
+    page: 'https://eyes.nasa.gov/apps/solar-system/#/sc_new_horizons',
+    credit: "NASA/JPL-Caltech (NASA's Eyes on the Solar System)",
+    terms: NASA_TERMS,
+  },
 ];
 
 // ---------------------------------------------------------------------------------------------

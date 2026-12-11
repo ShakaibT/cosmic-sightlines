@@ -166,5 +166,68 @@
       20.1937,
       43.2292
     ]
+  },
+  "voyager": {
+    "name": "Voyager",
+    "file": "models/voyager.glb",
+    "credit": "NASA/Michael D. Carbajal",
+    "sourcePage": "https://science.nasa.gov/3d-resources/voyager-probe-b/",
+    "sourceUrl": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/voyager-probe-(b)/Voyager%20Probe%20(B).glb",
+    "terms": "NASA media usage guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/): generally not copyrighted; free for educational/informational use, credit NASA, no implied endorsement.",
+    "bytes": 317784,
+    "triangles": 20390,
+    "textures": 2,
+    "boundsMin": [
+      -3.8786,
+      -2.034,
+      -4.2085
+    ],
+    "boundsMax": [
+      3.8728,
+      9.004,
+      12.7005
+    ]
+  },
+  "pioneer": {
+    "name": "Pioneer 10 and 11",
+    "file": "models/pioneer.glb",
+    "credit": "NASA/JPL-Caltech (NASA's Eyes on the Solar System)",
+    "sourcePage": "https://eyes.nasa.gov/apps/solar-system/#/sc_pioneer_10",
+    "sourceUrl": "https://eyes.nasa.gov/assets/static/models/sc_pioneer/pioneer.gltf",
+    "terms": "NASA media usage guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/): generally not copyrighted; free for educational/informational use, credit NASA, no implied endorsement.",
+    "bytes": 246324,
+    "triangles": 8195,
+    "textures": 6,
+    "boundsMin": [
+      -2.2604,
+      -6.8298,
+      -1.7914
+    ],
+    "boundsMax": [
+      2.2558,
+      1.4122,
+      0.7495
+    ]
+  },
+  "newhorizons": {
+    "name": "New Horizons",
+    "file": "models/newhorizons.glb",
+    "credit": "NASA/JPL-Caltech (NASA's Eyes on the Solar System)",
+    "sourcePage": "https://eyes.nasa.gov/apps/solar-system/#/sc_new_horizons",
+    "sourceUrl": "https://eyes.nasa.gov/assets/static/models/sc_new_horizons/new_horizons.gltf",
+    "terms": "NASA media usage guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/): generally not copyrighted; free for educational/informational use, credit NASA, no implied endorsement.",
+    "bytes": 417876,
+    "triangles": 8268,
+    "textures": 9,
+    "boundsMin": [
+      -1.2048,
+      -0.4039,
+      -1.0656
+    ],
+    "boundsMax": [
+      1.2794,
+      1.6218,
+      1.9103
+    ]
   }
 }

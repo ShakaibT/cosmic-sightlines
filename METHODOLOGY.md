@@ -90,7 +90,24 @@ pointings (12 Sep to 2 Dec 2026); Webb 303,471 rows into 13,188 pointings (28 Ja
   slow path round the Sun is stored for that centre of mass (1950 to 2100) and its own swing
   separately (2020 to 2035).
 - Radii are the mean radii on each body's Horizons data sheet. Eris, Makemake and Haumea have none
-  there, so they are dots.
+  there, so they are dots; no spacecraft has visited them, so no surface is drawn or invented.
+- Surfaces (`npm run build:assets -- moons`): global mosaics from USGS Astrogeology (Io, Europa,
+  Ganymede, Callisto, Titan, Iapetus, Triton, Charon, Ceres) and NASA's Photojournal (Pluto),
+  resized to 4096 pixels and rolled so longitude 0 is in the middle with east to the right; the
+  centre longitude of each source comes from its own file header. Ground never photographed stays
+  black. Europa, Callisto, Titan, Iapetus, Charon and Ceres are black and white because no global
+  colour map exists. Titan's map is 938 nm infrared, which sees through the haze.
+- Facing: every moon here, and Pluto and Charon, keeps one face to its partner. Longitude 0 is
+  pointed at the partner and the pole is set square to the orbit; libration is left out. A unit
+  test holds the resulting poles within 1° of the IAU 2015 poles for Io, Europa, Ganymede,
+  Callisto, Titan, Iapetus, Pluto and Charon. Triton orbits backwards; its north pole is kept on
+  the north side of the solar system, as the IAU defines it. Ceres uses the IAU 2015 pole and
+  rotation (W = 170.650° + 952.1532° per day); the face it turns to Earth agrees with JPL Horizons
+  to about 1°.
+- Probe models are NASA's (Voyager from 3D Resources; Pioneer and New Horizons from NASA's Eyes),
+  at true size. The dish is kept on Earth; the turn about that line and any spin are not modelled.
+  They are lit at Earth-strength sunlight so they can be seen; real sunlight at Voyager 1 is about
+  30,000 times fainter.
 - Horizons describes the Voyagers' paths before 1981 (Voyager 1) and before August 1989 (Voyager 2)
   as rough mission-design reconstructions, and everything after 1992 as a prediction from a 2022
   refit of tracking that ended that year.

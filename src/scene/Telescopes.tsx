@@ -206,7 +206,9 @@ function CraftModel({ body }: { body: BodyInfo }) {
     // Face the real target while the archive has an exposure (and for a while after); otherwise the plain Sun-facing pose.
     const log = pointingLog(body.id);
     const facing = log ? facingAt(log, ttToMjdUtc(engine.tt)) : null;
-    setRotation(g, facing ? targetFrame(facing.pointing.dir, toSun) : sunPointingFrame(toSun));
+    // A deep-space probe keeps its dish on Earth.
+    if (body.kind === 'probe') setRotation(g, targetFrame(engine.system.graph.relative('earth', body.id), toSun));
+    else setRotation(g, facing ? targetFrame(facing.pointing.dir, toSun) : sunPointingFrame(toSun));
   });
   useEffect(() => { if (wanted) ensurePointing(body.id); }, [wanted, body.id]);
   return (
@@ -391,7 +393,7 @@ function HubbleBlockedSky() {
   );
 }
 
-const CRAFT_BODIES = ['roman', 'jwst', 'euclid', 'tess', 'chandra', 'hubble', 'iss', 'gaia'].map((id) => BODY_BY_ID.get(id)!);
+const CRAFT_BODIES = ['roman', 'jwst', 'euclid', 'tess', 'chandra', 'hubble', 'iss', 'gaia', 'voyager1', 'voyager2', 'pioneer10', 'pioneer11', 'newhorizons'].map((id) => BODY_BY_ID.get(id)!);
 
 export function Telescopes() {
   const sys = engine.system;

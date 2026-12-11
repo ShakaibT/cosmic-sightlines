@@ -20,8 +20,15 @@ const ORIENT: Record<string, { bore: Axis; sun: Axis; metres: number }> = {
   // ESA's file is in arbitrary units; its sunshield is 10.2 m across.
   gaia: { bore: [1, 0, 0], sun: [0, -1, 0], metres: 10.2 / 197.45 },
   iss: { bore: [0, 0, 1], sun: [0, 1, 0], metres: 1 },
+  // Deep-space probes: "bore" is the way the big dish faces (it is kept on Earth), "sun" any axis square to it.
+  voyager: { bore: [0, 0, 1], sun: [1, 0, 0], metres: 1 },
+  pioneer: { bore: [0, 0, 1], sun: [1, 0, 0], metres: 1 },
+  newhorizons: { bore: [0, 0, 1], sun: [1, 0, 0], metres: 1 },
 };
-export const hasCraftModel = (id: string): boolean => id in ORIENT;
+/** Bodies that share a model file: the two Voyagers were built alike, and so were the two Pioneers. */
+const MODEL_OF: Record<string, string> = { voyager1: 'voyager', voyager2: 'voyager', pioneer10: 'pioneer', pioneer11: 'pioneer' };
+const modelOf = (id: string): string => MODEL_OF[id] ?? id;
+export const hasCraftModel = (id: string): boolean => modelOf(id) in ORIENT;
 
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
@@ -36,8 +43,10 @@ export function prepareEnvironment(gl: THREE.WebGLRenderer): void {
   pmrem.dispose();
 }
 
-export function loadCraftModel(id: string): Promise<THREE.Group> {
-  let p = cache.get(id);
+export function loadCraftModel(body: string): Promise<THREE.Group> {
+  const id = modelOf(body);
+  // Kept per spacecraft, not per file: one loaded object cannot stand in two places at once.
+  let p = cache.get(body);
   if (!p) {
     p = loader.loadAsync(`/models/${id}.glb`).then((gltf) => {
       const o = ORIENT[id], b = o.bore, s = o.sun;
@@ -72,7 +81,7 @@ export function loadCraftModel(id: string): Promise<THREE.Group> {
       root.add(turned);
       return root;
     });
-    cache.set(id, p);
+    cache.set(body, p);
   }
   return p;
 }

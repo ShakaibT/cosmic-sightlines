@@ -340,6 +340,7 @@ Roman images: NASA, STScI, Caltech/IPAC; each image's own credit line is shown o
 | Earth maps | NASA Blue Marble, Black Marble, cloud composite, GEBCO-derived relief | Public domain |
 | Moon map | NASA SVS CGI Moon Kit | Public domain |
 | Sun, planet and ring maps | Solar System Scope | CC BY 4.0 |
+| Maps of ten moons and dwarf planets | USGS Astrogeology, NASA/JPL, NASA/JHUAPL/SwRI (see NOTICE.md) | Public domain |
 | Spacecraft models | NASA's Eyes (Roman, Hubble, Euclid, TESS, ISS); NASA 3D Resources (JWST, Chandra); ESA Scifleet (Gaia) | NASA media guidelines; ESA terms. NASA's Eyes states no terms for these files |
 | Milky Way from above | NASA/JPL-Caltech/ESO/R. Hurt | CC BY 4.0 |
 | Andromeda, Triangulum | ESA/Hubble, ESO, Digitized Sky Survey 2 (Davide De Martin) | CC BY 4.0 |

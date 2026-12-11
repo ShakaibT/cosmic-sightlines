@@ -94,26 +94,42 @@ function Earth() {
   );
 }
 
+/** A one-pixel stand-in of a body's own colour, shown until its map is wanted. */
+function swatch(color: string): THREE.Texture {
+  const c = new THREE.Color(color);
+  const t = new THREE.DataTexture(new Uint8Array([c.r * 255, c.g * 255, c.b * 255, 255]), 1, 1);
+  t.needsUpdate = true;
+  return t;
+}
+
 function TexturedBody({ body }: { body: BodyInfo }) {
   const rot = useRef<THREE.Group>(null);
+  const available = useApp((s) => s.available[body.id] !== false);
+  // The far moons and dwarf planets fetch their maps only once they are more than a dot on screen.
+  const lazy = body.parent !== 'ssb' && body.id !== 'moon';
+  const loaded = useRef(!lazy);
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
         vertexShader: BODY_VERT,
         fragmentShader: body.id === 'sun' ? SUN_FRAG : BODY_FRAG,
-        uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, map: { value: loadTexture(body.texture!) } },
+        uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, map: { value: lazy ? swatch(body.color) : loadTexture(body.texture!) } },
       }),
-    [body],
+    [body, lazy],
   );
   useFrame(() => {
     const m = engine.orient[body.id];
     if (rot.current && m) setRotation(rot.current, m);
     if (body.id !== 'sun') setSunDir(mat, body.id);
+    if (!loaded.current && available && apparentRadiusPx(body.id, body.radiusKm!) > 2) {
+      loaded.current = true;
+      mat.uniforms.map.value = loadTexture(body.texture!);
+    }
     // The full-size map is fetched only once the body is big enough on screen to show the difference.
     if (apparentRadiusPx(body.id, body.radiusKm!) > 90) sharpen(body.texture!);
   });
   return (
-    <Anchored id={body.id}>
+    <Anchored id={body.id} visible={available}>
       <group ref={rot} matrixAutoUpdate={false}>
         <mesh geometry={sphere} material={mat} scale={body.radiusKm} />
         {body.id === 'saturn' && <SaturnRings />}

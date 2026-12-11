@@ -5,6 +5,7 @@ import { AU_KM } from '../src/core/constants';
 import { length, sub, type Vec3 } from '../src/core/vec';
 import { jupiterMoons } from '../src/ephem/bodies';
 import { HorizonsTrack, type HorizonsMeta } from '../src/ephem/horizons';
+import { ceresToIcrs, lockedFrame } from '../src/ephem/orientation';
 import { BODIES, BODY_BY_ID, SolarSystem, TABLED_KEYS } from '../src/ephem/system';
 
 const DIR = join(__dirname, '..', 'public', 'data', 'ephem');
@@ -121,5 +122,43 @@ describe('in the scene', () => {
   });
   it('gives every new body a parent that exists', () => {
     for (const b of BODIES) if (b.parent) expect(BODY_BY_ID.has(b.parent)).toBe(true);
+  });
+});
+
+describe('which way the mapped moons and dwarf planets face', () => {
+  const T = 9800, RAD = Math.PI / 180;
+  const frame = (id: string) => {
+    if (id in jupiterMoons(T)) { const k = id as 'io'; return lockedFrame(jupiterMoons(T)[k], jupiterMoons(T + 0.02)[k], false); }
+    const tr = load(id);
+    return lockedFrame(tr.positionAt(T)!, tr.positionAt(T + 0.02)!, id === 'pluto' || id === 'charon');
+  };
+  const apart = (m: number[], raDeg: number, decDeg: number) => {
+    const p = [Math.cos(decDeg * RAD) * Math.cos(raDeg * RAD), Math.cos(decDeg * RAD) * Math.sin(raDeg * RAD), Math.sin(decDeg * RAD)];
+    return Math.acos(Math.min(1, m[2] * p[0] + m[5] * p[1] + m[8] * p[2])) / RAD;
+  };
+  // North poles from the IAU working group's 2015 report (right ascension, declination, degrees).
+  it.each([['io', 268.05, 64.5], ['europa', 268.08, 64.51], ['ganymede', 268.2, 64.57], ['callisto', 268.72, 64.83], ['titan', 39.4827, 83.4279], ['iapetus', 317.1, 74.72], ['pluto', 132.993, -6.163], ['charon', 132.993, -6.163]] as const)(
+    'the pole worked out from the orbit of %s is within 1 degree of the published pole', (id, ra, dec) => {
+      expect(apart(frame(id), ra, dec)).toBeLessThan(1);
+    });
+  it('longitude 0 of a locked moon points at its planet', () => {
+    const r = load('titan').positionAt(T)!, m = frame('titan'), d = length(r);
+    expect(-(m[0] * r[0] + m[3] * r[1] + m[6] * r[2]) / d).toBeGreaterThan(0.9999);
+  });
+  it('Triton keeps north on the north side of the solar system although it orbits backwards', () => {
+    const tr = load('triton'), m = frame('triton');
+    const a = tr.positionAt(T)!, b = tr.positionAt(T + 0.02)!;
+    const h = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    expect(m[2] * h[0] + m[5] * h[1] + m[8] * h[2]).toBeLessThan(0);
+    expect(-Math.sin(23.44 * RAD) * m[5] + Math.cos(23.44 * RAD) * m[8]).toBeGreaterThan(0);
+  });
+  // JPL Horizons, asked 2026-12-11: from Earth's centre at JD 2461400.5 TT the middle of Ceres's disc is longitude 283.22 E, latitude -6.33.
+  it('Ceres turns the face to Earth that JPL Horizons reports, within 1.5 degrees', () => {
+    const r: Vec3 = [-8.309515287606931e7, 2.009967747340178e8, 1.188698771238722e8];
+    const d = length(r), m = ceresToIcrs(2461400.5 - JD_J2000 - d / 299792.458 / 86400);
+    const e = [-r[0] / d, -r[1] / d, -r[2] / d];
+    const x = m[0] * e[0] + m[3] * e[1] + m[6] * e[2], y = m[1] * e[0] + m[4] * e[1] + m[7] * e[2], z = m[2] * e[0] + m[5] * e[1] + m[8] * e[2];
+    expect(Math.abs(((Math.atan2(y, x) / RAD + 360) % 360) - 283.22)).toBeLessThan(1.5);
+    expect(Math.abs(Math.asin(z) / RAD + 6.33)).toBeLessThan(1.5);
   });
 });
