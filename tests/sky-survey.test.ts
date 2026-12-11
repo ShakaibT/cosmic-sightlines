@@ -1,0 +1,130 @@
+/**
+ * Independent check of where and which way up every image sits on the sky.
+ *
+ *   npm run check:sky
+ *
+ * For each image the site's own placement code (ImageWcs) lays the picture onto a north-up grid, and
+ * that is compared with a photograph of the same patch of sky from an all-sky survey (Digitized Sky
+ * Survey or 2MASS, served by CDS hips2fits). The comparison is repeated with the picture flipped and
+ * turned the seven other ways a rectangle can go; a correctly placed picture must match best as it is.
+ * It decides which way up a picture is and roughly where; it does not measure arcsecond offsets.
+ *
+ * It needs the network, so it only runs when asked (SKY_CHECK=1). The result is written to
+ * public/data/images/sky-check.json, which the image panel shows.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import sharp from 'sharp';
+import { describe, expect, it } from 'vitest';
+import { DEG, normalize, type Vec3 } from '../src/core/vec';
+import { toSkyImage, type ManifestImage } from '../src/images/catalog';
+
+const root = join(__dirname, '..', 'public');
+const N = 256;
+const SURVEYS = [['DSS2 colour (visible light)', 'CDS/P/DSS2/color'], ['2MASS colour (near-infrared)', 'CDS/P/2MASS/color']] as const;
+/** The eight ways to lay a rectangle down, as maps of normalised picture coordinates. */
+const WAYS: [string, (u: number, v: number) => [number, number]][] = [
+  ['as placed', (u, v) => [u, v]], ['mirrored left-right', (u, v) => [1 - u, v]], ['mirrored top-bottom', (u, v) => [u, 1 - v]], ['turned 180°', (u, v) => [1 - u, 1 - v]],
+  ['transposed', (u, v) => [v, u]], ['turned 90°', (u, v) => [v, 1 - u]], ['turned 270°', (u, v) => [1 - v, u]], ['anti-transposed', (u, v) => [1 - v, 1 - u]],
+];
+
+async function gray(buf: Buffer, size?: number): Promise<{ data: Float32Array; w: number; h: number }> {
+  let im = sharp(buf, { limitInputPixels: false }).flatten({ background: '#000' }).greyscale();
+  if (size) im = im.resize(size, size, { fit: 'fill' });
+  const { data, info } = await im.raw().toBuffer({ resolveWithObject: true });
+  return { data: Float32Array.from(data), w: info.width, h: info.height };
+}
+
+/** Keep fine structure (stars, knots, edges), drop the smooth glow that differs between wavelengths. */
+async function detail(a: Float32Array, lo = 1.2, hi = 7): Promise<Float32Array> {
+  const bytes = Buffer.from(Uint8Array.from(a, (x) => Math.max(0, Math.min(255, x))));
+  const blur = async (s: number) => Float32Array.from(await sharp(bytes, { raw: { width: N, height: N, channels: 1 } }).blur(s).raw().toBuffer());
+  const [fine, coarse] = [await blur(lo), await blur(hi)];
+  return fine.map((x, i) => x - coarse[i]);
+}
+
+/** Correlation of two grids where both are covered, with the second shifted by (dx, dy) cells. */
+function correlate(a: Float32Array, b: Float32Array, mask: Uint8Array, dx = 0, dy = 0): number {
+  let n = 0, sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
+  for (let j = 14; j < N - 14; j++) for (let i = 14; i < N - 14; i++) {
+    const k = j * N + i, q = (j + dy) * N + i + dx;
+    if (!mask[q]) continue;
+    const x = a[k], y = b[q];
+    n++; sa += x; sb += y; saa += x * x; sbb += y * y; sab += x * y;
+  }
+  if (n < 400) return 0;
+  const va = saa - (sa * sa) / n, vb = sbb - (sb * sb) / n;
+  return va > 0 && vb > 0 ? (sab - (sa * sb) / n) / Math.sqrt(va * vb) : 0;
+}
+
+/**
+ * Pictures checked by eye against a landmark, for when the survey comparison cannot decide. Each was laid on
+ * the sky by the site's placement code with a crosshair at the landmark's catalogue position (10 December 2026).
+ */
+const BY_LANDMARK: Record<string, string> = {
+  'hubble-carina': 'Eta Carinae (RA 161.2648, Dec −59.6844) falls on the Homunculus, within about 1″',
+  'jwst-sagittarius-c': 'The brightest star at the frame centre and its neighbours match 2MASS K-band stars, within about 1″',
+  'hubble-udf': 'Field stars match the DESI Legacy Survey DR10 and Pan-STARRS, within about 1″',
+  'jwst-tarantula': 'The cluster R136 (RA 84.6767, Dec −69.1009) falls on the cluster core, as it does in Hubble’s picture',
+  'hubble-orion': 'The Trapezium (RA 83.8186, Dec −5.3897) falls on the Trapezium stars, within about 3″',
+  'hubble-sombrero': 'The dust lane and the bright star south-west of the galaxy match the Digitized Sky Survey',
+  'large-magellanic-cloud': 'Roman frame: also checked against the archive’s detector outlines',
+  'carina-nebula-complex': 'Roman frame: also checked against the archive’s detector outlines',
+  'galactic-center': 'Roman frame: also checked against the archive’s detector outlines; dust lanes match 2MASS',
+};
+
+const manifest = JSON.parse(readFileSync(join(root, 'data', 'images', 'images.json'), 'utf8')) as { images: ManifestImage[] };
+const images = manifest.images.map(toSkyImage).filter((i) => i.wcs && i.m.preview?.file);
+
+describe.skipIf(!process.env.SKY_CHECK)('every image against a sky survey', () => {
+  it('sits where the survey shows the same sky, the right way up', async () => {
+    const report: Record<string, unknown>[] = [];
+    const cutouts: Record<string, Float32Array | null> = {};
+    for (const im of images) {
+      const wcs = im.wcs!;
+      const pic = await gray(readFileSync(join(root, im.m.preview!.file.split('?')[0])));
+      const fovDeg = (Math.max(...wcs.fieldSize) / DEG) * 1.25;
+      const cell = (fovDeg * DEG) / N;
+      // North-up grid around the frame centre: east to the left, as the survey cut-out is drawn.
+      const c = im.dir, ra = Math.atan2(c[1], c[0]), dec = Math.asin(c[2]);
+      const e: Vec3 = [-Math.sin(ra), Math.cos(ra), 0], n: Vec3 = [-Math.sin(dec) * Math.cos(ra), -Math.sin(dec) * Math.sin(ra), Math.cos(dec)];
+      const laid = WAYS.map(() => new Float32Array(N * N)), mask = new Uint8Array(N * N);
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        const xi = Math.tan((N / 2 - 0.5 - i) * cell), eta = Math.tan((N / 2 - 0.5 - j) * cell);
+        const p = wcs.vecToPixel(normalize([c[0] + xi * e[0] + eta * n[0], c[1] + xi * e[1] + eta * n[1], c[2] + xi * e[2] + eta * n[2]]));
+        if (!p || p[0] < 0 || p[1] < 0 || p[0] >= wcs.width || p[1] >= wcs.height) continue;
+        mask[j * N + i] = 1;
+        WAYS.forEach(([, way], w) => {
+          const [u, v] = way(p[0] / wcs.width, p[1] / wcs.height);
+          laid[w][j * N + i] = pic.data[Math.min(pic.h - 1, Math.floor(v * pic.h)) * pic.w + Math.min(pic.w - 1, Math.floor(u * pic.w))];
+        });
+      }
+      let best: Record<string, unknown> | null = null;
+      // Two scales of structure: stars and knots, then whole galaxies and cloud edges.
+      for (const [band, lo, hi] of [['fine', 1.2, 7], ['broad', 3, 18]] as const) {
+      const ours = await Promise.all(laid.map((l) => detail(l, lo, hi)));
+      for (const [name, hips] of SURVEYS) {
+        const url = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=${encodeURIComponent(hips)}&width=${N}&height=${N}&fov=${fovDeg}&projection=TAN&coordsys=icrs&rotation_angle=0&ra=${ra / DEG}&dec=${dec / DEG}&format=jpg`;
+        cutouts[url] ??= await fetch(url, { headers: { 'user-agent': 'cosmic-sightlines-check/1.0' } }).then(async (r) => (r.ok ? (await gray(Buffer.from(await r.arrayBuffer()), N)).data : null));
+        if (!cutouts[url]) continue;
+        const sky = await detail(cutouts[url]!, lo, hi);
+        const scores = ours.map((o) => correlate(sky, o, mask));
+        const rivals = scores.slice(1), rival = Math.max(...rivals);
+        const row = {
+          id: im.id, telescope: im.telescope, survey: name, structure: band, cellArcsec: +((cell / DEG) * 3600).toFixed(2),
+          match: +scores[0].toFixed(3), bestOtherWay: WAYS[1 + rivals.indexOf(rival)][0], bestOtherWayMatch: +rival.toFixed(3),
+        };
+        if (!best || row.match - row.bestOtherWayMatch > (best.match as number) - (best.bestOtherWayMatch as number)) best = row;
+      }
+      }
+      if (best) { report.push(best); console.log(JSON.stringify(best)); } else console.log(`${im.id}: no survey answered`);
+    }
+    writeFileSync(join(root, 'data', 'images', 'sky-check.json'), JSON.stringify({ checkedUtc: new Date().toISOString().slice(0, 10), method: 'Each picture laid on a north-up grid by the site’s placement code and correlated with a CDS hips2fits cut-out of the same sky, against the seven flipped or turned alternatives.', images: report.map((row) => ({ ...row, confirmed: (row.match as number) - (row.bestOtherWayMatch as number) > 0.08 ? 'survey' : 'landmark', landmark: BY_LANDMARK[row.id as string] ?? null })) }, null, 1));
+    // A picture the right way up must beat every flipped or turned version of itself. Where the survey shows
+    // too little of what the picture shows for that to be decided (a deep field, a field of saturated nebula),
+    // the picture was instead checked against a landmark with a catalogue position, listed in BY_LANDMARK.
+    const undecided = report.filter((row) => (row.match as number) - (row.bestOtherWayMatch as number) <= 0.08).map((row) => row.id as string);
+    expect(undecided.filter((id) => !(id in BY_LANDMARK)), 'pictures the survey could not confirm and no landmark check covers').toEqual([]);
+    expect(report.length).toBe(images.length);
+  }, 600_000);
+});

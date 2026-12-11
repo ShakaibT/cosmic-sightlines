@@ -204,6 +204,14 @@ npm run scaffold:nasa -- --probe JWST <id>=<url>     # report only, write nothin
   small trial copy, and the astrometry is then rescaled to that grid; the published values are kept
   under `wcs.published`. A page with no usable astrometry is reported and skipped.
 - Then add `curated.title` and `curated.summary` by hand, as for Roman images.
+- Then run `npm run check:sky` (needs the network). It compares every picture, as placed, with a sky-survey
+  photograph of the same patch and fails if a picture matches no better than a flipped or turned copy of
+  itself, unless a landmark check for it is recorded in `tests/sky-survey.test.ts`. The result goes to
+  `public/data/images/sky-check.json`, which the image panels show, and the ordinary tests fail if an image
+  has no entry. If a file's astrometry is wrong, set `curated.astrometryFrom` to the picture's ESA archive
+  page and re-run the scaffold.
+- Tile addresses carry `tiles.rev`, which the scaffold stamps: browsers keep tiles for a week, and a re-cut
+  pyramid must not be pieced together with tiles from the one before.
 
 Roman-only for now: the archive exposure list, detector outlines, the yearly visibility strip, and
 the 3D distance view. "View it from" works for Webb (placed on its JPL Horizons trajectory, which

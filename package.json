@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "check:sky": "SKY_CHECK=1 vitest run tests/sky-survey.test.ts",
     "fetch:horizons": "node scripts/fetch-horizons.mjs",
     "build:assets": "node scripts/build-assets.mjs",
     "build:lowres": "node scripts/build-lowres.mjs",

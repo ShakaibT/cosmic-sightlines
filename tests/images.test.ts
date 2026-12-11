@@ -6,7 +6,7 @@ import { formatInstant } from '../src/core/time';
 import { DEG } from '../src/core/vec';
 import { mjdUtcToTt, toSkyImage, type Exposure, type ManifestImage } from '../src/images/catalog';
 import { altAz, craftToSun, riseSet } from '../src/images/observing';
-import { dziLevelSize, dziMaxLevel, dziTileRect, ImageWcs } from '../src/images/wcs';
+import { dziLevelSize, dziMaxLevel, dziTileRect, ImageWcs, tileUrl } from '../src/images/wcs';
 import { inFieldOfRegard, JWST_FIELD_OF_REGARD, ROMAN_FIELD_OF_REGARD, sunAngleDeg } from '../src/telescopes/pointing';
 import { loadTrack } from './helpers';
 
@@ -177,6 +177,13 @@ describe('three telescopes', () => {
     }
   });
 
+  it('tile addresses carry the pyramid revision, so a re-cut pyramid is never mixed with remembered tiles', () => {
+    for (const im of others) {
+      expect(im.m.tiles!.rev, im.id).toMatch(/^\d{12}$/);
+      expect(tileUrl(im.id, im.m.tiles!, 10, 0, 0), im.id).toBe(`/pyramids/${im.id}/10/0_0.jpeg?v=${im.m.tiles!.rev}`);
+    }
+  });
+
   it('rescaling the astrometry to the stored grid leaves the frame where the published grid put it', () => {
     for (const im of others) {
       const pub = (im.m.wcs as unknown as { published: { referenceDimension: [number, number]; referencePixel: [number, number]; scale: [number, number] } }).published;
@@ -188,6 +195,24 @@ describe('three telescopes', () => {
         expect(Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), im.id).toBeLessThan(im.wcs!.pixelScale * 0.5);
       }
     }
+  });
+
+  it('every placed image has an independent sky check on record, confirmed by a survey or a landmark', () => {
+    const report = JSON.parse(readFileSync(join(dir, 'sky-check.json'), 'utf8')) as { images: { id: string; confirmed: string; landmark: string | null; match: number; bestOtherWayMatch: number }[] };
+    for (const im of everyMapped.filter((i) => i.m.preview?.file)) {
+      const c = report.images.find((x) => x.id === im.id);
+      expect(c, `${im.id}: run npm run check:sky`).toBeDefined();
+      if (c!.confirmed === 'survey') expect(c!.match - c!.bestOtherWayMatch, im.id).toBeGreaterThan(0.08);
+      else expect(c!.landmark, im.id).toBeTruthy();
+    }
+  });
+
+  it('Stephan’s Quintet uses ESA’s rotation, not the upside-down one in NASA’s file', () => {
+    const w = by('jwst-stephans-quintet').m.wcs as unknown as { rotation: number; published: { rotationInNasaFile: number } };
+    expect(w.rotation).toBeCloseTo(-62.02, 1);
+    expect(Math.abs(w.published.rotationInNasaFile - w.rotation)).toBeCloseTo(180, 0);
+    // North is up-left of "up" in the picture by 62 degrees: NGC 7320 (south-east of the group) is then lower-left.
+    expect(by('jwst-stephans-quintet').wcs!.upPositionAngle).toBeCloseTo(62.02, 1);
   });
 
   it('independent sources agree: the same object from two telescopes lands in the same place', () => {

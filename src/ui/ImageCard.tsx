@@ -55,6 +55,8 @@ export function ImageCard({ im }: { im: SkyImage }) {
   const romanNow = useApp((s) => s.available.roman);
   const tel = telescopeInfo(im.telescope);
   const isRoman = im.telescope === 'Roman';
+  const check = useImages((s) => s.checks[im.id]);
+  const corrected = (im.m.wcs as { corrected?: string } | null)?.corrected;
   const exposures = useImages((s) => s.exposures[im.id]);
   const exposureIndex = useImages((s) => s.exposureIndex);
   const { m } = im;
@@ -186,6 +188,10 @@ export function ImageCard({ im }: { im: SkyImage }) {
       <div className="badges">
         {m.kind === 'marker' && <Badge kind="approximate" note="Released as a video with no astrometry, filter or date. Only the star’s catalogue position and the coronagraph’s 7.2″ field are drawn; the video is not mapped." />}
         {m.kind === 'image' && m.tiles?.local && <Badge kind="simplified" note={`Placed with the astrometry published ${m.licence ? 'in ESA’s archive record' : 'in the image file'} (gnomonic projection). ${m.original && m.tiles.width < m.original.width ? `Shown at ${m.tiles.width.toLocaleString('en-US')} × ${m.tiles.height.toLocaleString('en-US')} pixels, reduced from the ${m.original.width.toLocaleString('en-US')} × ${m.original.height.toLocaleString('en-US')} original; the full-resolution file is on the source page.` : `Shown at full resolution, ${m.tiles.width.toLocaleString('en-US')} × ${m.tiles.height.toLocaleString('en-US')} pixels, re-encoded as JPEG tiles for this site.`}`} />}
+        {check && <Badge kind="checked" note={check.confirmed === 'survey'
+          ? `Checked independently: laid on the sky as placed here, this picture matches the ${check.survey} survey, and matches it far better than any flipped or turned version of itself.`
+          : `Checked independently against a landmark: ${check.landmark}.`} />}
+        {corrected && <Badge kind="approximate" note={`Corrected: ${corrected}`} />}
         {m.wcs?.approximate && <Badge kind="approximate" note={`The source says of this picture’s position: “${m.wcs.approximate}”`} />}
         {!isRoman && im.obs && <Badge kind="approximate" note={`Only whole observing days are published${im.obs.end - im.obs.start > 2 ? ', and this picture combines exposures from several dates' : ''}; ${tel.label} is placed at the middle of that span.`} />}
         {im.telescope === 'Hubble' && <Badge kind="simplified" note="“View it from Hubble” puts you on Hubble’s orbit as it is now (the clock jumps to the present if it is far from it). Its place on that orbit when the picture was taken is not reconstructed." />}

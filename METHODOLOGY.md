@@ -38,6 +38,14 @@ simplified says so on screen. The full research record, with every constant and 
 - Independent checks: the same object from two sources lands in the same place (Pillars of Creation within 1 arcminute between Hubble and Webb frame centres, Crab Nebula within 0.1), close-ups fall inside Roman's wide frames of the same regions, and on every listed date Webb's Sun angle for its target is inside its 85 to 135 degree limit.
 - Pictures are stored at the full published resolution (up to 29,566 × 14,321 pixels for Hubble's Carina), cut into 512-pixel JPEG tiles at quality 82. Webb's come from NASA's lossless TIFF or PNG where one is offered; Hubble's from ESA's full-size JPG. Each panel links to the original file.
 
+### Independent check of every image's place on the sky
+
+- `npm run check:sky` lays each picture on a north-up grid with the site's own placement code and compares it with a photograph of the same sky from the Digitized Sky Survey or 2MASS (CDS hips2fits). The picture must match better as placed than in any of the seven flipped or turned alternatives. 21 of the 27 images are confirmed this way.
+- The other six show too little that the surveys also show (a deep field, saturated nebulae, crowded star fields). Each was checked by eye against a landmark with a catalogue position: Eta Carinae, the Trapezium, the cluster R136, field stars in deeper surveys. These are listed in `tests/sky-survey.test.ts`.
+- This check found one error in a source: NASA's file for Webb's Stephan's Quintet gives a rotation 180 degrees out, which laid the picture upside down. ESA/Webb's record for the same picture gives the right value, and the site now uses it. ESA's records agree with NASA's files for the other Webb pictures.
+- The check decides which way up a picture is and roughly where it is. It does not measure arcsecond offsets; the landmark checks put those at about 1 to 3 arcseconds where they could be read.
+- Each image panel shows how that image was confirmed.
+
 ## What is simplified
 
 Each of these carries a badge in the app (About → "What is simplified" lists them all):

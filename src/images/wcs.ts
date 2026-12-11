@@ -132,9 +132,11 @@ export const HOSTED = env.VITE_HOSTED === '1';
 /** Whether the `/stsci-tiles` route exists where this build runs. Set VITE_TILE_PROXY=off for a host without it. */
 export const TILE_PROXY = env.VITE_TILE_PROXY !== 'off';
 
-export function tileUrl(id: string, t: { stsciId: string; format: string; mirroredMaxLevel: number | null; local?: boolean }, level: number, col: number, row: number, hosted = HOSTED): string {
-  // Pyramids this app cut itself (JWST and Hubble pictures) ship with every build.
-  if (t.local) return `/pyramids/${id}/${level}/${col}_${row}.${t.format}`;
+export function tileUrl(id: string, t: { stsciId: string; format: string; mirroredMaxLevel: number | null; local?: boolean; rev?: string }, level: number, col: number, row: number, hosted = HOSTED): string {
+  // Pyramids this app cut itself (JWST and Hubble pictures) ship with every build. Browsers keep tiles for a
+  // week, so the address carries the pyramid's revision: a re-cut pyramid (other tile size, other picture size)
+  // must never be pieced together with tiles remembered from the one before it.
+  if (t.local) return `/pyramids/${id}/${level}/${col}_${row}.${t.format}${t.rev ? `?v=${t.rev}` : ''}`;
   return !hosted && t.mirroredMaxLevel !== null && level <= t.mirroredMaxLevel
     ? `/tiles/${id}/${level}/${col}_${row}.${t.format}`
     : `/stsci-tiles/${t.stsciId}/manifest_files/${level}/${col}_${row}.${t.format}`;

@@ -12,7 +12,7 @@ export interface ManifestImage {
   preview?: { file: string; thumb?: string; width: number; height: number; sourceUrl: string };
   wcs: (AvmWcs & { approximate?: string | null }) | null;
   /** `local`: the pyramid was cut by this app from the full-resolution picture and is served from /pyramids; `original` is the source's size. */
-  tiles: (DziInfo & { stsciId: string; format: string; mirroredMaxLevel: number | null; local?: boolean }) | null;
+  tiles: (DziInfo & { stsciId: string; format: string; mirroredMaxLevel: number | null; local?: boolean; rev?: string }) | null;
   original?: { width: number; height: number };
   licence?: string | null;
   /** Whole-day observing dates read from a release page, for images with no archive exposure list. */
@@ -77,20 +77,28 @@ interface ImageState {
   /** Index of the exposure whose detector outlines are drawn for the selected image. */
   exposureIndex: number;
   error: string | null;
+  /** Result of the sky-survey check (`npm run check:sky`) by image id. */
+  checks: Record<string, SkyCheck>;
 }
-export const useImages = create<ImageState>(() => ({ images: [], selected: null, only: null, exposures: {}, exposureIndex: 0, error: null }));
+/** How an image's place and orientation on the sky were confirmed independently of its published astrometry. */
+export interface SkyCheck { id: string; survey: string; match: number; bestOtherWayMatch: number; confirmed: 'survey' | 'landmark'; landmark: string | null }
+export const useImages = create<ImageState>(() => ({ images: [], selected: null, only: null, exposures: {}, exposureIndex: 0, error: null, checks: {} }));
 /** Whether an image passes the telescope filter. */
 export const shown = (im: SkyImage, only: Telescope | null): boolean => only === null || im.telescope === only;
 export const imageById = (id: string | null): SkyImage | null => useImages.getState().images.find((i) => i.id === id) ?? null;
 
 export async function loadImages(): Promise<void> {
   try {
-    const r = await fetch('/data/images/images.json');
+    const r = await fetch('/data/images/images.json', { cache: 'no-cache' }); // always checked against the server: it must match the tiles it describes
     if (!r.ok) throw new Error(`images.json: HTTP ${r.status}`);
     const manifest = (await r.json()) as { images: ManifestImage[] };
     const images = manifest.images.map(toSkyImage);
     engine.system.setTargets(images.filter((i) => i.distanceKm).map((i) => ({ id: i.id, label: i.title, dir: i.dir, distanceKm: i.distanceKm!, sizeKm: i.sizeRad * i.distanceKm! })));
     useImages.setState({ images });
+    // The independent check's results are shown on each image panel; the images work without them.
+    void fetch('/data/images/sky-check.json', { cache: 'no-cache' }).then((c) => (c.ok ? c.json() : null)).then((c: { images: SkyCheck[] } | null) => {
+      if (c) useImages.setState({ checks: Object.fromEntries(c.images.map((x) => [x.id, x])) });
+    }).catch(() => undefined);
   } catch (e) {
     useImages.setState({ error: (e as Error).message });
   }

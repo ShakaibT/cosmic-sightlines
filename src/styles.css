@@ -404,3 +404,6 @@ button.primary { display: block; width: 100%; margin-bottom: 6px; border-color: 
   .viewer-head > div:first-child { min-width: 0; }
   .share-manual { width: auto; }
 }
+
+.badge-checked, .badge-checked b { border-color: #6fdc8c; }
+.badge-checked b { color: #6fdc8c; }

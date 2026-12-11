@@ -209,6 +209,15 @@ async function fromEsa(id, url) {
 async function scaffold(telescope, id, url, manifest, probe) {
   const src = /esa(hubble|webb)\.org/.test(url) ? await fromEsa(id, url) : await fromNasa(id, url);
   if (!src) return false;
+  // A hand-set second source for the astrometry (curated.astrometryFrom, an ESA archive page) replaces the
+  // file's own where the file has been found wrong: Stephan's Quintet's NASA file is 180 degrees out.
+  const second = manifest.images.find((i) => i.id === id)?.curated?.astrometryFrom;
+  if (second) {
+    const alt = await fromEsa(id, second);
+    if (!alt || alt.avm.referenceDimension.join() !== src.avm.referenceDimension.join()) throw new Error(`second astrometry source ${second} does not describe the same ${src.avm.referenceDimension.join('x')} picture`);
+    console.log(`  ${id}: astrometry from ${second} (rotation ${alt.avm.rotation}; the file says ${src.avm.rotation})`);
+    src.fileRotation = src.avm.rotation; src.avm = { ...alt.avm, proposal: src.avm.proposal }; src.avmFrom = `ESA archive record ${second}`;
+  }
   const { avm, full } = src;
   if (avm.projection !== 'TAN') { console.log(`SKIP ${id}: projection ${avm.projection}`); return false; }
   const centre = avmCentre(avm);
@@ -268,13 +277,14 @@ async function scaffold(telescope, id, url, manifest, probe) {
     referenceValue: avm.referenceValue, scale: [avm.scale[0] / kx, avm.scale[1] / ky], rotation: avm.rotation,
     published: { referenceDimension: avm.referenceDimension, referencePixel: avm.referencePixel, scale: avm.scale, from: src.avmFrom },
     approximate: src.approximate,
+    ...(src.fileRotation !== undefined ? { corrected: `The picture file gives its rotation as ${src.fileRotation.toFixed(2)}°, which lays it on the sky the wrong way round; ESA's archive record gives ${avm.rotation.toFixed(2)}°, which matches the sky survey.` } : {}),
   };
   const prev = manifest.images.find((i) => i.id === id);
   const entry = {
     id, title: src.title, kind: 'image', telescope, pageUrl: url, releaseDate: src.released, licence: src.licence,
     preview: { file: `/images/${id}.jpg`, thumb: `/images/${id}_thumb.jpg`, width: pv.width, height: pv.height, sourceUrl: full.url },
     wcs,
-    tiles: { local: true, stsciId: '', format: 'jpeg', tileSize: TILE, overlap: OVERLAP, width: W, height: H, mirroredMaxLevel: Math.ceil(Math.log2(Math.max(W, H))) },
+    tiles: { local: true, rev: new Date().toISOString().slice(0, 16).replace(/\D/g, ''), stsciId: '', format: 'jpeg', tileSize: TILE, overlap: OVERLAP, width: W, height: H, mirroredMaxLevel: Math.ceil(Math.log2(Math.max(W, H))) },
     original: { width: full.width, height: full.height },
     release: src.release, program: src.program, instrument: src.instrument,
     observation: null,
