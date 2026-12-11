@@ -5,7 +5,7 @@ import { imageAt, zoomFromHere } from '../images/actions';
 import { captureStep } from '../capture/capture';
 import { useApp } from '../state/store';
 import { EMBED } from '../embed';
-import { engine, FAR, NEAR, stepEngine, zoomBy } from '../engine';
+import { canTilt, dragRate, engine, setTilt, FAR, NEAR, stepEngine, zoomBy } from '../engine';
 
 /** Runs the engine each frame, then orients the camera. The camera never leaves the origin. */
 export function EngineDriver() {
@@ -67,8 +67,16 @@ export function EngineDriver() {
         c.az += ((e.clientX - lx) * k) / Math.max(0.05, Math.cos(c.el));
         c.el = Math.max(-1.553, Math.min(1.553, c.el - (e.clientY - ly) * k));
       } else {
-        c.az -= (e.clientX - lx) * 0.005;
-        c.el = Math.max(-1.553, Math.min(1.553, c.el + (e.clientY - ly) * 0.005));
+        const dx = e.clientX - lx, dy = e.clientY - ly;
+        if ((e.shiftKey || (e.buttons & 2)) && canTilt()) {
+          // Shift-drag or right-drag over Earth: up and down leans the camera toward the horizon, sideways turns it.
+          setTilt(c.targetTilt - dy * 0.006, c.heading - dx * 0.006);
+        } else {
+          // The ground follows the pointer whichever way the camera is facing.
+          const k = dragRate(), ch = Math.cos(c.heading), sh = Math.sin(c.heading);
+          c.az += (dy * sh - dx * ch) * k;
+          c.el = Math.max(-1.553, Math.min(1.553, c.el + (dy * ch + dx * sh) * k));
+        }
       }
       lx = e.clientX; ly = e.clientY;
     };
@@ -96,6 +104,8 @@ export function EngineDriver() {
     el.addEventListener('pointercancel', up);
     el.addEventListener('pointermove', move);
     el.addEventListener('wheel', wheel, { passive: false });
+    const noMenu = (e: MouseEvent) => { if (canTilt()) e.preventDefault(); };
+    el.addEventListener('contextmenu', noMenu);
     el.addEventListener('dblclick', dbl);
     return () => {
       el.removeEventListener('pointerdown', down);
@@ -106,12 +116,14 @@ export function EngineDriver() {
       el.removeEventListener('pointermove', move);
       el.removeEventListener('wheel', wheel);
       el.removeEventListener('dblclick', dbl);
+      el.removeEventListener('contextmenu', noMenu);
     };
   }, [gl, camera]);
 
   useFrame((_, dt) => {
     stepEngine(captureStep(dt));
-    const d = engine.camDir;
+    const d = engine.camDir, up = engine.camUp;
+    if (up) camera.up.set(up[0], up[1], up[2]); else camera.up.set(0, 0, 1);
     camera.position.set(0, 0, 0);
     camera.lookAt(-d[0], -d[1], -d[2]);
     const cam = camera as PerspectiveCamera;

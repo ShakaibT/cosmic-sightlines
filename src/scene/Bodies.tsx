@@ -1,3 +1,4 @@
+import { EarthTiles } from './EarthTiles';
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -64,7 +65,7 @@ function Earth() {
       new THREE.ShaderMaterial({
         vertexShader: BODY_VERT,
         fragmentShader: ATMOSPHERE_FRAG,
-        uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, camPos: { value: new THREE.Vector3() } },
+        uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, camPos: { value: new THREE.Vector3() }, groundHaze: { value: 1 } },
         side: THREE.BackSide,
         transparent: true,
         blending: THREE.AdditiveBlending,
@@ -78,6 +79,7 @@ function Earth() {
     setSunDir(surface, 'earth');
     surface.uniforms.cloudAmount.value = layers.clouds ? 1 : 0;
     setSunDir(air, 'earth');
+    air.uniforms.groundHaze.value = 1 - 0.6 * engine.earthTileOpacity;
     const c = relToCamera('earth');
     (air.uniforms.camPos.value as THREE.Vector3).set(-c[0] / R_EARTH_EQ_KM, -c[1] / R_EARTH_EQ_KM, -c[2] / R_EARTH_EQ_KM);
     // Beyond a few thousand radii the shell is sub-pixel and the ray maths loses float precision.
@@ -86,7 +88,8 @@ function Earth() {
   return (
     <Anchored id="earth">
       <group ref={rot} matrixAutoUpdate={false}>
-        <mesh geometry={sphere} material={surface} scale={[R_EARTH_EQ_KM, R_EARTH_EQ_KM, R_EARTH_POL_KM]} />
+        <mesh geometry={sphere} material={surface} scale={[R_EARTH_EQ_KM, R_EARTH_EQ_KM, R_EARTH_POL_KM]} renderOrder={-0.6} />
+        <EarthTiles sunDir={surface.uniforms.sunDir.value as THREE.Vector3} />
         <primitive object={grid} visible={layers.earthGrid} />
       </group>
       <mesh ref={atmo} geometry={sphere} material={air} scale={R_EARTH_EQ_KM * 1.0157} renderOrder={5} />

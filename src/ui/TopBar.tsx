@@ -1,3 +1,4 @@
+import { MOODS, setMusicMood, setMusicOn, setMusicVolume, useMusic, type MoodId } from '../music';
 import { useEffect, useRef, useState } from 'react';
 import { ZOOM_LEVELS } from '../core/scale';
 import { canPlaceCamera, engine, goToLevel, resetView, viewFrom, zoomBy } from '../engine';
@@ -165,6 +166,7 @@ export function TopBar() {
   const focus = useApp((s) => s.focus);
   const here = level === 1 && focus !== 'earth' && focus !== 'eye' ? `Close-up: ${engine.system.labelOf(focus)}` : ZOOM_LEVELS[level - 1].name;
   const { skyMapOpen, aboutOpen, leftOpen, rightOpen, quality, set } = useApp();
+  const music = useMusic();
   useImages((s) => s.images);
   /** Phone layout: the tools fold into one menu. */
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -231,6 +233,21 @@ export function TopBar() {
                 </label>
               ))}
               <Fps />
+            </div>
+          )}
+        </Menu>
+        <Menu label={music.on ? 'Music ♪' : 'Music'} title="Background music, made in the browser as it plays. Off until you turn it on.">
+          {() => (
+            <div className="settings music">
+              <label><input type="checkbox" checked={music.on} onChange={(e) => setMusicOn(e.target.checked)} /> <b>Play music</b>
+                <small>{music.on && !music.sounding ? 'Starts with your next click on the page.' : 'Generated here as it plays; nothing is downloaded. Your choice is remembered.'}</small>
+              </label>
+              <label className="volume"><b>Volume</b> <input type="range" min={0} max={100} step={1} value={Math.round(music.volume * 100)} onChange={(e) => setMusicVolume(Number(e.target.value) / 100)} aria-label="Music volume" /> <span>{Math.round(music.volume * 100)}%</span></label>
+              {(Object.keys(MOODS) as MoodId[]).map((k) => (
+                <label key={k}><input type="radio" name="mood" checked={music.mood === k} onChange={() => setMusicMood(k)} /> <b>{MOODS[k].label}</b>
+                  <small>{MOODS[k].note}</small>
+                </label>
+              ))}
             </div>
           )}
         </Menu>

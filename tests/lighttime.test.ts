@@ -141,7 +141,7 @@ describe('durations in words', () => {
 describe('the light-travel layer', () => {
   it('keeps its place in the layer list, with later layers added after it, so older links keep their meaning, and is on by default', () => {
     const keys = Object.keys(LAYERS);
-    expect(keys.slice(-3)).toEqual(['lightTime', 'smallBodies', 'planetHosts']);
+    expect(keys.slice(-4)).toEqual(['lightTime', 'smallBodies', 'planetHosts', 'earthDetail']);
     expect(useApp.getState().layers.lightTime).toBe(true);
     expect(Object.keys(useApp.getState().layers).sort()).toEqual([...keys].sort());
   });

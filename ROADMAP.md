@@ -337,6 +337,8 @@ about 8.3 minutes.
 
 ## Phase 18b: A closer Earth, and music (requested 2026-12-11, next)
 
+**Status: built 2026-12-11, awaiting review (not committed, not pushed).** Music: generated in the browser (`src/music.ts`), three moods with Wonder the default, Music menu with on/off and volume, off until turned on. Earth: zoom to 2 km altitude with ground-speed drag and a view that turns with Earth (`src/engine.ts`); map tiles over the globe (`src/earth/tiles.ts`, `src/earth/sources.ts`, `src/scene/EarthTiles.tsx`) from NASA GIBS (VIIRS NOAA-20 daily, levels 2 to 9, real clouds for the date) and EOX Sentinel-2 cloudless 2016 (CC BY 4.0, levels 6 to 14); credit on screen and in exports. Verified sources and licences on 2026-12-11 from the providers' pages. Left out: terrain height, camera tilt, a dedicated cloud layer over the cloud-free map, sky colour seen from the ground (the existing atmosphere shader is used, with its haze turned down over satellite pictures).
+
 **Asked for by the owner:** an Earth that can be zoomed like Google Earth, from orbit down through the atmosphere to the ground at the telescope sites, with atmosphere and weather; and background music that suits the project, easy to switch off or adjust in a settings menu.
 
 **Research first (nothing here is verified yet):**
@@ -354,6 +356,8 @@ about 8.3 minutes.
 **Done when:** zooming from the Moon's distance to a telescope site is continuous with no popping to blank tiles, frame rate holds on a mid-range laptop, and music can be turned off in one click and stays off.
 
 **Needs from you:** generated ambient sound or licensed tracks; whether music is on by default after the first click or strictly opt-in.
+
+Added later the same day, all from free sources: camera tilt from straight down to straight up, terrain at true height (Mapzen Terrain Tiles on AWS), USGS aerial imagery over the United States, night lights blended over faint ground, sharper NASA Black Marble night lights, seamless fades between levels. Awaiting review; not pushed.
 
 ## Phase 19: Night-sky mode
 

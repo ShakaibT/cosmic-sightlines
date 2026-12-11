@@ -2,6 +2,7 @@
  * Runtime engine state. Mutable and outside React on purpose: it changes every frame.
  * React components read it inside useFrame; slow-changing facts are mirrored into the zustand store.
  */
+import { R_EARTH_EQ_KM } from './core/constants';
 import { SECONDS_PER_DAY, JULIAN_YEAR_DAYS } from './core/constants';
 import { icrsToEarthFixed } from './core/frames';
 import { levelForDistance, MAX_CAMERA_DISTANCE_KM, tierForDistance, TIERS, ZOOM_LEVELS } from './core/scale';
@@ -28,6 +29,16 @@ export const engine = {
   system: new SolarSystem(),
   /** TT days since J2000. */
   tt: dateToTt(new Date()),
+  /** What the close view of Earth is showing, for the on-screen note and credit; null when it shows only the built-in globe map. */
+  earthView: null as { note: string; credit: string; source: string } | null,
+  /** How strongly those pictures are drawn, 0 to 1: they fade in while Earth is still a small disc. */
+  earthTileOpacity: 0,
+  /** Terrain height at the spot on Earth the camera looks at, km (0 until its heights have loaded). */
+  groundHeightKm: 0,
+  /** That height as the camera uses it this frame: eased, and taken off with distance. */
+  groundLiftKm: 0,
+  /** Whether any of the ground on screen is raised to the terrain. */
+  earthRelief: false,
   /** A running clock stops here (TT days) and this is cleared; null for no stop. Set by tour steps that play a stretch of time. */
   stopAt: null as number | null,
   /** Called every frame with the seconds since the last one while a tour step wants to move the camera; null otherwise. */
@@ -53,7 +64,19 @@ export const engine = {
     targetFov: 45,
     /** Sky direction the view is swinging toward (unit vector), or null. */
     lookTarget: null as Vec3 | null,
+    /**
+     * Close over Earth the camera can lean away from straight down, toward the horizon: `tilt` is that lean
+     * in radians (0 is straight down) and `heading` the compass direction it then faces (0 is north,
+     * a quarter turn is east). Both ease toward their targets; the lean is taken off again higher up.
+     */
+    tilt: 0,
+    targetTilt: 0,
+    heading: 0,
   },
+  /** How far the camera is leaning this frame, after the lean has been taken off with height, radians. */
+  tiltNow: 0,
+  /** Which way is up on screen, when the camera is leaning (unit vector); null for the usual north-up. */
+  camUp: null as Vec3 | null,
   /** Camera position relative to the focus node, km (recomputed each frame). */
   camOffset: [0, 0, 0] as Vec3,
   /** Unit vector from the look-at point toward the camera. */
@@ -79,8 +102,49 @@ export const minDistanceFor = (focus: string): number => {
   const b = BODY_BY_ID.get(focus);
   const target = engine.system.targets.get(focus);
   if (target) return target.sizeKm * 0.4;
+  if (focus === 'earth') return R_EARTH_EQ_KM + EARTH_MIN_ALTITUDE_KM;
   return b?.radiusKm ? b.radiusKm * 1.05 : b?.sizeKm ? b.sizeKm * 1.5 : 50;
 };
+/** How close the camera may come to Earth's surface, km: about where the deepest map imagery runs out of detail. */
+export const EARTH_MIN_ALTITUDE_KM = 1;
+/** Below this height above Earth the view turns with the ground, so the surface holds still while the clock runs, km. */
+export const EARTH_FOLLOW_ALTITUDE_KM = 3000;
+let groundEase = 0;
+/** Below this height above Earth the camera may lean toward the horizon, km; the lean is taken off between this and twice this. */
+export const EARTH_TILT_ALTITUDE_KM = 3000;
+export const MAX_TILT_RAD = Math.PI;
+/** Up to this lean the camera swings out round the spot it looks at; past it the camera stays put and only looks up: level at a quarter turn, straight up at a half turn. */
+export const SWING_TILT_RAD = (80 * Math.PI) / 180;
+/** How much of the asked-for lean applies at a height: all of it low down, none high up. */
+export function tiltAllowed(rangeKm: number): number {
+  const t = Math.max(0, Math.min(1, (2 * EARTH_TILT_ALTITUDE_KM - rangeKm) / EARTH_TILT_ALTITUDE_KM));
+  return t * t * (3 - 2 * t);
+}
+/** Lean the camera (radians from straight down) and turn it (compass heading, radians). */
+export function setTilt(tilt: number, heading = engine.cam.heading): void {
+  engine.cam.targetTilt = Math.max(0, Math.min(MAX_TILT_RAD, tilt));
+  engine.cam.heading = heading;
+}
+/** Whether the camera is close enough over Earth to lean. */
+export const canTilt = (): boolean => engine.cam.focus === 'earth' && engine.cam.mode === 'orbit' && engine.cam.dist - R_EARTH_EQ_KM < EARTH_TILT_ALTITUDE_KM * 2;
+/** Radius of the globe the camera is circling, km, or 0 when it is not circling a globe. */
+export const focusRadiusKm = (): number => (engine.cam.mode === 'orbit' ? BODY_BY_ID.get(engine.cam.focus)?.radiusKm ?? 0 : 0);
+/** Height of the camera above the globe it is circling, km (its distance when it is not circling a globe). */
+export const cameraAltitudeKm = (): number => {
+  const r = focusRadiusKm();
+  // Leaning, the camera is lower than its distance from the spot it looks at.
+  return Math.max(0, r && engine.tiltNow > 0 ? length(sub(engine.camOffset, engine.cam.blend)) - r - engine.groundLiftKm : engine.cam.dist - r);
+};
+/** Distance from the camera to the spot on the globe it is looking at, km (its height when looking straight down). */
+export const cameraRangeKm = (): number => Math.max(0, engine.cam.dist - focusRadiusKm());
+/**
+ * Radians the view turns for one pixel of drag. Far out it is a fixed rate; close to a globe it is the
+ * rate at which the ground keeps pace with the pointer.
+ */
+export function dragRate(): number {
+  const r = focusRadiusKm();
+  return r ? Math.min(0.005, (1.3 * cameraRangeKm() * engine.view.fovRad) / (engine.view.heightPx * r)) : 0.005;
+}
 
 /** Fly the camera in until a spacecraft's schematic model fills the view. */
 export function zoomToCraft(id: string): void {
@@ -277,8 +341,9 @@ export function nudgeView(dx: number, dy: number): void {
     c.az -= (dx * step) / Math.max(0.05, Math.cos(c.el));
     c.el = Math.max(-1.553, Math.min(1.553, c.el + dy * step));
   } else {
-    c.az += dx * 0.1;
-    c.el = Math.max(-1.553, Math.min(1.553, c.el - dy * 0.1));
+    const step = dragRate() * 20;
+    c.az += dx * step;
+    c.el = Math.max(-1.553, Math.min(1.553, c.el - dy * step));
   }
 }
 
@@ -288,12 +353,18 @@ export function zoomBy(factor: number): void {
     cam.targetFov = Math.max(MIN_FOV, Math.min(MAX_FOV, cam.targetFov * factor));
     return;
   }
-  cam.targetDist = Math.min(MAX_CAMERA_DISTANCE_KM, Math.max(minDistanceFor(cam.focus), cam.targetDist * factor));
+  // Round a globe the zoom acts on the height above the surface, so each step feels the same all the way down.
+  const r = focusRadiusKm();
+  cam.targetDist = Math.min(MAX_CAMERA_DISTANCE_KM, Math.max(minDistanceFor(cam.focus), r + (cam.targetDist - r) * factor));
 }
 
 export function setTime(ttDays: number): void {
   engine.tt = Math.max(-MAX_TT_DAYS, Math.min(MAX_TT_DAYS, ttDays));
 }
+
+/** Earth's spin against the stars, radians per day. */
+const EARTH_SPIN_RAD_PER_DAY = 2 * Math.PI * 1.00273781191135448;
+let lastTt = Number.NaN;
 
 /** Advance the simulation by `dt` real seconds and refresh every per-frame quantity. */
 export function stepEngine(dt: number): void {
@@ -308,6 +379,10 @@ export function stepEngine(dt: number): void {
     app.set({ playing: false });
   }
   engine.tourTick?.(step);
+  // Close to the ground the view is carried round with Earth's spin.
+  if (cam.focus === 'earth' && cam.mode === 'orbit' && !cam.lookTarget && cam.dist - R_EARTH_EQ_KM < EARTH_FOLLOW_ALTITUDE_KM && app.frozen.rotation === undefined && engine.tt !== lastTt && Math.abs(engine.tt - lastTt) < 1)
+    cam.az += (engine.tt - lastTt) * EARTH_SPIN_RAD_PER_DAY;
+  lastTt = engine.tt;
   // A frozen layer of motion is evaluated at the instant it was frozen.
   const at = (k: MotionKey): number => app.frozen[k] ?? engine.tt;
   system.update(engine.tt, at);
@@ -348,7 +423,32 @@ export function stepEngine(dt: number): void {
 
   const ce = Math.cos(cam.el);
   engine.camDir = normalize([ce * Math.cos(cam.az), ce * Math.sin(cam.az), Math.sin(cam.el)]);
-  engine.camOffset = add(cam.blend, scale(engine.camDir, cam.dist));
+  // Close over Earth the camera rides on the terrain: its height is counted from the ground at the spot it looks at, so it cannot sink into a mountain.
+  const near = cam.focus === 'earth' && cam.mode === 'orbit' ? Math.max(0, Math.min(1, (600 - (cam.dist - R_EARTH_EQ_KM)) / 400)) : 0;
+  groundEase += (engine.groundHeightKm - groundEase) * k;
+  const lift = (engine.groundLiftKm = groundEase * near);
+  engine.camOffset = add(cam.blend, scale(engine.camDir, cam.dist + lift));
+  // Leaning toward the horizon, close over Earth: the camera swings out from above the spot it is looking at and looks back at it.
+  cam.tilt += (cam.targetTilt - cam.tilt) * k;
+  const range = cam.dist - R_EARTH_EQ_KM;
+  const lean = cam.focus === 'earth' && cam.mode === 'orbit' && !cam.lookTarget ? cam.tilt * tiltAllowed(range) : 0;
+  engine.tiltNow = lean;
+  engine.camUp = null;
+  if (lean > 1e-4 || Math.abs(cam.heading) > 1e-4 && cam.focus === 'earth' && cam.mode === 'orbit' && range < EARTH_TILT_ALTITUDE_KM * 2) {
+    const up = engine.camDir;
+    const east: Vec3 = [-Math.sin(cam.az), Math.cos(cam.az), 0], north: Vec3 = [-Math.sin(cam.el) * Math.cos(cam.az), -Math.sin(cam.el) * Math.sin(cam.az), ce];
+    const ch = Math.cos(cam.heading), sh = Math.sin(cam.heading);
+    const fwd: Vec3 = [north[0] * ch + east[0] * sh, north[1] * ch + east[1] * sh, north[2] * ch + east[2] * sh];
+    const ct = Math.cos(lean), stl = Math.sin(lean);
+    // From the spot on the ground to the camera: up, leaning back from the way it faces.
+    const sw = Math.min(lean, SWING_TILT_RAD), cs = Math.cos(sw), ss = Math.sin(sw);
+    const arm: Vec3 = normalize([up[0] * cs - fwd[0] * ss, up[1] * cs - fwd[1] * ss, up[2] * cs - fwd[2] * ss]);
+    engine.camOffset = add(cam.blend, add(scale(up, R_EARTH_EQ_KM + lift), scale(arm, range)));
+    // The view points `lean` away from straight down, toward the way the camera faces: past the horizon it looks at the sky.
+    const out: Vec3 = normalize([up[0] * ct - fwd[0] * stl, up[1] * ct - fwd[1] * stl, up[2] * ct - fwd[2] * stl]);
+    engine.camUp = normalize([fwd[0] * ct + up[0] * stl, fwd[1] * ct + up[1] * stl, fwd[2] * ct + up[2] * stl]);
+    engine.camDir = out;
+  }
   engine.s = 1 / cam.dist;
 
   // While looking out from a node the scale tier is that of the node's surroundings, not the 1 m eye offset.
@@ -393,6 +493,7 @@ export function openingLook(): Vec3 {
 /** Back to the opening view: outside Earth with the Milky Way's core behind it, normal field of view. */
 export function resetView(): void {
   exitLook();
+  setTilt(0, 0);
   goToLevel(1);
   lookToward(openingLook());
   useApp.getState().set({ pin: null });

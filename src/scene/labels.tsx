@@ -71,12 +71,13 @@ export function LabelProjector() {
   const size = useThree((s) => s.size);
   const v = useMemo(() => new Vector3(), []);
   useFrame(() => {
-    for (const { el, where } of registry.values()) {
+    for (const [id, { el, where }] of registry) {
       const p = where();
       const d = p ? Math.hypot(p[0], p[1], p[2]) : 0;
       if (!p || d === 0) { el.style.display = 'none'; continue; }
       v.set(p[0] / d, p[1] / d, p[2] / d).project(camera);
-      const hidden = v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2;
+      // Close over Earth its own name would sit in the middle of the ground.
+      const hidden = v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2 || (id === 'body:earth' && engine.cam.focus === 'earth' && engine.cam.mode === 'orbit' && engine.cam.dist < 15_000);
       el.style.display = hidden ? 'none' : '';
       if (!hidden) el.style.transform = `translate(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px)`;
     }

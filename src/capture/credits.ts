@@ -18,6 +18,8 @@ export interface SceneView {
   surveyShown: boolean;
   /** Looking out at the sky from one spot (planets and spacecraft are then points at most), not circling a body. */
   look?: boolean;
+  /** Credit for the close-up pictures of Earth on screen, if any. */
+  earthCredit?: string | null;
   /** Telescope images inside the field of view, the selected one first. */
   images: SceneImage[];
 }
@@ -51,6 +53,7 @@ export function sceneCredits(v: SceneView): string[] {
   if (nearSun && on('compare')) out.push('Camera outlines: STScI aperture files (pysiaf)');
 
   const bodies = !v.look;
+  if (bodies && v.earthCredit) out.push(`Earth close-up: ${v.earthCredit}`);
   if (bodies && v.tier <= 2) out.push('Earth and Moon maps: NASA Blue Marble, Black Marble, SVS CGI Moon Kit');
   if (bodies && v.tier <= 3) out.push('Sun and planet maps: Solar System Scope (CC BY 4.0)');
   if (bodies && v.tier <= 2 && on('models')) out.push('Spacecraft models: NASA, ESA');

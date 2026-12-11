@@ -27,7 +27,7 @@ const GROUPS: [string, LayerKey[]][] = [
   ['Telescope images', ['images', 'footprints', 'detectors', 'compare', 'lineOfSight']],
   ['Galaxy and beyond', ['galaxyModel', 'sunOrbit', 'targets3d', 'planetHosts', 'localGroup', 'galaxyMap', 'horizon']],
   ['Telescope overlays', ['trails', 'haloFrame', 'models', 'forRoman', 'forJwst', 'hubbleSky']],
-  ['Earth', ['atmosphere', 'clouds', 'earthGrid']],
+  ['Earth', ['atmosphere', 'clouds', 'earthDetail', 'earthGrid']],
   ['Interface', ['labels', 'lightTime']],
 ];
 const SWATCH: Partial<Record<LayerKey, string>> = { forRoman: '#ff5fa2', forJwst: '#ffb347', hubbleSky: '#7df0d0', equator: '#58a6ff', ecliptic: '#ffd166', galactic: '#d58cff', grid: '#5d7fb8', constellations: '#8fb0d8' };

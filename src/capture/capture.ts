@@ -87,7 +87,7 @@ export function currentScene(aspect = 16 / 9): SceneView {
   const app = useApp.getState();
   return {
     tier: app.tier, level: app.level, layers: app.layers, survey: app.survey,
-    surveyShown: engine.view.surveyShown === true, look: app.viewMode === 'look',
+    surveyShown: engine.view.surveyShown === true, look: app.viewMode === 'look', earthCredit: engine.earthView?.credit ?? null,
     images: imagesInView(aspect).map((im) => ({ title: im.title, telescope: im.telescope, credit: im.m.release.credit ?? null })),
   };
 }

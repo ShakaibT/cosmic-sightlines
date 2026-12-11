@@ -29,9 +29,10 @@ import * as capture from './capture/capture';
 import { recordVideo, savePicture, stopRecording, useCapture } from './capture/capture';
 import { EMBED } from './embed';
 import { KIOSK, runKiosk } from './kiosk';
+import { initMusic } from './music';
 import { TourPanel } from './ui/Tour';
 import { Readout } from './ui/Readout';
-import { ScaleHud } from './ui/ScaleHud';
+import { EarthCredit, ScaleHud, TiltControl } from './ui/ScaleHud';
 import { Timeline } from './ui/Timeline';
 import { TopBar } from './ui/TopBar';
 import { Welcome } from './ui/Welcome';
@@ -156,6 +157,7 @@ export function App() {
   }, []);
 
   useEffect(() => (KIOSK.on ? runKiosk(KIOSK) : undefined), []);
+  useEffect(() => (EMBED ? undefined : initMusic()), []);
 
   const leftOpen = useApp((s) => s.leftOpen);
   const rightOpen = useApp((s) => s.rightOpen);
@@ -187,6 +189,8 @@ export function App() {
       <About />
       {viewerOpen && <Suspense fallback={null}><ImageViewer /></Suspense>}
       <TourPanel />
+      <EarthCredit />
+      {!EMBED && !KIOSK.on && <TiltControl />}
       <Welcome />
       {leftOpen && <Layers />}
       {!leftOpen && !clearView && !touring && !EMBED && <button className="menu-tab" onClick={() => useApp.getState().set({ leftOpen: true })} title="Show the menu: places to go, motions, layers and clear-view options">Menu ›</button>}

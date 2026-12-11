@@ -160,6 +160,43 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
 | Esc | Close a panel, end a tour, leave the look-out view, clear the selection |
 
 
+## Zooming in on Earth
+
+With Earth in focus, keep zooming: the camera goes from the Moon's distance down to 2 km above the ground, and
+drag moves the ground under the pointer. Sharper pictures are fetched as you approach and are named, with their
+credit, at the bottom right (and in the credits of any picture or video you export).
+
+- **Day side, from as far away as Earth shows a disc** (well beyond the Moon), with *Earth clouds* on: NASA's
+  satellite view of the day on the clock, clouds as they were. It exists from 2018-01-05; for today, yesterday's
+  complete view is used. It is a mosaic of early-afternoon passes, not the weather at the exact hour.
+- **Day side, close in** (it starts to show at roughly 100 km up, depending on the window's size): the Sentinel-2
+  cloud-free map (2016, 10 m per pixel) fades in through the clouds. The same map is used from much higher for
+  future dates, with clouds off, or with the clock running faster than an hour a second.
+- **Night side**: NASA's Black Marble city lights (2016), down to about 600 m per pixel.
+- Nothing switches abruptly: the pictures fade in while Earth is a small disc, a coarse copy of the whole globe is
+  always underneath, tiles cross-fade as they arrive, and the tiles one level coarser and those for the height
+  the zoom is heading to are fetched ahead of need.
+- **Over the United States, below roughly 10 km**: USGS aerial pictures (about 2 m per pixel) fade in over the
+  10 m map. Elsewhere detail stops at 10 m.
+- **Terrain**: close in, the ground is raised to its real height, at true scale, from open height data.
+- **Night, close in**: the city lights are dimmed and the daytime ground shows faintly under them, so the land
+  can still be made out. That is a drawing aid, not a night photograph, and the scene says so.
+- **Camera box** (appears below about 6,000 km): *Tilt* runs from 0° (straight down) through 90° (the horizon)
+  to 180° (straight up at the sky, from just above the ground); *Facing* turns the camera. Shift-drag or
+  right-drag on the view does the same. Drag the box by its title to move it, fold it with the – button; both
+  are remembered, and it stays on screen in the clear view.
+- Below 3,000 km the view turns with Earth so the ground holds still.
+- *Layers → Earth → Earth close-up imagery* switches all of this off; nothing is then fetched from other sites.
+
+Not modelled: buildings and trees, land below sea level (drawn at sea level), live weather for the present hour,
+sub-metre imagery (none is openly licensed worldwide).
+
+## Music
+
+*Music* in the top bar: on/off, volume, and three moods (Wonder, In orbit, Deep space). It is generated in the
+browser as it plays, so nothing is downloaded. It is off until you turn it on, the choice is remembered on your
+device, it rests while the tab is hidden, and it never plays in an embedded view.
+
 ## Kiosk mode (classroom or museum screen)
 
 Add `?kiosk=1` to the address (or Tours → *Run all tours unattended*). The controls are hidden, the caption is
@@ -371,6 +408,11 @@ Roman images: NASA, STScI, Caltech/IPAC; each image's own credit line is shown o
 | Hubble, ISS orbits | CelesTrak; satellite.js | Public; MIT |
 | MP4 files for video export | mp4-muxer (Vanilagy) | MIT |
 | Sun, Moon, planets | astronomy-engine (Don Cross) | MIT |
+| Earth close-up, daily satellite view (loaded live) | NASA GIBS / ESDIS, VIIRS NOAA-20 | NASA open data |
+| Earth close-up, night lights (loaded live) | NASA Black Marble 2016 via NASA GIBS / ESDIS | NASA open data |
+| Earth close-up, aerial imagery over the US (loaded live) | U.S. Geological Survey, National Geospatial Program | Public domain |
+| Earth close-up, terrain height (loaded live) | Mapzen Terrain Tiles on AWS (USGS, NOAA, Copernicus EU-DEM and others; full list in `NOTICE.md`) | Open data, credits required |
+| Earth close-up, ground detail (loaded live) | EOxCloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) | CC BY 4.0 |
 | Earth maps | NASA Blue Marble, Black Marble, cloud composite, GEBCO-derived relief | Public domain |
 | Moon map | NASA SVS CGI Moon Kit | Public domain |
 | Sun, planet and ring maps | Solar System Scope | CC BY 4.0 |

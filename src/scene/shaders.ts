@@ -97,7 +97,8 @@ void main() {
 
 /**
  * Atmosphere shell: single-scattering ray march (Rayleigh + Mie) through an exponential atmosphere.
- * Working unit is the planet radius. SIMPLIFIED: single scattering only, no ozone, no refraction,
+ * Working unit is the planet radius. SIMPLIFIED: single scattering only, no ozone, no refraction, haze over
+ * satellite pictures of the ground turned down by a fixed factor,
  * 12 view samples by 6 light samples.
  */
 export const ATMOSPHERE_FRAG = /* glsl */ `
@@ -106,6 +107,7 @@ export const ATMOSPHERE_FRAG = /* glsl */ `
 varying vec3 vP;
 uniform vec3 sunDir;
 uniform vec3 camPos;
+uniform float groundHaze;
 const float RA = 1.0157;                                   // top of atmosphere: 100 km
 const vec3 BR = vec3(5.8e-6, 13.5e-6, 33.1e-6) * 6.3781e6; // Rayleigh coefficients per planet radius
 const float BM = 4.0e-6 * 6.3781e6;                        // Mie coefficient per planet radius
@@ -127,7 +129,8 @@ void main() {
   float t0 = max(ta.x, 0.0);
   float t1 = ta.y;
   vec2 tp = raySphere(camPos, d, 1.0);
-  if (tp.x < tp.y && tp.x > 0.0) t1 = min(t1, tp.x);
+  bool ground = tp.x < tp.y && tp.x > 0.0;
+  if (ground) t1 = min(t1, tp.x);
   const int N = 12;
   const int NL = 6;
   float dt = (t1 - t0) / float(N);
@@ -160,6 +163,8 @@ void main() {
   float phaseM = 3.0 / (8.0 * PI) * ((1.0 - g * g) * (1.0 + mu * mu)) / ((2.0 + g * g) * pow(1.0 + g * g - 2.0 * g * mu, 1.5));
   vec3 col = 22.0 * (sumR * BR * phaseR + sumM * BM * phaseM);
   col = 1.0 - exp(-col);
+  // Satellite pictures of the ground already carry the air's haze, so less is added over them.
+  if (ground) col *= groundHaze;
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`;
