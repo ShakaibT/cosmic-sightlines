@@ -9,6 +9,7 @@ import { Scene } from './scene/Scene';
 import { loadImages } from './images/catalog';
 import { loadSkyData } from './sky/data';
 import { loadGalaxies } from './sky/galaxies';
+import { DEFAULT_SURVEY, nextSurvey } from './sky/surveys';
 import { useApp } from './state/store';
 import { applyView, captureView, openLinkInAddress } from './state/share';
 import { Gallery } from './ui/Gallery';
@@ -103,6 +104,8 @@ export function App() {
       }
       else if (e.key === 'v' || e.key === 'V') { const im = imageById(useImages.getState().selected); if (im?.m.tiles && im.wcs) app.set({ viewer: im.id }); }
       else if (e.key === 'c' || e.key === 'C') app.setClearView(!app.clearView);
+      // W steps the sky along the spectrum toward shorter wavelengths, Shift+W back.
+      else if (e.key === 'w' || e.key === 'W') app.setSurvey(nextSurvey(app.layers.survey ? app.survey : DEFAULT_SURVEY, e.shiftKey ? -1 : 1));
       else if (e.key === '?') app.set({ aboutOpen: !app.aboutOpen });
       else if (e.key === '/') { e.preventDefault(); document.getElementById('search')?.focus(); }
       else if (e.key === 't' || e.key === 'T') { if (app.tour) endTour(); else startTour('powers'); }

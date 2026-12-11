@@ -1,3 +1,5 @@
+import { SURVEY_ORDER, SURVEYS, type Survey } from '../sky/surveys';
+
 /** One table of data sources and one of simplifications. The About panel and the README are written from these. */
 export interface Credit { what: string; source: string; url?: string; licence: string }
 
@@ -33,8 +35,11 @@ export const CREDITS: Credit[] = [
   { what: 'Magellanic Cloud pictures (near-infrared)', source: 'ESO/VISTA VMC Survey', url: 'https://www.eso.org/public/images/eso1914a/', licence: 'CC BY 4.0' },
   { what: 'Cosmic microwave background', source: 'ESA and the Planck Collaboration (2013 map)', url: 'https://sci.esa.int/web/planck/-/52886-cosmic-microwave-background-seen-by-planck-equirectangular-projection', licence: 'CC BY-SA 3.0 IGO' },
   { what: 'Cluster positions and redshifts', source: 'NASA/IPAC Extragalactic Database (NED); Mei et al. 2007 (Virgo), Blakeslee et al. 2009 (Fornax)', url: 'https://ned.ipac.caltech.edu/', licence: 'Public' },
-  { what: 'Detailed sky when zoomed in (visible light)', source: 'Digitized Sky Survey (STScI/NASA; Palomar and UK Schmidt telescopes), coloured and tiled by CDS, Strasbourg', url: 'https://alasky.cds.unistra.fr/DSS/DSSColor/', licence: 'DSS data: CC BY-NC-SA 4.0 (non-commercial); tiling: ODbL 1.0' },
-  { what: 'Detailed sky when zoomed in (near-infrared)', source: 'Two Micron All Sky Survey (University of Massachusetts, IPAC/Caltech, NASA, NSF), tiled by CDS', url: 'https://alasky.cds.unistra.fr/2MASS/Color/', licence: 'ODbL 1.0 (tiles)' },
+  // One row per all-sky survey, from radio to gamma rays (fetched live from CDS, never stored here).
+  ...SURVEY_ORDER.map((k): Credit => {
+    const x: Survey = SURVEYS[k];
+    return { what: `Sky in ${x.band.toLowerCase()} light: ${x.label}`, source: x.credit, url: x.terms, licence: k === 'dss' ? 'DSS data: CC BY-NC-SA 4.0 (non-commercial); tiles: ODbL 1.0' : 'Tiles: ODbL 1.0 (CDS); data credited as the survey asks' };
+  }),
   { what: 'Stars', source: 'HYG database v4.4 (Hipparcos, Yale, Gliese), David Nash', url: 'https://codeberg.org/astronexus/hyg', licence: 'CC BY-SA 4.0' },
   { what: 'Constellation figures', source: 'd3-celestial by Olaf Frohn', url: 'https://github.com/ofrohn/d3-celestial', licence: 'BSD 3-Clause' },
   { what: 'Local Group galaxies', source: 'McConnachie 2012, AJ 144, 4; January 2021 update, Canadian Astronomy Data Centre', url: 'https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/en/community/nearby/', licence: 'Published catalogue, cite' },
@@ -61,7 +66,7 @@ export const CAVEATS: Caveat[] = [
   { area: 'Survey regions', kind: 'approximate', note: 'Simulated plans binned to half-degree cells, not executed observations.' },
   { area: 'Targets in 3D', kind: 'simplified', note: 'Flat pictures at one literature distance each; real scenes have depth. Abell 3128’s distance is derived from its redshift.' },
   { area: 'Milky Way from outside', kind: 'schematic', note: 'An artist\u2019s concept (R. Hurt) laid in the galactic plane and stretched 4% so the Sun sits at its measured distance. It does not rotate.' },
-  { area: 'Detailed sky', kind: 'approximate', note: 'Fetched live from CDS as you zoom. About 1 arcsecond of detail, ten times coarser than Roman; the photographic survey shows plate seams and burnt-out bright stars.' },
+  { area: 'Survey sky', kind: 'approximate', note: 'Fetched live from CDS. In visible light: about 1 arcsecond of detail, ten times coarser than Roman, with plate seams and burnt-out bright stars. Other wavelengths are far coarser (from a few arcseconds to about a degree), their colours are chosen by the map makers and stand for wavelengths no eye sees, and each map is stretched in brightness its own way, so brightness cannot be compared between them.' },
   { area: 'Local Group pictures', kind: 'simplified', note: 'Andromeda, Triangulum and the Magellanic Clouds are photographs on flat cards facing the Sun, so they look right only from our side. The Clouds are shown in near-infrared.' },
   { area: 'Microwave background', kind: 'simplified', note: 'Painted on the edge of the observable universe; it really comes from just inside that edge. Colours show temperature differences of a few parts in 100,000.' },
   { area: 'Cluster labels', kind: 'approximate', note: 'Placed by redshift like the galaxy map (Virgo and Fornax by measured distance).' },
@@ -88,6 +93,7 @@ export const SHORTCUTS: [string, string][] = [
   ['F', 'Selected image: view from Roman'],
   ['G', 'Back to the outside (god) view'],
   ['C', 'Clear view: hide the panels and guide lines'],
+  ['W', 'Sky in the next wavelength, radio to gamma rays (Shift+W goes back)'],
   ['L', 'Show or hide labels'],
   ['?', 'This panel'],
   ['Esc', 'Close a panel, end a tour, leave the look-out view, clear the selection'],

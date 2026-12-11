@@ -423,3 +423,16 @@ button.primary { display: block; width: 100%; margin-bottom: 6px; border-color: 
 .comparewith { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
 .comparewith button { width: 100%; }
 .app.clear .compare-bar { top: 14px; }
+
+/* The sky at other wavelengths: a strip of bands from radio to gamma rays, and what the chosen one shows. */
+.wavelengths { margin: 6px 0 2px; }
+.wl-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.wl-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; padding: 3px; border-radius: 5px; background: linear-gradient(180deg, rgba(255, 90, 60, 0.16), rgba(255, 210, 100, 0.14) 45%, rgba(120, 160, 255, 0.16) 75%, rgba(190, 120, 255, 0.18)); }
+.wl-strip button { margin: 0; padding: 4px 2px; font-size: 10px; background: rgba(8, 11, 17, 0.72); white-space: nowrap; }
+.wl-strip button.active { border-color: var(--accent); color: #fff; background: rgba(255, 95, 162, 0.2); }
+.wl-about { margin-top: 6px; font-size: 11px; line-height: 1.4; }
+.wl-about p { margin: 3px 0 0; }
+.skyband { font-size: 11px; }
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
+  .wl-strip button { min-height: 44px; font-size: 12px; }
+}

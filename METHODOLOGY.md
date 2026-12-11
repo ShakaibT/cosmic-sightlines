@@ -23,9 +23,13 @@ simplified says so on screen. The full research record, with every constant and 
   its trajectory.
 - **Where Roman can point.** The 54° to 126° Sun-angle band is the mission's published field of
   regard.
-- **The detailed sky.** When you zoom in, the background is real survey data (DSS2 or 2MASS) laid
-  out with the standard HEALPix sky tiling; a test checks the tiling maths and the alignment was
-  confirmed against Roman's Orion image.
+- **The survey sky.** When you zoom in, and at any zoom once another wavelength is chosen, the
+  background is real survey data laid out with the standard HEALPix sky tiling: ten all-sky surveys
+  from radio to gamma rays, each described from its own properties file at CDS (address, sky frame,
+  depth, format; a test holds the app to what those files say). Four of them are stored in galactic
+  coordinates and are turned into place; tests check that turn against the catalogue positions of the
+  galactic centre, the north galactic pole and the Crab Nebula. Alignment was confirmed by eye against
+  Orion and the galactic plane for nine of the ten (not near-infrared at the wide view).
 - **Distances.** Stars from the HYG catalogue; Roman's targets at one cited literature distance
   each; Local Group galaxies from McConnachie (2012); 44,000 galaxies from the 2MASS Redshift
   Survey placed by redshift in the microwave-background frame with H0 = 67.4 km/s/Mpc; the edge
@@ -65,6 +69,9 @@ Each of these carries a badge in the app (About → "What is simplified" lists t
   0.281, which is computed from the nominal pixel size.
 - When two images are compared across the divider, each sits where its own published astrometry puts
   it, so a pair can be offset by a few arcseconds; their colours stand for different filters.
+- The sky at other wavelengths is **false colour**: the colours were chosen by each map's makers for
+  light no eye sees, each map is stretched in brightness its own way, and detail ranges from a few
+  arcseconds (WISE, GALEX) to about a degree (radio, gamma rays). GALEX covers 79% of the sky.
 - No eclipses or shadows between bodies. Clouds are one static composite.
 
 ## How it was checked

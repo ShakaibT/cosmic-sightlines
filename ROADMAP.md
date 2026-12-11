@@ -155,6 +155,8 @@ every zoom depth.
 
 ## Phase 13: Whole sky in other wavelengths
 
+**Status: built 2026-12-10, awaiting review (not committed, not pushed).** What differed from the plan below: ten surveys rather than six (radio, microwave, far-, mid- and near-infrared, visible, hydrogen-alpha, ultraviolet, X-ray, gamma rays), all served by CDS; Planck's 30 to 70 GHz map is used for "microwave"; visible light keeps the Milky Way panorama in the wide view and only the other nine replace the whole background; a black backdrop sits behind them so gaps (GALEX covers 79% of the sky) do not show visible light. The key is W.
+
 **Goal.** Switch the entire background between visible, infrared, X-ray, gamma-ray, radio and microwave.
 
 **How.**

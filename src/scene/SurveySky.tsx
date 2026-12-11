@@ -1,20 +1,33 @@
 /**
- * The detailed sky: an all-sky survey drawn from tiles that get finer as the field of view narrows,
+ * The survey sky: an all-sky survey drawn from tiles that get finer as the field of view narrows,
  * so the background stays sharp when zooming in. Tiles are HiPS tiles served by CDS, Strasbourg.
+ *
+ * Visible light only fills in detail once the view is narrowed (the wide view is the Milky Way
+ * panorama). Every other wavelength replaces the whole background at any field of view. Surveys laid
+ * out in galactic coordinates are turned into place as a whole.
  */
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { KPC_KM, PC_KM } from '../core/constants';
-import type { Vec3 } from '../core/vec';
+import { ICRS_TO_GALACTIC } from '../core/frames';
+import { GAL_TO_ICRS } from '../core/galactic';
+import { apply, type Vec3 } from '../core/vec';
 import { engine } from '../engine';
 import { hipsTileUrl, orderForPixel, tilePoint, tilesInCone } from '../sky/healpix';
-import { SURVEYS } from '../sky/surveys';
+import { SURVEYS, type Survey } from '../sky/surveys';
 import { useApp } from '../state/store';
 
 const R = 4.4e8;
 const MAX_TILES = 260;
 const MAX_LOADING = 10;
+/** Turns tile positions given in galactic axes into the scene's ICRS axes. */
+const GALACTIC_TURN = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(
+  GAL_TO_ICRS[0], GAL_TO_ICRS[1], GAL_TO_ICRS[2], 0,
+  GAL_TO_ICRS[3], GAL_TO_ICRS[4], GAL_TO_ICRS[5], 0,
+  GAL_TO_ICRS[6], GAL_TO_ICRS[7], GAL_TO_ICRS[8], 0,
+  0, 0, 0, 1,
+));
 const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 interface Tile { mesh: THREE.Mesh; lastUsed: number; state: 'new' | 'loading' | 'ready' | 'failed' }
@@ -51,24 +64,45 @@ export function SurveySky() {
   const tiles = useMemo(() => new Map<string, Tile>(), []);
   const loader = useMemo(() => new THREE.TextureLoader().setCrossOrigin('anonymous'), []);
   const state = useMemo(() => ({ frame: 0, loading: 0 }), []);
+  // Behind a whole-sky survey the sky is black: where a survey has no data (or a tile has yet to arrive),
+  // the visible-light panorama must not show through and pass for part of it.
+  const backdrop = useMemo(() => {
+    const m = new THREE.Mesh(
+      new THREE.SphereGeometry(R, 24, 12),
+      new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor }),
+    );
+    m.frustumCulled = false;
+    m.renderOrder = -9.5;
+    return m;
+  }, []);
+  useEffect(() => { group.add(backdrop); return () => { group.remove(backdrop); backdrop.geometry.dispose(); (backdrop.material as THREE.Material).dispose(); }; }, [group, backdrop]);
 
   // Changing survey throws the old tiles away.
+  useEffect(() => {
+    if ((SURVEYS[id] as Survey).frame === 'galactic') group.quaternion.copy(GALACTIC_TURN);
+    else group.quaternion.identity();
+  }, [id, group]);
   useEffect(() => () => {
     for (const t of tiles.values()) { (t.mesh.material as THREE.MeshBasicMaterial).map?.dispose(); t.mesh.geometry.dispose(); group.remove(t.mesh); }
     tiles.clear();
   }, [id, tiles, group]);
 
   useFrame(() => {
-    const cam = engine.cam, survey = SURVEYS[id];
+    const cam = engine.cam, survey: Survey = SURVEYS[id];
     const p = engine.system.graph.relative(cam.focus, 'sun');
     const fromSun = Math.hypot(p[0] + engine.camOffset[0], p[1] + engine.camOffset[1], p[2] + engine.camOffset[2]);
-    // Only through a narrowed field of view, and only near the Sun, where this is the sky we see.
-    const fade = smooth(32, 16, cam.fov) * (1 - smooth(300 * PC_KM, 3 * KPC_KM, fromSun));
+    // Only near the Sun, where this is the sky we see; visible light only through a narrowed field of view.
+    const fade = (survey.wholeSky ? 1 : smooth(32, 16, cam.fov)) * (1 - smooth(300 * PC_KM, 3 * KPC_KM, fromSun));
     group.visible = on && fade > 0.002;
-    engine.view.surveyFade = group.visible ? fade : 0;
+    // A survey that shows starlight carries its own stars; over the others the catalogue's dots stay as landmarks.
+    engine.view.surveyFade = group.visible && survey.stars ? fade : 0;
     if (!group.visible) return;
+    backdrop.visible = survey.wholeSky;
+    (backdrop.material as THREE.MeshBasicMaterial).opacity = fade;
     state.frame++;
-    const d = engine.camDir, look: Vec3 = [-d[0], -d[1], -d[2]];
+    const d = engine.camDir, icrs: Vec3 = [-d[0], -d[1], -d[2]];
+    // Tiles are picked in the survey's own frame.
+    const look = survey.frame === 'galactic' ? apply(ICRS_TO_GALACTIC, icrs) : icrs;
     const radius = Math.atan(Math.tan(engine.view.fovRad / 2) * Math.hypot(1, size.width / size.height));
     const top = orderForPixel(engine.view.fovRad / (engine.view.heightPx * 1.25), survey.tileWidth, survey.maxOrder);
     const wanted: { key: string; order: number; npix: number; rank: number }[] = [];
@@ -79,7 +113,7 @@ export function SurveySky() {
       let t = tiles.get(w.key);
       if (!t) {
         const mat = new THREE.MeshBasicMaterial({
-          depthTest: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+          depthTest: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, transparent: false,
           // Blended, but kept in the opaque pass so it stays behind the Roman images and the planets.
           blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
         });

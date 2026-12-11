@@ -1,4 +1,4 @@
-import { SURVEYS, type SurveyId } from '../sky/surveys';
+import { SURVEY_ORDER, SURVEYS, type Survey } from '../sky/surveys';
 import { useSky } from '../sky/data';
 import { useGalaxies } from '../sky/galaxies';
 import { LAYERS, useApp, type LayerKey } from '../state/store';
@@ -22,6 +22,32 @@ const GROUPS: [string, LayerKey[]][] = [
 ];
 const SWATCH: Partial<Record<LayerKey, string>> = { forRoman: '#ff5fa2', forJwst: '#ffb347', hubbleSky: '#7df0d0', equator: '#58a6ff', ecliptic: '#ffd166', galactic: '#d58cff', grid: '#5d7fb8', constellations: '#8fb0d8' };
 
+/** The sky at every wavelength on offer, from radio to gamma rays, with what the chosen one shows. */
+function Wavelengths() {
+  const id = useApp((s) => s.survey);
+  const on = useApp((s) => s.layers.survey);
+  const s: Survey = SURVEYS[id];
+  return (
+    <div className="wavelengths">
+      <div className="dim wl-head">Sky in other light <kbd>W</kbd></div>
+      <div className="wl-strip" role="radiogroup" aria-label="Wavelength of the sky background, from radio to gamma rays">
+        {SURVEY_ORDER.map((k) => {
+          const x: Survey = SURVEYS[k];
+          return <button key={k} role="radio" aria-checked={on && id === k} className={on && id === k ? 'active' : ''} onClick={() => useApp.getState().setSurvey(k)} title={`${x.label}: ${x.range}`}>{x.band}</button>;
+        })}
+      </div>
+      {on && (
+        <div className="wl-about" aria-live="polite">
+          <b>{s.label}</b> <span className="dim">{s.range}; detail {s.detail}</span>
+          <p>{s.caption}</p>
+          {s.caveat && <p className="dim">{s.caveat}</p>}
+          <p className="dim">{s.wholeSky ? 'Replaces the whole background.' : 'Fills in when you zoom in; the wide view is the Milky Way panorama.'} Credit: {s.credit}.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Layers() {
   const layers = useApp((s) => s.layers);
   const toggle = useApp((s) => s.toggleLayer);
@@ -31,7 +57,6 @@ export function Layers() {
   const available = useApp((s) => s.available);
   const toggleTelescope = useApp((s) => s.toggleTelescope);
   const focus = useApp((s) => s.focus);
-  const survey = useApp((s) => s.survey);
   return (
     <aside className="panel layers" aria-label="Places, motions and layers">
       <button className="sheet-close" onClick={() => useApp.getState().set({ leftOpen: false })} aria-label="Close this panel">×</button>
@@ -82,14 +107,7 @@ export function Layers() {
               {INSTRUMENTS.map((x) => <li key={x.key}><i style={{ background: x.color }} />{x.label}</li>)}
             </ul>
           )}
-          {title === 'Sky' && layers.survey && (
-            <label className="row" title="The survey that fills in the sky when you zoom in. Roman sees near-infrared light, so 2MASS looks more like its images.">
-              <span className="dim">Survey</span>
-              <select value={survey} onChange={(e) => useApp.getState().set({ survey: e.target.value as SurveyId })}>
-                {(Object.keys(SURVEYS) as SurveyId[]).map((k) => <option key={k} value={k}>{SURVEYS[k].label} ({SURVEYS[k].band})</option>)}
-              </select>
-            </label>
-          )}
+          {title === 'Sky' && <Wavelengths />}
         </fieldset>
       ))}
       <div className="badges">

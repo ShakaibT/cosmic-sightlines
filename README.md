@@ -59,8 +59,14 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
   pixels or back out to the wide sky; drag to look around; Esc returns to the outside view.
 - **Sharp sky at any zoom:** once the field of view narrows below about 30°, the background switches
   from the single panorama to an all-sky survey loaded in tiles that get finer as you zoom, down to
-  about 1 arcsecond. Choose visible light (DSS2) or near-infrared (2MASS) under Layers → Sky. The
-  tiles come live from CDS, Strasbourg, so this needs a network connection; nothing is mirrored.
+  about 1 arcsecond. The tiles come live from CDS, Strasbourg, so this needs a network connection;
+  nothing is mirrored.
+- **The sky in other light** (Layers → Sky, or press W to step along the spectrum, Shift+W to step
+  back): switch the whole background between radio (Haslam 408 MHz), microwave (Planck), far-infrared
+  (IRAS), mid-infrared (WISE), near-infrared (2MASS), visible, hydrogen-alpha, ultraviolet (GALEX),
+  X-ray (ROSAT) and gamma rays (Fermi). Each comes with a short note on what is glowing and why, and
+  its credit. Visible light keeps the Milky Way panorama in the wide view; every other choice replaces
+  the background at any zoom. "Copy link" keeps the choice.
 - **Explore the full image:** select an image and press V or use the button on its panel. The image opens flat and full-screen with nothing in front of it:
   drag to pan, scroll to zoom to single pixels and beyond, with a minimap, a scale bar and the sky
   coordinates under the pointer.
@@ -104,6 +110,7 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
 | ← → | Previous or next tour step |
 | V | Selected image: explore the full image |
 | C | Clear view |
+| W / Shift+W | Sky in the next / previous wavelength, radio to gamma rays |
 | F | Selected image: view from Roman |
 | G | Back to the outside view |
 | L | Show or hide labels |

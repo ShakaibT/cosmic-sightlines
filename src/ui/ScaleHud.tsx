@@ -1,5 +1,6 @@
 import { formatDistance, niceScaleLength, TIERS } from '../core/scale';
 import { engine } from '../engine';
+import { DEFAULT_SURVEY, SURVEYS, type Survey } from '../sky/surveys';
 import { useApp } from '../state/store';
 import { Badge } from './Badge';
 import { useTick } from './hooks';
@@ -13,6 +14,8 @@ export function ScaleHud() {
   const kmPerPx = (2 * engine.cam.dist * Math.tan(engine.view.fovRad / 2)) / engine.view.heightPx;
   const bar = niceScaleLength(kmPerPx * 180);
   const look = useApp((s) => s.viewMode) === 'look';
+  const surveyId = useApp((s) => (s.layers.survey ? s.survey : DEFAULT_SURVEY));
+  const sky: Survey = SURVEYS[surveyId];
   // Looking out at the sky there is no length scale, only an angular one.
   const fov = engine.cam.fov, pxPerDeg = engine.view.heightPx / fov;
   const steps: [number, string][] = [[30, '30°'], [10, '10°'], [5, '5°'], [1, '1°'], [0.5, '30′'], [1 / 6, '10′'], [1 / 60, '1′'], [1 / 360, '10″'], [1 / 3600, '1″'], [0.11 / 3600, '0.11″ (one Roman pixel)']];
@@ -32,6 +35,7 @@ export function ScaleHud() {
         <span>{look ? ang[1] : bar.label}</span>
         <span className="dim">{look ? `on the sky · looking out from ${engine.system.labelOf(focus)} · field of view ${fov >= 1 ? `${fov.toFixed(1)}°` : `${(fov * 60).toFixed(1)}′`}` : `at ${engine.system.labelOf(focus)} · camera ${formatDistance(engine.cam.dist)} away`}</span>
       </div>
+      {surveyId !== DEFAULT_SURVEY && tier <= 3 && <div className="skyband">Sky in {sky.band.toLowerCase()} light <span className="dim">· {sky.label}, {sky.range} · W for the next</span></div>}
       {t.fidelity !== 'real' && t.note && <Badge kind={t.fidelity} note={t.note} />}
     </div>
   );

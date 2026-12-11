@@ -10,7 +10,7 @@ export const LAYERS = {
   stars: 'Stars',
   starNames: 'Star names',
   milkyWay: 'Milky Way panorama',
-  survey: 'Detailed sky when zoomed in',
+  survey: 'Survey sky (other wavelengths, zoom detail)',
   constellations: 'Constellation lines',
   constellationNames: 'Constellation names',
   grid: 'RA/Dec grid',
@@ -102,6 +102,8 @@ export interface AppState {
   set: (patch: Partial<AppState>) => void;
   setRateIndex: (i: number, manual?: boolean) => void;
   setTier: (tier: number) => void;
+  /** Show the sky at another wavelength; switches the survey layer on if it was off. */
+  setSurvey: (id: SurveyId) => void;
 }
 
 export const nearestRateIndex = (rate: number): number => {
@@ -172,6 +174,7 @@ export const useApp = create<AppState>((set, get) => ({
   set: (patch) => set(patch),
   setRateIndex: (i, manual = true) =>
     set({ rateIndex: Math.max(0, Math.min(RATES.length - 1, i)), ...(manual ? { autoRate: false } : {}) }),
+  setSurvey: (id) => set({ survey: id, layers: { ...get().layers, survey: true } }),
   setTier: (tier) => {
     if (tier === get().tier) return;
     set({ tier, ...(get().autoRate ? { rateIndex: nearestRateIndex(TIERS[tier - 1].rate) } : {}) });

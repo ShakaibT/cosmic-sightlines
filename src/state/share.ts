@@ -8,7 +8,7 @@ import { DEG, normalize, type Vec3 } from '../core/vec';
 import { engine, enterLook, exitLook, EYE, eyeReturnInfo, lookFromHere, MAX_FOV, MIN_FOV, minDistanceFor, ORBIT_FOV, setFocus, setTime } from '../engine';
 import { imageById, loadExposures, useImages } from '../images/catalog';
 import { overlaps } from '../images/compare';
-import { SURVEYS, type SurveyId } from '../sky/surveys';
+import { DEFAULT_SURVEY, SURVEYS, type SurveyId } from '../sky/surveys';
 import { allTours } from '../tours';
 import { LAYERS, useApp, type LayerKey } from './store';
 import { decodeView, encodeView, type ViewLink } from './permalink';
@@ -51,7 +51,7 @@ export function captureView(): ViewLink {
   if (image) v.image = image;
   const cmp = useImages.getState().compare;
   if (cmp && image === cmp.a) v.compare = { with: cmp.b, split: cmp.split };
-  if (app.survey !== 'dss') v.survey = app.survey;
+  if (app.survey !== DEFAULT_SURVEY) v.survey = app.survey;
   if (app.clearView) v.clearView = true;
   // In clear view the guide lines are off only temporarily; share the switches the user actually chose.
   const layers = app.savedLayers ?? app.layers;
@@ -87,7 +87,7 @@ export function applyView(v: ViewLink): void {
   system.update(engine.tt);
 
   // A link describes these switches completely: what it leaves out is at its default.
-  app.set({ survey: v.survey && v.survey in SURVEYS ? (v.survey as SurveyId) : 'dss' });
+  app.set({ survey: v.survey && v.survey in SURVEYS ? (v.survey as SurveyId) : DEFAULT_SURVEY });
   const layers = { ...DEFAULT_LAYERS };
   for (const i of v.layersChanged ?? []) { const k = LAYER_KEYS[i]; if (k) layers[k] = !DEFAULT_LAYERS[k]; }
   useApp.getState().setClearView(false);
