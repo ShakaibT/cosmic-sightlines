@@ -119,6 +119,9 @@ export function EngineDriver() {
       cam.fov = engine.cam.fov;
       cam.updateProjectionMatrix();
     }
+    // three.js refreshes the camera's matrices only when it draws, which is after the labels have been placed for
+    // this frame. Without this the labels are placed with last frame's camera and trail their objects whenever the view turns.
+    camera.updateMatrixWorld();
   }, -10);
 
   return null;
