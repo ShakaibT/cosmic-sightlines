@@ -24,7 +24,8 @@ export function Readout() {
   const antiSun = g.relative('earth', 'sun');
   const t = TIERS[tier - 1];
   return (
-    <aside className="panel readout">
+    <aside className="panel readout" aria-label="Details">
+      <button className="sheet-close" onClick={() => useApp.getState().set({ rightOpen: false })} aria-label="Close this panel">×</button>
       {image && <><h2>{image.telescope === 'JWST' ? 'Webb' : image.telescope} image</h2><ImageCard im={image} /></>}
       <h2>{TELESCOPE_INFO[focus] ? 'Telescope' : 'Engine readout'}</h2>
       <label className="row">

@@ -29,13 +29,20 @@ export function EngineDriver() {
     // Fingers (or the mouse) currently down. One drags the view; two pinch to zoom.
     const pts = new Map<number, { x: number; y: number }>();
     const spread = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    // A touch that barely moves and lifts quickly is a tap; two close together are a double tap.
+    let tapStart = { x: 0, y: 0, t: 0, ok: false }, lastTap = { x: 0, y: 0, t: -1e9 }, lastDouble = -1e9;
     const down = (e: PointerEvent) => {
+      tapStart = { x: e.clientX, y: e.clientY, t: e.timeStamp, ok: pts.size === 0 };
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       dragging = pts.size === 1; lx = e.clientX; ly = e.clientY;
       if (pts.size === 2) pinch = spread();
       el.setPointerCapture(e.pointerId);
     };
     const up = (e: PointerEvent) => {
+      if (e.type === 'pointerup' && e.pointerType !== 'mouse' && tapStart.ok && pts.size === 1 && e.timeStamp - tapStart.t < 350 && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) < 12) {
+        if (e.timeStamp - lastTap.t < 400 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) { lastDouble = e.timeStamp; lastTap.t = -1e9; zoomToImageAt(e.clientX, e.clientY); }
+        else lastTap = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+      }
       pts.delete(e.pointerId);
       dragging = pts.size === 1;
       if (dragging) { const p = [...pts.values()][0]; lx = p.x; ly = p.y; }
@@ -64,14 +71,16 @@ export function EngineDriver() {
       lx = e.clientX; ly = e.clientY;
     };
     // Double-click a released image where it sits on the sky: stay put, turn to it and zoom in.
-    const dbl = (e: MouseEvent) => {
+    const zoomToImageAt = (x: number, y: number) => {
       const app = useApp.getState();
       if (app.tier > 3 || !app.layers.images) return;
       const r = el.getBoundingClientRect();
-      const v = new Vector3(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1, 0.5).unproject(camera).normalize();
+      const v = new Vector3(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1, 0.5).unproject(camera).normalize();
       const id = imageAt([v.x, v.y, v.z]);
       if (id) zoomFromHere(id);
     };
+    // Some touch browsers also send a double-click after a double tap; it is ignored when the tap was already handled.
+    const dbl = (e: MouseEvent) => { if (e.timeStamp - lastDouble > 700) zoomToImageAt(e.clientX, e.clientY); };
     const wheel = (e: WheelEvent) => { e.preventDefault(); zoomBy(Math.exp(e.deltaY * 0.0015)); };
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointerup', up);

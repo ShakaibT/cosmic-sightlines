@@ -4,6 +4,7 @@ import { cross, DEG, normalize, type Vec3 } from '../core/vec';
 import { BODY_BY_ID } from '../ephem/system';
 import { engine, enterLook, exitLook, lookFromHere, lookToward, setFocus, setTime } from '../engine';
 import { useApp } from '../state/store';
+import { isPhone } from '../quality';
 import { imageById, loadExposures, shown, telescopeInfo, useImages } from './catalog';
 
 /** Select an image and swing the view so it is centred. Passing null clears the selection. */
@@ -12,6 +13,9 @@ export function selectImage(id: string | null): void {
   // Selecting an image the filter hides (from search, a link or a tour) shows every telescope again.
   useImages.setState({ selected: id, exposureIndex: 0, ...(im && !shown(im, useImages.getState().only) ? { only: null } : {}) });
   if (!im) return;
+  // On a phone the details are a sheet that starts closed: picking an image is asking to see them.
+  const app = useApp.getState();
+  if (isPhone() && !app.tour && app.welcome === null) app.set({ rightOpen: true, leftOpen: false });
   void loadExposures(im.id);
   lookToward(clearOfFocus(im.dir));
 }

@@ -80,6 +80,8 @@ export const SHORTCUTS: [string, string][] = [
   ['←  →', 'Previous or next tour step'],
   ['Double-click an image', 'In space, on its label or on its thumbnail: stay where you are, turn to it and zoom in; scroll to zoom, Esc to go back'],
   ['0', 'Reset view: back to the opening view of Earth'],
+  ['Arrow keys', 'Turn the view (the keyboard form of dragging)'],
+  ['+ and −', 'Zoom in and out'],
   ['V', 'Selected image: explore the full image flat'],
   ['F', 'Selected image: view from Roman'],
   ['G', 'Back to the outside (god) view'],

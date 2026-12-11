@@ -69,6 +69,8 @@ same view at the same simulated time, and a pasted link shows the picture.
 
 ## Phase 10: Phone layout, measured performance, accessibility basics
 
+**Status: built 2026-12-10, waiting on a check with a real phone.** Not done: a test on a real touch screen, a screen-reader pass, and frame rates on anything but the development MacBook.
+
 **Goal.** The public site is usable on a phone, and the 60 fps target is measured rather than assumed.
 
 **How.**

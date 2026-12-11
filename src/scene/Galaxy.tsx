@@ -237,11 +237,14 @@ function MilkyWayModel() {
   const ref = useGalacticGroup(KPC_KM, () => tier >= 4 && (layers.galaxyModel || layers.sunOrbit), () => {
     // From inside the disc near the Sun the real sky (panorama and catalogue stars) is shown instead.
     const fade = smooth(0.25 * KPC_KM, 2.5 * KPC_KM, sunDistanceKm());
-    model.stars.visible = layers.galaxyModel && fade > 0.001;
+    // The particles only give the disc some thickness when it is seen edge-on. From far outside the whole
+    // galaxy covers a few pixels, and drawing every particle onto those same pixels cost 14 ms a frame
+    // (measured at the two farthest zoom levels), so they fade out and are skipped there.
+    const near = 1 - smooth(0.6 * MPC_KM, 1.5 * MPC_KM, Math.hypot(...relToCamera('galcenter')));
+    model.stars.visible = layers.galaxyModel && fade * near > 0.001;
     model.rings.visible = layers.galaxyModel;
-    // The particles now only give the disc some thickness when it is seen edge-on.
-    (model.stars.material as THREE.ShaderMaterial).uniforms.opacity.value = 0.018 * fade;
-    model.picture.visible = model.stars.visible;
+    (model.stars.material as THREE.ShaderMaterial).uniforms.opacity.value = 0.018 * fade * near;
+    model.picture.visible = layers.galaxyModel && fade > 0.001;
     (model.picture.material as THREE.ShaderMaterial).uniforms.opacity.value = 0.95 * fade;
     model.orbit.visible = layers.sunOrbit;
     if (layers.sunOrbit) {

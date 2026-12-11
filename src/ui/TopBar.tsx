@@ -8,6 +8,7 @@ import { allTours, startTour } from '../tours';
 import { copyShareUrl } from '../state/share';
 import { startWelcome } from '../welcome';
 import { useTick } from './hooks';
+import { isPhone, saveQuality, type Quality } from '../quality';
 import { Search } from './Search';
 
 /** A button with a drop-down that closes when you click elsewhere. */
@@ -16,13 +17,15 @@ function Menu({ label, title, children }: { label: React.ReactNode; title: strin
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const off = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
-    window.addEventListener('mousedown', off);
-    return () => window.removeEventListener('mousedown', off);
+    const off = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    window.addEventListener('pointerdown', off);
+    return () => window.removeEventListener('pointerdown', off);
   }, [open]);
+  // Esc closes the menu and hands the keyboard back to its button.
+  const onKey = (e: React.KeyboardEvent) => { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); ref.current?.querySelector('button')?.focus(); } };
   return (
-    <div className="menu" ref={ref}>
-      <button className={open ? 'active' : ''} onClick={() => setOpen(!open)} title={title} aria-expanded={open}>{label}</button>
+    <div className="menu" ref={ref} onKeyDown={onKey}>
+      <button className={open ? 'active' : ''} onClick={() => setOpen(!open)} title={title} aria-expanded={open} aria-haspopup="true">{label}</button>
       {open && <div className="panel menu-body">{children(() => setOpen(false))}</div>}
     </div>
   );
@@ -30,7 +33,13 @@ function Menu({ label, title, children }: { label: React.ReactNode; title: strin
 
 function Fps() {
   useTick(1);
-  return <span className="dim">{engine.fps ? `Frame rate now: ${engine.fps.toFixed(0)} per second` : 'Measuring frame rate…'}</span>;
+  const chosen = useApp((s) => s.qualityChosen);
+  return (
+    <>
+      <span className="dim">{engine.fps ? `Frame rate now: ${engine.fps.toFixed(0)} per second` : 'Measuring frame rate…'}</span>
+      {!chosen && <small>Chosen for this device. It steps down by itself if drawing stays slow; pick one to fix it.</small>}
+    </>
+  );
 }
 
 /** Copies the address of the current view; opening it puts the simulation back in that view. */
@@ -45,7 +54,7 @@ function CopyLink() {
   };
   return (
     <div className="menu">
-      <button onClick={() => void copy()} title="Copy a link that reopens this exact view: time, place, zoom and selected image">{state === 'copied' ? 'Link copied' : 'Copy link'}</button>
+      <button data-keep onClick={() => void copy()} title="Copy a link that reopens this exact view: time, place, zoom and selected image">{state === 'copied' ? 'Link copied' : 'Copy link'}</button>
       <span className="sr-only" role="status">{state === 'copied' ? 'Link copied to the clipboard' : ''}</span>
       {manual && (
         <div className="panel menu-body share-manual">
@@ -64,6 +73,26 @@ export function TopBar() {
   const here = level === 1 && focus !== 'earth' && focus !== 'eye' ? `Close-up: ${engine.system.labelOf(focus)}` : ZOOM_LEVELS[level - 1].name;
   const { skyMapOpen, aboutOpen, leftOpen, rightOpen, quality, set } = useApp();
   useImages((s) => s.images);
+  /** Phone layout: the tools fold into one menu. */
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const tools = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!toolsOpen) return;
+    const off = (e: PointerEvent) => { const t = e.target as HTMLElement; if (!tools.current?.contains(t) && !t.closest('.tools-toggle')) setToolsOpen(false); };
+    window.addEventListener('pointerdown', off);
+    return () => window.removeEventListener('pointerdown', off);
+  }, [toolsOpen]);
+  // A plain tool button does its job and the folded menu closes; buttons that open something inside it do not.
+  const afterTool = (e: React.MouseEvent) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (b && !b.hasAttribute('aria-expanded') && !b.hasAttribute('data-keep')) setToolsOpen(false);
+  };
+  // On a phone the two panels are sheets over the same space, so opening one closes the other.
+  const panel = (side: 'leftOpen' | 'rightOpen') => {
+    const open = !useApp.getState()[side];
+    set(isPhone() && open ? { leftOpen: side === 'leftOpen', rightOpen: side === 'rightOpen' } : { [side]: open });
+  };
+  const pickQuality = (k: Quality) => { saveQuality(k); set({ quality: k, qualityChosen: true }); };
   return (
     <header className="topbar">
       <div className="brand">{APP_NAME}</div>
@@ -77,7 +106,8 @@ export function TopBar() {
         </Menu>
       </nav>
       <Search />
-      <div className="tools">
+      <button className={`tools-toggle${toolsOpen ? ' active' : ''}`} onClick={() => setToolsOpen(!toolsOpen)} aria-expanded={toolsOpen} aria-controls="tools">Menu</button>
+      <div id="tools" className={`tools${toolsOpen ? ' open' : ''}`} ref={tools} onClick={afterTool} onKeyDown={(e) => { if (e.key === 'Escape') setToolsOpen(false); }}>
         <Menu label="Tours" title="Guided tours (T)">
           {(close) => [
             <button key="welcome" className="menu-item" onClick={() => { startWelcome(); close(); }}>
@@ -93,13 +123,13 @@ export function TopBar() {
         <button onClick={resetView} title="Back to the opening view of Earth (0)">Reset view</button>
         <CopyLink />
         <button onClick={() => useApp.getState().setClearView(true)} title="Hide the panels and guide lines and show only the simulation (C)">Clear view</button>
-        <button className={leftOpen ? 'active' : ''} onClick={() => set({ leftOpen: !leftOpen })} title="Show or hide the telescopes, motions and layers panel">Layers</button>
-        <button className={rightOpen ? 'active' : ''} onClick={() => set({ rightOpen: !rightOpen })} title="Show or hide the details panel">Details</button>
+        <button className={leftOpen ? 'active' : ''} onClick={() => panel('leftOpen')} title="Show or hide the telescopes, motions and layers panel">Layers</button>
+        <button className={rightOpen ? 'active' : ''} onClick={() => panel('rightOpen')} title="Show or hide the details panel">Details</button>
         <Menu label="Quality" title="Rendering quality and frame rate">
           {() => (
             <div className="settings">
               {(['low', 'medium', 'high'] as const).map((k) => (
-                <label key={k}><input type="radio" name="quality" checked={quality === k} onChange={() => set({ quality: k })} /> <b>{k}</b>
+                <label key={k}><input type="radio" name="quality" checked={quality === k} onChange={() => pickQuality(k)} /> <b>{k}</b>
                   <small>{{ low: 'one screen pixel per point, no glow, no smoothing; fewer image tiles', medium: 'up to 1.5× pixel density, glow, light smoothing', high: 'full pixel density, glow, 4× smoothing' }[k]}</small>
                 </label>
               ))}

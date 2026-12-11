@@ -1,3 +1,4 @@
+import { chooseQuality, savedQuality, thisDevice, type Quality } from '../quality';
 import type { MotionKey } from '../ephem/system';
 import { create } from 'zustand';
 import { RATES } from '../core/time';
@@ -59,7 +60,9 @@ export interface AppState {
   tleFetchedUtc: string | null;
   viewMode: 'orbit' | 'look';
   /** Rendering quality: pixel density, bloom and anti-aliasing. */
-  quality: 'low' | 'medium' | 'high';
+  quality: Quality;
+  /** The visitor picked the quality themselves, so it is not lowered when drawing is slow. */
+  qualityChosen: boolean;
   /** Active guided tour and the step it is on. */
   tour: { id: string; step: number } | null;
   aboutOpen: boolean;
@@ -125,7 +128,8 @@ export const useApp = create<AppState>((set, get) => ({
   dataVersion: 0,
   tleFetchedUtc: null,
   viewMode: 'orbit',
-  quality: 'high',
+  quality: typeof window === 'undefined' ? 'high' : (savedQuality() ?? chooseQuality(thisDevice())),
+  qualityChosen: typeof window !== 'undefined' && savedQuality() !== null,
   tour: null,
   aboutOpen: false,
   welcome: null,

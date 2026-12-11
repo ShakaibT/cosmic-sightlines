@@ -32,7 +32,8 @@ export function Layers() {
   const focus = useApp((s) => s.focus);
   const survey = useApp((s) => s.survey);
   return (
-    <aside className="panel layers">
+    <aside className="panel layers" aria-label="Places, motions and layers">
+      <button className="sheet-close" onClick={() => useApp.getState().set({ leftOpen: false })} aria-label="Close this panel">×</button>
       <h2>Go to</h2>
       <details className="dest" open>
         <summary>Sun, Moon and planets</summary>

@@ -60,7 +60,12 @@ export const engine = {
   view: { heightPx: 800, fovRad: (45 * Math.PI) / 180, surveyFade: 0 },
   /** Measured frames per second, averaged over about a second (0 until measured). */
   fps: 0,
+  /** Mean and longest time between frames over the same second, milliseconds. */
+  frameMs: { mean: 0, worst: 0 },
 };
+
+/** Set when the visitor's system asks for less motion: fly-to animations become jumps. */
+const calm = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
 export const minDistanceFor = (focus: string): number => {
   const b = BODY_BY_ID.get(focus);
@@ -216,6 +221,20 @@ export function exitLook(): void {
   useApp.getState().set({ viewMode: 'orbit' });
 }
 
+/** Turn the view from the keyboard: a tenth of the field when looking out, about six degrees when circling a body. */
+export function nudgeView(dx: number, dy: number): void {
+  const c = engine.cam;
+  c.lookTarget = null;
+  if (c.mode === 'look') {
+    const step = engine.view.fovRad * 0.1;
+    c.az -= (dx * step) / Math.max(0.05, Math.cos(c.el));
+    c.el = Math.max(-1.553, Math.min(1.553, c.el + dy * step));
+  } else {
+    c.az += dx * 0.1;
+    c.el = Math.max(-1.553, Math.min(1.553, c.el - dy * 0.1));
+  }
+}
+
 export function zoomBy(factor: number): void {
   const { cam } = engine;
   if (cam.mode === 'look') {
@@ -246,7 +265,7 @@ export function stepEngine(dt: number): void {
 
   // Zoom in log space; focus glide decays exponentially.
   // Camera easing uses real elapsed time (not the clamped simulation step) so it converges even at low frame rates.
-  const k = 1 - Math.exp(-Math.min(dt, 1) * 6);
+  const k = calm?.matches ? 1 : 1 - Math.exp(-Math.min(dt, 1) * 6);
   cam.dist = Math.exp(Math.log(cam.dist) + (Math.log(cam.targetDist) - Math.log(cam.dist)) * k);
   cam.fov = Math.exp(Math.log(cam.fov) + (Math.log(cam.targetFov) - Math.log(cam.fov)) * k);
   engine.view.fovRad = (cam.fov * Math.PI) / 180;

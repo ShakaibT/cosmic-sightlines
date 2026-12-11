@@ -70,11 +70,11 @@ function Viewer({ im }: { im: SkyImage }) {
     <>
       <div className="viewer-canvas" ref={host} />
       <div className="viewer-tools" role="group" aria-label="Zoom">
-        <button onClick={() => zoom(1.6)} title="Zoom in (+)">+</button>
-        <button onClick={() => zoom(1 / 1.6)} title="Zoom out (−)">−</button>
+        <button onClick={() => zoom(1.6)} title="Zoom in (+)" aria-label="Zoom in">+</button>
+        <button onClick={() => zoom(1 / 1.6)} title="Zoom out (−)" aria-label="Zoom out">−</button>
         <button onClick={() => osd.current?.viewport.goHome()} title="Fit the whole image (0)">Fit</button>
         <button onClick={native} title="One image pixel per screen pixel (1)">1:1</button>
-        <button onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : host.current?.parentElement?.requestFullscreen())} title="Full screen">⛶</button>
+        <button onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : host.current?.parentElement?.requestFullscreen())} title="Full screen" aria-label="Full screen">⛶</button>
       </div>
       <div className="viewer-hud">
         {hud.bar && <span className="viewer-bar"><i style={{ width: hud.bar.px }} />{hud.bar.label}</span>}

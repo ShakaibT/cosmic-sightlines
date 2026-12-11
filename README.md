@@ -64,6 +64,10 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
 - **Explore the full image:** select an image and press V or use the button on its panel. The image opens flat and full-screen with nothing in front of it:
   drag to pan, scroll to zoom to single pixels and beyond, with a minimap, a scale bar and the sky
   coordinates under the pointer.
+- **Keyboard**: arrow keys turn the view and + / − zoom, so the scene can be driven without a mouse; Tab reaches every control, with a white focus ring.
+- **Phones** (screens up to 768 px wide): the top bar folds into zoom level, search and one Menu; the two side panels become sheets that rise from the bottom; the clock shows play, the time and Now, with the rest behind ⋯. Pinch zooms, and a double tap on an image zooms into it. Phones start on low quality.
+- **Quality** is chosen for the device (`src/quality.ts`) and steps down one level if drawing stays under 28 frames a second for six seconds; a quality you pick yourself is remembered and left alone. Add `?fps` to the address for a frame-time readout.
+- **Reduced motion**: if the system asks for less motion, fly-to animations become jumps.
 - **Clear view** (C): hides every panel and the guide lines (orbits, trails, grids, zones), leaving
   only the simulation. C or Esc brings them back.
 - **Telescope filter** (left of the image strip): All, Roman, Webb or Hubble. Choosing one telescope limits both the strip and what is drawn on the sky, so overlapping pictures (Hubble's Orion inside Roman's, for example) can be seen one at a time.

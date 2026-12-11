@@ -10,7 +10,7 @@ export function About() {
   if (!open) return null;
   return (
     <div className="panel about" role="dialog" aria-label={`About ${APP_NAME}`}>
-      <button className="close" onClick={() => set({ aboutOpen: false })} aria-label="Close">×</button>
+      <button className="close" autoFocus onClick={() => set({ aboutOpen: false })} aria-label="Close">×</button>
       <h2>About {APP_NAME}</h2>
       <p className="dim">{APP_TAGLINE}. It began with the Roman Space Telescope’s first images.</p>
       <p>A model of where the Nancy Grace Roman Space Telescope was, and where on the sky it was looking, when it took its first released images (7 December 2026). Positions, times and distances come from the sources below; anything simplified carries a badge saying how.</p>

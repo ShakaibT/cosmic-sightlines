@@ -4,6 +4,7 @@ import { SurveySky } from './SurveySky';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { engine, FAR, NEAR, relToCamera } from '../engine';
 import { useApp } from '../state/store';
+import { afterSlowSeconds, QUALITY, SLOW_FPS } from '../quality';
 import { Bodies } from './Bodies';
 import { EngineDriver } from './Controls';
 import { Galaxy } from './Galaxy';
@@ -26,15 +27,25 @@ function Invariants() {
 
 /** Counts rendered frames and publishes the rate about once a second. */
 function FrameRate() {
-  const acc = useMemo(() => ({ n: 0, t: 0 }), []);
+  const acc = useMemo(() => ({ n: 0, t: 0, worst: 0, slow: 0, age: 0 }), []);
   useFrame((_, dt) => {
-    acc.n++; acc.t += dt;
-    if (acc.t >= 1) { engine.fps = acc.n / acc.t; acc.n = 0; acc.t = 0; }
+    acc.n++; acc.t += dt; acc.worst = Math.max(acc.worst, dt);
+    if (acc.t < 1) return;
+    engine.fps = acc.n / acc.t;
+    engine.frameMs = { mean: (acc.t / acc.n) * 1000, worst: acc.worst * 1000 };
+    acc.age += acc.t;
+    // Slow drawing for several seconds in a row lowers the quality one step, unless the visitor chose it.
+    // The first seconds are skipped (textures are still arriving), and so is a tab that is not on screen.
+    const seen = document.visibilityState === 'visible' && acc.worst < 0.5;
+    acc.slow = seen && acc.age > 10 && engine.fps < SLOW_FPS ? acc.slow + 1 : 0;
+    const app = useApp.getState();
+    const next = afterSlowSeconds(app.quality, acc.slow, app.qualityChosen);
+    if (next !== app.quality) { app.set({ quality: next }); acc.slow = 0; }
+    acc.n = 0; acc.t = 0; acc.worst = 0;
   });
   return null;
 }
 
-const QUALITY = { low: { dpr: 1, samples: 0, bloom: false }, medium: { dpr: 1.5, samples: 2, bloom: true }, high: { dpr: 2, samples: 4, bloom: true } } as const;
 
 export function Scene() {
   const q = QUALITY[useApp((s) => s.quality)];

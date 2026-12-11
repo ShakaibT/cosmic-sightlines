@@ -1,5 +1,5 @@
 import { selectImage, zoomFromHere } from '../images/actions';
-import { shown, TELESCOPES, useImages, type SkyImage } from '../images/catalog';
+import { shown, TELESCOPES, useImages, type SkyImage, type Telescope } from '../images/catalog';
 import { formatInstant } from '../core/time';
 import { useApp } from '../state/store';
 
@@ -27,8 +27,15 @@ export function Gallery() {
           return n ? <button key={t.key} className={only === t.key ? 'on' : ''} aria-pressed={only === t.key} onClick={() => useImages.setState({ only: only === t.key ? null : t.key })} title={`Only ${t.label}’s images, in the gallery and on the sky`}>{t.label} <small>{n}</small></button> : null;
         })}
       </div>
+      <select className="gallery-pick" aria-label="Show images from" value={only ?? ''} onChange={(e) => useImages.setState({ only: (e.target.value || null) as Telescope | null })}>
+        <option value="">All {images.length}</option>
+        {TELESCOPES.map((t) => {
+          const n = images.filter((im) => im.telescope === t.key).length;
+          return n ? <option key={t.key} value={t.key}>{t.label} {n}</option> : null;
+        })}
+      </select>
       {list.map((im) => (
-        <button key={im.id} className={`thumb ${selected === im.id ? 'active' : ''}`} onClick={() => selectImage(selected === im.id ? null : im.id)} onDoubleClick={() => { if (useApp.getState().tier <= 3) zoomFromHere(im.id); }} title={`${im.title} (${im.telescope === 'JWST' ? 'Webb' : im.telescope}) — double-click to turn to it and zoom in from where you are`} style={{ borderColor: selected === im.id ? im.color : undefined }}>
+        <button key={im.id} aria-label={im.title} aria-pressed={selected === im.id} className={`thumb ${selected === im.id ? 'active' : ''}`} onClick={() => selectImage(selected === im.id ? null : im.id)} onDoubleClick={() => { if (useApp.getState().tier <= 3) zoomFromHere(im.id); }} title={`${im.title} (${im.telescope === 'JWST' ? 'Webb' : im.telescope}) — double-click to turn to it and zoom in from where you are`} style={{ borderColor: selected === im.id ? im.color : undefined }}>
           {im.m.preview?.thumb ? <img src={im.m.preview.thumb} alt="" loading="lazy" /> : <span className="nothumb" style={{ color: im.color }}>◎</span>}
           <span>{im.title.replace(' (coronagraph video)', '')}</span>
           <small>{only === null ? `${im.telescope === 'JWST' ? 'Webb' : im.telescope} · ` : ''}{when(im)}</small>

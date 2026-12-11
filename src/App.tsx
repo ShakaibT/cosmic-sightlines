@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { ZOOM_LEVELS } from './core/scale';
 import { dateToTt } from './core/time';
-import { engine, resetView, focusOn, goToLevel, goToTier, initCamera, setFocus, setTime } from './engine';
+import { engine, resetView, focusOn, goToLevel, goToTier, initCamera, nudgeView, setFocus, setTime, zoomBy } from './engine';
 import { loadHorizonsTrack } from './ephem/horizons';
 import { loadTles } from './ephem/tle';
 import { LabelLayer } from './scene/labels';
@@ -25,6 +25,7 @@ import { ScaleHud } from './ui/ScaleHud';
 import { Timeline } from './ui/Timeline';
 import { TopBar } from './ui/TopBar';
 import { Welcome } from './ui/Welcome';
+import { FrameStats } from './ui/FrameStats';
 import { endWelcome, revealedAt, shouldWelcome, startWelcome, UI_PARTS, welcomeStep } from './welcome';
 
 // The full-screen image viewer brings a large library with it, so it is fetched the first time it is opened.
@@ -73,7 +74,7 @@ export function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
-      if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.tagName === 'SUMMARY' || e.metaKey || e.ctrlKey || e.altKey) return;
       const app = useApp.getState();
       if (app.viewer) return;
       if (app.welcome !== null) {
@@ -105,6 +106,10 @@ export function App() {
       else if (e.key === 't' || e.key === 'T') { if (app.tour) endTour(); else startTour('powers'); }
       else if (e.key === 'ArrowRight' && app.tour) tourStep(1);
       else if (e.key === 'ArrowLeft' && app.tour) tourStep(-1);
+      // Keyboard form of dragging and scrolling: arrows turn the view, plus and minus zoom.
+      else if (e.key.startsWith('Arrow') && !app.skyMapOpen && !app.aboutOpen) { e.preventDefault(); nudgeView(e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0, e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0); }
+      else if (e.key === '+' || e.key === '=') zoomBy(0.8);
+      else if (e.key === '-' || e.key === '_') zoomBy(1.25);
       else if (e.key === 'l' || e.key === 'L') app.toggleLayer('labels');
       else if (e.key === 'g' || e.key === 'G') godView();
       else if (e.key === 'f' || e.key === 'F') { const id = useImages.getState().selected; if (id) viewFromTelescope(id); }
@@ -147,6 +152,7 @@ export function App() {
       {rightOpen && <Readout />}
       <ScaleHud />
       <Timeline />
+      <FrameStats />
     </div>
   );
 }
