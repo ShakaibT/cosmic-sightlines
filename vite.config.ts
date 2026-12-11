@@ -13,6 +13,9 @@ export default defineConfig({
   },
   preview: { proxy },
   build: {
+    // Keep stylesheet syntax that phones from 2021 on understand: without this the phone layout's
+    // media query is rewritten to `width<=768px`, which iPhones before iOS 16.4 ignore.
+    cssTarget: ['chrome90', 'safari15', 'firefox90'],
     rollupOptions: {
       output: {
         // The 3D engine changes far less often than the app, so it gets its own file and stays cached across releases.
