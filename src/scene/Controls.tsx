@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Vector3, type PerspectiveCamera } from 'three';
 import { imageAt, zoomFromHere } from '../images/actions';
 import { useApp } from '../state/store';
+import { EMBED } from '../embed';
 import { engine, FAR, NEAR, stepEngine, zoomBy } from '../engine';
 
 /** Runs the engine each frame, then orients the camera. The camera never leaves the origin. */
@@ -81,7 +82,14 @@ export function EngineDriver() {
     };
     // Some touch browsers also send a double-click after a double tap; it is ignored when the tap was already handled.
     const dbl = (e: MouseEvent) => { if (e.timeStamp - lastDouble > 700) zoomToImageAt(e.clientX, e.clientY); };
-    const wheel = (e: WheelEvent) => { e.preventDefault(); zoomBy(Math.exp(e.deltaY * 0.0015)); };
+    // Inside a frame on another page the wheel scrolls that page until the visitor has pressed on the view;
+    // it goes back to scrolling the page when the pointer leaves.
+    let armed = !EMBED;
+    const arm = () => { armed = true; };
+    const disarm = () => { if (EMBED) armed = false; };
+    const wheel = (e: WheelEvent) => { if (!armed) return; e.preventDefault(); zoomBy(Math.exp(e.deltaY * 0.0015)); };
+    el.addEventListener('pointerdown', arm);
+    el.addEventListener('pointerleave', disarm);
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
@@ -90,6 +98,8 @@ export function EngineDriver() {
     el.addEventListener('dblclick', dbl);
     return () => {
       el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointerdown', arm);
+      el.removeEventListener('pointerleave', disarm);
       el.removeEventListener('pointerup', up);
       el.removeEventListener('pointercancel', up);
       el.removeEventListener('pointermove', move);

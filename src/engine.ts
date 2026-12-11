@@ -57,7 +57,7 @@ export const engine = {
   /** Body-fixed -> ICRS rotation per textured body this frame (columns are the body axes). */
   orient: {} as Record<string, Mat3>,
   /** surveyFade: how strongly the detailed sky survey is drawn (0 to 1); it carries its own stars. */
-  view: { heightPx: 800, fovRad: (45 * Math.PI) / 180, surveyFade: 0 },
+  view: { heightPx: 800, fovRad: (45 * Math.PI) / 180, surveyFade: 0, /** Whether the survey sky is being drawn at all. */ surveyShown: false },
   /** Measured frames per second, averaged over about a second (0 until measured). */
   fps: 0,
   /** Mean and longest time between frames over the same second, milliseconds. */

@@ -71,6 +71,7 @@ export const CAVEATS: Caveat[] = [
   { area: 'Microwave background', kind: 'simplified', note: 'Painted on the edge of the observable universe; it really comes from just inside that edge. Colours show temperature differences of a few parts in 100,000.' },
   { area: 'Cluster labels', kind: 'approximate', note: 'Placed by redshift like the galaxy map (Virgo and Fornax by measured distance).' },
   { area: 'Sun’s galactic orbit', kind: 'simplified', note: 'A circle at constant speed with a sine-wave bob. Nearby stars and the sky panorama travel with the Sun and are not redrawn.' },
+  { area: 'Saved pictures and videos', kind: 'approximate', note: 'The credit strip lists sources by rule (the images in the field of view, the sky background, the star catalogue, and the maps for the current zoom level), not by inspecting the picture. Name labels are drawn in; panels and the compare handle are not. Video format depends on the browser (MP4 or WebM); the full-screen image viewer is not captured.' },
   { area: 'Galaxy map', kind: 'approximate', note: 'Distances from redshift: clusters are stretched along the line of sight, the strip behind the Milky Way is empty, and faint galaxies are missing at large distances.' },
   { area: 'Expansion and the Local Group', kind: 'schematic', note: 'The whole map is scaled by the standard expansion history; nothing forms or clusters. Andromeda approaches in a straight line at today’s speed.' },
 ];
@@ -93,6 +94,7 @@ export const SHORTCUTS: [string, string][] = [
   ['F', 'Selected image: view from Roman'],
   ['G', 'Back to the outside (god) view'],
   ['C', 'Clear view: hide the panels and guide lines'],
+  ['P', 'Save a picture of the view with its credits (Shift+P records ten seconds of video, or stops a recording)'],
   ['W', 'Sky in the next wavelength, radio to gamma rays (Shift+W goes back)'],
   ['L', 'Show or hide labels'],
   ['?', 'This panel'],

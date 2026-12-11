@@ -3,6 +3,7 @@
  * the interface in one piece at a time, so nobody meets every panel and guide line at once.
  * The step list and the "what is showing at step n" rules are plain data so they can be tested.
  */
+import { isEmbedSearch } from './embed';
 import { engine, exitLook, goToLevel, resetView } from './engine';
 import { selectImage, zoomFromHere } from './images/actions';
 import { useImages } from './images/catalog';
@@ -104,6 +105,7 @@ let before: Record<LayerKey, boolean> | null = null;
 /** True on a first visit that did not arrive through a shared view link. */
 export function shouldWelcome(): boolean {
   if (typeof window === 'undefined') return false;
+  if (isEmbedSearch(window.location.search)) return false;
   if (decodeView(window.location.hash)) return false;
   if (new URLSearchParams(window.location.search).has('welcome')) return true;
   try { return window.localStorage.getItem(SEEN_KEY) === null; } catch { return true; }

@@ -10,6 +10,9 @@ import { startWelcome } from '../welcome';
 import { useTick } from './hooks';
 import { isPhone, saveQuality, type Quality } from '../quality';
 import { Search } from './Search';
+import { recordTourStep, savePicture, startRecording, stopRecording, TOUR_STEP_SECONDS, useCapture, videoFormat } from '../capture/capture';
+import { embedSnippet } from '../capture/credits';
+import { shareUrl } from '../state/share';
 
 /** A button with a drop-down that closes when you click elsewhere. */
 function Menu({ label, title, children }: { label: React.ReactNode; title: string; children: (close: () => void) => React.ReactNode }) {
@@ -64,6 +67,48 @@ function CopyLink() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Take the view away: a picture or a short video with credits, or HTML that shows it on another page. */
+function CaptureMenu() {
+  const recording = useCapture((s) => s.recording !== null);
+  const tour = useApp((s) => s.tour !== null);
+  const [snippet, setSnippet] = useState<{ html: string; copied: boolean } | null>(null);
+  const embed = async () => {
+    const html = embedSnippet(shareUrl(), `${APP_NAME}: interactive view`);
+    let copied = false;
+    try { await navigator.clipboard.writeText(html); copied = true; } catch { /* shown to copy by hand */ }
+    setSnippet({ html, copied });
+  };
+  return (
+    <Menu label={recording ? 'Recording…' : 'Capture'} title="Save a picture or a video of the view, or embed it in another page">
+      {(close) => {
+        const format = videoFormat();
+        const rec = (start: () => void) => () => { start(); close(); };
+        return (
+          <div className="capture-menu">
+            <button className="menu-item" onClick={() => { void savePicture(); close(); }}><b><kbd>P</kbd> Save picture</b><small>A PNG of the view at screen resolution, with a credit strip underneath.</small></button>
+            {recording
+              ? <button className="menu-item" onClick={() => { stopRecording(); close(); }}><b>Stop and save the video</b></button>
+              : format ? (
+                <>
+                  <button className="menu-item" onClick={rec(() => startRecording(10))}><b>Record 10 seconds</b><small>Video of the view as you move it ({format.ext.toUpperCase()} in this browser), credits underneath. Shift+P.</small></button>
+                  <button className="menu-item" onClick={rec(() => startRecording(30))}><b>Record 30 seconds</b></button>
+                  {tour && <button className="menu-item" onClick={rec(recordTourStep)}><b>Record this tour step</b><small>Plays the step again from its start and records {TOUR_STEP_SECONDS} seconds.</small></button>}
+                </>
+              ) : <small className="dim">This browser cannot record video of the view.</small>}
+            <button className="menu-item" data-keep onClick={() => void embed()}><b>Embed this view</b><small>HTML to paste into another page: the simulation alone, with a credit that links back.</small></button>
+            {snippet && (
+              <div className="share-manual">
+                <small>{snippet.copied ? 'Copied. ' : 'Select and copy: '}</small>
+                <textarea readOnly rows={4} value={snippet.html} aria-label="HTML to embed this view" onFocus={(e) => e.currentTarget.select()} />
+              </div>
+            )}
+          </div>
+        );
+      }}
+    </Menu>
   );
 }
 
@@ -122,6 +167,7 @@ export function TopBar() {
         <button className={skyMapOpen ? 'active' : ''} onClick={() => set({ skyMapOpen: !skyMapOpen })} title="All-sky map (M)">Sky map</button>
         <button onClick={resetView} title="Back to the opening view of Earth (0)">Reset view</button>
         <CopyLink />
+        <CaptureMenu />
         <button onClick={() => useApp.getState().setClearView(true)} title="Hide the panels and guide lines and show only the simulation (C)">Clear view</button>
         <button className={leftOpen ? 'active' : ''} onClick={() => panel('leftOpen')} title="Show or hide the telescopes, motions and layers panel">Layers</button>
         <button className={rightOpen ? 'active' : ''} onClick={() => panel('rightOpen')} title="Show or hide the details panel">Details</button>

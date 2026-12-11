@@ -177,6 +177,8 @@ licence. Candidates: AllWISE, Planck, GALEX, hydrogen-alpha, an X-ray survey, Fe
 
 ## Phase 14: Screenshot, video capture, embed mode
 
+**Status: built 2026-12-10, awaiting review (not committed, not pushed).** What differed from the plan below: the name labels are drawn into pictures and videos (they are page text, not part of the canvas); video is recorded from a 2D canvas that carries the credit strip, not from the 3D canvas directly, capped at 1920 px wide and one minute; the format is MP4 where the browser can record it, else WebM; no header was added to `public/_headers`, because the site already sends nothing that forbids framing (a test keeps it so); inside a frame the wheel only zooms after the visitor presses on the view. The full-screen image viewer is not captured.
+
 **Goal.** People can take the view with them, with credit attached, and other sites can host it.
 
 **How.**

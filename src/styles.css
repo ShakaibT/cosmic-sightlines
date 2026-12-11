@@ -436,3 +436,18 @@ button.primary { display: block; width: 100%; margin-bottom: 6px; border-color: 
 @media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
   .wl-strip button { min-height: 44px; font-size: 12px; }
 }
+
+/* ---- Phase 14: picture and video capture, embed mode ---- */
+.capture-menu { display: flex; flex-direction: column; gap: 2px; min-width: 260px; }
+.capture-menu textarea { width: 100%; font: 10px/1.3 ui-monospace, Menlo, monospace; background: #05070b; color: var(--text, #dfe6f3); border: 1px solid var(--line); border-radius: 4px; padding: 4px; resize: vertical; }
+.capture-status { position: absolute; left: 50%; top: calc(var(--top) + 46px); transform: translateX(-50%); z-index: 45; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font-size: 12px; max-width: calc(100% - 28px); }
+.app.clear .capture-status, .app.embed .capture-status { top: 14px; }
+.rec-dot { width: 9px; height: 9px; border-radius: 50%; background: #ff4d4d; animation: rec 1.2s ease-in-out infinite; }
+@keyframes rec { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
+/* Embed mode: the simulation alone. */
+.app.embed .topbar, .app.embed .gallery, .app.embed .layers, .app.embed .readout, .app.embed .scalehud, .app.embed .timeline, .app.embed .tour, .app.embed .framestats { display: none; }
+.embed-credit { position: absolute; left: 8px; bottom: 8px; z-index: 30; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; background: rgba(8, 11, 17, 0.78); color: #dfe6f3; font-size: 11px; text-decoration: none; max-width: calc(100% - 16px); }
+.embed-credit span { color: var(--accent); margin-left: 6px; white-space: nowrap; }
+.embed-credit:hover span, .embed-credit:focus-visible span { text-decoration: underline; }
+.capture-menu .share-manual { width: auto; padding: 4px 0 0; }

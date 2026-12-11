@@ -1,5 +1,6 @@
-import { Canvas, useFrame } from '@react-three/fiber';
-import { useMemo } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo } from 'react';
+import { attachCanvas } from '../capture/capture';
 import { SurveySky } from './SurveySky';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { engine, FAR, NEAR, relToCamera } from '../engine';
@@ -46,6 +47,12 @@ function FrameRate() {
   return null;
 }
 
+/** Hands the canvas to the picture and video capture. */
+function CaptureHook() {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => { attachCanvas(gl.domElement); return () => attachCanvas(null); }, [gl]);
+  return null;
+}
 
 export function Scene() {
   const q = QUALITY[useApp((s) => s.quality)];
@@ -70,6 +77,7 @@ export function Scene() {
       <LabelProjector />
       <Invariants />
       <FrameRate />
+      <CaptureHook />
       {q.bloom && (
         <EffectComposer key={q.samples} multisampling={q.samples}>
           <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.9} radius={0.75} />

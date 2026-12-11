@@ -21,6 +21,10 @@ import { imageById, useImages } from './images/catalog';
 import { endTour, startTour, tourStep } from './tours';
 import { About } from './ui/About';
 import { Compare } from './ui/Compare';
+import { CaptureStatus, EmbedCredit } from './ui/Capture';
+import * as capture from './capture/capture';
+import { savePicture, startRecording, stopRecording, useCapture } from './capture/capture';
+import { EMBED } from './embed';
 import { TourPanel } from './ui/Tour';
 import { Readout } from './ui/Readout';
 import { ScaleHud } from './ui/ScaleHud';
@@ -39,7 +43,7 @@ initCamera();
 // A first visit opens on Earth alone and walks the visitor in; a shared link opens its view instead.
 if (shouldWelcome()) startWelcome(true);
 // Development handle for inspecting the engine from the browser console.
-if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).romanSky = { engine, useApp, setFocus, goToTier, goToLevel, focusOn, captureView, applyView };
+if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).romanSky = { engine, useApp, setFocus, goToTier, goToLevel, focusOn, captureView, applyView, capture };
 
 export function App() {
   useEffect(() => {
@@ -106,6 +110,8 @@ export function App() {
       else if (e.key === 'c' || e.key === 'C') app.setClearView(!app.clearView);
       // W steps the sky along the spectrum toward shorter wavelengths, Shift+W back.
       else if (e.key === 'w' || e.key === 'W') app.setSurvey(nextSurvey(app.layers.survey ? app.survey : DEFAULT_SURVEY, e.shiftKey ? -1 : 1));
+      // P saves a picture; Shift+P starts a ten-second recording, or stops one.
+      else if (e.key === 'p' || e.key === 'P') { if (!e.shiftKey) void savePicture(); else if (useCapture.getState().recording) stopRecording(); else startRecording(10); }
       else if (e.key === '?') app.set({ aboutOpen: !app.aboutOpen });
       else if (e.key === '/') { e.preventDefault(); document.getElementById('search')?.focus(); }
       else if (e.key === 't' || e.key === 'T') { if (app.tour) endTour(); else startTour('powers'); }
@@ -137,14 +143,14 @@ export function App() {
     stage = 'welcome ' + UI_PARTS.map((p) => (!now.has(p) ? `hide-${p}` : !was.has(p) ? `new-${p}` : '')).join(' ');
   }
   return (
-    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? 'clear' : ''} ${stage}`}>
+    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? 'clear' : ''} ${EMBED ? 'embed' : ''} ${stage}`}>
       <Scene />
       <LabelLayer />
       <Compare />
       <TopBar />
       <Gallery />
       <SkyMap />
-      {clearView && (
+      {clearView && !EMBED && (
         <div className="clear-exit">
           <button onClick={resetView} title="Back to the opening view of Earth (0)">Reset view</button>
           <button onClick={() => useApp.getState().setClearView(false)} title="Bring the panels and guide lines back (C or Esc)">Exit clear view</button>
@@ -159,6 +165,8 @@ export function App() {
       <ScaleHud />
       <Timeline />
       <FrameStats />
+      <CaptureStatus />
+      {EMBED && <EmbedCredit />}
     </div>
   );
 }

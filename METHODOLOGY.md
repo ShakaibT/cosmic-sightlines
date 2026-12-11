@@ -72,6 +72,11 @@ Each of these carries a badge in the app (About → "What is simplified" lists t
 - The sky at other wavelengths is **false colour**: the colours were chosen by each map's makers for
   light no eye sees, each map is stretched in brightness its own way, and detail ranges from a few
   arcseconds (WISE, GALEX) to about a degree (radio, gamma rays). GALEX covers 79% of the sky.
+- **Saved pictures and videos** credit sources by rule, not by looking at the pixels: the images inside
+  the field of view (three by name, the rest counted), the sky survey or panorama, the star catalogue,
+  and the maps and data for the current zoom level. Looking out at the sky from one spot, planet maps
+  and spacecraft models are not credited even if a planet's dot is in view. Guide lines and names are
+  in the picture; the compare divider's handle and the panels are not.
 - No eclipses or shadows between bodies. Clouds are one static composite.
 
 ## How it was checked

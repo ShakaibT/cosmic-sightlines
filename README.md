@@ -61,6 +61,15 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
   from the single panorama to an all-sky survey loaded in tiles that get finer as you zoom, down to
   about 1 arcsecond. The tiles come live from CDS, Strasbourg, so this needs a network connection;
   nothing is mirrored.
+- **Capture** (top bar): take the view with you, with credit attached.
+  - *Save picture* (or press P): a PNG at screen resolution with the name labels drawn in and a strip
+    underneath naming the site, its author, what is shown and the sources of what is on screen (the
+    image's own credit line first).
+  - *Record 10 or 30 seconds* (Shift+P starts ten seconds, or stops): video of the view as you move
+    it, with the same strip. During a tour, *Record this tour step* plays the step again and records
+    it. The format is whatever the browser can record: MP4 where it can, otherwise WebM. At most a
+    minute, at most 1920 pixels wide.
+  - *Embed this view*: HTML to paste into another page (see "Embedding" below).
 - **The sky in other light** (Layers → Sky, or press W to step along the spectrum, Shift+W to step
   back): switch the whole background between radio (Haslam 408 MHz), microwave (Planck), far-infrared
   (IRAS), mid-infrared (WISE), near-infrared (2MASS), visible, hydrogen-alpha, ultraviolet (GALEX),
@@ -110,12 +119,28 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
 | ← → | Previous or next tour step |
 | V | Selected image: explore the full image |
 | C | Clear view |
+| P / Shift+P | Save a picture with credits / record ten seconds of video (or stop recording) |
 | W / Shift+W | Sky in the next / previous wavelength, radio to gamma rays |
 | F | Selected image: view from Roman |
 | G | Back to the outside view |
 | L | Show or hide labels |
 | ? | About panel |
 | Esc | Close a panel, end a tour, leave the look-out view, clear the selection |
+
+## Embedding
+
+Add `?embed=1` to the address and the page shows the simulation alone: no panels, no welcome, and a
+small credit in the corner that opens the same view on the full site. Put it in a frame:
+
+```html
+<iframe src="https://cosmic-sightlines.shakaibtariq.workers.dev/?embed=1" title="Cosmic Sightlines: interactive view" width="800" height="500" style="border:0;max-width:100%" loading="lazy" allowfullscreen></iframe>
+```
+
+"Capture → Embed this view" writes this for the view on screen (the view goes after `#`, as in a
+shared link). Inside a frame the scroll wheel scrolls the host page until the visitor presses on the
+view, and goes back to scrolling the page when the pointer leaves. The site sends no
+`X-Frame-Options` header and no `frame-ancestors` rule, so any page may frame it; a test fails if one
+is added to `public/_headers`. A plain example page is at `/embed-example.html`.
 
 ## How to add an image
 

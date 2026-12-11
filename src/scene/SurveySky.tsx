@@ -96,6 +96,7 @@ export function SurveySky() {
     group.visible = on && fade > 0.002;
     // A survey that shows starlight carries its own stars; over the others the catalogue's dots stay as landmarks.
     engine.view.surveyFade = group.visible && survey.stars ? fade : 0;
+    engine.view.surveyShown = group.visible;
     if (!group.visible) return;
     backdrop.visible = survey.wholeSky;
     (backdrop.material as THREE.MeshBasicMaterial).opacity = fade;
