@@ -191,6 +191,26 @@ credit, at the bottom right (and in the credits of any picture or video you expo
 Not modelled: buildings and trees, land below sea level (drawn at sea level), live weather for the present hour,
 sub-metre imagery (none is openly licensed worldwide).
 
+## Night sky
+
+*Night sky* in the top bar stands the camera on the ground at a place of your choosing and shows where the
+images, and the telescopes that took them, are in that sky.
+
+- **Place**: *Use my location* (the browser asks first), a city from a list of about 1,250 kept inside the app,
+  or coordinates such as `51.5, -0.13` or `30°14'S 70°44'W`. The place is used only in your browser: it is not
+  sent anywhere and is left out of shared links. The last place is remembered on the device until you press
+  *Forget*.
+- **View**: a level horizon with compass points, the ground masked. Drag to look around, scroll to zoom; N, E, S,
+  W and Up turn the view; *Now* sets the clock to this moment. Run the clock to watch the sky turn.
+- The Sun, Moon and naked-eye planets are named; anything below the horizon is hidden. The box says how high the
+  Moon is and whether the real sky would be dark.
+- **On a phone**: *Steer by pointing this device* uses its orientation sensors. This is approximate, depends on
+  the phone's compass, and has not been tried on real devices.
+
+Simplified: no bending of light by the air, no daylight or city glow, no hills. Directions agree with JPL
+Horizons (Sun, Moon, Jupiter) and the astronomy library (four bright stars) to better than a tenth of a degree;
+see `tests/nightsky.test.ts`.
+
 ## Music
 
 *Music* in the top bar: on/off, volume, and three moods (Wonder, In orbit, Deep space). It is generated in the
@@ -411,6 +431,7 @@ Roman images: NASA, STScI, Caltech/IPAC; each image's own credit line is shown o
 | Earth close-up, daily satellite view (loaded live) | NASA GIBS / ESDIS, VIIRS NOAA-20 | NASA open data |
 | Earth close-up, night lights (loaded live) | NASA Black Marble 2016 via NASA GIBS / ESDIS | NASA open data |
 | Earth close-up, aerial imagery over the US (loaded live) | U.S. Geological Survey, National Geospatial Program | Public domain |
+| City list for night-sky mode | Natural Earth 1:50m populated places | Public domain |
 | Earth close-up, terrain height (loaded live) | Mapzen Terrain Tiles on AWS (USGS, NOAA, Copernicus EU-DEM and others; full list in `NOTICE.md`) | Open data, credits required |
 | Earth close-up, ground detail (loaded live) | EOxCloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) | CC BY 4.0 |
 | Earth maps | NASA Blue Marble, Black Marble, cloud composite, GEBCO-derived relief | Public domain |

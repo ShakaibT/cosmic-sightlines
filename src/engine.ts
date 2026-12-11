@@ -4,7 +4,8 @@
  */
 import { R_EARTH_EQ_KM } from './core/constants';
 import { SECONDS_PER_DAY, JULIAN_YEAR_DAYS } from './core/constants';
-import { icrsToEarthFixed } from './core/frames';
+import { geodeticToEarthFixed, icrsToEarthFixed } from './core/frames';
+import { fromAltAz, altAz, horizonFrame, screenUp, type HorizonFrame } from './sky/horizon';
 import { levelForDistance, MAX_CAMERA_DISTANCE_KM, tierForDistance, TIERS, ZOOM_LEVELS } from './core/scale';
 import { dateToTt, RATES, ttToUt } from './core/time';
 import { apply, add, IDENTITY, length, normalize, scale, sub, transpose, type Mat3, type Vec3 } from './core/vec';
@@ -33,6 +34,12 @@ export const engine = {
   earthView: null as { note: string; credit: string; source: string } | null,
   /** How strongly those pictures are drawn, 0 to 1: they fade in while Earth is still a small disc. */
   earthTileOpacity: 0,
+  /**
+   * Night-sky mode: the camera stands on the ground at a place (latitude and longitude in radians) and looks
+   * at a height above the horizon and a compass bearing, which stay put while the sky turns. `frame` is the
+   * place's east, north and up among the stars this frame.
+   */
+  night: { on: false, lat: 0, lon: 0, alt: 0.4, az: Math.PI, frame: null as HorizonFrame | null },
   /** Terrain height at the spot on Earth the camera looks at, km (0 until its heights have loaded). */
   groundHeightKm: 0,
   /** That height as the camera uses it this frame: eased, and taken off with distance. */
@@ -332,11 +339,52 @@ export function exitLook(): void {
   useApp.getState().set({ viewMode: 'orbit' });
 }
 
+/** The observer's node in night-sky mode, and how far above the ellipsoid their eyes are, km. */
+export const OBSERVER = 'observer';
+const OBSERVER_HEIGHT_KM = 0.002;
+/** Stand on the ground at a place (degrees, east and north positive) and look at the sky. */
+export function enterNightSky(latDeg: number, lonDeg: number): void {
+  const { cam, system, night } = engine, rad = Math.PI / 180;
+  if (cam.mode === 'look') exitLook();
+  night.lat = Math.max(-89.9, Math.min(89.9, latDeg)) * rad;
+  night.lon = lonDeg * rad;
+  if (!system.graph.has(OBSERVER)) system.graph.add({ id: OBSERVER, parent: 'earth' });
+  system.graph.set(OBSERVER, apply(transpose(engine.earthFixed), geodeticToEarthFixed(night.lat, night.lon, OBSERVER_HEIGHT_KM)));
+  night.frame = horizonFrame(night.lat, night.lon, engine.earthFixed);
+  // Start facing the half of the sky the Sun, Moon and planets cross: south from the northern half of the world, north from the southern.
+  night.az = latDeg >= 0 ? Math.PI : 0;
+  night.alt = 0.4;
+  night.on = true;
+  enterLook(OBSERVER, fromAltAz(night.alt, night.az, night.frame), 80);
+  useApp.getState().set({ night: true });
+}
+export function exitNightSky(): void {
+  if (!engine.night.on) return;
+  engine.night.on = false;
+  engine.night.frame = null;
+  exitLook();
+  setFocus('earth');
+  useApp.getState().set({ night: false });
+}
+/** Point the night-sky view at a height above the horizon and a compass bearing, radians. */
+export function nightLook(alt: number, az: number): void {
+  const n = engine.night, turn = 2 * Math.PI;
+  engine.cam.lookTarget = null;
+  n.alt = Math.max(-0.5, Math.min(Math.PI / 2, alt));
+  n.az = ((az % turn) + turn) % turn;
+}
+/** Turn the night-sky view by angles on screen: right and up positive. */
+export function nightTurn(right: number, up: number): void {
+  const n = engine.night;
+  nightLook(n.alt + up, n.az + right / Math.max(0.05, Math.cos(n.alt)));
+}
+
 /** Turn the view from the keyboard: a tenth of the field when looking out, about six degrees when circling a body. */
 export function nudgeView(dx: number, dy: number): void {
   const c = engine.cam;
   c.lookTarget = null;
-  if (c.mode === 'look') {
+  if (c.mode === 'look' && engine.night.on) nightTurn(dx * engine.view.fovRad * 0.1, dy * engine.view.fovRad * 0.1);
+  else if (c.mode === 'look') {
     const step = engine.view.fovRad * 0.1;
     c.az -= (dx * step) / Math.max(0.05, Math.cos(c.el));
     c.el = Math.max(-1.553, Math.min(1.553, c.el + dy * step));
@@ -388,6 +436,15 @@ export function stepEngine(dt: number): void {
   system.update(engine.tt, at);
   const ef = icrsToEarthFixed(at('precession'), ttToUt(at('rotation')));
   engine.earthFixed = ef.matrix;
+  const night = engine.night;
+  if (night.on) {
+    // Left by some other route (a tour, Reset view, a click on a body): the mode ends cleanly.
+    if (cam.mode !== 'look' || cam.focus !== OBSERVER) { night.on = false; night.frame = null; if (cam.focus === OBSERVER) setFocus('earth'); useApp.getState().set({ night: false }); }
+    else {
+      system.graph.set(OBSERVER, apply(transpose(ef.matrix), geodeticToEarthFixed(night.lat, night.lon, OBSERVER_HEIGHT_KM)));
+      night.frame = horizonFrame(night.lat, night.lon, ef.matrix);
+    }
+  }
   engine.orient.earth = transpose(ef.matrix);
   for (const id of ORIENTED_BODIES) engine.orient[id] = bodyToIcrs(id, at('helio'));
   // Moons that keep one face to their planet (and Pluto and Charon to each other), then Ceres.
@@ -421,6 +478,18 @@ export function stepEngine(dt: number): void {
   const blendLen = length(cam.blend);
   cam.blend = blendLen < cam.dist * 1e-6 ? [0, 0, 0] : scale(cam.blend, 1 - k);
 
+  if (night.on && night.frame) {
+    if (cam.lookTarget) {
+      // Swinging toward something: the height and bearing follow the swing.
+      const c0 = Math.cos(cam.el), now = altAz([-c0 * Math.cos(cam.az), -c0 * Math.sin(cam.az), -Math.sin(cam.el)], night.frame);
+      night.alt = now.alt; night.az = now.az;
+    } else {
+      // Otherwise the view is fixed to the ground and the sky turns through it.
+      const look = fromAltAz(night.alt, night.az, night.frame);
+      cam.el = Math.max(-1.553, Math.min(1.553, -Math.asin(Math.max(-1, Math.min(1, look[2])))));
+      cam.az = Math.atan2(-look[1], -look[0]);
+    }
+  }
   const ce = Math.cos(cam.el);
   engine.camDir = normalize([ce * Math.cos(cam.az), ce * Math.sin(cam.az), Math.sin(cam.el)]);
   // Close over Earth the camera rides on the terrain: its height is counted from the ground at the spot it looks at, so it cannot sink into a mountain.
@@ -449,6 +518,7 @@ export function stepEngine(dt: number): void {
     engine.camUp = normalize([fwd[0] * ct + up[0] * stl, fwd[1] * ct + up[1] * stl, fwd[2] * ct + up[2] * stl]);
     engine.camDir = out;
   }
+  if (night.on && night.frame) engine.camUp = screenUp(night.alt, night.az, night.frame);
   engine.s = 1 / cam.dist;
 
   // While looking out from a node the scale tier is that of the node's surroundings, not the 1 m eye offset.

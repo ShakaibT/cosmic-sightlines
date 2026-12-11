@@ -1,7 +1,7 @@
 import { MOODS, setMusicMood, setMusicOn, setMusicVolume, useMusic, type MoodId } from '../music';
 import { useEffect, useRef, useState } from 'react';
 import { ZOOM_LEVELS } from '../core/scale';
-import { canPlaceCamera, engine, goToLevel, resetView, viewFrom, zoomBy } from '../engine';
+import { canPlaceCamera, engine, goToLevel, resetView, viewFrom, zoomBy, exitNightSky } from '../engine';
 import { APP_NAME } from './credits';
 import { useImages } from '../images/catalog';
 import { useApp } from '../state/store';
@@ -164,9 +164,10 @@ function CaptureMenu() {
 export function TopBar() {
   const level = useApp((s) => s.level);
   const focus = useApp((s) => s.focus);
-  const here = level === 1 && focus !== 'earth' && focus !== 'eye' ? `Close-up: ${engine.system.labelOf(focus)}` : ZOOM_LEVELS[level - 1].name;
+  const here = focus === 'observer' ? 'Night sky' : level === 1 && focus !== 'earth' && focus !== 'eye' ? `Close-up: ${engine.system.labelOf(focus)}` : ZOOM_LEVELS[level - 1].name;
   const { skyMapOpen, aboutOpen, leftOpen, rightOpen, quality, set } = useApp();
   const music = useMusic();
+  const night = useApp((s) => s.night);
   useImages((s) => s.images);
   /** Phone layout: the tools fold into one menu. */
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -218,6 +219,7 @@ export function TopBar() {
             </a>]}
         </Menu>
         <button className={skyMapOpen ? 'active' : ''} onClick={() => set({ skyMapOpen: !skyMapOpen })} title="All-sky map (M)">Sky map</button>
+        <button className={night ? 'active' : ''} onClick={() => (night ? exitNightSky() : set({ nightOpen: !useApp.getState().nightOpen }))} title="Stand on Earth where you are and see where these images are in your sky">Night sky</button>
         <button onClick={resetView} title="Back to the opening view of Earth (0)">Reset view</button>
         <CopyLink />
         <CaptureMenu />

@@ -43,6 +43,7 @@ export function Readout() {
           {BODIES.filter((b) => available[b.id] !== false).map((b) => (
             <option key={b.id} value={b.id}>{b.label}</option>
           ))}
+          {focus === 'observer' && <option value="observer">Your place on Earth</option>}
           {[...engine.system.targets.entries()].map(([id, t]) => <option key={id} value={id}>{t.label} (target)</option>)}
         </select>
       </label>

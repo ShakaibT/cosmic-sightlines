@@ -70,8 +70,11 @@ export function EarthCredit() {
 /** A small button in the corner; the full credit and licence text for the pictures on screen opens from it. */
 function EarthCreditButton({ source, note, credit }: { source: string; note: string; credit: string }) {
   const [open, setOpen] = useState(false);
+  // Sit just above the timeline, whatever height it has at this window size; with no timeline, above the corner buttons.
+  const bar = typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('.timeline');
+  const barHeight = bar && bar.offsetParent !== null ? bar.offsetHeight : 0;
   return (
-    <div className="earth-credit">
+    <div className="earth-credit" style={barHeight ? { bottom: barHeight + 8 } : undefined}>
       {open && (
         <div className="panel earth-credit-text" role="dialog" aria-label="Imagery credits">
           <b>Earth close-up now on screen</b>

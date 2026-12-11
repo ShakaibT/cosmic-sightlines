@@ -38,6 +38,10 @@ export function captureView(): ViewLink {
     v.distKm = back.dist;
     v.eyeKm = [...system.graph.local(EYE)] as [number, number, number];
     v.fovDeg = cam.targetFov;
+  } else if (engine.night.on) {
+    // Night-sky mode is left out of links: where the visitor stands is theirs and never goes into an address.
+    v.focus = 'earth';
+    v.distKm = 40_000;
   } else if (cam.mode === 'look') {
     v.focus = cam.focus;
     v.mode = 'look';

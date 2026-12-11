@@ -15,6 +15,7 @@ import { PlanetHosts } from './PlanetHosts';
 import { Orbits } from './Orbits';
 import { MilkyWay, SkyLines, Stars } from './Sky';
 import { Telescopes } from './Telescopes';
+import { NightGround } from './NightGround';
 
 /** Keeps an eye on float32 health in development: the focus must sit one render unit from the camera. */
 function Invariants() {
@@ -79,6 +80,7 @@ export function Scene() {
       <Orbits />
       <Telescopes />
       <Galaxy />
+      <NightGround />
       <LabelProjector />
       <Invariants />
       <FrameRate />

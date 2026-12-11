@@ -221,6 +221,7 @@ export class SolarSystem {
   }
   labelOf(id: string): string {
     if (id === 'eye') return 'your viewpoint';
+    if (id === 'observer') return 'your place on Earth';
     return BODY_BY_ID.get(id)?.label ?? this.targets.get(id)?.label ?? id;
   }
 

@@ -31,6 +31,7 @@ import { EMBED } from './embed';
 import { KIOSK, runKiosk } from './kiosk';
 import { initMusic } from './music';
 import { TourPanel } from './ui/Tour';
+import { NightSkyPanel } from './ui/NightSky';
 import { Readout } from './ui/Readout';
 import { EarthCredit, ScaleHud, TiltControl } from './ui/ScaleHud';
 import { Timeline } from './ui/Timeline';
@@ -189,6 +190,7 @@ export function App() {
       <About />
       {viewerOpen && <Suspense fallback={null}><ImageViewer /></Suspense>}
       <TourPanel />
+      {!EMBED && !KIOSK.on && <NightSkyPanel />}
       <EarthCredit />
       {!EMBED && !KIOSK.on && <TiltControl />}
       <Welcome />

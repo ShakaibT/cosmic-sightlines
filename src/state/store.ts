@@ -113,6 +113,10 @@ export interface AppState {
   /** Kiosk mode: whether a visitor has paused the tours, the seconds the step on screen stays up, and when it went up. */
   kiosk: { paused: boolean; dwell: number; since: number } | null;
   aboutOpen: boolean;
+  /** Night-sky mode: whether the camera is standing on the ground, the place it stands at, and whether the place chooser is open. */
+  night: boolean;
+  nightPlace: { name: string; lat: number; lon: number } | null;
+  nightOpen: boolean;
   /** Step of the first-visit welcome (0 is its title screen), or null when it is not running. */
   welcome: number | null;
   /** Clear view: panels hidden and guide lines off, leaving only the simulation. */
@@ -188,6 +192,9 @@ export const useApp = create<AppState>((set, get) => ({
   trailOnly: null,
   tourSaved: null,
   aboutOpen: false,
+  night: false,
+  nightPlace: null,
+  nightOpen: false,
   welcome: null,
   clearView: false,
   savedLayers: null,

@@ -379,6 +379,8 @@ astronomy library.
 **Done when.** The view for your location tonight matches a planetarium app for the Moon and three
 bright stars.
 
+**Status (2026-12-11).** Built, awaiting review; not pushed. Checked against JPL Horizons observer tables (Moon, Sun, Jupiter from two places) and the astronomy library (four stars, three places) rather than a planetarium app. Device-orientation steering is written and unit-tested but not tried on a real phone.
+
 ---
 
 ## Phase 20: Other languages

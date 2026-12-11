@@ -14,6 +14,7 @@ import { BODIES, BODY_BY_ID, type BodyInfo } from '../ephem/system';
 import { selectImage, zoomFromHere } from '../images/actions';
 import { shown, useImages } from '../images/catalog';
 import { useSky } from '../sky/data';
+import { fromAltAz } from '../sky/horizon';
 import { NAMED_HOSTS, planetCount, useHosts } from '../sky/hosts';
 import { localGalaxyPosKpc, useGalaxies } from '../sky/galaxies';
 import { KPC_KM, MPC_KM } from '../core/constants';
@@ -22,6 +23,10 @@ import { formatDuration, formatYears, lightTravelYears } from '../core/cosmology
 import { LIGHT_TIME_BODIES, seenFromEarth } from '../ephem/lighttime';
 import { useApp } from '../state/store';
 
+/** Compass points along the horizon in night-sky mode, with their bearings in degrees. */
+const COMPASS: [string, number][] = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]];
+/** The Sun, the Moon and the planets the eye can see: named in the night sky even where the zoom level would leave them out. */
+const NIGHT_BODIES = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'];
 /** Each label supplies a camera-relative vector (any length); null hides it. */
 const registry = new Map<string, { el: HTMLElement; where: () => Vec3 | null }>();
 
@@ -77,7 +82,10 @@ export function LabelProjector() {
       if (!p || d === 0) { el.style.display = 'none'; continue; }
       v.set(p[0] / d, p[1] / d, p[2] / d).project(camera);
       // Close over Earth its own name would sit in the middle of the ground.
-      const hidden = v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2 || (id === 'body:earth' && engine.cam.focus === 'earth' && engine.cam.mode === 'orbit' && engine.cam.dist < 15_000);
+      // Standing on the ground, whatever is below the horizon is out of sight.
+      const f = engine.night.on ? engine.night.frame : null;
+      const below = !!f && !id.startsWith('compass:') && (p[0] * f.up[0] + p[1] * f.up[1] + p[2] * f.up[2]) / d < -0.004;
+      const hidden = below || v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2 || (id === 'body:earth' && engine.cam.focus === 'earth' && engine.cam.mode === 'orbit' && engine.cam.dist < 15_000);
       el.style.display = hidden ? 'none' : '';
       if (!hidden) el.style.transform = `translate(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px)`;
     }
@@ -120,6 +128,7 @@ export function LabelLayer() {
   const hosts = useHosts((s) => s.hosts);
   const images = useImages((s) => s.images);
   const pin = useApp((s) => s.pin);
+  const night = useApp((s) => s.night);
   const localGroup = useGalaxies((s) => s.local);
   const selectedImage = useImages((s) => s.selected);
   const onlyTelescope = useImages((s) => s.only);
@@ -131,6 +140,12 @@ export function LabelLayer() {
         <Label key={b.id} id={`body:${b.id}`} where={() => ((engine.cam.mode === 'look' && engine.cam.focus === b.id) || (b.kind === 'site' && !siteFacesCamera(b.id)) || !clearOfParent(b) ? null : relToCamera(b.id))} className={`${focus === b.id ? 'label-focus' : ''} ${b.kind === 'site' ? 'label-site' : ''}`} color={b.color} onClick={() => (b.kind === 'spacecraft' ? focusOn(b.id) : setFocus(b.id))}>
           {b.label}
         </Label>
+      ))}
+      {night && COMPASS.map(([name, az]) => (
+        <Label key={name} id={`compass:${name}`} className={`label-compass ${name.length === 1 ? 'label-cardinal' : ''}`} where={() => (engine.night.frame ? fromAltAz(-0.012, az * DEG, engine.night.frame) : null)}>{name}</Label>
+      ))}
+      {night && layers.labels && NIGHT_BODIES.filter((id) => !bodies.some((b) => b.id === id)).map((id) => (
+        <Label key={`night:${id}`} id={`night:${id}`} className="label-night" color={BODY_BY_ID.get(id)?.color} where={() => relToCamera(id)}>{BODY_BY_ID.get(id)?.label ?? id}</Label>
       ))}
       {layers.footprints && images.filter((im) => shown(im, onlyTelescope)).map((im) => {
         // Placed at the target's catalogued 3D position: from near the Sun that is its direction on the sky.

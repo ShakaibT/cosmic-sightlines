@@ -75,7 +75,7 @@ function Earth() {
     [],
   );
   useFrame(() => {
-    if (rot.current) setRotation(rot.current, engine.orient.earth);
+    if (rot.current) { setRotation(rot.current, engine.orient.earth); rot.current.visible = !engine.night.on; }
     setSunDir(surface, 'earth');
     surface.uniforms.cloudAmount.value = layers.clouds ? 1 : 0;
     setSunDir(air, 'earth');
@@ -83,7 +83,7 @@ function Earth() {
     const c = relToCamera('earth');
     (air.uniforms.camPos.value as THREE.Vector3).set(-c[0] / R_EARTH_EQ_KM, -c[1] / R_EARTH_EQ_KM, -c[2] / R_EARTH_EQ_KM);
     // Beyond a few thousand radii the shell is sub-pixel and the ray maths loses float precision.
-    if (atmo.current) atmo.current.visible = layers.atmosphere && Math.hypot(c[0], c[1], c[2]) < 3000 * R_EARTH_EQ_KM;
+    if (atmo.current) atmo.current.visible = !engine.night.on && layers.atmosphere && Math.hypot(c[0], c[1], c[2]) < 3000 * R_EARTH_EQ_KM;
   });
   return (
     <Anchored id="earth">

@@ -5,7 +5,7 @@ import { imageAt, zoomFromHere } from '../images/actions';
 import { captureStep } from '../capture/capture';
 import { useApp } from '../state/store';
 import { EMBED } from '../embed';
-import { canTilt, dragRate, engine, setTilt, FAR, NEAR, stepEngine, zoomBy } from '../engine';
+import { canTilt, dragRate, engine, nightTurn, setTilt, FAR, NEAR, stepEngine, zoomBy } from '../engine';
 
 /** Runs the engine each frame, then orients the camera. The camera never leaves the origin. */
 export function EngineDriver() {
@@ -61,7 +61,11 @@ export function EngineDriver() {
       if (!dragging) return;
       const c = engine.cam;
       c.lookTarget = null;
-      if (c.mode === 'look') {
+      if (c.mode === 'look' && engine.night.on) {
+        // Grab the sky: it follows the pointer, with the horizon kept level.
+        const k = engine.view.fovRad / engine.view.heightPx;
+        nightTurn(-(e.clientX - lx) * k, (e.clientY - ly) * k);
+      } else if (c.mode === 'look') {
         // Grab the sky: the view direction moves against the drag, by the angle one pixel subtends.
         const k = engine.view.fovRad / engine.view.heightPx;
         c.az += ((e.clientX - lx) * k) / Math.max(0.05, Math.cos(c.el));
