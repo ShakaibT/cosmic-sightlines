@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ZOOM_LEVELS } from '../core/scale';
-import { engine, goToLevel, resetView } from '../engine';
+import { canPlaceCamera, engine, goToLevel, resetView, viewFrom, zoomBy } from '../engine';
 import { APP_NAME } from './credits';
 import { useImages } from '../images/catalog';
 import { useApp } from '../state/store';
@@ -10,7 +10,8 @@ import { startWelcome } from '../welcome';
 import { useTick } from './hooks';
 import { isPhone, saveQuality, type Quality } from '../quality';
 import { Search } from './Search';
-import { recordTourStep, savePicture, startRecording, stopRecording, TOUR_STEP_SECONDS, useCapture, videoFormat } from '../capture/capture';
+import { recordTourStep, recordVideo, savePicture, setCaptureOptions, stopRecording, TOUR_STEP_SECONDS, useCapture, videoFormat } from '../capture/capture';
+import { CAMERA_MOVES, EXPORT_SIZES, lengthLabel, maxVideoSeconds, VIDEO_LENGTHS, VIDEO_RATES, videoBytes, type CameraMove, type ExportSize } from '../capture/credits';
 import { embedSnippet } from '../capture/credits';
 import { shareUrl } from '../state/share';
 
@@ -74,6 +75,10 @@ function CopyLink() {
 function CaptureMenu() {
   const recording = useCapture((s) => s.recording !== null);
   const tour = useApp((s) => s.tour !== null);
+  const o = useCapture((s) => s.options);
+  const busy = useCapture((s) => s.busy);
+  // Redrawn when the focus or view mode changes, so the camera buttons enable and disable.
+  useApp((s) => s.focus + s.viewMode);
   const [snippet, setSnippet] = useState<{ html: string; copied: boolean } | null>(null);
   const embed = async () => {
     const html = embedSnippet(shareUrl(), `${APP_NAME}: interactive view`);
@@ -86,18 +91,61 @@ function CaptureMenu() {
       {(close) => {
         const format = videoFormat();
         const rec = (start: () => void) => () => { start(); close(); };
+        const frameByFrame = typeof VideoEncoder !== 'undefined';
+        const place = canPlaceCamera();
+        // The frame the video will have: the chosen size, or the window with its strip (roughly, for the estimate).
+        const vw = o.size === 'window' ? Math.min(3840, Math.round(window.innerWidth * window.devicePixelRatio)) : EXPORT_SIZES[o.size].w;
+        const vh = o.size === 'window' ? Math.round(window.innerHeight * window.devicePixelRatio) : EXPORT_SIZES[o.size].h;
+        const longest = maxVideoSeconds(vw, vh, o.fps);
         return (
           <div className="capture-menu">
-            <button className="menu-item" onClick={() => { void savePicture(); close(); }}><b><kbd>P</kbd> Save picture</b><small>A PNG of the view at screen resolution, with a credit strip underneath.</small></button>
+            <label className="cap-row"><span>Size</span>
+              <select value={o.size} onChange={(e) => setCaptureOptions({ size: e.target.value as ExportSize })}>
+                {(Object.keys(EXPORT_SIZES) as ExportSize[]).map((k) => <option key={k} value={k}>{EXPORT_SIZES[k].label}</option>)}
+              </select>
+            </label>
+            <small className="dim">{o.size === 'window' ? 'The view as it is on screen, with a credit strip added underneath.' : 'The whole frame, credit strip included, is exactly this size. The view is re-drawn in that shape, so its edges can differ from the window.'}</small>
+            <div className="cap-row"><span>Camera</span>
+              <div className="cap-buttons">
+                <button disabled={!place} onClick={() => viewFrom('sunlit')} title="Move the camera to the sunlit side of what is in view">Sunlit side</button>
+                <button disabled={!place} onClick={() => viewFrom('night')} title="Move the camera to the night side">Night side</button>
+                <button disabled={!place} onClick={() => viewFrom('above')} title="Look straight down on the plane of the planets">Above</button>
+                <button disabled={!place} onClick={() => viewFrom('below')} title="Look straight up from under the plane of the planets">Below</button>
+                <button onClick={() => zoomBy(0.7)} title="Move the camera closer (or narrow the field of view)">Closer</button>
+                <button onClick={() => zoomBy(1 / 0.7)} title="Move the camera back (or widen the field of view)">Farther</button>
+              </div>
+            </div>
+            <small className="dim">{place ? 'These move the live view, so what you see is what is saved. Dragging works too.' : 'Looking out from one spot: drag to aim, Closer and Farther change the field of view.'}</small>
+            <button className="menu-item" disabled={busy} onClick={() => { void savePicture(); close(); }}><b><kbd>P</kbd> Save picture</b><small>A PNG with a credit strip.</small></button>
+            <hr />
             {recording
               ? <button className="menu-item" onClick={() => { stopRecording(); close(); }}><b>Stop and save the video</b></button>
-              : format ? (
+              : (
                 <>
-                  <button className="menu-item" onClick={rec(() => startRecording(10))}><b>Record 10 seconds</b><small>Video of the view as you move it ({format.ext.toUpperCase()} in this browser), credits underneath. Shift+P.</small></button>
-                  <button className="menu-item" onClick={rec(() => startRecording(30))}><b>Record 30 seconds</b></button>
-                  {tour && <button className="menu-item" onClick={rec(recordTourStep)}><b>Record this tour step</b><small>Plays the step again from its start and records {TOUR_STEP_SECONDS} seconds.</small></button>}
+                  <label className="cap-row"><span>Length</span>
+                    <select value={o.seconds} onChange={(e) => setCaptureOptions({ seconds: Number(e.target.value) })}>
+                      {VIDEO_LENGTHS.map((n) => <option key={n} value={n} disabled={n > longest}>{lengthLabel(n)}{n > longest ? ' (too large at this size)' : ''}</option>)}
+                    </select>
+                  </label>
+                  <label className="cap-row"><span>Frames</span>
+                    <select value={o.fps} onChange={(e) => setCaptureOptions({ fps: Number(e.target.value) as 30 | 60 })}>
+                      {VIDEO_RATES.map((n) => <option key={n} value={n}>{n} a second</option>)}
+                    </select>
+                  </label>
+                  <label className="cap-row"><span>Motion</span>
+                    <select value={o.move} onChange={(e) => setCaptureOptions({ move: e.target.value as CameraMove })}>
+                      {(Object.keys(CAMERA_MOVES) as CameraMove[]).map((k) => <option key={k} value={k} disabled={!place && k !== 'still'}>{CAMERA_MOVES[k].label}</option>)}
+                    </select>
+                  </label>
+                  <button className="menu-item" disabled={busy} onClick={rec(() => void recordVideo())}><b>Record {lengthLabel(Math.min(o.seconds, longest))}</b>
+                    <small>{frameByFrame
+                      ? `MP4, ${vw} × ${vh}, about ${Math.round(videoBytes(vw, vh, o.fps, Math.min(o.seconds, longest)) / 1e6)} MB. Drawn one frame at a time, so it plays smoothly at full speed even if making it takes longer than the clip. Keep this tab in front. Shift+P.`
+                      : format ? `This browser can only record the window in real time (${format.ext.toUpperCase()}), as fast as this computer draws it. Shift+P.` : 'This browser cannot record video of the view.'}</small>
+                  </button>
+                  {tour && format && <button className="menu-item" onClick={rec(recordTourStep)}><b>Record this tour step</b><small>Plays the step again from its start and records {TOUR_STEP_SECONDS} seconds of the window in real time.</small></button>}
                 </>
-              ) : <small className="dim">This browser cannot record video of the view.</small>}
+              )}
+            <hr />
             <button className="menu-item" data-keep onClick={() => void embed()}><b>Embed this view</b><small>HTML to paste into another page: the simulation alone, with a credit that links back.</small></button>
             {snippet && (
               <div className="share-manual">

@@ -2,6 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { Vector3, type PerspectiveCamera } from 'three';
 import { imageAt, zoomFromHere } from '../images/actions';
+import { captureStep } from '../capture/capture';
 import { useApp } from '../state/store';
 import { EMBED } from '../embed';
 import { engine, FAR, NEAR, stepEngine, zoomBy } from '../engine';
@@ -109,7 +110,7 @@ export function EngineDriver() {
   }, [gl, camera]);
 
   useFrame((_, dt) => {
-    stepEngine(dt);
+    stepEngine(captureStep(dt));
     const d = engine.camDir;
     camera.position.set(0, 0, 0);
     camera.lookAt(-d[0], -d[1], -d[2]);

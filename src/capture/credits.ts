@@ -129,3 +129,35 @@ export function embedSnippet(viewUrl: string, title: string): string {
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   return `<iframe src="${esc(embedUrl(viewUrl))}" title="${esc(title)}" width="800" height="500" style="border:0;max-width:100%" loading="lazy" allowfullscreen></iframe>`;
 }
+
+/** Export sizes on offer. 'window' is the view as it is on screen; the others are whole-frame sizes, credit strip included. */
+export const EXPORT_SIZES = {
+  window: { label: 'This window', w: 0, h: 0 },
+  '1080': { label: '1080p (1920 × 1080)', w: 1920, h: 1080 },
+  '1440': { label: '1440p (2560 × 1440)', w: 2560, h: 1440 },
+  '2160': { label: '4K (3840 × 2160)', w: 3840, h: 2160 },
+} as const;
+export type ExportSize = keyof typeof EXPORT_SIZES;
+export const VIDEO_LENGTHS = [5, 10, 15, 30, 60, 120, 300] as const;
+export const VIDEO_RATES = [30, 60] as const;
+/** How far the camera circles its subject over the whole clip, in turns. */
+export const CAMERA_MOVES = { still: { label: 'Still (or as you move it)', turns: 0 }, quarter: { label: 'Quarter turn round the subject', turns: 0.25 }, half: { label: 'Half turn', turns: 0.5 }, full: { label: 'Full turn', turns: 1 } } as const;
+export type CameraMove = keyof typeof CAMERA_MOVES;
+
+/** Video bit rate for a frame size and rate, bits per second: generous, because star fields compress badly. */
+export const videoBitrate = (w: number, h: number, fps: number): number => Math.round(Math.max(8e6, w * h * fps * 0.12));
+/** A video is built in memory before it is saved, so its size is capped. */
+export const MAX_VIDEO_BYTES = 1.5e9;
+export const videoBytes = (w: number, h: number, fps: number, seconds: number): number => (videoBitrate(w, h, fps) / 8) * seconds;
+/** Longest clip allowed at a size and rate, seconds (never more than five minutes). */
+export const maxVideoSeconds = (w: number, h: number, fps: number): number => Math.min(300, Math.floor(MAX_VIDEO_BYTES / (videoBitrate(w, h, fps) / 8)));
+export const lengthLabel = (s: number): string => (s < 60 ? `${s} seconds` : s === 60 ? '1 minute' : `${s / 60} minutes`);
+
+/**
+ * Where the 3D view sits on the page while it is drawn at an export size: a box of the export's shape
+ * that fits the window, and the pixel density that makes its drawing buffer `w` by `viewH` pixels.
+ */
+export function stageBox(w: number, viewH: number, winW: number, winH: number): { cssW: number; cssH: number; dpr: number } {
+  const dpr = Math.max(w / winW, viewH / winH);
+  return { cssW: w / dpr, cssH: viewH / dpr, dpr };
+}

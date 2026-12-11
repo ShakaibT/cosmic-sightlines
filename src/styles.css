@@ -16,6 +16,7 @@ html, body, #root { height: 100%; margin: 0; background: var(--bg); overflow: hi
 .app.no-left { --left: 14px; }
 .app.no-right { --right: 14px; }
 .app canvas { display: block; touch-action: none; cursor: grab; }
+.stage { position: absolute; inset: 0; }
 .app canvas:active { cursor: grabbing; }
 button, select, input { font: inherit; color: inherit; }
 button, select, input[type='datetime-local'] {
@@ -457,7 +458,14 @@ button.primary { display: block; width: 100%; margin-bottom: 6px; border-color: 
 }
 
 /* ---- Phase 14: picture and video capture, embed mode ---- */
-.capture-menu { display: flex; flex-direction: column; gap: 2px; min-width: 260px; }
+.capture-menu { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.capture-menu .cap-row { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+.capture-menu .cap-row > span { width: 54px; flex: none; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+.capture-menu .cap-row select { flex: 1; min-width: 0; }
+.capture-menu .cap-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
+.capture-menu .cap-buttons button { padding: 2px 7px; font-size: 11px; }
+.capture-menu hr { width: 100%; border: none; border-top: 1px solid var(--line); margin: 6px 0; }
+.capture-menu > small { margin-bottom: 4px; }
 .capture-menu textarea { width: 100%; font: 10px/1.3 ui-monospace, Menlo, monospace; background: #05070b; color: var(--text, #dfe6f3); border: 1px solid var(--line); border-radius: 4px; padding: 4px; resize: vertical; }
 .capture-status { position: absolute; left: 50%; top: calc(var(--top) + 46px); transform: translateX(-50%); z-index: 45; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font-size: 12px; max-width: calc(100% - 28px); }
 .app.clear .capture-status, .app.embed .capture-status { top: 14px; }

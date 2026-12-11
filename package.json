@@ -32,6 +32,7 @@
     "@react-three/postprocessing": "^3.2.2",
     "@types/openseadragon": "^5.0.2",
     "astronomy-engine": "^2.1.19",
+    "mp4-muxer": "^5.2.2",
     "openseadragon": "^6.1.1",
     "postprocessing": "^6.39.6",
     "react": "~19.3",

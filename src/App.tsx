@@ -24,7 +24,7 @@ import { About } from './ui/About';
 import { Compare } from './ui/Compare';
 import { CaptureStatus, EmbedCredit } from './ui/Capture';
 import * as capture from './capture/capture';
-import { savePicture, startRecording, stopRecording, useCapture } from './capture/capture';
+import { recordVideo, savePicture, stopRecording, useCapture } from './capture/capture';
 import { EMBED } from './embed';
 import { TourPanel } from './ui/Tour';
 import { Readout } from './ui/Readout';
@@ -123,7 +123,7 @@ export function App() {
       // W steps the sky along the spectrum toward shorter wavelengths, Shift+W back.
       else if (e.key === 'w' || e.key === 'W') app.setSurvey(nextSurvey(app.layers.survey ? app.survey : DEFAULT_SURVEY, e.shiftKey ? -1 : 1));
       // P saves a picture; Shift+P starts a ten-second recording, or stops one.
-      else if (e.key === 'p' || e.key === 'P') { if (!e.shiftKey) void savePicture(); else if (useCapture.getState().recording) stopRecording(); else startRecording(10); }
+      else if (e.key === 'p' || e.key === 'P') { if (!e.shiftKey) void savePicture(); else if (useCapture.getState().recording) stopRecording(); else void recordVideo(); }
       else if (e.key === '?') app.set({ aboutOpen: !app.aboutOpen });
       else if (e.key === '/') { e.preventDefault(); document.getElementById('search')?.focus(); }
       else if (e.key === 't' || e.key === 'T') { if (app.tour) endTour(); else startTour('powers'); }

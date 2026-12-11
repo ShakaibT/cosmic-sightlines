@@ -1,6 +1,6 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
-import { attachCanvas } from '../capture/capture';
+import { attachCanvas, useCapture } from '../capture/capture';
 import { SurveySky } from './SurveySky';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { engine, FAR, NEAR, relToCamera } from '../engine';
@@ -37,7 +37,7 @@ function FrameRate() {
     acc.age += acc.t;
     // Slow drawing for several seconds in a row lowers the quality one step, unless the visitor chose it.
     // The first seconds are skipped (textures are still arriving), and so is a tab that is not on screen.
-    const seen = document.visibilityState === 'visible' && acc.worst < 0.5;
+    const seen = document.visibilityState === 'visible' && acc.worst < 0.5 && !useCapture.getState().stage && !useCapture.getState().recording;
     acc.slow = seen && acc.age > 10 && engine.fps < SLOW_FPS ? acc.slow + 1 : 0;
     const app = useApp.getState();
     const next = afterSlowSeconds(app.quality, acc.slow, app.qualityChosen);
@@ -56,12 +56,15 @@ function CaptureHook() {
 
 export function Scene() {
   const q = QUALITY[useApp((s) => s.quality)];
+  // While an export is drawn at its own size the view takes a box of that shape and pixel density.
+  const stage = useCapture((s) => s.stage);
   return (
+    <div className="stage" style={stage ? { width: stage.cssW, height: stage.cssH, right: 'auto', bottom: 'auto' } : undefined}>
     <Canvas
       flat
       gl={{ logarithmicDepthBuffer: true, antialias: false, powerPreference: 'high-performance' }}
       camera={{ fov: 45, near: NEAR, far: FAR, position: [0, 0, 0] }}
-      dpr={[1, q.dpr]}
+      dpr={stage ? stage.dpr : [1, q.dpr]}
     >
       <color attach="background" args={['#000000']} />
       <EngineDriver />
@@ -84,5 +87,6 @@ export function Scene() {
         </EffectComposer>
       )}
     </Canvas>
+    </div>
   );
 }

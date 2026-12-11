@@ -172,6 +172,30 @@ export function lookToward(dir: Vec3): void {
   engine.cam.lookTarget = normalize(dir);
 }
 
+export type ViewSide = 'sunlit' | 'night' | 'above' | 'below';
+/** Whether the camera is circling something it can be placed round (not looking out from a spot). */
+export const canPlaceCamera = (): boolean => engine.cam.mode === 'orbit' && engine.cam.focus !== EYE;
+/**
+ * Move the camera to a named side of whatever it is circling, keeping its distance: the sunlit or
+ * night side (a little off the line to the Sun, so the edge of the shadow shows), or straight above
+ * or below the plane of the planets.
+ */
+export function viewFrom(side: ViewSide): void {
+  if (!canPlaceCamera()) return;
+  const id = engine.cam.focus;
+  const e = 23.4392911 * (Math.PI / 180);
+  const north: Vec3 = [0, -Math.sin(e), Math.cos(e)];
+  let from: Vec3;
+  if (side === 'above' || side === 'below') from = side === 'above' ? north : [-north[0], -north[1], -north[2]];
+  else {
+    const sun: Vec3 = id === 'sun' ? [1, 0, 0] : normalize(engine.system.graph.relative('sun', id));
+    const k = side === 'sunlit' ? 1 : -1;
+    const across = normalize([-sun[1], sun[0], 0]);
+    from = normalize([sun[0] * k + across[0] * 0.35 + north[0] * 0.2, sun[1] * k + across[1] * 0.35 + north[1] * 0.2, sun[2] * k + across[2] * 0.35 + north[2] * 0.2]);
+  }
+  lookToward([-from[0], -from[1], -from[2]]);
+}
+
 /** Put the camera at a node, looking out at a sky direction with a given field of view (degrees). */
 export function enterLook(eye: string, dir: Vec3, fovDeg: number): void {
   if (!engine.system.graph.has(eye)) return;

@@ -152,3 +152,28 @@ describe('embed mode', () => {
     expect(readFileSync(join(__dirname, '..', 'public', '_headers'), 'utf8')).not.toMatch(/x-frame-options|frame-ancestors/i);
   });
 });
+
+import { EXPORT_SIZES, maxVideoSeconds, MAX_VIDEO_BYTES, stageBox, VIDEO_LENGTHS, videoBitrate, videoBytes } from '../src/capture/credits';
+
+describe('export sizes, lengths and the box the view is drawn in', () => {
+  it('offers sizes up to 4K and lengths up to five minutes', () => {
+    expect(EXPORT_SIZES['2160']).toMatchObject({ w: 3840, h: 2160 });
+    expect(Math.max(...VIDEO_LENGTHS)).toBe(300);
+  });
+  it('gives the drawing buffer exactly the export size, inside the window, whatever the window shape', () => {
+    for (const [winW, winH] of [[1500, 900], [390, 800], [3840, 2160], [5120, 1440]]) {
+      const b = stageBox(3840, 2040, winW, winH);
+      expect(b.cssW * b.dpr).toBeCloseTo(3840, 6);
+      expect(b.cssH * b.dpr).toBeCloseTo(2040, 6);
+      expect(b.cssW).toBeLessThanOrEqual(winW + 1e-9);
+      expect(b.cssH).toBeLessThanOrEqual(winH + 1e-9);
+    }
+  });
+  it('keeps every allowed clip under the size cap, and allows two minutes of 4K at 60 frames a second', () => {
+    for (const { w, h } of [EXPORT_SIZES['1080'], EXPORT_SIZES['1440'], EXPORT_SIZES['2160']])
+      for (const fps of [30, 60]) expect(videoBytes(w, h, fps, maxVideoSeconds(w, h, fps))).toBeLessThanOrEqual(MAX_VIDEO_BYTES);
+    expect(maxVideoSeconds(3840, 2160, 60)).toBeGreaterThanOrEqual(120);
+    expect(maxVideoSeconds(1920, 1080, 60)).toBe(300);
+    expect(videoBitrate(3840, 2160, 60)).toBeGreaterThan(videoBitrate(1920, 1080, 30));
+  });
+});

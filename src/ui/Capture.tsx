@@ -9,13 +9,14 @@ export function CaptureStatus() {
   const recording = useCapture((s) => s.recording);
   const note = useCapture((s) => s.note);
   useTick(recording ? 4 : 0.5);
-  if (!recording && !note) return null;
+  const busy = useCapture((s) => s.busy);
+  if (!recording && !note && !busy) return null;
   const elapsed = recording ? Math.min(recording.seconds, (performance.now() - recording.started) / 1000) : 0;
   return (
     <div className="capture-status" role="status">
       {recording
-        ? <><span className="rec-dot" aria-hidden="true" /> Recording {elapsed.toFixed(0)} of {recording.seconds} s <button onClick={stopRecording}>Stop and save</button></>
-        : note}
+        ? <><span className="rec-dot" aria-hidden="true" /> {recording.frames ? `Drawing frame ${recording.frames.done} of ${recording.frames.total} (${Math.round((100 * recording.frames.done) / recording.frames.total)}%)` : `Recording ${elapsed.toFixed(0)} of ${recording.seconds} s`} <button onClick={stopRecording}>Stop and save</button></>
+        : busy ? 'Preparing the export…' : note}
     </div>
   );
 }

@@ -73,13 +73,23 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
     outermost zoom level reads 13.8 billion years for the microwave background, with the cosmology
     named (flat ΛCDM, Planck 2018: H₀ 67.4 km/s/Mpc, Ωm 0.315).
 - **Capture** (top bar): take the view with you, with credit attached.
-  - *Save picture* (or press P): a PNG at screen resolution with the name labels drawn in and a strip
-    underneath naming the site, its author, what is shown and the sources of what is on screen (the
-    image's own credit line first).
-  - *Record 10 or 30 seconds* (Shift+P starts ten seconds, or stops): video of the view as you move
-    it, with the same strip. During a tour, *Record this tour step* plays the step again and records
-    it. The format is whatever the browser can record: MP4 where it can, otherwise WebM. At most a
-    minute, at most 1920 pixels wide.
+  - *Size*: this window, or a fixed frame of 1080p, 1440p or 4K (3840 × 2160). A fixed size is the
+    whole file, credit strip included; the view is re-drawn at that size and shape, not enlarged
+    from the screen.
+  - *Camera*: move to the sunlit side, the night side, straight above or below the plane of the
+    planets, closer or farther. These move the live view, so what you see is what is saved.
+  - *Save picture* (or press P): a PNG with the name labels drawn in and a strip underneath naming
+    the site, its author, what is shown and the sources of what is on screen (the image's own
+    credit line first).
+  - *Record* (Shift+P starts, or stops): a video of 5 seconds to 5 minutes at 30 or 60 frames a
+    second, optionally with the camera making a quarter, half or full turn round its subject. In
+    browsers that can encode video themselves (WebCodecs: current Chrome, Edge, Safari and Firefox)
+    the clip is drawn one frame at a time and written as an H.264 MP4, so 4K at 60 frames a second
+    plays smoothly however long it took to draw; the simulation's clock advances by exactly one
+    frame per frame. Keep the tab in front while it works. A clip is built in memory, so it is
+    capped at about 1.5 GB (two minutes at 4K and 60 frames a second). Elsewhere the window is
+    recorded in real time (MP4 or WebM). During a tour, *Record this tour step* plays the step again
+    and records it in real time.
   - *Embed this view*: HTML to paste into another page (see "Embedding" below).
 - **The sky in other light** (Layers → Sky, or press W to step along the spectrum, Shift+W to step
   back): switch the whole background between radio (Haslam 408 MHz), microwave (Planck), far-infrared
@@ -135,7 +145,7 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
 | ← → | Previous or next tour step |
 | V | Selected image: explore the full image |
 | C | Clear view |
-| P / Shift+P | Save a picture with credits / record ten seconds of video (or stop recording) |
+| P / Shift+P | Save a picture with credits / record a video with the Capture menu's settings (or stop recording) |
 | W / Shift+W | Sky in the next / previous wavelength, radio to gamma rays |
 | F | Selected image: view from Roman |
 | G | Back to the outside view |
@@ -341,6 +351,7 @@ Roman images: NASA, STScI, Caltech/IPAC; each image's own credit line is shown o
 | Survey plans | STScI `roman_notebooks` | Open source |
 | Spacecraft trajectories; moons, dwarf planets, deep-space probes | NASA/JPL Horizons | Public |
 | Hubble, ISS orbits | CelesTrak; satellite.js | Public; MIT |
+| MP4 files for video export | mp4-muxer (Vanilagy) | MIT |
 | Sun, Moon, planets | astronomy-engine (Don Cross) | MIT |
 | Earth maps | NASA Blue Marble, Black Marble, cloud composite, GEBCO-derived relief | Public domain |
 | Moon map | NASA SVS CGI Moon Kit | Public domain |
