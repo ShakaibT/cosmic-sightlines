@@ -210,7 +210,10 @@ export function TopBar() {
             <button key={t.id} className="menu-item" onClick={() => { startTour(t.id); close(); }}>
               <b>{t.title}</b><small>{t.blurb}</small>
             </button>
-          ))]}
+          )),
+            <a key="kiosk" className="menu-item" href="?kiosk=1" target="_blank" rel="noopener" onClick={close}>
+              <b>Run all tours unattended</b><small>Kiosk mode for a classroom or museum screen: opens in a new tab, hides the controls, loops every tour, and resets after a minute without a touch.</small>
+            </a>]}
         </Menu>
         <button className={skyMapOpen ? 'active' : ''} onClick={() => set({ skyMapOpen: !skyMapOpen })} title="All-sky map (M)">Sky map</button>
         <button onClick={resetView} title="Back to the opening view of Earth (0)">Reset view</button>

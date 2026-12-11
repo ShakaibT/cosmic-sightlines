@@ -106,6 +106,7 @@ let before: Record<LayerKey, boolean> | null = null;
 export function shouldWelcome(): boolean {
   if (typeof window === 'undefined') return false;
   if (isEmbedSearch(window.location.search)) return false;
+  if (new URLSearchParams(window.location.search).get('kiosk') === '1') return false;
   if (decodeView(window.location.hash)) return false;
   if (new URLSearchParams(window.location.search).has('welcome')) return true;
   try { return window.localStorage.getItem(SEEN_KEY) === null; } catch { return true; }

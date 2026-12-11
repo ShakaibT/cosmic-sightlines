@@ -474,6 +474,23 @@ button.primary { display: block; width: 100%; margin-bottom: 6px; border-color: 
 @keyframes rec { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
 /* Embed mode: the simulation alone. */
+/* A tour has the screen to itself: the menus and panels step aside until it ends. */
+.app.touring .topbar, .app.touring .layers, .app.touring .gallery, .app.touring .readout, .app.touring .scalehud, .app.touring .timeline { display: none; }
+.tour .tour-clock { font-size: 11px; color: var(--dim); margin: -4px 0 8px; font-variant-numeric: tabular-nums; }
+.app.kiosk .tour .tour-clock { font-size: 14px; }
+/* Kiosk: the tours run themselves, so the controls go and the caption is large enough to read across a room. */
+.app.kiosk .topbar, .app.kiosk .gallery, .app.kiosk .layers, .app.kiosk .readout, .app.kiosk .timeline, .app.kiosk .scalehud, .app.kiosk .menu-tab, .app.kiosk .framestats,
+.app.kiosk .tour footer, .app.kiosk .tour .close { display: none; }
+.app.kiosk .tour { bottom: 40px; width: min(860px, calc(100% - 40px)); padding: 18px 22px; }
+.app.kiosk .tour header { font-size: 12px; }
+.app.kiosk .tour h3 { font-size: 24px; }
+.app.kiosk .tour p { font-size: 18px; }
+.kiosk-bar { display: block; height: 3px; border-radius: 2px; background: var(--accent); transform-origin: left; animation: kiosk-run linear both; }
+@keyframes kiosk-run { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.kiosk-note { color: var(--amber); margin: 0; }
+a.menu-item { padding: 5px 9px; border: 1px solid var(--line); border-radius: 4px; text-decoration: none; color: inherit; background: rgba(255, 255, 255, 0.04); }
+a.menu-item:hover { border-color: rgba(160, 180, 220, 0.5); }
+.kiosk-note.alone { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 15; font-size: 16px; background: rgba(4, 6, 10, 0.7); padding: 8px 14px; border-radius: 4px; }
 .app.embed .topbar, .app.embed .gallery, .app.embed .layers, .app.embed .readout, .app.embed .scalehud, .app.embed .timeline, .app.embed .tour, .app.embed .framestats { display: none; }
 .embed-credit { position: absolute; left: 8px; bottom: 8px; z-index: 30; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; background: rgba(8, 11, 17, 0.78); color: #dfe6f3; font-size: 11px; text-decoration: none; max-width: calc(100% - 16px); }
 .embed-credit span { color: var(--accent); margin-left: 6px; white-space: nowrap; }

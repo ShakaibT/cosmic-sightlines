@@ -316,6 +316,8 @@ about 8.3 minutes.
 
 ## Phase 18: More tours, captions, narration, kiosk mode
 
+**Status: built 2026-12-11, revised the same day after review, awaiting approval (not committed, not pushed).** Built: five tours (`src/moreTours.ts`) whose numbers come from the live data; kiosk mode (`src/kiosk.ts`, `?kiosk=1`, option `idle`). After review: narration was removed at the owner's request (captions only); tours now run in a clean scene where each step lists the guide lines (`show`) and spacecraft paths (`trails`) it needs, and steps are animated (the clock plays a stretch of time and stops, the camera follows or drifts). What differed from the plan: “a day in Roman's orbit” follows the busiest day in the real pointing log; “one telescope, three wavelengths” became one patch of sky (Orion) in four surveys.
+
 **Goal.** The site can teach on its own, in a classroom or on a museum screen.
 
 **How.**
@@ -332,6 +334,26 @@ about 8.3 minutes.
 **Needs from you.** Whether narration should be your voice, a synthetic one, or captions only.
 
 ---
+
+## Phase 18b: A closer Earth, and music (requested 2026-12-11, next)
+
+**Asked for by the owner:** an Earth that can be zoomed like Google Earth, from orbit down through the atmosphere to the ground at the telescope sites, with atmosphere and weather; and background music that suits the project, easy to switch off or adjust in a settings menu.
+
+**Research first (nothing here is verified yet):**
+- Imagery that can be zoomed far in, with a licence that allows it: NASA GIBS (Blue Marble, VIIRS/MODIS daily true colour, served as tiles) is the first candidate; check tile scheme, deepest level, CORS and attribution. Sentinel-2 cloudless (EOX) for the closer levels: check its licence terms. No commercial map tiles.
+- Weather: real cloud cover for the date on the clock from GIBS daily imagery (available only for past dates, about a day behind); say plainly what is shown for future dates.
+- Atmosphere: a scattering shader (limb glow from orbit, blue sky and twilight from the ground). Terrain height near the sites: check an open elevation source and its licence.
+- Music: only tracks whose licence allows redistribution on a public site (CC0 or CC BY with credit), or sound generated in the browser so nothing has to be licensed. Decide with the owner which.
+
+**Build:** tiled Earth surface that sharpens as the camera closes in; camera limits and near-plane handling down to ground level; atmosphere; dated cloud layer; a Settings entry for music (on/off, volume, remembered; off until the visitor starts it, since browsers block sound before a click); music never plays in embed mode unless asked.
+
+**Honesty:** imagery dates shown; clouds labelled as that day's satellite view or as not available; terrain and atmosphere labelled as models.
+
+**Tests:** tile addressing (latitude/longitude to tile and back), level choice from camera height, date-to-layer choice, settings persistence.
+
+**Done when:** zooming from the Moon's distance to a telescope site is continuous with no popping to blank tiles, frame rate holds on a mid-range laptop, and music can be turned off in one click and stays off.
+
+**Needs from you:** generated ambient sound or licensed tracks; whether music is on by default after the first click or strictly opt-in.
 
 ## Phase 19: Night-sky mode
 

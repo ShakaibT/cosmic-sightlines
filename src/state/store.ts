@@ -61,6 +61,21 @@ function stored<T>(key: string, fallback: T): T {
 function store(key: string, value: unknown): void {
   try { window.localStorage.setItem(key, JSON.stringify(value)); } catch { /* private browsing: the choice lasts for this visit only */ }
 }
+/**
+ * The layers a tour step is shown with: every guide line, zone and annotation off, so the scene is clean,
+ * then only what the step asks for. Body labels stay on so things can be told apart.
+ */
+export function tourLayers(layers: Record<LayerKey, boolean>, show: readonly LayerKey[]): Record<LayerKey, boolean> {
+  const out = { ...layers };
+  for (const k of CLEAR_VIEW_OFF) out[k] = false;
+  // Also the lines out to Roman's targets and the comets and asteroids, which crowd a scene that is about something else.
+  out.targets3d = false;
+  out.smallBodies = false;
+  out.labels = true;
+  for (const k of show) out[k] = true;
+  return out;
+}
+
 /** The layers as clear view shows them: every choice the visitor has not kept is switched off. */
 export function clearViewLayers(layers: Record<LayerKey, boolean>, keep: Record<string, boolean>): Record<LayerKey, boolean> {
   const out = { ...layers };
@@ -90,6 +105,12 @@ export interface AppState {
   qualityChosen: boolean;
   /** Active guided tour and the step it is on. */
   tour: { id: string; step: number } | null;
+  /** What a tour puts back when it ends: the layers, survey and clock setting from before it began. */
+  tourSaved: { layers: Record<LayerKey, boolean>; survey: SurveyId; autoRate: boolean; rateIndex: number } | null;
+  /** While a tour step is about particular spacecraft, the only ones whose paths are drawn; null for all. */
+  trailOnly: string[] | null;
+  /** Kiosk mode: whether a visitor has paused the tours, the seconds the step on screen stays up, and when it went up. */
+  kiosk: { paused: boolean; dwell: number; since: number } | null;
   aboutOpen: boolean;
   /** Step of the first-visit welcome (0 is its title screen), or null when it is not running. */
   welcome: number | null;
@@ -162,6 +183,9 @@ export const useApp = create<AppState>((set, get) => ({
   quality: typeof window === 'undefined' ? 'high' : (savedQuality() ?? chooseQuality(thisDevice())),
   qualityChosen: typeof window !== 'undefined' && savedQuality() !== null,
   tour: null,
+  kiosk: null,
+  trailOnly: null,
+  tourSaved: null,
   aboutOpen: false,
   welcome: null,
   clearView: false,

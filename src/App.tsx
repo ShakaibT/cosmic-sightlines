@@ -28,6 +28,7 @@ import { CaptureStatus, EmbedCredit } from './ui/Capture';
 import * as capture from './capture/capture';
 import { recordVideo, savePicture, stopRecording, useCapture } from './capture/capture';
 import { EMBED } from './embed';
+import { KIOSK, runKiosk } from './kiosk';
 import { TourPanel } from './ui/Tour';
 import { Readout } from './ui/Readout';
 import { ScaleHud } from './ui/ScaleHud';
@@ -120,6 +121,7 @@ export function App() {
       else if (e.key === 'm' || e.key === 'M') app.set({ skyMapOpen: !app.skyMapOpen });
       else if (e.key === 'Escape') {
         if (app.aboutOpen) app.set({ aboutOpen: false });
+        else if (app.tour) endTour();
         else if (app.clearView) app.setClearView(false);
         else if (app.skyMapOpen) app.set({ skyMapOpen: false });
         else if (app.tour) endTour();
@@ -153,9 +155,12 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  useEffect(() => (KIOSK.on ? runKiosk(KIOSK) : undefined), []);
+
   const leftOpen = useApp((s) => s.leftOpen);
   const rightOpen = useApp((s) => s.rightOpen);
   const clearView = useApp((s) => s.clearView);
+  const touring = useApp((s) => s.tour !== null);
   const keepClasses = useApp((s) => (Object.keys(CLEAR_PARTS) as (keyof typeof CLEAR_PARTS)[]).filter((k) => s.clearKeep[k]).map((k) => `keep-${k}`).join(' '));
   const welcome = useApp((s) => s.welcome);
   const viewerOpen = useApp((s) => s.viewer !== null);
@@ -166,14 +171,14 @@ export function App() {
     stage = 'welcome ' + UI_PARTS.map((p) => (!now.has(p) ? `hide-${p}` : !was.has(p) ? `new-${p}` : '')).join(' ');
   }
   return (
-    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? `clear ${keepClasses}` : ''} ${EMBED ? 'embed' : ''} ${stage}`}>
+    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? `clear ${keepClasses}` : ''} ${EMBED ? 'embed' : ''} ${KIOSK.on ? 'kiosk' : ''} ${touring ? 'touring' : ''} ${stage}`}>
       <Scene />
       <LabelLayer />
       <Compare />
       <TopBar />
       <Gallery />
       <SkyMap />
-      {clearView && !EMBED && (
+      {clearView && !EMBED && !touring && (
         <div className="clear-exit">
           <button onClick={resetView} title="Back to the opening view of Earth (0)">Reset view</button>
           <button onClick={() => useApp.getState().setClearView(false)} title="Bring the panels and guide lines back (C or Esc)">Exit clear view</button>
@@ -184,7 +189,7 @@ export function App() {
       <TourPanel />
       <Welcome />
       {leftOpen && <Layers />}
-      {!leftOpen && !clearView && !EMBED && <button className="menu-tab" onClick={() => useApp.getState().set({ leftOpen: true })} title="Show the menu: places to go, motions, layers and clear-view options">Menu ›</button>}
+      {!leftOpen && !clearView && !touring && !EMBED && <button className="menu-tab" onClick={() => useApp.getState().set({ leftOpen: true })} title="Show the menu: places to go, motions, layers and clear-view options">Menu ›</button>}
       {rightOpen && <Readout />}
       <ScaleHud />
       <Timeline />

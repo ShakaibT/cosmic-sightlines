@@ -9,11 +9,22 @@ import { BODY_BY_ID } from './ephem/system';
 import { goToObservation, selectImage, showInDepth, viewFromRoman, viewFromSite } from './images/actions';
 import { useImages, type SkyImage } from './images/catalog';
 import { altAz, craftToSun } from './images/observing';
-import { useApp, type LayerKey } from './state/store';
+import { clearViewLayers, tourLayers, useApp, type LayerKey } from './state/store';
 import { sunAngleDeg } from './telescopes/pointing';
 import { MOTIONS, showMotion } from './ui/Motions';
+import { MORE_TOURS } from './moreTours';
 
-export interface TourStep { title: string; text: () => string; run: () => void }
+export interface TourStep {
+  title: string;
+  text: () => string;
+  run: () => void;
+  /** Guide lines, zones and annotations this step needs. A tour starts from a clean scene and each step shows only these. */
+  show?: LayerKey[];
+  /** With the trails layer shown, the spacecraft whose paths this step is about; the other paths are left out. */
+  trails?: string[];
+  /** Seconds the step's animation takes, when it plays a set stretch of time: kiosk mode waits at least this long. */
+  seconds?: number;
+}
 export interface Tour { id: string; title: string; blurb: string; steps: TourStep[] }
 
 const layer = (k: LayerKey, on: boolean) => { const app = useApp.getState(); if (app.layers[k] !== on) app.toggleLayer(k); };
@@ -30,15 +41,15 @@ const pause = () => useApp.getState().set({ playing: false });
 const powersOfTen: Tour = {
   id: 'powers', title: 'Powers of ten', blurb: 'From Earth orbit to the edge of the observable universe in six steps.',
   steps: [
-    { title: 'Earth and its nearest telescopes', run: () => goToTier(1),
+    { title: 'Earth and its nearest telescopes', run: () => goToTier(1), show: ['trails'],
       text: () => 'Hubble and the space station skim a few hundred kilometres above the ground, close enough that Earth fills half their sky. The ground observatories ride the planet’s spin.' },
-    { title: 'Out to L2', run: () => goToTier(2),
+    { title: 'Out to L2', run: () => goToTier(2), show: ['trails', 'haloFrame'],
       text: () => 'Step back about a hundred times. Roman, JWST and Euclid loop round the L2 point, 1.5 million km from Earth on the side away from the Sun: about four times as far as the Moon.' },
-    { title: 'The solar system', run: () => goToTier(3),
+    { title: 'The solar system', run: () => goToTier(3), show: ['orbits'],
       text: () => `Earth is one astronomical unit from the Sun; light crosses that in ${(AU_KM / C_KM_S / 60).toFixed(1)} minutes. Roman goes round the Sun with Earth, so the part of the sky it can reach changes through the year.` },
-    { title: 'The Sun’s neighbourhood', run: () => goToTier(4),
+    { title: 'The Sun’s neighbourhood', run: () => goToTier(4), show: ['starNames'],
       text: () => 'The catalogue stars are now at their measured distances, a few to a few thousand light-years away. The Orion Nebula, Roman’s nearest first-image target, is about ' + lightYears(414 * PC_KM) + ' off.' },
-    { title: 'The Milky Way', run: () => goToTier(5),
+    { title: 'The Milky Way', run: () => goToTier(5), show: ['sunOrbit'],
       text: () => `The Sun sits ${lightYears(R0_PC * PC_KM)} from the centre of the Galaxy, a little above the middle of the disc. Roman’s Milky Way targets lie between us and the centre; the Large Magellanic Cloud is a satellite galaxy just outside.` },
     { title: 'Other galaxies', run: () => goToTier(6),
       text: () => 'The Local Group: the Milky Way, Andromeda and their dwarf companions. Zoom out and the dots become the 2MASS Redshift Survey’s map of galaxies, with Fornax A and Abell 3128 marked, and finally the edge of the observable universe about ' + lightYears(OBSERVABLE_RADIUS_GPC * GPC_KM) + ' away.' },
@@ -70,20 +81,31 @@ function imageTour(im: SkyImage): Tour {
         text: () => `The white squares are the 18 detectors of one real exposure, from the archive. The mosaic was built from ${im.m.observation?.exposures ?? 'many'} of them through ${im.m.observation?.filters.length ?? 'several'} filters. At the centre, for scale: the fields of Hubble’s cameras, JWST’s NIRCam, and the full Moon. Step through exposures with the slider in the panel.` },
       { title: 'From the ground', run: () => { layer('compare', false); layer('detectors', false); viewFromSite(im.id, 'rubin'); },
         text: () => { const s = BODY_BY_ID.get('rubin')!.geodetic!; const a = altAz(im.dir, s[0], s[1], engine.tt); return `The same patch of sky from Rubin Observatory in Chile at that moment: ${a.alt > 0 ? `${a.alt.toFixed(0)}° above the horizon` : `${(-a.alt).toFixed(0)}° below the horizon, so out of reach`}. A ground telescope has to wait for night, weather and the target to rise; Roman has none of those limits, only the Sun angle.`; } },
-      { title: 'How far away', run: () => { pause(); showInDepth(im.id); },
+      { title: 'How far away', show: ['targets3d', 'lineOfSight'], run: () => { pause(); showInDepth(im.id); },
         text: () => `Seen from the side: the solar system at one end of the line, the target at the other, ${formatDistance(im.distanceKm!)} away (${lightYears(im.distanceKm!)}). Source: ${im.m.curated.distanceSource}.` },
     ],
   };
 }
 
 export function allTours(): Tour[] {
-  return [powersOfTen, sevenMotions, ...useImages.getState().images.filter((i) => i.wcs && i.obs && i.distanceKm).map(imageTour)];
+  return [powersOfTen, ...MORE_TOURS, sevenMotions, ...useImages.getState().images.filter((i) => i.wcs && i.obs && i.distanceKm).map(imageTour)];
+}
+/**
+ * Put one step of a tour on screen. The first step of a tour remembers the visitor's layers, survey and
+ * clock setting; every step then starts from a clean scene with only its own guide lines, and runs.
+ */
+export function showTourStep(tour: Tour, step: number): void {
+  const app = useApp.getState();
+  const saved = app.tourSaved ?? { layers: app.savedLayers ?? app.layers, survey: app.survey, autoRate: app.autoRate, rateIndex: app.rateIndex };
+  engine.tourTick = null;
+  engine.stopAt = null;
+  app.set({ tour: { id: tour.id, step }, tourSaved: saved, layers: tourLayers(saved.layers, tour.steps[step].show ?? []), trailOnly: tour.steps[step].trails ?? null, frozen: {}, direction: 1 });
+  tour.steps[step].run();
 }
 export function startTour(id: string): void {
   const tour = allTours().find((t) => t.id === id);
   if (!tour) return;
-  useApp.getState().set({ tour: { id, step: 0 } });
-  tour.steps[0].run();
+  showTourStep(tour, 0);
 }
 export function tourStep(delta: number): void {
   const st = useApp.getState().tour;
@@ -91,7 +113,15 @@ export function tourStep(delta: number): void {
   if (!st || !tour) return;
   const step = st.step + delta;
   if (step < 0 || step >= tour.steps.length) return;
-  useApp.getState().set({ tour: { id: st.id, step } });
-  tour.steps[step].run();
+  showTourStep(tour, step);
 }
-export const endTour = () => useApp.getState().set({ tour: null });
+/** End the tour and put back the layers, survey and clock setting from before it. */
+export function endTour(): void {
+  const app = useApp.getState();
+  engine.tourTick = null;
+  engine.stopAt = null;
+  const saved = app.tourSaved;
+  if (!saved) { app.set({ tour: null, trailOnly: null }); return; }
+  // In clear view the remembered layers go back under it; otherwise they go straight back on screen.
+  app.set({ tour: null, tourSaved: null, trailOnly: null, survey: saved.survey, autoRate: saved.autoRate, rateIndex: saved.rateIndex, ...(app.clearView ? { savedLayers: saved.layers, layers: clearViewLayers(saved.layers, app.clearKeep) } : { layers: saved.layers }) });
+}

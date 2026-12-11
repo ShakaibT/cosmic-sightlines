@@ -30,7 +30,8 @@ function HaloTrail({ id, stepDays }: { id: string; stepDays: number }) {
   const version = useApp((s) => s.dataVersion);
   const tier = useApp((s) => s.tier);
   const layers = useApp((s) => s.layers);
-  const shown = useShown(id);
+  const only = useApp((s) => s.trailOnly);
+  const shown = useShown(id) && (!only || only.includes(id));
   const rot = useRef<THREE.Group>(null);
   const objs = useMemo(() => {
     const track = engine.system.tracks[id];
@@ -68,7 +69,8 @@ function PeriodTrail({ id, periodDays, maxTier }: { id: string; periodDays: () =
   const on = useApp((s) => s.layers.trails);
   const available = useApp((s) => s.available[id]);
   const version = useApp((s) => s.dataVersion);
-  const shown = useShown(id);
+  const only = useApp((s) => s.trailOnly);
+  const shown = useShown(id) && (!only || only.includes(id));
   const last = useRef(Number.NaN);
   const obj = useMemo(() => {
     const geom = new THREE.BufferGeometry();

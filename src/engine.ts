@@ -28,6 +28,10 @@ export const engine = {
   system: new SolarSystem(),
   /** TT days since J2000. */
   tt: dateToTt(new Date()),
+  /** A running clock stops here (TT days) and this is cleared; null for no stop. Set by tour steps that play a stretch of time. */
+  stopAt: null as number | null,
+  /** Called every frame with the seconds since the last one while a tour step wants to move the camera; null otherwise. */
+  tourTick: null as ((dt: number) => void) | null,
   cam: {
     focus: 'earth',
     /** Camera-to-focus distance, km (animated toward target). */
@@ -298,6 +302,12 @@ export function stepEngine(dt: number): void {
   const step = Math.min(dt, 0.1);
 
   if (app.playing) setTime(engine.tt + (step * RATES[app.rateIndex].rate * app.direction) / SECONDS_PER_DAY);
+  if (app.playing && engine.stopAt !== null && (engine.tt - engine.stopAt) * app.direction >= 0) {
+    setTime(engine.stopAt);
+    engine.stopAt = null;
+    app.set({ playing: false });
+  }
+  engine.tourTick?.(step);
   // A frozen layer of motion is evaluated at the instant it was frozen.
   const at = (k: MotionKey): number => app.frozen[k] ?? engine.tt;
   system.update(engine.tt, at);

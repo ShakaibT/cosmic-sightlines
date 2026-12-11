@@ -9,7 +9,7 @@ import { engine, enterLook, exitLook, EYE, eyeReturnInfo, lookFromHere, MAX_FOV,
 import { imageById, loadExposures, useImages } from '../images/catalog';
 import { overlaps } from '../images/compare';
 import { DEFAULT_SURVEY, SURVEYS, type SurveyId } from '../sky/surveys';
-import { allTours } from '../tours';
+import { allTours, showTourStep } from '../tours';
 import { LAYERS, useApp, type LayerKey } from './store';
 import { decodeView, encodeView, type ViewLink } from './permalink';
 
@@ -54,7 +54,7 @@ export function captureView(): ViewLink {
   if (app.survey !== DEFAULT_SURVEY) v.survey = app.survey;
   if (app.clearView) v.clearView = true;
   // In clear view the guide lines are off only temporarily; share the switches the user actually chose.
-  const layers = app.savedLayers ?? app.layers;
+  const layers = app.tourSaved?.layers ?? app.savedLayers ?? app.layers;
   const changed = LAYER_KEYS.flatMap((k, i) => (layers[k] !== DEFAULT_LAYERS[k] ? [i] : []));
   if (changed.length) v.layersChanged = changed;
   if (app.tour) v.tour = { id: app.tour.id, step: app.tour.step };
@@ -101,8 +101,7 @@ export function applyView(v: ViewLink): void {
   // A tour step sets up its own camera, clock and layers, so it replaces the camera fields.
   const tour = v.tour && allTours().find((t) => t.id === v.tour!.id);
   if (tour && v.tour!.step < tour.steps.length) {
-    app.set({ tour: { id: tour.id, step: v.tour!.step } });
-    tour.steps[v.tour!.step].run();
+    showTourStep(tour, v.tour!.step);
     if (v.clearView) useApp.getState().setClearView(true);
     return;
   }

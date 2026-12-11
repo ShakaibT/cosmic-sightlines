@@ -14,7 +14,7 @@ import { engine } from '../engine';
 import { imageById, shown, useImages, type SkyImage } from '../images/catalog';
 import { SURVEYS, type Survey } from '../sky/surveys';
 import { useApp } from '../state/store';
-import { allTours } from '../tours';
+import { allTours, showTourStep } from '../tours';
 import { APP_NAME, AUTHOR } from '../ui/credits';
 import { CAMERA_MOVES, capLines, captureFileName, EXPORT_SIZES, lengthLabel, maxVideoSeconds, pickVideoType, sceneCredits, siteCredit, stageBox, videoBitrate, wrapSegments, type CameraMove, type ExportSize, type SceneView } from './credits';
 
@@ -450,8 +450,8 @@ export const TOUR_STEP_SECONDS = 15;
 /** Play the current tour step again from its start and record it. */
 export function recordTourStep(): void {
   const st = useApp.getState().tour;
-  const step = st && allTours().find((t) => t.id === st.id)?.steps[st.step];
-  if (!step) return;
-  startRecording(TOUR_STEP_SECONDS);
-  if (video) step.run();
+  const tour = st && allTours().find((t) => t.id === st.id);
+  if (!st || !tour?.steps[st.step]) return;
+  startRecording(Math.max(TOUR_STEP_SECONDS, tour.steps[st.step].seconds ?? 0));
+  if (video) showTourStep(tour, st.step);
 }

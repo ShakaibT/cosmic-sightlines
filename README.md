@@ -123,7 +123,13 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
   image was taken.
 - **Motions** (left): seven layers of motion. Untick one to freeze it, open it for an
   explanation, press "Show me" to see it on its own.
-- **Tours** (top right): Powers of ten, Seven motions, and one tour per image.
+- **Tours** (top right): Powers of ten, Roman's journey to L2, Why L2?, A day in Roman's orbit, How far is far?
+  (distances by light), One patch of sky in four kinds of light, Seven motions, and one tour per image. Numbers in
+  the tour text are worked out from the data on screen at that moment. A tour takes over the screen: the menus
+  and panels step aside, every guide line is switched off, and each step brings in only the lines it needs (and
+  only the paths of the spacecraft it is about). Steps are animated: the clock runs, the camera follows, and a
+  step that plays a set stretch of time stops at its end. *Replay* plays a step again. Ending the tour puts your
+  layers, survey and clock setting back as they were.
 - **Sky map** (M): all-sky Aitoff or equirectangular map with image positions, planned survey
   regions and Roman's current field of regard.
 - **Search** (/): telescopes, planets, images, Local Group galaxies, named stars, constellations.
@@ -152,6 +158,14 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
 | L | Show or hide labels |
 | ? | About panel |
 | Esc | Close a panel, end a tour, leave the look-out view, clear the selection |
+
+
+## Kiosk mode (classroom or museum screen)
+
+Add `?kiosk=1` to the address (or Tours → *Run all tours unattended*). The controls are hidden, the caption is
+enlarged, and every tour runs in turn and loops. Each step stays up for 12 to 45 seconds depending on how much
+there is to read, and at least until its own animation has finished. Touching the screen or pressing a key pauses the tours so a visitor can explore; one minute after
+the last touch the view resets and the next tour starts. `idle=<seconds>` changes that minute (5 to 3600).
 
 ## Embedding
 
