@@ -26,6 +26,7 @@ by, produced by or reviewed by NASA, ESA, STScI, JPL, CDS or any other provider 
 | Galaxy map | 2MASS Redshift Survey (Huchra et al. 2012) | Public catalogue | Converted to positions |
 | Local Group | McConnachie 2012 | Published table | Converted to JSON |
 | Cluster positions | NASA/IPAC Extragalactic Database | Public | — |
+| Camera detector layouts (Roman WFI; Webb NIRCam, MIRI; Hubble ACS, WFC3) | STScI Science Instrument Aperture Files, as distributed with pysiaf (Space Telescope Science Institute, AURA) | BSD 3-Clause | Detector corners converted to sky offsets in arcseconds |
 | Spacecraft trajectories | NASA/JPL Horizons | Public | Sampled to binary files |
 | Orbital elements | CelesTrak | Public | Snapshot |
 | Detailed sky when zoomed in (not stored here; fetched live) | Digitized Sky Survey – STScI/NASA, coloured and tiled by CDS; 2MASS – University of Massachusetts and IPAC/Caltech, NASA/NSF, tiled by CDS | DSS: CC BY-NC-SA 4.0, non-commercial use only. Tiling: ODbL 1.0 | None |

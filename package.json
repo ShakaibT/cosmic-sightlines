@@ -21,6 +21,7 @@
     "fetch:exposures": "node scripts/fetch-exposures.mjs",
     "mirror:tiles": "node scripts/mirror-tiles.mjs",
     "build:surveys": "node scripts/build-surveys.mjs",
+    "build:footprints": "node scripts/build-footprints.mjs",
     "build:galaxies": "node scripts/build-galaxies.mjs",
     "fetch:models": "node scripts/fetch-models.mjs"
   },

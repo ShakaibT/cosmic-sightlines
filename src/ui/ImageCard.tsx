@@ -6,13 +6,14 @@ import { formatInstant } from '../core/time';
 import { DEG } from '../core/vec';
 import { engine, setTime } from '../engine';
 import { BODIES, BODY_BY_ID } from '../ephem/system';
-import { godView, goToObservation, selectImage, showInDepth, viewFromSite, viewFromTelescope, zoomFromHere } from '../images/actions';
+import { endCompare, godView, goToObservation, selectImage, showInDepth, startCompare, viewFromSite, viewFromTelescope, zoomFromHere } from '../images/actions';
 import { mjdUtcToTt, telescopeInfo, useImages, type SkyImage } from '../images/catalog';
+import { overlapping } from '../images/compare';
 import { altAz, craftToSun, riseSet } from '../images/observing';
 import { dziMaxLevel } from '../images/wcs';
-import { COMPARISONS } from '../scene/ImageSky';
 import { useApp } from '../state/store';
 import { inFieldOfRegard, JWST_FIELD_OF_REGARD, occultedFraction, ROMAN_FIELD_OF_REGARD, sunAngleDeg, visibilityWindows } from '../telescopes/pointing';
+import { INSTRUMENTS, MOON_COLOR, MOON_DIAMETER_ARCSEC } from '../telescopes/footprints';
 import { Badge } from './Badge';
 
 const SITES = BODIES.filter((b) => b.kind === 'site');
@@ -57,6 +58,9 @@ export function ImageCard({ im }: { im: SkyImage }) {
   const isRoman = im.telescope === 'Roman';
   const check = useImages((s) => s.checks[im.id]);
   const corrected = (im.m.wcs as { corrected?: string } | null)?.corrected;
+  const images = useImages((s) => s.images);
+  const comparing = useImages((s) => s.compare);
+  const others = useMemo(() => overlapping(im, images), [im, images]);
   const exposures = useImages((s) => s.exposures[im.id]);
   const exposureIndex = useImages((s) => s.exposureIndex);
   const { m } = im;
@@ -112,6 +116,18 @@ export function ImageCard({ im }: { im: SkyImage }) {
         <button className={lookingFromSite ? 'active' : ''} onClick={() => viewFromSite(im.id, site)} title="Stand at a ground observatory now and look toward the target">Earth</button>
         <button className={mode === 'orbit' ? 'active' : ''} onClick={godView} title="Outside (god) view">Outside</button>
       </div>
+      {others.length > 0 && (
+        <div className="comparewith">
+          {others.map((o) => {
+            const on = comparing && [comparing.a, comparing.b].includes(im.id) && [comparing.a, comparing.b].includes(o.id);
+            return (
+              <button key={o.id} className={on ? 'active' : ''} aria-pressed={!!on} onClick={() => (on ? endCompare() : startCompare(im.id, o.id))} title={`${o.title} covers some of the same sky. Put the two either side of a divider you can drag, or blink between them.`}>
+                {on ? 'Stop comparing' : `Compare with ${telescopeInfo(o.telescope).label}’s ${o.telescope === im.telescope ? o.title : 'view'}`}
+              </button>
+            );
+          })}
+        </div>
+      )}
       {im.distanceKm && <button onClick={() => showInDepth(im.id)} title="Step back until the Sun and this target are both in view">Show its distance in 3D</button>}
       {mode === 'look' && <p className="hint">Drag to pan, scroll to zoom{m.tiles ? (m.tiles.local ? ` (shown here at ${m.tiles.width.toLocaleString('en-US')} × ${m.tiles.height.toLocaleString('en-US')} pixels)` : ` (full resolution is ${(m.tiles.width / 1000).toFixed(0)}k × ${(m.tiles.height / 1000).toFixed(0)}k pixels)`) : ''}.</p>}
 
@@ -168,10 +184,15 @@ export function ImageCard({ im }: { im: SkyImage }) {
       <h4>Overlays</h4>
       <div className="checks">
         {(['detectors', 'compare', 'lineOfSight', 'forRoman'] as const).filter((k) => isRoman || k === 'compare').map((k) => (
-          <label key={k}><input type="checkbox" checked={layers[k]} onChange={() => toggle(k)} /> {{ detectors: 'Detector layout', compare: 'Hubble, JWST, Moon for scale', lineOfSight: 'Line of sight', forRoman: 'Field of regard' }[k]}</label>
+          <label key={k}><input type="checkbox" checked={layers[k]} onChange={() => toggle(k)} /> {{ detectors: 'Detector layout', compare: 'Camera fields of view', lineOfSight: 'Line of sight', forRoman: 'Field of regard' }[k]}</label>
         ))}
       </div>
-      {layers.compare && <ul className="legend">{COMPARISONS.map((x) => <li key={x.key}><i style={{ background: x.color }} />{x.label}</li>)}</ul>}
+      {layers.compare && (
+        <ul className="legend">
+          <li><i style={{ background: MOON_COLOR }} />Full Moon ({MOON_DIAMETER_ARCSEC}″ across)</li>
+          {INSTRUMENTS.map((x) => <li key={x.key}><i style={{ background: x.color }} />{x.label} ({x.published.text})</li>)}
+        </ul>
+      )}
 
       <h4>Release details</h4>
       <dl>
@@ -198,7 +219,9 @@ export function ImageCard({ im }: { im: SkyImage }) {
         {m.kind === 'image' && !m.tiles?.local && <Badge kind="simplified" note={`Placed with the astrometry published in the image file (gnomonic projection). Tiles to level ${m.tiles?.mirroredMaxLevel} of ${top} are stored locally; deeper zoom loads from STScI through the dev server${import.meta.env.DEV ? '' : ' and is unavailable in this build'}.`} />}
         {m.observation && m.release.filters && m.observation.filters.join() !== [...m.release.filters].sort().join() && <Badge kind="approximate" note="The archive’s filters for this frame differ from the release’s list; both are shown as published." />}
         {m.observation && m.observation.exposures < 10 && <Badge kind="approximate" note={`Only ${m.observation.exposures} exposures of this field are public in the archive, so the times shown may cover just part of the observation.`} />}
-        <Badge kind="simplified" note={`${im.telescope === 'Hubble' ? '“From the ground”' : `Line of sight and Sun angle use ${tel.label}’s position; “from the ground”`} ignores refraction, weather and daylight. Comparison fields are drawn north-up; the gap between JWST’s two NIRCam modules is not to scale.`} />
+        <Badge kind="simplified" note={`${im.telescope === 'Hubble' ? '“From the ground”' : `Line of sight and Sun angle use ${tel.label}’s position; “from the ground”`} ignores refraction, weather and daylight.`} />
+        {layers.compare && <Badge kind="simplified" note="Camera fields of view: detector shapes, sizes and gaps are from STScI’s aperture files, but the roll is illustrative (each camera is drawn upright, not at the angle a telescope actually held), and the cameras of one telescope are drawn around one centre although they look at slightly different patches of sky." />}
+        {comparing && <Badge kind="simplified" note="Comparing: each picture is placed by its own published astrometry, so the two can be offset by a few arcseconds. Their colours stand for different filters and are not comparable." />}
       </div>
     </section>
   );

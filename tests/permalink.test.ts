@@ -5,7 +5,7 @@ describe('view links', () => {
   it('round-trips every field', () => {
     const v: ViewLink = {
       utcMs: Date.UTC(2027, 2, 1, 12, 30, 15), paused: true, focus: 'earth', mode: 'look', distKm: 40000, azDeg: -123.456789, elDeg: 20.25,
-      fovDeg: 0.0125, eyeKm: [12345.678, -9876.5, 0.25], image: 'orion-nebula', survey: 'twomass', clearView: true, layersChanged: [0, 3, 32],
+      fovDeg: 0.0125, eyeKm: [12345.678, -9876.5, 0.25], image: 'orion-nebula', compare: { with: 'hubble-orion', split: 0.375 }, survey: 'twomass', clearView: true, layersChanged: [0, 3, 32],
     };
     expect(decodeView(encodeView(v))).toEqual(v);
     expect(decodeView('#' + encodeView(v))).toEqual(v);

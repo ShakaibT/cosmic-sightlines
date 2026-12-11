@@ -128,6 +128,8 @@ credit, and a centre that lands inside the named constellation.
 
 ## Phase 12: Compare telescopes, field-of-view footprints
 
+**Status: built 2026-12-10, awaiting review (not pushed).** What differed from the plan below: detector layouts come from STScI's aperture files (the SIAF, via pysiaf) rather than being typed in from handbooks, and the handbooks' published fields of view are what the tests compare them with; the footprint layer reuses the existing "for scale" layer switch instead of adding one; while two images are compared every other image is hidden, so each side of the divider shows exactly one picture; both a divider and a blink are offered. Six pairs overlap today (Roman's Large Magellanic Cloud frame stops short of the Tarantula Nebula).
+
 **Goal.** Show what Roman adds: the same target through different telescopes, and how much sky each one
 takes in at once.
 

@@ -6,12 +6,15 @@ import { engine, enterLook, exitLook, lookFromHere, lookToward, setFocus, setTim
 import { useApp } from '../state/store';
 import { isPhone } from '../quality';
 import { imageById, loadExposures, shown, telescopeInfo, useImages } from './catalog';
+import { overlaps } from './compare';
 
 /** Select an image and swing the view so it is centred. Passing null clears the selection. */
 export function selectImage(id: string | null): void {
   const im = imageById(id);
   // Selecting an image the filter hides (from search, a link or a tour) shows every telescope again.
-  useImages.setState({ selected: id, exposureIndex: 0, ...(im && !shown(im, useImages.getState().only) ? { only: null } : {}) });
+  const cmp = useImages.getState().compare;
+  // A comparison belongs to its pair: picking anything else (or nothing) ends it.
+  useImages.setState({ selected: id, exposureIndex: 0, ...(cmp && id !== cmp.a && id !== cmp.b ? { compare: null } : {}), ...(im && !shown(im, useImages.getState().only) ? { only: null } : {}) });
   if (!im) return;
   // On a phone the details are a sheet that starts closed: picking an image is asking to see them.
   const app = useApp.getState();
@@ -78,12 +81,28 @@ export function zoomFromHere(id: string): void {
   lookFromHere(im.dir, Math.min(40, framingFov(im.sizeRad) * 1.7));
 }
 
+/**
+ * Compare two overlapping images: `a` left of a divider, `b` right of it, every other image hidden.
+ * The view stays where it is and turns to the smaller of the two, framed with some surroundings.
+ * Returns false if the two do not share any sky.
+ */
+export function startCompare(a: string, b: string): boolean {
+  const A = imageById(a), B = imageById(b);
+  if (!A || !B || !overlaps(A, B)) return false;
+  useImages.setState({ selected: a, exposureIndex: 0, only: null, compare: { a, b, split: 0.5, show: 'split', blink: false } });
+  void loadExposures(a);
+  const small = A.sizeRad <= B.sizeRad ? A : B;
+  lookFromHere(small.dir, Math.min(40, framingFov(small.sizeRad) * 1.7));
+  return true;
+}
+export const endCompare = (): void => useImages.setState({ compare: null });
+
 /** The image under a sky direction (the smallest, if frames overlap), or null. */
 export function imageAt(dir: Vec3): string | null {
   let best: { id: string; size: number } | null = null;
-  const { images, only } = useImages.getState();
+  const { images, only, compare } = useImages.getState();
   for (const im of images) {
-    if (!shown(im, only)) continue;
+    if (compare ? im.id !== compare.a && im.id !== compare.b : !shown(im, only)) continue;
     const hit = im.wcs ? im.wcs.contains(dir) : dir[0] * im.dir[0] + dir[1] * im.dir[1] + dir[2] * im.dir[2] > Math.cos(0.4 * DEG);
     if (hit && (!best || im.sizeRad < best.size)) best = { id: im.id, size: im.sizeRad };
   }

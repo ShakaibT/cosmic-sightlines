@@ -7,6 +7,7 @@ import { dateToTt, ttToDate } from '../core/time';
 import { DEG, normalize, type Vec3 } from '../core/vec';
 import { engine, enterLook, exitLook, EYE, eyeReturnInfo, lookFromHere, MAX_FOV, MIN_FOV, minDistanceFor, ORBIT_FOV, setFocus, setTime } from '../engine';
 import { imageById, loadExposures, useImages } from '../images/catalog';
+import { overlaps } from '../images/compare';
 import { SURVEYS, type SurveyId } from '../sky/surveys';
 import { allTours } from '../tours';
 import { LAYERS, useApp, type LayerKey } from './store';
@@ -48,6 +49,8 @@ export function captureView(): ViewLink {
 
   const image = useImages.getState().selected;
   if (image) v.image = image;
+  const cmp = useImages.getState().compare;
+  if (cmp && image === cmp.a) v.compare = { with: cmp.b, split: cmp.split };
   if (app.survey !== 'dss') v.survey = app.survey;
   if (app.clearView) v.clearView = true;
   // In clear view the guide lines are off only temporarily; share the switches the user actually chose.
@@ -90,7 +93,9 @@ export function applyView(v: ViewLink): void {
   useApp.getState().setClearView(false);
   useApp.getState().set({ layers });
   const image = v.image && imageById(v.image) ? v.image : null;
-  useImages.setState({ selected: image, exposureIndex: 0, only: null });
+  const other = image && v.compare ? imageById(v.compare.with) : null;
+  const compare = image && other && overlaps(imageById(image)!, other) ? { a: image, b: other.id, split: Math.max(0.02, Math.min(0.98, v.compare!.split)), show: 'split' as const, blink: false } : null;
+  useImages.setState({ selected: image, exposureIndex: 0, only: null, compare });
   if (image) void loadExposures(image);
 
   // A tour step sets up its own camera, clock and layers, so it replaces the camera fields.

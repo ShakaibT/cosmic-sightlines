@@ -38,7 +38,7 @@ export const LAYERS = {
   images: 'Telescope images on the sky',
   footprints: 'Image outlines',
   detectors: 'Detector outlines on the selected image',
-  compare: 'Hubble, JWST and Moon for scale',
+  compare: 'Camera fields of view, with the Moon',
   lineOfSight: 'Line of sight from Roman',
 } as const;
 export type LayerKey = keyof typeof LAYERS;

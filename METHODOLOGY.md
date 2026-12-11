@@ -58,6 +58,13 @@ Each of these carries a badge in the app (About → "What is simplified" lists t
   edge of the observable universe; it really comes from just inside it.
 - Galaxy distances from redshift stretch clusters along the line of sight; cosmic expansion scales
   the whole map and nothing else evolves.
+- Camera fields of view have true detector shapes, sizes and gaps (STScI's aperture files; Roman's
+  layout is tested against the archive's outlines of a real exposure, and every camera's area against
+  its published field of view), but the **roll is illustrative** and one telescope's cameras are drawn
+  around one centre. Roman's eighteen detectors add up to 0.268 square degrees against the published
+  0.281, which is computed from the nominal pixel size.
+- When two images are compared across the divider, each sits where its own published astrometry puts
+  it, so a pair can be offset by a few arcseconds; their colours stand for different filters.
 - No eclipses or shadows between bodies. Clouds are one static composite.
 
 ## How it was checked

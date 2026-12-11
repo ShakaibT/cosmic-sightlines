@@ -16,7 +16,9 @@ import { ARCSEC, DEG, type Vec3 } from '../core/vec';
 import { engine, MAX_RENDER_DISTANCE, relToCamera } from '../engine';
 import { shown, useImages, type SkyImage } from '../images/catalog';
 import { dziLevelSize, dziMaxLevel, dziTileRect , tileUrl, TILE_PROXY } from '../images/wcs';
+import { clipFor } from '../images/compare';
 import { useApp } from '../state/store';
+import { footprintOnSky, INSTRUMENTS, MOON_COLOR, MOON_DIAMETER_ARCSEC, offsetOnSky } from '../telescopes/footprints';
 import { placement } from './Anchored';
 
 /** Render-space radius of the image shell: in front of the Milky Way panorama and the sky overlays. */
@@ -30,12 +32,28 @@ const MAX_LOADING = 8;
 interface Tile { mesh: THREE.Mesh; level: number; lastUsed: number; ready: boolean }
 const loader = new THREE.TextureLoader();
 
+/**
+ * Lets a tile material be cut off at a vertical line on the screen, for the compare divider.
+ * `clip.value` is (edge in drawing-surface pixels from the left, side): side +1 keeps what is left of the
+ * edge, -1 what is right of it, 0 everything. All tiles of one image share one `clip`.
+ */
+function clipAtScreenEdge(mat: THREE.Material, clip: { value: THREE.Vector2 }): void {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uClip = clip;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', 'uniform vec2 uClip;\nvoid main() {\n  if (uClip.y * (gl_FragCoord.x - uClip.x) > 0.0) discard;');
+  };
+  mat.customProgramCacheKey = () => 'image-tile-clip';
+}
+
 class TileSet {
   readonly group = new THREE.Group();
   private readonly tiles = new Map<string, Tile>();
   private loading = 0;
   private readonly top: number;
   private readonly deepest: number;
+  /** Screen cut for the compare divider, shared by every tile of this image. */
+  readonly clip = { value: new THREE.Vector2(0, 0) };
 
   /** @param rank position among all images from largest to smallest on the sky: smaller frames draw over larger ones. */
   constructor(private readonly im: SkyImage, private readonly maxAnisotropy: number, private readonly rank = 0) {
@@ -76,6 +94,7 @@ class TileSet {
     geom.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geom.setIndex(idx);
     const mat = new THREE.MeshBasicMaterial({ depthTest: false, depthWrite: false, side: THREE.DoubleSide, transparent: t.format === 'png', toneMapped: false });
+    clipAtScreenEdge(mat, this.clip);
     const mesh = new THREE.Mesh(geom, mat);
     mesh.frustumCulled = false;
     mesh.visible = false;
@@ -179,36 +198,45 @@ function skyLine(points: Vec3[], centre: Vec3, color: string, opacity: number, l
 }
 const disposeTree = (o: THREE.Object3D) => o.traverse((c) => { const l = c as THREE.Line; l.geometry?.dispose(); (l.material as THREE.Material | undefined)?.dispose(); });
 
-/** Unit vector offset from `c` by tangent-plane amounts east and north (radians). */
-function offset(c: Vec3, east: number, north: number): Vec3 {
-  const ra = Math.atan2(c[1], c[0]), dec = Math.asin(c[2]);
-  const e: Vec3 = [-Math.sin(ra), Math.cos(ra), 0], n: Vec3 = [-Math.sin(dec) * Math.cos(ra), -Math.sin(dec) * Math.sin(ra), Math.cos(dec)];
-  const v: Vec3 = [c[0] + east * e[0] + north * n[0], c[1] + east * e[1] + north * n[1], c[2] + east * e[2] + north * n[2]];
-  const l = Math.hypot(...v);
-  return [v[0] / l, v[1] / l, v[2] / l];
-}
-const square = (c: Vec3, cx: number, cy: number, w: number, h: number): Vec3[] =>
-  [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => offset(c, (cx + (sx * w) / 2) * ARCSEC, (cy + (sy * h) / 2) * ARCSEC));
-
 /**
- * Other instruments' fields of view, drawn north-up at the image centre for scale.
- * Sizes: Hubble WFC3/UVIS 162 x 162 arcsec, ACS/WFC 202 x 202 arcsec, JWST NIRCam two modules of
- * 2.2 x 2.2 arcmin, Moon 1896 arcsec across (sources in PLAN.md section 4.2).
+ * Camera fields of view and the full Moon's disc, for scale: every instrument's detector layout drawn
+ * around one point. That point is the selected image's centre, or the middle of the view when no image
+ * is selected. Built once around a fixed direction and turned to wherever it is needed.
  */
-export const COMPARISONS = [
-  { key: 'moon', label: 'Full Moon (1896″ across)', color: '#e8e8e8' },
-  { key: 'acs', label: 'Hubble ACS/WFC (202″)', color: '#7df0d0' },
-  { key: 'wfc3', label: 'Hubble WFC3/UVIS (162″)', color: '#4fc3a0' },
-  { key: 'nircam', label: 'JWST NIRCam (2 × 2.2′)', color: '#ffb347' },
-];
-function comparisonLines(c: Vec3): THREE.Group {
-  const g = new THREE.Group();
-  const moon: Vec3[] = [];
-  for (let a = 0; a < 360; a += 3) moon.push(offset(c, 948 * ARCSEC * Math.cos(a * DEG), 948 * ARCSEC * Math.sin(a * DEG)));
-  g.add(skyLine(moon, c, '#e8e8e8', 0.8, true), skyLine(square(c, 0, 0, 202, 202), c, '#7df0d0', 0.9, true), skyLine(square(c, 0, 0, 162, 162), c, '#4fc3a0', 0.9, true));
-  // The two NIRCam modules sit side by side; the gap between them is not drawn to a sourced value.
-  g.add(skyLine(square(c, -66, 0, 132, 132), c, '#ffb347', 0.9, true), skyLine(square(c, 66, 0, 132, 132), c, '#ffb347', 0.9, true));
-  return g;
+const FOOTPRINT_HOME: Vec3 = [1, 0, 0];
+function Footprints() {
+  const on = useApp((s) => s.layers.compare);
+  const tier = useApp((s) => s.tier);
+  const group = useMemo(() => {
+    const g = new THREE.Group();
+    const moon: Vec3[] = [];
+    for (let a = 0; a < 360; a += 3) moon.push(offsetOnSky(FOOTPRINT_HOME, (MOON_DIAMETER_ARCSEC / 2) * ARCSEC * Math.cos(a * DEG), (MOON_DIAMETER_ARCSEC / 2) * ARCSEC * Math.sin(a * DEG)));
+    g.add(skyLine(moon, FOOTPRINT_HOME, MOON_COLOR, 0.8, true));
+    for (const inst of INSTRUMENTS)
+      for (const poly of footprintOnSky(inst, FOOTPRINT_HOME)) g.add(skyLine(poly, FOOTPRINT_HOME, inst.color, 0.95, true));
+    g.traverse((o) => { o.renderOrder = -1; });
+    g.matrixAutoUpdate = false;
+    return g;
+  }, []);
+  useEffect(() => () => disposeTree(group), [group]);
+  useFrame(() => {
+    group.visible = on && tier <= 3;
+    if (!group.visible) return;
+    const { selected, images } = useImages.getState();
+    const im = selected ? images.find((i) => i.id === selected) : undefined;
+    const d = engine.camDir;
+    const c: Vec3 = im ? im.dir : [-d[0], -d[1], -d[2]];
+    // Carry the home direction's (out, east, north) onto those of the wanted centre.
+    const ra = Math.atan2(c[1], c[0]), dec = Math.asin(Math.max(-1, Math.min(1, c[2])));
+    group.matrix.set(
+      c[0], -Math.sin(ra), -Math.sin(dec) * Math.cos(ra), c[0] * R,
+      c[1], Math.cos(ra), -Math.sin(dec) * Math.sin(ra), c[1] * R,
+      c[2], 0, Math.cos(dec), c[2] * R,
+      0, 0, 0, 1,
+    );
+    group.matrixWorldNeedsUpdate = true;
+  });
+  return <primitive object={group} />;
 }
 
 function ImagePatch({ im, rank }: { im: SkyImage; rank: number }) {
@@ -231,10 +259,9 @@ function ImagePatch({ im, rank }: { im: SkyImage; rank: number }) {
   const outline = useMemo(() => {
     if (im.wcs) return skyLine(im.wcs.outline(24), im.dir, im.color, 0.9, true);
     const ring: Vec3[] = [];
-    for (let a = 0; a < 360; a += 6) ring.push(offset(im.dir, (im.sizeRad / 2) * Math.cos(a * DEG), (im.sizeRad / 2) * Math.sin(a * DEG)));
+    for (let a = 0; a < 360; a += 6) ring.push(offsetOnSky(im.dir, (im.sizeRad / 2) * Math.cos(a * DEG), (im.sizeRad / 2) * Math.sin(a * DEG)));
     return skyLine(ring, im.dir, im.color, 0.9, true);
   }, [im]);
-  const compare = useMemo(() => comparisonLines(im.dir), [im]);
   const detectors = useMemo(() => {
     if (!exposure) return null;
     const g = new THREE.Group();
@@ -249,7 +276,10 @@ function ImagePatch({ im, rank }: { im: SkyImage; rank: number }) {
 
   useFrame(() => {
     if (!tiles) return;
-    tiles.group.visible = layers.images;
+    // While two images are compared, each is cut at the divider and the rest are hidden.
+    const cut = clipFor(im.id, useImages.getState().compare, gl.domElement.width);
+    tiles.clip.value.set(cut.edgePx, cut.side);
+    tiles.group.visible = layers.images && cut.visible;
     // Tile selection is cheap but not free; every fourth frame is plenty.
     if (!layers.images || frame.current++ % 4) return;
     const d = engine.camDir;
@@ -265,7 +295,6 @@ function ImagePatch({ im, rank }: { im: SkyImage; rank: number }) {
       {tiles && <primitive object={tiles.group} />}
       <primitive object={group}>
         <primitive object={outline} visible={layers.footprints} />
-        {selected && layers.compare && <primitive object={compare} />}
         {selected && layers.detectors && detectors && <primitive object={detectors} />}
       </primitive>
     </>
@@ -310,6 +339,7 @@ function LineOfSight() {
 export function ImageSky() {
   const images = useImages((s) => s.images);
   const only = useImages((s) => s.only);
+  const pair = useImages((s) => (s.compare ? `${s.compare.a} ${s.compare.b}` : null));
   const tier = useApp((s) => s.tier);
   const rank = useMemo(() => new Map([...images].sort((a, b) => b.sizeRad - a.sizeRad).map((im, i) => [im.id, i])), [images]);
   // The patches show the sky as seen from the Sun's neighbourhood, so they are hidden from far outside it.
@@ -317,11 +347,12 @@ export function ImageSky() {
     <>
       <group visible={tier <= 3}>
         {images.map((im) => (
-          <group key={im.id} visible={shown(im, only)}>
+          <group key={im.id} visible={pair ? pair.split(' ').includes(im.id) : shown(im, only)}>
             <ImagePatch im={im} rank={rank.get(im.id) ?? 0} />
           </group>
         ))}
       </group>
+      <Footprints />
       <LineOfSight />
     </>
   );

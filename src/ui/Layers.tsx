@@ -4,6 +4,7 @@ import { useGalaxies } from '../sky/galaxies';
 import { LAYERS, useApp, type LayerKey } from '../state/store';
 import { focusOn } from '../engine';
 import { BODIES, TELESCOPES } from '../ephem/system';
+import { INSTRUMENTS, MOON_COLOR, MOON_DIAMETER_ARCSEC } from '../telescopes/footprints';
 
 const ORDER = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
 const PLACES = ORDER.map((id) => BODIES.find((b) => b.id === id)!).filter(Boolean);
@@ -75,6 +76,12 @@ export function Layers() {
               {LAYERS[k]}
             </label>
           ))}
+          {title === 'Telescope images' && layers.compare && (
+            <ul className="legend" title="Drawn around the selected image, or the middle of the view when none is selected">
+              <li><i style={{ background: MOON_COLOR }} />Full Moon ({MOON_DIAMETER_ARCSEC}″)</li>
+              {INSTRUMENTS.map((x) => <li key={x.key}><i style={{ background: x.color }} />{x.label}</li>)}
+            </ul>
+          )}
           {title === 'Sky' && layers.survey && (
             <label className="row" title="The survey that fills in the sky when you zoom in. Roman sees near-infrared light, so 2MASS looks more like its images.">
               <span className="dim">Survey</span>
@@ -93,6 +100,7 @@ export function Layers() {
         <Badge kind="schematic" note="The Milky Way seen from outside is an illustration (disc, bar and four arms sketched, not fitted to data). Local Group positions are catalogue values (McConnachie 2012); marker sizes are not to scale." />
         {galaxies.mapMeta && <Badge kind="approximate" note={`Galaxy map: ${galaxies.mapMeta.count.toLocaleString()} galaxies from the 2MASS Redshift Survey, placed by redshift (Hubble’s law, CMB frame). Clusters are stretched along the line of sight, the band hidden behind the Milky Way is empty, and the map thins with distance because only bright galaxies were measured. ${galaxies.mapMeta.droppedBelow500KmS} very nearby galaxies are left out.`} />}
         {galaxies.error && <Badge kind="approximate" note={`Galaxy data failed to load: ${galaxies.error}`} />}
+        {layers.compare && <Badge kind="simplified" note="Camera fields of view: true detector shapes and sizes (STScI aperture files), illustrative roll. Zoom in to a degree or less to see the smaller cameras." />}
         <Badge kind="simplified" note="Roman’s targets in 3D are flat pictures at one literature distance each; the real scenes have depth (the Milky Way core mosaic spans thousands of parsecs along the line of sight)." />
         <Badge kind="simplified" note="Atmosphere: single-scattering model. Clouds: one static NASA composite, not live weather. No eclipses or shadows between bodies." />
         <Badge kind="approximate" note="Saturn ring texture is scaled to NASA’s ring radii by eye-fit; planets other than Earth are drawn as spheres." />

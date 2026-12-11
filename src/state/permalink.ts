@@ -7,7 +7,7 @@
  *   v=1  t=2027-03-01T12:00:00Z | tt=<TT days since J2000>   p=0 (clock stopped)
  *   f=<focus id>  m=look  d=<km>  az=<deg>  el=<deg>  fov=<deg>
  *   eye=<x>,<y>,<z> (km from the focus; the camera was pinned there, looking out)
- *   img=<image id>  sv=<survey id>  cv=1 (clear view)  ly=<layers that differ from the defaults>
+ *   img=<image id>  cmp=<image id compared with img>,<divider position 0-1>  sv=<survey id>  cv=1 (clear view)  ly=<layers that differ from the defaults>
  *   tour=<tour id>.<step>
  */
 export const LINK_VERSION = 1;
@@ -27,6 +27,8 @@ export interface ViewLink {
   fovDeg?: number;
   eyeKm?: [number, number, number];
   image?: string;
+  /** The image `image` is being compared with, and where the divider stands (fraction of the width from the left). */
+  compare?: { with: string; split: number };
   survey?: string;
   clearView?: boolean;
   /** Indices (into the layer list, in its declared order) of layers that differ from their defaults. */
@@ -65,6 +67,7 @@ export function encodeView(v: ViewLink): string {
   if (v.fovDeg !== undefined) p.push(['fov', num(v.fovDeg, 6)]);
   if (v.eyeKm) p.push(['eye', v.eyeKm.map((x) => num(x, 10)).join(',')]);
   if (v.image) p.push(['img', v.image]);
+  if (v.image && v.compare) p.push(['cmp', `${v.compare.with},${num(v.compare.split, 3)}`]);
   if (v.survey) p.push(['sv', v.survey]);
   if (v.clearView) p.push(['cv', '1']);
   if (v.layersChanged?.length) p.push(['ly', packLayers(v.layersChanged)]);
@@ -112,6 +115,8 @@ export function decodeView(hash: string): ViewLink | null {
   const eye = q.get('eye')?.split(',').map((s) => finite(s, -1e25, 1e25));
   if (eye?.length === 3 && eye.every((x) => x !== undefined)) v.eyeKm = eye as [number, number, number];
   v.image = id(q.get('img'));
+  const cmp = q.get('cmp')?.split(',');
+  if (cmp?.length === 2 && id(cmp[0]) && finite(cmp[1], 0, 1) !== undefined) v.compare = { with: cmp[0], split: finite(cmp[1], 0, 1)! };
   v.survey = id(q.get('sv'));
   if (q.get('cv') === '1') v.clearView = true;
   const ly = q.get('ly');

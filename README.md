@@ -70,6 +70,8 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
 - **Reduced motion**: if the system asks for less motion, fly-to animations become jumps.
 - **Clear view** (C): hides every panel and the guide lines (orbits, trails, grids, zones), leaving
   only the simulation. C or Esc brings them back.
+- **Compare two telescopes.** When two pictures cover the same sky (Orion from Roman and Hubble; the Pillars of Creation, the Crab and the Tarantula from Hubble and Webb; Webb's Cosmic Cliffs and Sagittarius C inside Roman's frames), the image panel offers "Compare with ...". A divider appears over the sky: one telescope's picture on its left, the other's on its right. Drag it, or focus it and use the arrow keys. "Blink" shows the two in turn, "Swap" changes sides, Esc or "Done" ends it. It works at every zoom, and "Copy link" keeps the pair and the divider's place.
+- **Camera fields of view** (Layers → Telescope images, or Overlays on an image panel): the detector layout of Roman's Wide Field Instrument, Hubble's ACS and WFC3 and Webb's NIRCam and MIRI, drawn to scale with the full Moon's disc, around the selected image or the middle of the view. Shapes and sizes are from STScI's aperture files; the roll is illustrative.
 - **Telescope filter** (left of the image strip): All, Roman, Webb or Hubble. Choosing one telescope limits both the strip and what is drawn on the sky, so overlapping pictures (Hubble's Orion inside Roman's, for example) can be seen one at a time.
 - **Images** (strip under the top bar): click one to select it. The panel on the right then
   offers three viewpoints: **From Roman** (at the observation time; drag to pan, scroll to zoom to
@@ -228,6 +230,7 @@ now runs from January 2022) and for Hubble (on its present orbit only).
 | `npm run fetch:models` | Spacecraft 3D models from NASA and ESA into `public/models/` (needs network access for a converter the first time). |
 | `npm run build:surveys` | Planned survey regions from STScI's simulated pointing lists. |
 | `npm run build:galaxies` | Local Group catalogue and the 2MASS Redshift Survey galaxy map. |
+| `npm run build:footprints` | Camera detector layouts from STScI's aperture files into `src/telescopes/footprints.generated.ts`. |
 
 Downloads are cached in `.cache/`.
 

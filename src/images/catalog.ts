@@ -5,6 +5,7 @@ import { raDecToVec } from '../core/frames';
 import { utToTt } from '../core/time';
 import { DEG, type Vec3 } from '../core/vec';
 import { engine } from '../engine';
+import type { Comparison } from './compare';
 import { ImageWcs, type AvmWcs, type DziInfo } from './wcs';
 
 export interface ManifestImage {
@@ -76,13 +77,15 @@ interface ImageState {
   exposures: Record<string, Exposure[]>;
   /** Index of the exposure whose detector outlines are drawn for the selected image. */
   exposureIndex: number;
+  /** Two overlapping images being compared across a divider, or null. */
+  compare: Comparison | null;
   error: string | null;
   /** Result of the sky-survey check (`npm run check:sky`) by image id. */
   checks: Record<string, SkyCheck>;
 }
 /** How an image's place and orientation on the sky were confirmed independently of its published astrometry. */
 export interface SkyCheck { id: string; survey: string; match: number; bestOtherWayMatch: number; confirmed: 'survey' | 'landmark'; landmark: string | null }
-export const useImages = create<ImageState>(() => ({ images: [], selected: null, only: null, exposures: {}, exposureIndex: 0, error: null, checks: {} }));
+export const useImages = create<ImageState>(() => ({ images: [], selected: null, only: null, exposures: {}, exposureIndex: 0, compare: null, error: null, checks: {} }));
 /** Whether an image passes the telescope filter. */
 export const shown = (im: SkyImage, only: Telescope | null): boolean => only === null || im.telescope === only;
 export const imageById = (id: string | null): SkyImage | null => useImages.getState().images.find((i) => i.id === id) ?? null;

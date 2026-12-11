@@ -15,10 +15,11 @@ import { Gallery } from './ui/Gallery';
 import { Layers } from './ui/Layers';
 import { SkyMap } from './ui/SkyMap';
 import { exitLook } from './engine';
-import { godView, selectImage, viewFromTelescope } from './images/actions';
+import { endCompare, godView, selectImage, viewFromTelescope } from './images/actions';
 import { imageById, useImages } from './images/catalog';
 import { endTour, startTour, tourStep } from './tours';
 import { About } from './ui/About';
+import { Compare } from './ui/Compare';
 import { TourPanel } from './ui/Tour';
 import { Readout } from './ui/Readout';
 import { ScaleHud } from './ui/ScaleHud';
@@ -95,6 +96,7 @@ export function App() {
         else if (app.clearView) app.setClearView(false);
         else if (app.skyMapOpen) app.set({ skyMapOpen: false });
         else if (app.tour) endTour();
+        else if (useImages.getState().compare) endCompare();
         else if (app.viewMode === 'look') exitLook();
         else if (app.pin) app.set({ pin: null });
         else selectImage(null);
@@ -135,6 +137,7 @@ export function App() {
     <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? 'clear' : ''} ${stage}`}>
       <Scene />
       <LabelLayer />
+      <Compare />
       <TopBar />
       <Gallery />
       <SkyMap />
