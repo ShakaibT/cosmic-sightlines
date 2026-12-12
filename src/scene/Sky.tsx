@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { KPC_KM, PC_KM } from '../core/constants';
 import { ICRS_TO_ECLIPTIC, ICRS_TO_GALACTIC, raDecToVec } from '../core/frames';
@@ -7,7 +7,7 @@ import { apply, DEG, transpose, type Mat3, type Vec3 } from '../core/vec';
 import { engine, relToCamera } from '../engine';
 import { useSky } from '../sky/data';
 import { useApp } from '../state/store';
-import { latLonSphere, lineObject, textureUniform, segmentsObject, sharpenLater } from './geometry';
+import { latLonSphere, lineObject, tiledSkyUniform, segmentsObject } from './geometry';
 import { SKY_FRAG, SKY_VERT, STAR_FRAG, STAR_VERT } from './shaders';
 
 /** Render-space radius of everything drawn "at infinity" around the camera. */
@@ -33,14 +33,12 @@ export function MilkyWay() {
       new THREE.ShaderMaterial({
         vertexShader: SKY_VERT,
         fragmentShader: SKY_FRAG,
-        uniforms: { map: textureUniform('milkyway.jpg'), intensity: { value: 1 } },
+        uniforms: { map: tiledSkyUniform('milkyway.jpg', () => ({ dir: [-engine.camDir[0], -engine.camDir[1], -engine.camDir[2]], fovDeg: engine.cam.fov, aspect: window.innerWidth / Math.max(1, window.innerHeight) })), intensity: { value: 1 } },
         side: THREE.DoubleSide,
         depthWrite: false,
       }),
     [],
   );
-  // The 12 MB panorama follows its small copy in the background once the page has settled, unless the visitor has asked their browser to save data.
-  useEffect(() => { if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) sharpenLater('milkyway.jpg'); }, []);
   const ref = useRef<THREE.Mesh>(null);
   useFrame(() => {
     // The panorama is about 0.04 degrees per pixel; through a narrow field it is only blur, so it fades out.

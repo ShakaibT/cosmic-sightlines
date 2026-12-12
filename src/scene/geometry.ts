@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { LOW_RES } from './lowres.generated';
+import { LOW_RES, MID_RES, TILED } from './lowres.generated';
 import type { Vec3 } from '../core/vec';
 
 /**
@@ -63,10 +63,11 @@ const BITMAPS = typeof createImageBitmap === 'function' && typeof fetch === 'fun
  * already flipped the way WebGL wants it), so handing even an 8192-pixel map to the graphics card does not
  * freeze the page while a JPEG is unpacked. Older browsers fall back to an ordinary image.
  */
-export function loadPicture(url: string, crossOrigin = false): Promise<Picture> {
+export function loadPicture(url: string, crossOrigin = false, priority: 'high' | 'low' | 'auto' = 'auto'): Promise<Picture> {
   const plain = () => new Promise<Picture>((ok, fail) => { const l = crossOrigin ? new THREE.ImageLoader().setCrossOrigin('anonymous') : imageLoader; l.load(url, ok, undefined, () => fail(new Error(url))); });
   if (!BITMAPS) return plain();
-  return fetch(url, crossOrigin ? { mode: 'cors', credentials: 'omit' } : undefined)
+  // The opening view's pictures are fetched at high priority and background ones at low, so a 12 MB map does not hold up what the first picture needs.
+  return fetch(url, { ...(crossOrigin ? { mode: 'cors', credentials: 'omit' } : {}), ...(priority !== 'auto' ? { priority } : {}) } as RequestInit)
     .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`${r.status} ${url}`))))
     .then((b) => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
     .catch((e: Error) => (/^\d{3} /.test(e.message) ? Promise.reject(e) : plain()));
@@ -111,7 +112,17 @@ const STRIP_ROWS = 192;
  * picture to the graphics card in one call takes about a fifth of a second, during which nothing moves;
  * here a second texture is filled a thin strip per frame and takes over only when it is complete.
  */
-async function swapIn(file: string, pic: Picture): Promise<void> {
+const swaps = new Map<string, Promise<void>>(), sizeShown = new Map<string, number>();
+/** One swap at a time for each texture, and never to a smaller picture than the one already there or on its way. */
+function swapIn(file: string, pic: Picture): Promise<void> {
+  const size = pic.width * pic.height;
+  if (size <= (sizeShown.get(file) ?? 0)) { if (typeof ImageBitmap !== 'undefined' && pic instanceof ImageBitmap) pic.close(); return swaps.get(file) ?? Promise.resolve(); }
+  sizeShown.set(file, size);
+  const run = (swaps.get(file) ?? Promise.resolve()).catch(() => undefined).then(() => swapNow(file, pic));
+  swaps.set(file, run);
+  return run;
+}
+async function swapNow(file: string, pic: Picture): Promise<void> {
   const old = cache.get(file);
   if (!old) return;
   const r = renderer, bitmap = typeof ImageBitmap !== 'undefined' && pic instanceof ImageBitmap;
@@ -147,27 +158,175 @@ async function swapIn(file: string, pic: Picture): Promise<void> {
 }
 
 
+/** The visitor has asked their browser to save data: the opening view makes do with the smallest copies. */
+const SAVE_DATA = typeof navigator !== 'undefined' && !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+/** How long the 4096-pixel copy may take before the small one is fetched as well, so a slow connection still sees something soon. */
+const MID_PATIENCE_MS = 1500;
+/**
+ * Whether this looks like a slow connection, judged from how fast the app's own script just arrived
+ * (under about 10 megabits a second). Unknown, as on a reload from the browser's cache, counts as fast.
+ */
+function slowLink(): boolean {
+  if (typeof performance === 'undefined' || !performance.getEntriesByType) return false;
+  let best = 0;
+  for (const e of performance.getEntriesByType('resource') as PerformanceResourceTiming[]) {
+    const ms = e.responseEnd - e.responseStart;
+    if (e.initiatorType !== 'script' && e.initiatorType !== 'link') continue;
+    if (e.transferSize > 150_000 && ms > 20) best = Math.max(best, (e.transferSize * 8) / (ms * 1000));
+  }
+  return best > 0 && best < 10;
+}
+
 /**
  * Load a self-hosted texture once. Colour textures are tagged sRGB so shaders sample linear values.
- * Large textures start as a 2048-pixel copy (a fraction of a megabyte) so the scene appears at once;
- * the full picture is fetched only when `sharpen` or `sharpenLater` asks for it.
+ * Earth and the Milky Way, the two things in the opening view, start as a 4096-pixel copy, which is sharp
+ * in that view; other large textures start as a 2048-pixel copy. The full picture is fetched only when
+ * `sharpen` or `sharpenLater` asks for it.
  */
 export function loadTexture(file: string, colour = true): THREE.Texture {
   let t = cache.get(file);
   if (!t) {
-    const hasSmall = LOW_RES.has(file);
+    const hasSmall = LOW_RES.has(file), hasMid = MID_RES.has(file) && !SAVE_DATA;
     const tex = t = new THREE.Texture();
     t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.anisotropy = 8;
     t.wrapS = THREE.RepeatWrapping;
     cache.set(file, t);
-    if (hasSmall) small.add(file);
-    firstPicture.set(file, loadPicture(hasSmall ? `/textures/lo/${file}` : `/textures/${file}`)
-      .then((pic) => { if (!tex.image) setPicture(tex, pic); })
-      // If the small copy is missing, fall back to the full picture.
-      .catch(() => { if (hasSmall) sharpen(file); }));
+    if (hasSmall || hasMid) small.add(file);
+    const first = (url: string) => loadPicture(url, false, 'high').then((pic) => { if (!tex.image && cache.get(file) === tex) setPicture(tex, pic); else if (typeof ImageBitmap !== 'undefined' && pic instanceof ImageBitmap) pic.close(); });
+    // If the small copy is missing, fall back to the full picture.
+    const viaSmall = () => first(hasSmall ? `/textures/lo/${file}` : `/textures/${file}`).catch(() => { if (hasSmall) sharpen(file); });
+    if (!hasMid) firstPicture.set(file, viaSmall());
+    else {
+      // The 4096-pixel copy is the first picture if it comes promptly; on a slow connection the small copy
+      // stands in, and the 4096-pixel one takes over when it arrives.
+      let shown = false;
+      // On a slow connection the small copy goes first (a few tenths of a megabyte), then the 4096-pixel one.
+      const slow = slowLink();
+      const lead = slow ? viaSmall().then(() => { shown = true; }) : Promise.resolve();
+      const mid = lead.then(() => loadPicture(`/textures/mid/${file}`, false, slow ? 'auto' : 'high'));
+      const direct = mid.then((pic) => {
+        if (!shown && !tex.image && cache.get(file) === tex) { shown = true; setPicture(tex, pic); }
+        else if (small.has(file) && !asked.has(file)) void swapIn(file, pic).catch(() => undefined);
+        else if (typeof ImageBitmap !== 'undefined' && pic instanceof ImageBitmap) pic.close();
+      });
+      const standIn = slow ? lead : new Promise<void>((done) => {
+        const timer = window.setTimeout(() => { if (!shown) void viaSmall().then(() => { shown = true; done(); }); }, MID_PATIENCE_MS);
+        void direct.then(() => { window.clearTimeout(timer); done(); }, () => { window.clearTimeout(timer); void viaSmall().then(done); });
+      });
+      firstPicture.set(file, standIn);
+    }
   }
   return t;
+}
+
+/** Where the camera is looking, for choosing which tiles of a sky panorama to fetch first. */
+export interface SkyView { dir: Vec3; fovDeg: number; aspect: number }
+/**
+ * A uniform for a sky panorama that is too detailed for any small copy to stand in for it. The panorama
+ * is cut into 512-pixel tiles (scripts/build-lowres.mjs). A full-size texture is made on the graphics
+ * card, filled at once with the small copy stretched up, and then the tiles in view are fetched first and
+ * dropped into place at full resolution; the first picture waits for those (briefly), so what the visitor
+ * sees first is the real thing where they are looking. The rest of the sky follows, nearest the view first.
+ */
+export function tiledSkyUniform(file: string, view: () => SkyView): { value: THREE.Texture } {
+  const u = textureUniform(file);
+  const grid = TILED[file];
+  if (grid && !SAVE_DATA && !tiling.has(file)) {
+    tiling.add(file);
+    small.delete(file); // never swapped for the single full-size file
+    const base = firstPicture.get(file) ?? Promise.resolve();
+    firstPicture.set(file, base.then(() => fillFromTiles(file, grid, view)).catch(() => undefined));
+  }
+  return u;
+}
+const tiling = new Set<string>();
+/** How long the first picture waits for the tiles in view before showing what it has. */
+const TILE_PATIENCE_MS = 1800;
+const nextFrame = () => new Promise<void>((ok) => requestAnimationFrame(() => ok()));
+
+async function fillFromTiles(file: string, grid: { cols: number; rows: number; width: number; height: number }, view: () => SkyView): Promise<void> {
+  // The renderer arrives with the canvas, a frame or two after the textures are first asked for.
+  for (let i = 0; i < 600 && !renderer; i++) await nextFrame();
+  const r = renderer, old = cache.get(file);
+  if (!r || !old || !old.image || r.capabilities.maxTextureSize < grid.width) return;
+  const { cols, rows, width: W, height: H } = grid, tw = W / cols, th = H / rows, stem = file.replace(/\.\w+$/, '');
+  const target = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, colorSpace: old.colorSpace as THREE.ColorSpace, wrapS: old.wrapS, anisotropy: old.anisotropy });
+  const big = target.texture;
+  // Fill it with the small copy, stretched: every part of the sky has something until its tile lands.
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { map: { value: old } }, depthTest: false, depthWrite: false,
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform sampler2D map; varying vec2 vUv; void main() { gl_FragColor = texture2D(map, vUv); }',
+  }));
+  const scene = new THREE.Scene().add(quad), was = r.getRenderTarget();
+  r.setRenderTarget(target); r.render(scene, new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)); r.setRenderTarget(was);
+  quad.geometry.dispose(); (quad.material as THREE.Material).dispose();
+  big.mipmapsAutoUpdate = false; // the smaller levels are remade by hand, once per batch of tiles
+  const gl = r.getContext();
+  let dirty = false, lastMips = 0;
+  const mips = (force = false) => {
+    // Remaking the smaller levels of an 8192-pixel texture is quick on a graphics card but slow in a software renderer, so not often.
+    if (!dirty || (!force && performance.now() - lastMips < 6000)) return;
+    const handle = (r.properties.get(big) as { __webglTexture?: WebGLTexture }).__webglTexture;
+    if (handle) { r.state.bindTexture(gl.TEXTURE_2D, handle); gl.generateMipmap(gl.TEXTURE_2D); r.state.unbindTexture(); }
+    dirty = false; lastMips = performance.now();
+  };
+  // A tile's direction on the sky, from the same mapping as latLonSphere(…, true): u runs against longitude, v with latitude.
+  const centre = (i: number): Vec3 => {
+    const u = ((i % cols) + 0.5) / cols, v = 1 - (Math.floor(i / cols) + 0.5) / rows;
+    const lon = (1 - u) * 2 * Math.PI - Math.PI, lat = v * Math.PI - Math.PI / 2;
+    return [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
+  };
+  const centres = Array.from({ length: cols * rows }, (_, i) => centre(i));
+  const angle = (i: number, d: Vec3) => Math.acos(Math.max(-1, Math.min(1, centres[i][0] * d[0] + centres[i][1] * d[1] + centres[i][2] * d[2])));
+  const left = new Set(centres.map((_, i) => i));
+  const at = new THREE.Vector2();
+  const put = async (i: number, priority: 'high' | 'low'): Promise<void> => {
+    left.delete(i);
+    const c = i % cols, row = Math.floor(i / cols);
+    const pic = await loadPicture(`/textures/tiles/${stem}/${row}_${c}.jpg`, false, priority);
+    await nextFrame();
+    if (renderer !== r) { if (typeof ImageBitmap !== 'undefined' && pic instanceof ImageBitmap) pic.close(); throw new Error('renderer gone'); }
+    const tile = new THREE.Texture(pic);
+    // A bitmap arrives flipped for WebGL, whose rows count from the bottom; an ordinary image is flipped as it is copied.
+    const bitmap = typeof ImageBitmap !== 'undefined' && pic instanceof ImageBitmap;
+    tile.flipY = false; tile.colorSpace = big.colorSpace; tile.generateMipmaps = false;
+    if (!bitmap) { big.flipY = true; }
+    r.copyTextureToTexture(tile, big, null, at.set(c * tw, H - (row + 1) * th));
+    big.flipY = false;
+    tile.dispose();
+    if (bitmap) (pic as ImageBitmap).close();
+    dirty = true;
+  };
+  // First, the tiles the opening view can see.
+  const v0 = view(), halfDiagonal = Math.atan(Math.tan((v0.fovDeg * Math.PI) / 360) * Math.hypot(1, v0.aspect));
+  const inView = [...left].filter((i) => angle(i, v0.dir) < halfDiagonal + (Math.PI / rows) * 0.75).sort((a, b) => angle(a, v0.dir) - angle(b, v0.dir));
+  // Twelve at a time, nearest the centre of the view first, so on a slow connection the middle of the picture sharpens first.
+  const todo = [...inView];
+  const first = Promise.all(Array.from({ length: 12 }, async () => { for (let i = todo.shift(); i !== undefined; i = todo.shift()) await put(i, 'high').catch(() => undefined); }));
+  // On a slow connection the first picture does not wait: the small copy shows at once and sharpens in place.
+  if (!slowLink()) await Promise.race([first, new Promise((ok) => window.setTimeout(ok, TILE_PATIENCE_MS))]);
+  mips(true);
+  // Take over from the small copy everywhere it was shown.
+  cache.set(file, big);
+  for (const u of users.get(file) ?? []) u.value = big;
+  old.dispose();
+  // Then the rest of the sky in the background, always the tile nearest to where the camera now looks.
+  void (async () => {
+    await first; mips(true);
+    const worker = async () => {
+      while (left.size && renderer === r) {
+        const d = view().dir;
+        let best = -1, bestAngle = Infinity;
+        for (const i of left) { const a = angle(i, d); if (a < bestAngle) { bestAngle = a; best = i; } }
+        await put(best, 'low').catch(() => undefined);
+        mips();
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
+    mips(true);
+  })();
 }
 
 /** Resolves once each of these textures has a picture (or has failed), for holding the first frame until it has something to show. */
@@ -179,7 +338,8 @@ export function texturesReady(files: string[]): Promise<void> {
 export function sharpen(file: string): void {
   if (!small.has(file) || asked.has(file)) return;
   asked.add(file);
-  loadPicture(`/textures/${file}`).then((pic) => swapIn(file, pic)).then(() => { small.delete(file); }, () => { asked.delete(file); });
+  // Wait for the first picture, so the full one never races it onto the texture.
+  (firstPicture.get(file) ?? Promise.resolve()).then(() => loadPicture(`/textures/${file}`, false, 'low')).then((pic) => swapIn(file, pic)).then(() => { small.delete(file); }, () => { asked.delete(file); });
 }
 
 /**
@@ -201,7 +361,7 @@ function drain(): void {
   draining = true;
   asked.add(file);
   const next = () => { draining = false; idle(drain, 350); };
-  loadPicture(`/textures/${file}`).then((pic) => swapIn(file, pic)).then(() => { small.delete(file); next(); }, () => { asked.delete(file); next(); });
+  loadPicture(`/textures/${file}`, false, 'low').then((pic) => swapIn(file, pic)).then(() => { small.delete(file); next(); }, () => { asked.delete(file); next(); });
 }
 export function sharpenLater(...files: string[]): void {
   for (const f of files) if (!queue.includes(f)) queue.push(f);

@@ -69,7 +69,8 @@ export async function loadHorizonsTrack(key: string, base = '/data/ephem'): Prom
       if (!r.ok) throw new Error(`ephemeris header ${key}: HTTP ${r.status}`);
       return r.json() as Promise<HorizonsMeta>;
     }),
-    fetch(`${base}/${key}.bin`).then((r) => {
+    // Megabytes of trajectory: asked for at low priority, so they do not hold up the opening view's pictures on a slow connection.
+    fetch(`${base}/${key}.bin`, { priority: 'low' } as RequestInit).then((r) => {
       if (!r.ok) throw new Error(`ephemeris data ${key}: HTTP ${r.status}`);
       return r.arrayBuffer();
     }),

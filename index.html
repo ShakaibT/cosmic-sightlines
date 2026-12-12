@@ -18,10 +18,7 @@
     <meta name="twitter:image" content="https://cosmic-sightlines.shakaibtariq.workers.dev/og.jpg" />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- Start fetching the first pictures and the sky-survey connection while the script is still loading. -->
-    <link rel="preload" as="fetch" href="/textures/lo/earth_day.jpg" crossorigin="anonymous" />
-    <link rel="preload" as="fetch" href="/textures/lo/milkyway.jpg" crossorigin="anonymous" />
-    <link rel="preload" as="fetch" href="/data/sky/stars.bin" crossorigin="anonymous" />
+    <!-- Open the sky-survey connection while the script is still loading. (The first textures are asked for by the app itself, at high priority: a preload here competed with the script on slow connections and gained nothing on fast ones.) -->
     <style>
       /* Shown at once, before any script has loaded; the app fades it out when the first picture is drawn. */
       html, body { margin: 0; height: 100%; background: #000; }

@@ -178,6 +178,6 @@ export function initMusic(): () => void {
   window.addEventListener('keydown', wake);
   document.addEventListener('visibilitychange', hidden);
   // Not during start-up: a browser that already allows this site sound starts it a moment after the view is up.
-  const first = window.setTimeout(wake, 2500);
+  const first = window.setTimeout(() => { const w = window as unknown as { requestIdleCallback?: (f: () => void, o: { timeout: number }) => number }; if (w.requestIdleCallback) w.requestIdleCallback(wake, { timeout: 3000 }); else wake(); }, 2500);
   return () => { window.clearTimeout(first); window.removeEventListener('pointerdown', wake); window.removeEventListener('keydown', wake); document.removeEventListener('visibilitychange', hidden); halt(); };
 }

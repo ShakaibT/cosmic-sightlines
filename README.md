@@ -47,7 +47,7 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
   Click a name to fly there and stop with it filling the view.
 - **Reset view** (top bar, key 0, also shown in clear view): back to the opening view of Earth.
 - **Welcome** (first visit, or Tours → Welcome, or add `?welcome` to the address): the site opens on Earth alone with a title, then a seven-step walk-through brings in the telescopes, Roman's orbit, the images, the clock, the top bar and the side panels one at a time. Skipped when arriving through a shared view link. Steps in `src/welcome.ts`.
-- **Fast start**: the opening view downloads about 9 MB (it was 91 MB). Heavy textures start as a 2048-pixel copy from `public/textures/lo/` and the full picture replaces it when needed: Earth and the Milky Way straight away, a planet when you fly to it, far-out pictures when you zoom out. Spacecraft models load when first drawn, and the full-screen image viewer when first opened. After adding or changing a texture or image, run `npm run build:lowres`.
+- **Fast start**: the opening view downloads about 9 MB (it was 91 MB). The two things you see first open sharp: Earth starts from a 4096-pixel copy (`public/textures/mid/`), and the Milky Way is cut into 512-pixel tiles (`public/textures/tiles/`) so the part of the sky in view loads first at full resolution and the rest follows. Other heavy textures start as a 2048-pixel copy from `public/textures/lo/` and the full picture replaces it when needed: a planet when you fly to it, far-out pictures when you zoom out. On a slow connection (judged from how fast the script arrived) or with the browser's data-saver on, the small copies show first. Spacecraft models load when first drawn, and the full-screen image viewer when first opened. After adding or changing a texture or image, run `npm run build:lowres`.
 - **Copy link** (top bar): copies an address that reopens the exact view: time, place, zoom, direction, selected image, sky survey, layer switches, clear view, or a tour step. The view is written after `#` in the address, so it is never sent to a server. Format in `src/state/permalink.ts`.
 - **Zoom level** (menu at top left, keys 1–8): Earth, Earth–Moon–L2, solar system, solar neighbourhood,
   Milky Way, Local Group, superclusters, and the observable universe out to the microwave background.
@@ -395,10 +395,11 @@ Downloads are cached in `.cache/`.
 
 - **Start-up:** a loading note in `index.html` shows before any script runs; the panels are drawn first and
   the 3D view fades in a moment later. The scene is mounted in stages (sky, stars and Earth first) so the
-  shaders are not all compiled in one frame. Textures are decoded off the main thread and start as
-  2048-pixel copies; the 8192-pixel Earth and Milky Way maps follow in the background and are handed to
-  the graphics card a strip per frame, then swapped in whole (`src/scene/geometry.ts`). On a 2026 laptop
-  the page is frozen for about 0.1 s in total while loading, down from about 2 s.
+  shaders are not all compiled in one frame. Textures are decoded off the main thread. The fade-in waits
+  (up to 1.8 s) for the Milky Way tiles in view and Earth's 4096-pixel maps, so the first picture is the
+  sharp one; the rest of the sky's tiles and the 8192-pixel Earth maps follow in the background, the
+  Earth maps a strip per frame and then swapped in whole (`src/scene/geometry.ts`). On a 2026 laptop
+  the sharp picture is up about 0.75 s after the page starts loading, with about 0.2 to 0.3 s of that frozen.
 - **Security:** `public/_headers` sets a content security policy listing the only hosts the site may load
   code, pictures and data from, plus the usual hardening headers. `npm run preview` sends the same headers,
   so the browser tests run under the policy and fail if it blocks something: add a host there when adding a

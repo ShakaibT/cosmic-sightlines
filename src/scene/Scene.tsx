@@ -73,9 +73,9 @@ function FirstPicture({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     let frames = 0, raf = 0, done = false;
     const go = () => { if (!done) { done = true; onReady(); sceneSettled(); } };
-    // Wait for the small Earth and Milky Way maps, then two drawn frames; never longer than a second and a half.
-    void texturesReady(['earth_day.jpg', 'milkyway.jpg']).then(() => { const tick = () => { if (++frames >= 2) go(); else raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); });
-    const cap = window.setTimeout(go, 1500);
+    // Wait for the opening view's Earth and Milky Way maps, then two drawn frames; never longer than two and a half seconds.
+    void texturesReady(['earth_day.jpg', 'earth_night.jpg', 'milkyway.jpg']).then(() => { const tick = () => { if (++frames >= 2) go(); else raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); });
+    const cap = window.setTimeout(go, 2500);
     return () => { done = true; cancelAnimationFrame(raf); window.clearTimeout(cap); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
