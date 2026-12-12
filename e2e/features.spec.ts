@@ -192,7 +192,8 @@ test.describe('identify and measure', () => {
     // The ruler: two clicks on the sky give an angle. (Identify is not exercised here: it needs SIMBAD.)
     await box.getByRole('button', { name: 'Ruler' }).click();
     const c = (await page.locator('canvas').first().boundingBox())!;
-    const y = c.y + c.height * (isPhone(page) ? 0.8 : 0.5);
+    // On a phone the panel covers the upper half and the corner buttons the row above the time bar; click between them.
+    const y = c.y + c.height * (isPhone(page) ? 0.72 : 0.5);
     await page.mouse.click(c.x + c.width * 0.45, y);
     await expect(box).toContainText('Now the second point');
     await page.mouse.click(c.x + c.width * 0.6, y);
