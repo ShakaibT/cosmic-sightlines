@@ -187,7 +187,7 @@ Each of these carries a badge in the app (About → "What is simplified" lists t
 
 ## How it was checked
 
-`npm test` runs 106 unit tests: coordinate transforms against worked textbook values, ephemerides
+`npm test` runs about 310 unit tests: coordinate transforms against worked textbook values, ephemerides
 against Horizons, image astrometry against known star positions, sky tiling, and the data files.
 Visual behaviour was checked by hand in a browser; frame rate has not been formally measured.
 

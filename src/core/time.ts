@@ -34,6 +34,8 @@ export function deltaTSeconds(utDays: number): { seconds: number; source: 'leap-
     for (const [t, s] of LEAP_TABLE) if (utDays >= t) leap = s;
     return { seconds: TT_MINUS_TAI_S + leap, source: 'leap-table' };
   }
+  // After the table the model carries on from the table's last value, so the clock does not jump at the hand-over.
+  if (utDays >= TABLE_END) return { seconds: DeltaT_EspenakMeeus(utDays) - DeltaT_EspenakMeeus(TABLE_END) + TT_MINUS_TAI_S + LEAP_TABLE[LEAP_TABLE.length - 1][1], source: 'model' };
   return { seconds: DeltaT_EspenakMeeus(utDays), source: 'model' };
 }
 

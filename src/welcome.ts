@@ -35,8 +35,8 @@ export const WELCOME_STEPS: WelcomeStep[] = [
   // Step 0 is the title screen; its text is laid out by the Welcome component.
   { title: 'Welcome', text: '', run: () => home(TITLE_DISTANCE_KM) },
   {
-    title: 'This is Earth, right now',
-    text: 'Day and night, the turn of the planet and the stars behind it are where they really are at this moment. Drag to look around. Scroll or pinch to zoom.',
+    title: 'This is Earth, today',
+    text: 'Day and night, the turn of the planet and the stars behind it start where they really are at this moment, with the clock running ten minutes to the second. Drag to look around. Scroll or pinch to zoom.',
     run: () => home(),
   },
   {

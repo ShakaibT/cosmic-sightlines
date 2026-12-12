@@ -103,7 +103,7 @@ export const CAVEATS: Caveat[] = [
 ];
 
 export const SHORTCUTS: [string, string][] = [
-  ['1 – 6', 'Jump to a scale tier'],
+  ['1 – 8', 'Jump to a zoom level'],
   ['Space', 'Play or pause'],
   ['R', 'Reverse time'],
   ['[  ]', 'Slower, faster'],

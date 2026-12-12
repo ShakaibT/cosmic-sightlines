@@ -42,7 +42,7 @@ const powersOfTen: Tour = {
   id: 'powers', title: 'Powers of ten', blurb: 'From Earth orbit to the edge of the observable universe in six steps.',
   steps: [
     { title: 'Earth and its nearest telescopes', run: () => goToTier(1), show: ['trails'],
-      text: () => 'Hubble and the space station skim a few hundred kilometres above the ground, close enough that Earth fills half their sky. The ground observatories ride the planet’s spin.' },
+      text: () => 'Hubble and the space station skim a few hundred kilometres above the ground, close enough that Earth fills about a third of their sky. The ground observatories ride the planet’s spin.' },
     { title: 'Out to L2', run: () => goToTier(2), show: ['trails', 'haloFrame'],
       text: () => 'Step back about a hundred times. Roman, JWST and Euclid loop round the L2 point, 1.5 million km from Earth on the side away from the Sun: about four times as far as the Moon.' },
     { title: 'The solar system', run: () => goToTier(3), show: ['orbits'],

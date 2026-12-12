@@ -447,6 +447,8 @@ export function stepEngine(dt: number): void {
   }
   engine.orient.earth = transpose(ef.matrix);
   for (const id of ORIENTED_BODIES) engine.orient[id] = bodyToIcrs(id, at('helio'));
+  // The Moon is placed on the orbiters clock, so it is turned on that clock too.
+  engine.orient.moon = bodyToIcrs('moon', at('orbiters'));
   // Moons that keep one face to their planet (and Pluto and Charon to each other), then Ceres.
   const th = at('helio'), later = th + 0.02;
   const jNow = jupiterMoons(th), jLater = jupiterMoons(later);

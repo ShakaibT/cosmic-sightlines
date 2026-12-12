@@ -34,6 +34,8 @@ const API = 'https://mast.stsci.edu/api/v0/invoke';
 /** MJD of 1990-01-01 00:00 UTC, the zero of the stored times. */
 export const EPOCH_MJD = 47892;
 const NOW_MJD = Date.now() / 86_400_000 + 40587;
+/** `--offline` rebuilds the logs from the cached archive pages without asking the archive again. */
+const OFFLINE = process.argv.includes('--offline');
 
 const CRAFT = {
   roman: { collection: 'ROMAN', fromMjd: 61280, windowDays: 30, mergeDeg: 0.1, detectors: ['wfi02', 'wfi10'] },
@@ -101,7 +103,7 @@ async function rowsFor(key) {
     const file = join(CACHE, key, `${a}.json`);
     let rows = null;
     // A window that ended more than 60 days ago will not change; newer ones are asked for again.
-    if (b < NOW_MJD - 60) { try { rows = JSON.parse(await readFile(file, 'utf8')); } catch { /* not fetched yet */ } }
+    if (OFFLINE || b < NOW_MJD - 60) { try { rows = JSON.parse(await readFile(file, 'utf8')); } catch { /* not fetched yet */ } }
     if (!rows) {
       rows = [];
       for (const det of c.detectors ?? [null]) rows.push(...await fetchWindow(c, a, b, det));
@@ -121,7 +123,14 @@ const raDec = (v) => { const n = Math.hypot(v[0], v[1], v[2]); return [((Math.at
 function pairUp(rows) {
   const by = new Map();
   for (const r of rows) { const g = by.get(r[7]); if (g) g.push(r); else by.set(r[7], [r]); }
-  return [...by.values()].map((g) => {
+  return [...by.values()].filter((g) => {
+    // The two detectors sit about 0.2 degrees apart. A pair far outside that has a placeholder position in one row
+    // (the archive holds a few near RA 0.5, Dec -0.3), and the exposure is left out.
+    if (g.length < 2) return true;
+    const a = unit(g[0][2], g[0][3]), b = unit(g[1][2], g[1][3]);
+    const sep = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) / DEG;
+    return sep > 0.1 && sep < 0.3;
+  }).map((g) => {
     const v = [0, 0, 0];
     for (const r of g) { const u = unit(r[2], r[3]); v[0] += u[0]; v[1] += u[1]; v[2] += u[2]; }
     const [ra, dec] = raDec(v);
@@ -170,6 +179,11 @@ async function build(key) {
   const c = CRAFT[key];
   let rows = await rowsFor(key);
   const archiveRows = rows.length;
+  // Internal exposures (darks, lamps) carry the archive's placeholder position RA 0, Dec 0: the telescope was not looking there.
+  rows = rows.filter((r) => !(r[2] === 0 && r[3] === 0));
+  const placeholderRows = archiveRows - rows.length;
+  // Roman's archive does not mark its darks as calibration; the exposure key names the optical element.
+  if (c.detectors) for (const r of rows) if (/dark/i.test(r[7])) r[6] = 1;
   if (c.detectors) rows = pairUp(rows);
   // Times are stored as whole seconds; a pointing that rounds to no length at all is dropped.
   const sec = (mjd) => Math.round((mjd - EPOCH_MJD) * 86_400);
@@ -188,10 +202,12 @@ async function build(key) {
   });
   await mkdir(OUT, { recursive: true });
   await writeFile(join(OUT, `${key}.bin`), buf);
+  let previous = null;
+  try { previous = JSON.parse(await readFile(join(OUT, `${key}.json`), 'utf8')); } catch { /* first build */ }
   const meta = {
-    telescope: key, fetchedUtc: new Date().toISOString(),
+    telescope: key, fetchedUtc: (OFFLINE && previous?.fetchedUtc) || new Date().toISOString(),
     source: `MAST CAOM (Mast.Caom.Filtered: obs_collection=${c.collection}, calib_level ${c.combined ? '1, 2 and 3 (combined products up to half a day)' : '1 and 2'}${c.detectors ? `, detectors ${c.detectors.join(' and ')}` : ''})`,
-    archiveRows, pointings: blocks.length, mergeDeg: c.mergeDeg, epochMjd: EPOCH_MJD,
+    archiveRows, placeholderRows, pointings: blocks.length, mergeDeg: c.mergeDeg, epochMjd: EPOCH_MJD,
     firstMjd: blocks[0]?.start ?? null, lastMjd: blocks.at(-1)?.end ?? null,
     note: 'Times are UTC. A pointing is a run of exposures within mergeDeg of one another; the position is their mean. Roll about the line of sight is not recorded.',
     names,

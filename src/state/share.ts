@@ -29,7 +29,9 @@ export function captureView(): ViewLink {
 
   // Where the screen centre points: straight at the swing target if one is pending, else the current angles.
   const t = cam.lookTarget;
-  v.azDeg = (t ? Math.atan2(-t[1], -t[0]) : cam.az) / DEG;
+  // Kept within one turn: the camera's own angle grows without limit as the view is dragged round.
+  const azDeg = (t ? Math.atan2(-t[1], -t[0]) : cam.az) / DEG;
+  v.azDeg = Math.abs(azDeg) <= 180 ? azDeg : ((azDeg % 360) + 540) % 360 - 180;
   v.elDeg = clamp((t ? -Math.asin(clamp(t[2], -1, 1)) : cam.el) / DEG, -89, 89);
 
   const back = eyeReturnInfo();

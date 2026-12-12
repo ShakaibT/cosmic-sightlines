@@ -420,7 +420,7 @@ export function Telescopes() {
       <PeriodTrail id="chandra" periodDays={() => 64.3 / 24} maxTier={2} />
       <PeriodTrail id="hubble" periodDays={() => sys.tles.hubble?.periodDays ?? null} maxTier={1} />
       <PeriodTrail id="iss" periodDays={() => sys.tles.iss?.periodDays ?? null} maxTier={1} />
-      <PeriodTrail id="gaia" periodDays={() => 372} maxTier={3} />
+      <PeriodTrail id="gaia" periodDays={() => 392.9} maxTier={3} />
       {CRAFT_BODIES.map((b) => (
         <CraftModel key={b.id} body={b} />
       ))}

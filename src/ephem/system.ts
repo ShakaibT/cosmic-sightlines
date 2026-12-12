@@ -123,7 +123,7 @@ export const SATURN_RINGS = { cInner: 74_658, bInner: 91_975, bOuter: 117_507, a
  * Radial extent assumed for the Solar System Scope ring texture. APPROXIMATE: the texture carries no
  * scale, so it is fitted so that its dense B-ring edge and outer A-ring edge land on the radii above.
  */
-export const SATURN_RING_TEXTURE_KM = { inner: 67_000, outer: 144_500 };
+export const SATURN_RING_TEXTURE_KM = { inner: 69_300, outer: 141_000 };
 
 export const BODY_BY_ID = new Map(BODIES.map((b) => [b.id, b]));
 const PLANET_KEYS: BodyKey[] = ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];

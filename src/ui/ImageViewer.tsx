@@ -37,6 +37,8 @@ function Viewer({ im }: { im: SkyImage }) {
       gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: true },
     });
     osd.current = viewer;
+    // OpenSeadragon's own F (mirror) and R (rotate) keys would turn the picture away from the sky with nothing on screen saying so.
+    viewer.addHandler('canvas-key', (e) => { if (/^[fr]$/i.test((e.originalEvent as KeyboardEvent | undefined)?.key ?? '')) (e as { preventDefaultAction?: boolean }).preventDefaultAction = true; });
     let pointer: OpenSeadragon.Point | null = null;
     const update = () => {
       const vp = viewer.viewport;

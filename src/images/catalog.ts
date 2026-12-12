@@ -64,7 +64,9 @@ export function toSkyImage(m: ManifestImage, index = 0): SkyImage {
   const dir = wcs ? wcs.center : raDecToVec(m.position!.ra * DEG, m.position!.dec * DEG);
   const sizeRad = wcs ? Math.max(...wcs.fieldSize) : ((m.fieldArcsec ?? 10) / 3600) * DEG;
   const o = m.observation ?? m.dates ?? null;
-  const obs = o ? { start: mjdUtcToTt(o.mjdStart), end: mjdUtcToTt(o.mjdEnd), mid: mjdUtcToTt((o.mjdStart + o.mjdEnd) / 2), exact: !!m.observation } : null;
+  const obs = o ? { start: mjdUtcToTt(o.mjdStart), end: mjdUtcToTt(o.mjdEnd), 
+    // Dates read from a release page can list visits months apart; the middle of such a span is a day nothing was observed, so the first day stands for it.
+    mid: mjdUtcToTt(!m.observation && o.mjdEnd - o.mjdStart > 2 ? o.mjdStart + 0.5 : (o.mjdStart + o.mjdEnd) / 2), exact: !!m.observation } : null;
   return { id: m.id, title: m.curated.title ?? m.title, m, telescope: m.telescope ?? 'Roman', wcs, dir, sizeRad, obs, distanceKm: m.curated.distancePc ? m.curated.distancePc * PC_KM : null, color: COLORS[index % COLORS.length] };
 }
 

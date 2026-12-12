@@ -18,8 +18,9 @@ import { INSTRUMENTS, MOON_COLOR, MOON_DIAMETER_ARCSEC } from '../telescopes/foo
 import { Badge } from './Badge';
 
 const SITES = BODIES.filter((b) => b.kind === 'site');
-const hms = (deg: number) => { const h = deg / 15; const m = (h % 1) * 60; return `${Math.floor(h)}h ${Math.floor(m).toString().padStart(2, '0')}m ${((m % 1) * 60).toFixed(0).padStart(2, '0')}s`; };
-const dms = (deg: number) => { const a = Math.abs(deg); const m = (a % 1) * 60; return `${deg < 0 ? '−' : '+'}${Math.floor(a)}° ${Math.floor(m).toString().padStart(2, '0')}′`; };
+// Rounded once, as whole seconds or whole arcminutes, so a field never reads 60.
+const hms = (deg: number) => { const t = Math.round((((deg % 360) + 360) % 360) * 240) % 86_400; return `${Math.floor(t / 3600)}h ${Math.floor((t % 3600) / 60).toString().padStart(2, '0')}m ${(t % 60).toString().padStart(2, '0')}s`; };
+const dms = (deg: number) => { const t = Math.round(Math.abs(deg) * 60); return `${deg < 0 ? '−' : '+'}${Math.floor(t / 60)}° ${(t % 60).toString().padStart(2, '0')}′`; };
 const clock = (tt: number | null) => (tt === null ? '—' : formatInstant(tt).slice(11, 16) + ' UTC');
 
 /** When in a year the target is inside Roman's field of regard, with the observation marked. */
