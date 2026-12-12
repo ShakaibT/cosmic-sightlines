@@ -161,15 +161,27 @@ input[type='datetime-local'] { color-scheme: dark; }
 .nightbox.chooser > button { text-align: left; }
 .nightbox.folded { width: auto; padding: 4px 8px; }
 .app.touring .nightbox { display: none; }
+.measurebox { top: auto; bottom: 118px; width: 290px; max-height: calc(100% - var(--top) - 240px); overflow-y: auto; }
+.app.clear .measurebox { top: auto; }
+.measurebox .coords { font-variant-numeric: tabular-nums; white-space: pre; }
+.measurebox .measure-result { display: flex; flex-direction: column; gap: 5px; }
+.measurebox input { min-width: 0; flex: 1; padding: 5px 7px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); border-radius: 4px; color: inherit; font: inherit; }
+.measurebox a { color: inherit; }
+.label-measure span { border-style: solid; }
+.app.measuring canvas { cursor: crosshair; }
+/* While measuring, a click on a name goes through to the sky behind it. The tab key still reaches the names. */
+.app.measuring .label { pointer-events: none; }
+@media (max-width: 760px) { .measurebox, .app.no-left .measurebox { top: 118px; bottom: auto; max-height: 46dvh; } }
 @media (max-width: 760px) { .nightbox, .app.no-left .nightbox { left: 8px; top: 118px; width: min(290px, calc(100vw - 16px)); z-index: 40; } }
 
-.gallery { position: absolute; top: var(--top); left: var(--left); right: var(--right); display: flex; gap: 6px; align-items: stretch; justify-content: safe center; pointer-events: none; overflow-x: auto; scrollbar-width: none; }
+/* The strip is only as wide as its pictures and is centred by its margins, so the empty space beside it still
+   belongs to the scene. It must take touches itself: iOS Safari will not scroll a box that has pointer-events: none,
+   even when the finger starts on a child that takes them. */
+.gallery { position: absolute; top: var(--top); left: var(--left); right: var(--right); width: fit-content; max-width: calc(100% - var(--left) - var(--right)); margin-inline: auto; display: flex; gap: 6px; align-items: stretch; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; scrollbar-width: none; }
 .gallery button { flex: none; }
-.gallery { justify-content: safe center; }
 .gallery-filter { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; align-self: center; flex: none; margin-right: 2px; }
 .gallery .gallery-filter button { width: auto; flex-direction: row; justify-content: center; gap: 4px; padding: 3px 7px; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 10px; white-space: nowrap; }
 .gallery .gallery-filter button.on { background: rgba(120, 160, 255, 0.28); border-color: rgba(150, 180, 255, 0.8); }
-.gallery > * { pointer-events: auto; }
 .gallery-title { align-self: center; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); text-align: right; margin-right: 4px; text-shadow: 0 0 6px #000; }
 .gallery-title small { letter-spacing: 0; text-transform: none; }
 .gallery button { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 84px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; color: inherit; font: inherit; font-size: 10px; cursor: pointer; line-height: 1.2; }
@@ -339,6 +351,12 @@ button.primary { display: block; width: 100%; margin-bottom: 6px; border-color: 
 .clear-exit { position: absolute; right: 14px; bottom: 14px; z-index: 20; display: flex; gap: 6px; opacity: 0.55; }
 .clear-exit button { background: var(--panel); }
 .clear-exit:hover { opacity: 1; }
+/* With the panels showing, the pair sits just above the time bar at the same right-hand edge (the right-hand panel
+   always stops above this row); the imagery-credits button moves to its left and the camera box up a row. */
+.app:not(.clear) .clear-exit { right: 14px; bottom: 96px; z-index: 13; opacity: 0.8; }
+.app:not(.clear) .earth-credit { right: 222px; }
+.app:not(.clear) .tiltbox { bottom: 132px; }
+.app.welcome .clear-exit, .app.hide-timeline .clear-exit { display: none; }
 
 .viewfrom { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; margin: 2px 0 3px; }
 
@@ -471,6 +489,11 @@ button.primary { display: block; width: 100%; margin-bottom: 6px; border-color: 
   .tour { bottom: calc(118px + env(safe-area-inset-bottom)); max-height: 46dvh; overflow: auto; }
   .tour footer button { min-width: 88px; }
   .clear-exit { right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); opacity: 0.8; }
+  /* On a phone the pair takes the row just above the time bar, the imagery-credits button sits beside it, and the scale read-out moves up a row. */
+  .app:not(.clear) .clear-exit { right: 8px; bottom: calc(112px + env(safe-area-inset-bottom)); }
+  .app:not(.clear) .clear-exit button { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+  .app:not(.clear) .earth-credit { right: 190px; bottom: calc(120px + env(safe-area-inset-bottom)); }
+  .app:not(.clear) .scalehud { bottom: calc(152px + env(safe-area-inset-bottom)); }
 
   .about, .skymap { width: calc(100% - 16px); max-height: calc(100dvh - 24px); }
   .about .keys, .about .caveats { grid-template-columns: 1fr; }

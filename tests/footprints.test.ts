@@ -136,8 +136,8 @@ describe('comparing two images', () => {
     expect(overlapping(byId('jwst-tarantula'), images).map((i) => i.id).sort()).toEqual(['chandra-tarantula', 'hubble-tarantula']);
     // The same object in X-ray, visible and infrared light.
     expect(overlapping(byId('chandra-crab'), images).map((i) => i.id).sort()).toEqual(['hubble-crab', 'jwst-crab']);
-    expect(overlapping(byId('spitzer-helix'), images).map((i) => i.id)).toEqual(['hubble-helix']);
-    expect(overlapping(byId('euclid-horsehead'), images).map((i) => i.id)).toEqual(['hubble-horsehead']);
+    expect(overlapping(byId('spitzer-helix'), images).map((i) => i.id).sort()).toEqual(['hubble-helix', 'jwst-helix']);
+    expect(overlapping(byId('euclid-horsehead'), images).map((i) => i.id).sort()).toEqual(['hubble-horsehead', 'jwst-horsehead']);
     // Roman's Large Magellanic Cloud frame stops short of the Tarantula Nebula.
     expect(overlaps(byId('large-magellanic-cloud'), byId('jwst-tarantula'))).toBe(false);
   });

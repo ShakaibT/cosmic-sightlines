@@ -62,6 +62,10 @@ function correlate(a: Float32Array, b: Float32Array, mask: Uint8Array, dx = 0, d
  * the sky by the site's placement code with a crosshair at the landmark's catalogue position (10 December 2026).
  */
 const BY_LANDMARK: Record<string, string> = {
+  // Added 12 December 2026: each picture turned north-up beside a survey cut-out of the same sky.
+  'jwst-orion-bar': 'The Bar runs north-east to south-west, with the Trapezium side to its north-west and the bright star θ² Orionis A to its south-east, as on the sky',
+  'hubble-bubble': 'The bubble, the bright star inside its north-west edge and the cloud north of it match the Digitized Sky Survey',
+  'hubble-lagoon': 'The bright core around Herschel 36, with dark clouds to its west and north-west, matches Pan-STARRS',
   // Added 12 December 2026, with the landmark's catalogue position marked on the picture as stored. X-ray pictures
   // show little that a visible-light survey shows, so the survey comparison cannot decide them.
   'chandra-carina': 'The star cluster Trumpler 14 (RA 160.950, Dec −59.553) falls on the cluster of X-ray stars; mirrored east–west it falls on empty sky',

@@ -175,3 +175,32 @@ test('a kiosk screen and an embed do not start music by themselves', async ({ pa
     expect(running, path).toBe(false);
   }
 });
+
+test.describe('identify and measure', () => {
+  test('goes to typed coordinates and measures an angle between two clicks', async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page);
+    await (await tool(page, 'Measure')).click();
+    const box = page.locator('.measurebox');
+    await expect(box).toBeVisible();
+    // Typed coordinates: nonsense is refused with a hint, a real position turns the view there.
+    await box.getByLabel(/Go to coordinates/).fill('Crab Nebula');
+    await expect(box.getByRole('button', { name: 'Go' })).toBeDisabled();
+    await box.getByLabel(/Go to coordinates/).fill('05:34:32 +22:00:52');
+    await box.getByRole('button', { name: 'Go' }).click();
+    await expect(box.locator('.coords')).toContainText(/05h 34m 3\d\.\ds\s+\+22° 00′/, { timeout: 15_000 });
+    // The ruler: two clicks on the sky give an angle. (Identify is not exercised here: it needs SIMBAD.)
+    await box.getByRole('button', { name: 'Ruler' }).click();
+    const c = (await page.locator('canvas').first().boundingBox())!;
+    const y = c.y + c.height * (isPhone(page) ? 0.8 : 0.5);
+    await page.mouse.click(c.x + c.width * 0.45, y);
+    await expect(box).toContainText('Now the second point');
+    await page.mouse.click(c.x + c.width * 0.6, y);
+    await expect(box).toContainText(/[\d.]+[°′″] apart/);
+    await box.getByLabel('Distance in light-years').fill('1000');
+    await expect(box).toContainText(/that is [\d.,]+ light-years across/);
+    await box.getByRole('button', { name: /Close/ }).click();
+    await expect(box).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+});

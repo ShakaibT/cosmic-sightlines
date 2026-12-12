@@ -8,12 +8,14 @@ import { useMemo } from 'react';
 import { Vector3 } from 'three';
 import { PC_KM } from '../core/constants';
 import { ICRS_TO_ECLIPTIC, ICRS_TO_GALACTIC, raDecToVec } from '../core/frames';
-import { add, apply, DEG, scale, transpose, type Vec3 } from '../core/vec';
+import { add, angleBetween, apply, DEG, scale, transpose, type Vec3 } from '../core/vec';
 import { engine, relToCamera, focusOn, setFocus, motionTime } from '../engine';
 import { BODIES, BODY_BY_ID, type BodyInfo } from '../ephem/system';
 import { selectImage, zoomFromHere } from '../images/actions';
 import { shown, telescopeInfo, useImages } from '../images/catalog';
 import { useSky } from '../sky/data';
+import { useMeasure } from '../sky/identify';
+import { formatAngle } from '../sky/measure';
 import { fromAltAz } from '../sky/horizon';
 import { NAMED_HOSTS, planetCount, useHosts } from '../sky/hosts';
 import { localGalaxyPosKpc, useGalaxies } from '../sky/galaxies';
@@ -127,6 +129,7 @@ export function LabelLayer() {
   const namedStars = useSky((s) => s.namedStars);
   const hosts = useHosts((s) => s.hosts);
   const images = useImages((s) => s.images);
+  const measure = useMeasure();
   const pin = useApp((s) => s.pin);
   const night = useApp((s) => s.night);
   const localGroup = useGalaxies((s) => s.local);
@@ -178,6 +181,9 @@ export function LabelLayer() {
           {`${BODY_BY_ID.get(k)!.label} as Earth sees it now · light left ${formatDuration(seenFromEarth(k, motionTime(k === 'moon' ? 'orbiters' : 'helio'))?.seconds ?? 0)} ago`}
         </Label>
       ))}
+      {measure.on && measure.mode === 'identify' && measure.at && <Label id="measure-at" where={fixed(measure.at)} className="label-pin label-measure">{measure.status === 'done' && measure.hits[0] ? measure.hits[0].name : measure.status === 'loading' ? '…' : 'here'}</Label>}
+      {measure.on && measure.mode === 'ruler' && measure.a && <Label id="measure-a" where={fixed(measure.a)} className="label-pin label-measure">{measure.b ? `A · ${formatAngle(angleBetween(measure.a, measure.b))}` : 'A'}</Label>}
+      {measure.on && measure.mode === 'ruler' && measure.b && <Label id="measure-b" where={fixed(measure.b)} className="label-pin label-measure">B</Label>}
       {pin && <Label id="pin" where={fixed(pin.dir)} className="label-pin" onClick={() => useApp.getState().set({ pin: null })}>{pin.label}</Label>}
       {layers.constellationNames && nearSun && constellations.map((c, i) => (
         <Label key={`${c.id}:${i}`} id={`con:${c.id}:${i}`} where={fixed(raDecToVec(c.label[0] * DEG, c.label[1] * DEG))} className="label-sky label-con">

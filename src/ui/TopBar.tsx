@@ -4,6 +4,7 @@ import { ZOOM_LEVELS } from '../core/scale';
 import { canPlaceCamera, engine, goToLevel, resetView, viewFrom, zoomBy, exitNightSky } from '../engine';
 import { APP_NAME } from './credits';
 import { useImages } from '../images/catalog';
+import { setMeasure, useMeasure } from '../sky/identify';
 import { useApp } from '../state/store';
 import { allTours, startTour } from '../tours';
 import { copyShareUrl } from '../state/share';
@@ -171,6 +172,7 @@ export function TopBar() {
   const focus = useApp((s) => s.focus);
   const here = focus === 'observer' ? 'Night sky' : level === 1 && focus !== 'earth' && focus !== 'eye' ? `Close-up: ${engine.system.labelOf(focus)}` : ZOOM_LEVELS[level - 1].name;
   const { skyMapOpen, aboutOpen, leftOpen, rightOpen, quality, set } = useApp();
+  const measuring = useMeasure((s) => s.on);
   const music = useMusic();
   const night = useApp((s) => s.night);
   useImages((s) => s.images);
@@ -225,6 +227,7 @@ export function TopBar() {
         </Menu>
         <button className={skyMapOpen ? 'active' : ''} onClick={() => set({ skyMapOpen: !skyMapOpen })} title="All-sky map (M)">Sky map</button>
         <button className={night ? 'active' : ''} onClick={() => (night ? exitNightSky() : set({ nightOpen: !useApp.getState().nightOpen }))} title="Stand on Earth where you are and see where these images are in your sky">Night sky</button>
+        <button className={measuring ? 'active' : ''} aria-pressed={measuring} onClick={() => setMeasure(!measuring)} title="Name what is under a click, read sky coordinates, and measure angles and sizes">Measure</button>
         <button onClick={resetView} title="Back to the opening view of Earth (0)">Reset view</button>
         <CopyLink />
         <CaptureMenu />

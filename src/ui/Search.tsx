@@ -8,6 +8,8 @@ import { selectImage } from '../images/actions';
 import { telescopeInfo, useImages } from '../images/catalog';
 import { hostDistancePc, planetCount, useHosts } from '../sky/hosts';
 import { useSky } from '../sky/data';
+import { parseSkyPosition } from '../sky/measure';
+import { formatDec, formatRa } from '../images/format';
 import { useGalaxies } from '../sky/galaxies';
 import { useApp } from '../state/store';
 
@@ -53,10 +55,13 @@ export function Search() {
   const hits = useMemo(() => {
     const t = q.trim().toLowerCase();
     if (!t) return [];
+    // A typed sky position goes first: "5h 34m 32s +22 00 52" or "83.63 22.01".
+    const pos = parseSkyPosition(q);
+    const spot: Hit[] = pos ? [{ label: `RA ${formatRa(pos.ra)}, Dec ${formatDec(pos.dec)}`, kind: 'sky position', go: () => pinSky(`${formatRa(pos.ra)} ${formatDec(pos.dec)}`, raDecToVec(pos.ra, pos.dec)) }] : [];
     const starts = index.filter((h) => h.label.toLowerCase().startsWith(t));
     const contains = index.filter((h) => !h.label.toLowerCase().startsWith(t) && h.label.toLowerCase().includes(t));
     starts.sort((x, y) => x.label.length - y.label.length);
-    return [...starts, ...contains].slice(0, 8);
+    return [...spot, ...starts, ...contains].slice(0, 8);
   }, [q, index]);
 
   const choose = (h: Hit | undefined) => {

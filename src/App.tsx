@@ -14,6 +14,7 @@ import { loadGalaxies } from './sky/galaxies';
 import { loadHosts } from './sky/hosts';
 import { DEFAULT_SURVEY, nextSurvey } from './sky/surveys';
 import { useApp, CLEAR_PARTS } from './state/store';
+import { useMeasure } from './sky/identify';
 import { applyView, captureView, openLinkInAddress } from './state/share';
 import { Gallery } from './ui/Gallery';
 import { Layers } from './ui/Layers';
@@ -32,6 +33,7 @@ import { KIOSK, runKiosk } from './kiosk';
 import { initMusic } from './music';
 import { TourPanel } from './ui/Tour';
 import { NightSkyPanel } from './ui/NightSky';
+import { MeasurePanel } from './ui/Measure';
 import { Readout } from './ui/Readout';
 import { EarthCredit, ScaleHud, TiltControl } from './ui/ScaleHud';
 import { Timeline } from './ui/Timeline';
@@ -168,6 +170,7 @@ export function App() {
   const rightOpen = useApp((s) => s.rightOpen);
   const clearView = useApp((s) => s.clearView);
   const touring = useApp((s) => s.tour !== null);
+  const measuring = useMeasure((s) => s.on);
   const keepClasses = useApp((s) => (Object.keys(CLEAR_PARTS) as (keyof typeof CLEAR_PARTS)[]).filter((k) => s.clearKeep[k]).map((k) => `keep-${k}`).join(' '));
   const welcome = useApp((s) => s.welcome);
   const viewerOpen = useApp((s) => s.viewer !== null);
@@ -178,23 +181,27 @@ export function App() {
     stage = 'welcome ' + UI_PARTS.map((p) => (!now.has(p) ? `hide-${p}` : !was.has(p) ? `new-${p}` : '')).join(' ');
   }
   return (
-    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? `clear ${keepClasses}` : ''} ${EMBED ? 'embed' : ''} ${KIOSK.on ? 'kiosk' : ''} ${touring ? 'touring' : ''} ${stage}`}>
+    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? `clear ${keepClasses}` : ''} ${EMBED ? 'embed' : ''} ${KIOSK.on ? 'kiosk' : ''} ${touring ? 'touring' : ''} ${measuring ? 'measuring' : ''} ${stage}`}>
       {sceneOn && <Scene />}
       <LabelLayer />
       <Compare />
       <TopBar />
       <Gallery />
       <SkyMap />
-      {clearView && !EMBED && !touring && (
-        <div className="clear-exit">
+      {/* The same two buttons in the same corner whether the panels are showing or not. */}
+      {!EMBED && !KIOSK.on && !touring && (
+        <div className="clear-exit" role="group" aria-label="View">
           <button onClick={resetView} title="Back to the opening view of Earth (0)">Reset view</button>
-          <button onClick={() => useApp.getState().setClearView(false)} title="Bring the panels and guide lines back (C or Esc)">Exit clear view</button>
+          {clearView
+            ? <button onClick={() => useApp.getState().setClearView(false)} title="Bring the panels and guide lines back (C or Esc)">Exit clear view</button>
+            : <button onClick={() => useApp.getState().setClearView(true)} title="Hide the panels and guide lines and show only the simulation (C)">Clear view</button>}
         </div>
       )}
       <About />
       {viewerOpen && <Suspense fallback={null}><ImageViewer /></Suspense>}
       <TourPanel />
       {!EMBED && !KIOSK.on && <NightSkyPanel />}
+      {!EMBED && !KIOSK.on && <MeasurePanel />}
       <EarthCredit />
       {!EMBED && !KIOSK.on && <TiltControl />}
       <Welcome />

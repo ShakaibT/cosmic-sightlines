@@ -434,6 +434,12 @@ Each gets a full write-up (how, to verify, badges, tests, done when) when it is 
   restored, with the evidence on each panel.
 - **24. Identify and measure.** Click the sky to name what is there (a CDS lookup); an angular ruler,
   physical size at the object's distance, cursor coordinates, go to coordinates.
+  **Status (2026-12-12).** Built, awaiting review; not pushed. A "Measure" button opens a panel: Identify
+  (a click asks SIMBAD what is within about 14 pixels), Ruler (two clicks: angle, position angle, and the
+  width that angle spans at a distance, filled in from the identified object or the selected picture),
+  coordinates under the pointer, and go to typed coordinates (also from the search box). SIMBAD's main
+  site was offline when this was built (CDS reports a security incident), so the lookup falls back to
+  its Harvard mirror, and that fallback is the only path that has been seen working.
 - **25. Gaia stars in motion.** Many more stars with measured motions; run the clock 100,000 years and
   watch the constellations deform. Badge: straight-line motion only.
 - **26. Exoplanet systems close-up.** Fly into TRAPPIST-1 and others: orbits to scale, habitable zone,

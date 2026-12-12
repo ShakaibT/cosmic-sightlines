@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Vector3, type PerspectiveCamera } from 'three';
 import { imageAt, zoomFromHere } from '../images/actions';
 import { captureStep } from '../capture/capture';
+import { measureClick, useMeasure } from '../sky/identify';
 import { useApp } from '../state/store';
 import { EMBED } from '../embed';
 import { canTilt, dragRate, engine, nightTurn, setTilt, FAR, NEAR, stepEngine, zoomBy } from '../engine';
@@ -33,7 +34,16 @@ export function EngineDriver() {
     const spread = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
     // A touch that barely moves and lifts quickly is a tap; two close together are a double tap.
     let tapStart = { x: 0, y: 0, t: 0, ok: false }, lastTap = { x: 0, y: 0, t: -1e9 }, lastDouble = -1e9;
+    // The sky direction under a point on the canvas.
+    const skyAt = (x: number, y: number): [number, number, number] => {
+      const r = el.getBoundingClientRect();
+      const v = new Vector3(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1, 0.5).unproject(camera).normalize();
+      return [v.x, v.y, v.z];
+    };
+    // Identify and measure: a press that lifts where it landed is a click on the sky; a drag still turns the view.
+    let press = { x: 0, y: 0, t: 0, alone: false }, cursorQueued = false;
     const down = (e: PointerEvent) => {
+      press = { x: e.clientX, y: e.clientY, t: e.timeStamp, alone: pts.size === 0 };
       tapStart = { x: e.clientX, y: e.clientY, t: e.timeStamp, ok: pts.size === 0 };
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       dragging = pts.size === 1; lx = e.clientX; ly = e.clientY;
@@ -41,6 +51,8 @@ export function EngineDriver() {
       el.setPointerCapture(e.pointerId);
     };
     const up = (e: PointerEvent) => {
+      if (e.type === 'pointerup' && useMeasure.getState().on && engine.cam.mode === 'look' && press.alone && pts.size === 1 && e.timeStamp - press.t < 600
+        && Math.hypot(e.clientX - press.x, e.clientY - press.y) < (e.pointerType === 'mouse' ? 5 : 12)) measureClick(skyAt(e.clientX, e.clientY));
       if (e.type === 'pointerup' && e.pointerType !== 'mouse' && tapStart.ok && pts.size === 1 && e.timeStamp - tapStart.t < 350 && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) < 12) {
         if (e.timeStamp - lastTap.t < 400 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) { lastDouble = e.timeStamp; lastTap.t = -1e9; zoomToImageAt(e.clientX, e.clientY); }
         else lastTap = { x: e.clientX, y: e.clientY, t: e.timeStamp };
@@ -57,6 +69,12 @@ export function EngineDriver() {
         if (pinch > 0 && d > 0) zoomBy(pinch / d);
         pinch = d;
         return;
+      }
+      if (e.pointerType === 'mouse' && useMeasure.getState().on && !cursorQueued) {
+        // The coordinates under the pointer, refreshed at most once a frame.
+        cursorQueued = true;
+        const x = e.clientX, y = e.clientY;
+        requestAnimationFrame(() => { cursorQueued = false; if (useMeasure.getState().on) useMeasure.setState({ cursor: engine.cam.mode === 'look' ? skyAt(x, y) : null }); });
       }
       if (!dragging) return;
       const c = engine.cam;
@@ -87,10 +105,8 @@ export function EngineDriver() {
     // Double-click a released image where it sits on the sky: stay put, turn to it and zoom in.
     const zoomToImageAt = (x: number, y: number) => {
       const app = useApp.getState();
-      if (app.tier > 3 || !app.layers.images) return;
-      const r = el.getBoundingClientRect();
-      const v = new Vector3(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1, 0.5).unproject(camera).normalize();
-      const id = imageAt([v.x, v.y, v.z]);
+      if (app.tier > 3 || !app.layers.images || useMeasure.getState().on) return;
+      const id = imageAt(skyAt(x, y));
       if (id) zoomFromHere(id);
     };
     // Some touch browsers also send a double-click after a double tap; it is ignored when the tap was already handled.

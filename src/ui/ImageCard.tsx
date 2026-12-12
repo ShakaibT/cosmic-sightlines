@@ -209,7 +209,7 @@ export function ImageCard({ im }: { im: SkyImage }) {
         {m.release.credit && <div><dt>Credit</dt><dd>{m.release.credit}{m.release.imageProcessing ? `. Image processing: ${m.release.imageProcessing}` : ''}</dd></div>}
         {m.licence && <div><dt>Licence</dt><dd>{m.licence}</dd></div>}
         {m.original && <div><dt>Original</dt><dd>{m.original.width.toLocaleString('en-US')} × {m.original.height.toLocaleString('en-US')} pixels, on the source page</dd></div>}
-        <div><dt>Source</dt><dd><a href={m.pageUrl} target="_blank" rel="noreferrer">{/astropix\.org/.test(m.pageUrl) ? 'AstroPix record' : /esa(hubble|webb)\.org/.test(m.pageUrl) ? 'ESA/Hubble image page' : /science\.nasa\.gov/.test(m.pageUrl) ? 'NASA Science image page' : m.kind === 'image' ? 'STScI image page' : 'NASA first-images page'}</a>{sourcePage && <>, <a href={sourcePage} target="_blank" rel="noreferrer">release page</a></>}</dd></div>
+        <div><dt>Source</dt><dd><a href={m.pageUrl} target="_blank" rel="noreferrer">{/astropix\.org/.test(m.pageUrl) ? 'AstroPix record' : /esawebb\.org/.test(m.pageUrl) ? 'ESA/Webb image page' : /esahubble\.org/.test(m.pageUrl) ? 'ESA/Hubble image page' : /science\.nasa\.gov/.test(m.pageUrl) ? 'NASA Science image page' : m.kind === 'image' ? 'STScI image page' : 'NASA first-images page'}</a>{sourcePage && <>, <a href={sourcePage} target="_blank" rel="noreferrer">release page</a></>}</dd></div>
       </dl>
 
       <div className="badges">

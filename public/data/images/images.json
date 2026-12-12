@@ -3421,6 +3421,1248 @@
         "title": "Seagull Nebula",
         "summary": "The Seagull Nebula, a cloud of glowing gas and dark dust on the border of Monoceros and Canis Major, photographed by the Rubin Observatory."
       }
+    },
+    {
+      "id": "jwst-rho-ophiuchi",
+      "title": "Rho Ophiuchi cloud complex",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://esawebb.org/images/weic2316a/",
+      "releaseDate": "2023-07-12T12:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/jwst-rho-ophiuchi.jpg",
+        "thumb": "/images/jwst-rho-ophiuchi_thumb.jpg",
+        "width": 2000,
+        "height": 1874,
+        "sourceUrl": "https://cdn.esawebb.org/archives/images/large/weic2316a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          12778,
+          11968
+        ],
+        "referencePixel": [
+          6389,
+          5984
+        ],
+        "referenceValue": [
+          246.62735369816454,
+          -24.385389506628655
+        ],
+        "scale": [
+          -8.676279037044025e-06,
+          8.676279037044025e-06
+        ],
+        "rotation": 80.55999999999966,
+        "published": {
+          "referenceDimension": [
+            12778,
+            11968
+          ],
+          "referencePixel": [
+            6389,
+            5984
+          ],
+          "scale": [
+            -8.676279037044025e-06,
+            8.676279037044025e-06
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121955",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 12778,
+        "height": 11968,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 12778,
+        "height": 11968
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "390 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "P-alpha",
+          "PAH",
+          "molecular hydrogen"
+        ],
+        "colours": "Blue: P-alpha (1870 nm), Cyan: PAH (3350 nm), Red: molecular hydrogen (4700 nm)",
+        "credit": "NASA, ESA, CSA, STScI, K. Pontoppidan (STScI), A. Pagan (STScI)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Rho Ophiuchi cloud",
+        "summary": "The nearest star-forming region to us, about 390 light-years away: young stars throwing out red jets of hydrogen, and a glowing cave carved by the most massive star in the frame."
+      }
+    },
+    {
+      "id": "jwst-cassiopeia-a",
+      "title": "Cas A (NIRCam image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://esawebb.org/images/weic2330a/",
+      "releaseDate": "2023-12-11T02:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/jwst-cassiopeia-a.jpg",
+        "thumb": "/images/jwst-cassiopeia-a_thumb.jpg",
+        "width": 1746,
+        "height": 2000,
+        "sourceUrl": "https://cdn.esawebb.org/archives/images/large/weic2330a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Position",
+        "referenceDimension": [
+          11694,
+          13392
+        ],
+        "referencePixel": [
+          5847,
+          6696
+        ],
+        "referenceValue": [
+          350.8497673360222,
+          58.815053958723766
+        ],
+        "scale": [
+          -8.673345001545158e-06,
+          8.673345001545158e-06
+        ],
+        "rotation": -27.159999999999947,
+        "published": {
+          "referenceDimension": [
+            11694,
+            13392
+          ],
+          "referencePixel": [
+            5847,
+            6696
+          ],
+          "scale": [
+            -8.673345001545158e-06,
+            8.673345001545158e-06
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121955",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 11694,
+        "height": 13392,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 11694,
+        "height": 13392
+      },
+      "release": {
+        "objectName": "Cas A",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "11,090 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [],
+        "colours": null,
+        "credit": "NASA, ESA, CSA, STScI, D. Milisavljevic (Purdue University), T. Temim (Princeton University), I. De Looze (University of Gent)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Cassiopeia A",
+        "summary": "The remains of a star whose explosion reached Earth about 340 years ago, in infrared light: shells of gas and dust still spreading outward."
+      }
+    },
+    {
+      "id": "jwst-helix",
+      "title": "Helix Nebula (NIRCam image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://esawebb.org/images/weic2601a/",
+      "releaseDate": "2026-01-20T16:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/jwst-helix.jpg",
+        "thumb": "/images/jwst-helix_thumb.jpg",
+        "width": 2000,
+        "height": 1450,
+        "sourceUrl": "https://cdn.esawebb.org/archives/images/large/weic2601a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          11124,
+          8064
+        ],
+        "referencePixel": [
+          5562,
+          4032
+        ],
+        "referenceValue": [
+          337.35165899539334,
+          -20.87201690322269
+        ],
+        "scale": [
+          -8.705798472162972e-06,
+          8.705798472162972e-06
+        ],
+        "rotation": -63.640000000000114,
+        "published": {
+          "referenceDimension": [
+            11124,
+            8064
+          ],
+          "referencePixel": [
+            5562,
+            4032
+          ],
+          "scale": [
+            -8.705798472162972e-06,
+            8.705798472162972e-06
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121955",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 11124,
+        "height": 8064,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 11124,
+        "height": 8064
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": null,
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "P-alpha",
+          "molecular hydrogen"
+        ],
+        "colours": "Blue: P-alpha (1870 nm), Green: molecular hydrogen (2120 nm), Red: molecular hydrogen (4700 nm)",
+        "credit": "NASA, ESA, CSA, STScI, A. Pagan (STScI)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Helix Nebula (Webb)",
+        "summary": "A close infrared look at part of the Helix Nebula, where gas thrown off by a dying star breaks up into thousands of comet-shaped knots."
+      }
+    },
+    {
+      "id": "jwst-horsehead",
+      "title": "Horsehead Nebula (NIRCam image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://esawebb.org/images/weic2411a/",
+      "releaseDate": "2024-04-29T11:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/jwst-horsehead.jpg",
+        "thumb": "/images/jwst-horsehead_thumb.jpg",
+        "width": 1987,
+        "height": 2000,
+        "sourceUrl": "https://cdn.esawebb.org/archives/images/large/weic2411a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4159,
+          4187
+        ],
+        "referencePixel": [
+          2079.5,
+          2093.5
+        ],
+        "referenceValue": [
+          85.21924025403591,
+          -2.4798574192046114
+        ],
+        "scale": [
+          -8.53657724254032e-06,
+          8.53657724254032e-06
+        ],
+        "rotation": 112.21999999999983,
+        "published": {
+          "referenceDimension": [
+            4159,
+            4187
+          ],
+          "referencePixel": [
+            2079.5,
+            2093.5
+          ],
+          "scale": [
+            -8.53657724254032e-06,
+            8.53657724254032e-06
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121955",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 4159,
+        "height": 4187,
+        "mirroredMaxLevel": 13
+      },
+      "original": {
+        "width": 4159,
+        "height": 4187
+      },
+      "release": {
+        "objectName": "Horsehead Nebula",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "1,300 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "methane",
+          "water ice",
+          "molecular hydrogen",
+          "PAH",
+          "carbon dioxide",
+          "Br-alpha"
+        ],
+        "colours": "Blue: methane (2500 nm), Cyan: water ice (3000 nm), Cyan: molecular hydrogen (3230 nm), Green: PAH (3350 nm), Orange: carbon dioxide (4300 nm), Red: Br-alpha (4050 nm), Red: molecular hydrogen (4700 nm)",
+        "credit": "ESA/Webb, NASA, CSA, K. Misselt (University of Arizona) and A. Abergel (IAS/University Paris-Saclay, CNRS)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Horsehead Nebula (Webb)",
+        "summary": "The top of the Horsehead’s “mane” in infrared light, sharp enough to show the thin edge where starlight is wearing the cloud away."
+      }
+    },
+    {
+      "id": "jwst-wolf-rayet-124",
+      "title": "Wolf-Rayet 124 (NIRCam and MIRI composite image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://esawebb.org/images/weic2307a/",
+      "releaseDate": "2023-03-14T19:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/jwst-wolf-rayet-124.jpg",
+        "thumb": "/images/jwst-wolf-rayet-124_thumb.jpg",
+        "width": 2000,
+        "height": 1970,
+        "sourceUrl": "https://cdn.esawebb.org/archives/images/large/weic2307a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4416,
+          4349
+        ],
+        "referencePixel": [
+          2208,
+          2174.5
+        ],
+        "referenceValue": [
+          287.879241757997,
+          16.860358565828605
+        ],
+        "scale": [
+          -8.341475631459238e-06,
+          8.341475631459238e-06
+        ],
+        "rotation": -40.63999999999997,
+        "published": {
+          "referenceDimension": [
+            4416,
+            4349
+          ],
+          "referencePixel": [
+            2208,
+            2174.5
+          ],
+          "scale": [
+            -8.341475631459238e-06,
+            8.341475631459238e-06
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121955",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 4416,
+        "height": 4349,
+        "mirroredMaxLevel": 13
+      },
+      "original": {
+        "width": 4416,
+        "height": 4349
+      },
+      "release": {
+        "objectName": "WR 124",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "15,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "methane",
+          "PAH",
+          "molecular hydrogen",
+          "Silicate"
+        ],
+        "colours": "Green: methane (2100 nm), Green: PAH (3350 nm), Red: molecular hydrogen (4700 nm), Blue: PAH (7700 nm), Green: PAH (11300 nm), Red: Silicate (18000 nm)",
+        "credit": "NASA, ESA, CSA, STScI, Webb ERO Production Team",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam, MIRI",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Wolf-Rayet 124",
+        "summary": "A massive star shedding its outer layers before it explodes; the gas and dust it has thrown off glow in infrared light."
+      }
+    },
+    {
+      "id": "jwst-orion-bar",
+      "title": "The Orion Bar region (NIRCam image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://esawebb.org/images/weic2315b/",
+      "releaseDate": "2023-06-26T17:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/jwst-orion-bar.jpg",
+        "thumb": "/images/jwst-orion-bar_thumb.jpg",
+        "width": 1800,
+        "height": 2000,
+        "sourceUrl": "https://cdn.esawebb.org/archives/images/large/weic2315b.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4049,
+          4500
+        ],
+        "referencePixel": [
+          2024.5,
+          2250
+        ],
+        "referenceValue": [
+          83.84280015563591,
+          -5.408231415193022
+        ],
+        "scale": [
+          -8.549807667200522e-06,
+          8.549807667200522e-06
+        ],
+        "rotation": 95.00000000000004,
+        "published": {
+          "referenceDimension": [
+            4049,
+            4500
+          ],
+          "referencePixel": [
+            2024.5,
+            2250
+          ],
+          "scale": [
+            -8.549807667200522e-06,
+            8.549807667200522e-06
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121955",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 4049,
+        "height": 4500,
+        "mirroredMaxLevel": 13
+      },
+      "original": {
+        "width": 4049,
+        "height": 4500
+      },
+      "release": {
+        "objectName": "[BOM2000] d203-506, HH 520, Messier 42, Orion Bar, Orion Nebula",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "1,400 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "P-alpha",
+          "methane",
+          "molecular hydrogen",
+          "water ice",
+          "PAH"
+        ],
+        "colours": "Cyan: P-alpha (1870 nm), Cyan: methane (2100 nm), Green: molecular hydrogen (2120 nm), Yellow: water ice (3000 nm), Orange: PAH (3350 nm), Orange: molecular hydrogen (3230 nm), Red: molecular hydrogen (4700 nm)",
+        "credit": "ESA/Webb, NASA, CSA, M. Zamani (ESA/Webb), the PDRs4All ERS Team",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Orion Bar",
+        "summary": "A ridge of gas and dust in the Orion Nebula lit and eroded by the hot Trapezium stars just outside the frame."
+      }
+    },
+    {
+      "id": "hubble-westerlund-2",
+      "title": "Westerlund 2 — Hubble’s 25th anniversary image",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic1509a/",
+      "releaseDate": "2015-04-23T15:15:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-westerlund-2.jpg",
+        "thumb": "/images/hubble-westerlund-2_thumb.jpg",
+        "width": 2000,
+        "height": 1499,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic1509a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          8919,
+          6683
+        ],
+        "referencePixel": [
+          4459.5,
+          3341.5
+        ],
+        "referenceValue": [
+          156.027101218,
+          -57.763449935
+        ],
+        "scale": [
+          -1.38940077009e-05,
+          1.38940077009e-05
+        ],
+        "rotation": 8.780000000000019,
+        "published": {
+          "referenceDimension": [
+            8919,
+            6683
+          ],
+          "referencePixel": [
+            4459.5,
+            3341.5
+          ],
+          "scale": [
+            -1.38940077009e-05,
+            1.38940077009e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121955",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 8919,
+        "height": 6683,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 8919,
+        "height": 6683
+      },
+      "release": {
+        "objectName": "Gum 29, RCW 49, Westerlund 2, WR 20a",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "20,000 light-years (Science paper)",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "V",
+          "I",
+          "J"
+        ],
+        "colours": "Blue: V (555 nm), Green: I (814 nm), Red: J (1250 nm)",
+        "credit": "NASA, ESA, the Hubble Heritage Team (STScI/AURA), A. Nota (ESA/STScI), and the Westerlund 2 Science Team The original observations of Westerlund 2 were obtained by the science team: Antonella Nota (ESA/STScI), Elena Sabbi (STScI), Eva Grebel and Peter Zeidler (Astronomisches Rechen-Institut Heidelberg), Monica Tosi (INAF, Osservatorio Astronomico di Bologna), Alceste Bonanos (National Observatory of Athens, Astronomical Institute), Carol Christian (STScI/AURA) and Selma de Mink (University of Amsterdam). Follow-up observations were made by the Hubble Heritage team: Zoltan Levay (STScI), Max Mutchler, Jennifer Mack, Lisa Frattare, Shelly Meyett, Mario Livio, Carol Christian (STScI/AURA), and Keith Noll (NASA/GSFC).",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "ACS, WFC3",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Westerlund 2",
+        "summary": "A cluster of about 3,000 young stars in the nebula Gum 29, with pillars of gas shaped by their light and winds. Hubble’s 25th-anniversary picture."
+      }
+    },
+    {
+      "id": "hubble-butterfly",
+      "title": "Butterfly emerges from stellar demise in planetary nebula NGC 6302",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic0910h/",
+      "releaseDate": "2009-09-09T17:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-butterfly.jpg",
+        "thumb": "/images/hubble-butterfly_thumb.jpg",
+        "width": 1716,
+        "height": 2000,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic0910h.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          3526,
+          4110
+        ],
+        "referencePixel": [
+          1763.9998582364615,
+          2056
+        ],
+        "referenceValue": [
+          258.432321823,
+          -37.1034752703
+        ],
+        "scale": [
+          -1.1110550141803744e-05,
+          1.1107446e-05
+        ],
+        "rotation": -128.4,
+        "published": {
+          "referenceDimension": [
+            3527,
+            4110
+          ],
+          "referencePixel": [
+            1764.5,
+            2056
+          ],
+          "scale": [
+            -1.11074e-05,
+            1.1107446e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": "Data is calculated based on Simbad coordinates! Using this image as an overlay on a DSS background, a 5 arcsec (or so) difference is expected to be seen!"
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121955",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 3526,
+        "height": 4110,
+        "mirroredMaxLevel": 13
+      },
+      "original": {
+        "width": 3527,
+        "height": 4110
+      },
+      "release": {
+        "objectName": "Bug Nebula, Butterfly Nebula, NGC 6302",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "3,800 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "U",
+          "HeII",
+          "OIII",
+          "H-alpha",
+          "NII",
+          "SII"
+        ],
+        "colours": "Purple: U (373 nm), Blue: HeII (469 nm), Cyan: OIII (502 nm), Orange: H-alpha (656 nm), Orange: NII (658 nm), Grayscale: SII (673 nm)",
+        "credit": "NASA, ESA and the Hubble SM4 ERO Team",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "WFC3",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Butterfly Nebula",
+        "summary": "NGC 6302: two wings of gas thrown off by a dying star, which is hidden behind a dark belt of dust at the centre."
+      }
+    },
+    {
+      "id": "hubble-bubble",
+      "title": "The Bubble Nebula",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic1608a/",
+      "releaseDate": "2016-04-21T17:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-bubble.jpg",
+        "thumb": "/images/hubble-bubble_thumb.jpg",
+        "width": 2000,
+        "height": 1900,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic1608a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          7857,
+          7462
+        ],
+        "referencePixel": [
+          3928.5,
+          3731
+        ],
+        "referenceValue": [
+          350.175386125,
+          61.1912206849
+        ],
+        "scale": [
+          -1.10108269708e-05,
+          1.10108269708e-05
+        ],
+        "rotation": 33.58000000000003,
+        "published": {
+          "referenceDimension": [
+            7857,
+            7462
+          ],
+          "referencePixel": [
+            3928.5,
+            3731
+          ],
+          "scale": [
+            -1.10108269708e-05,
+            1.10108269708e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121956",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 7857,
+        "height": 7462,
+        "mirroredMaxLevel": 13
+      },
+      "original": {
+        "width": 7857,
+        "height": 7462
+      },
+      "release": {
+        "objectName": "Bubble Nebula, NGC 7635",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "8,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "N II",
+          "H-alpha",
+          "O III"
+        ],
+        "colours": "Red: N II (658 nm), Green: H-alpha (657 nm), Blue: O III (502 nm)",
+        "credit": "NASA, ESA, Hubble Heritage Team",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "WFC3",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Bubble Nebula",
+        "summary": "A shell of gas blown by the wind of one massive star, which sits off-centre inside it. Hubble’s 26th-anniversary picture."
+      }
+    },
+    {
+      "id": "hubble-lagoon",
+      "title": "Hubble's 28th birthday picture: The Lagoon Nebula",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic1808a/",
+      "releaseDate": "2018-04-19T16:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-lagoon.jpg",
+        "thumb": "/images/hubble-lagoon_thumb.jpg",
+        "width": 1587,
+        "height": 2000,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic1808a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4782,
+          6028
+        ],
+        "referencePixel": [
+          2391.5,
+          3014
+        ],
+        "referenceValue": [
+          270.914268559,
+          -24.3804918109
+        ],
+        "scale": [
+          -1.11144040714e-05,
+          1.11144040714e-05
+        ],
+        "rotation": -45.120000000000005,
+        "published": {
+          "referenceDimension": [
+            4782,
+            6028
+          ],
+          "referencePixel": [
+            2391.5,
+            3014
+          ],
+          "scale": [
+            -1.11144040714e-05,
+            1.11144040714e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121956",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 4782,
+        "height": 6028,
+        "mirroredMaxLevel": 13
+      },
+      "original": {
+        "width": 4782,
+        "height": 6028
+      },
+      "release": {
+        "objectName": "Lagoon Nebula",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "4,100 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "y",
+          "OIII",
+          "H-alpha",
+          "NII"
+        ],
+        "colours": "Luminosity: y (547 nm), Blue: OIII (502 nm), Green: H-alpha (656 nm), Red: NII (658 nm)",
+        "credit": "NASA, ESA, STScI",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "WFC3",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Lagoon Nebula",
+        "summary": "The heart of the Lagoon Nebula, where the young star Herschel 36 carves ridges and cavities in the gas around it. Hubble’s 28th-anniversary picture."
+      }
+    },
+    {
+      "id": "hubble-veil",
+      "title": "Revisiting the Veil Nebula",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic1520a/",
+      "releaseDate": "2015-09-24T16:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-veil.jpg",
+        "thumb": "/images/hubble-veil_thumb.jpg",
+        "width": 2000,
+        "height": 1333,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic1520a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          10681,
+          7121
+        ],
+        "referencePixel": [
+          5340.5,
+          3560.5
+        ],
+        "referenceValue": [
+          311.427588625,
+          30.9649765181
+        ],
+        "scale": [
+          -1.11003548636e-05,
+          1.11003548636e-05
+        ],
+        "rotation": 137.65999999999946,
+        "published": {
+          "referenceDimension": [
+            10681,
+            7121
+          ],
+          "referencePixel": [
+            5340.5,
+            3560.5
+          ],
+          "scale": [
+            -1.11003548636e-05,
+            1.11003548636e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121956",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 10681,
+        "height": 7121,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 10681,
+        "height": 7121
+      },
+      "release": {
+        "objectName": "Cygnus Loop, NGC 6960, Veil Nebula",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "2,100 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "OIII",
+          "H-alpha",
+          "SII",
+          "V",
+          "I"
+        ],
+        "colours": "Blue: OIII (502 nm), Red: H-alpha (657 nm), Green: SII (673 nm), Cyan: V (555 nm), Orange: I (814 nm)",
+        "credit": "NASA, ESA, Hubble Heritage Team",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "WFC3",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Veil Nebula",
+        "summary": "A small part of the Veil Nebula, the expanding remains of a star that exploded several thousand years ago."
+      }
+    },
+    {
+      "id": "hubble-antennae",
+      "title": "Colliding galaxies make love, not war",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic0615a/",
+      "releaseDate": "2006-10-17T15:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-antennae.jpg",
+        "thumb": "/images/hubble-antennae_thumb.jpg",
+        "width": 2000,
+        "height": 1985,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic0615a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          3915,
+          3885
+        ],
+        "referencePixel": [
+          1957.5,
+          1942.5
+        ],
+        "referenceValue": [
+          180.470327069,
+          -18.8804907083
+        ],
+        "scale": [
+          -1.39317732232e-05,
+          1.39317732232e-05
+        ],
+        "rotation": -30.619999999999976,
+        "published": {
+          "referenceDimension": [
+            3915,
+            3885
+          ],
+          "referencePixel": [
+            1957.5,
+            1942.5
+          ],
+          "scale": [
+            -1.39317732232e-05,
+            1.39317732232e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121956",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 3915,
+        "height": 3885,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 3915,
+        "height": 3885
+      },
+      "release": {
+        "objectName": "Antennae Galaxies, NGC4038, NGC4039",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "75,000,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "B",
+          "V",
+          "I",
+          "H-alpha + Nii"
+        ],
+        "colours": "Blue: B (435 nm), Green: V (550 nm), Red: I (814 nm), Magenta: H-alpha + Nii (658 nm)",
+        "credit": "Credit: NASA, ESA, and the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgement: B. Whitmore ( Space Telescope Science Institute) and James Long (ESA/Hubble).",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "ACS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Antennae Galaxies",
+        "summary": "Two spiral galaxies in collision; the pink and blue patches are clouds of gas and clusters of stars formed by the crash."
+      }
+    },
+    {
+      "id": "hubble-cats-eye",
+      "title": "Dying star creates fantasy-like sculpture of gas and dust",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://esahubble.org/images/heic0414a/",
+      "releaseDate": "2004-09-09T15:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-cats-eye.jpg",
+        "thumb": "/images/hubble-cats-eye_thumb.jpg",
+        "width": 1417,
+        "height": 1417,
+        "sourceUrl": "https://cdn.esahubble.org/archives/images/large/heic0414a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          1417,
+          1417
+        ],
+        "referencePixel": [
+          708.5,
+          708.5
+        ],
+        "referenceValue": [
+          269.638567091,
+          66.6328194439
+        ],
+        "scale": [
+          -1.37899815608e-05,
+          1.37899815608e-05
+        ],
+        "rotation": 144.64000000000024,
+        "published": {
+          "referenceDimension": [
+            1417,
+            1417
+          ],
+          "referencePixel": [
+            708.5,
+            708.5
+          ],
+          "scale": [
+            -1.37899815608e-05,
+            1.37899815608e-05
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121956",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 1417,
+        "height": 1417,
+        "mirroredMaxLevel": 11
+      },
+      "original": {
+        "width": 1417,
+        "height": 1417
+      },
+      "release": {
+        "objectName": "Cat's Eye Nebula, NGC 6543",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "3,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Oiii",
+          "H-alpha + Nii"
+        ],
+        "colours": "?: Oiii (502 nm), ?: Oiii (505 nm), ?: H-alpha + Nii (658 nm)",
+        "credit": "ESA, NASA, HEIC and The Hubble Heritage Team (STScI/AURA)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "ACS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Cat’s Eye Nebula",
+        "summary": "NGC 6543: shells and jets of gas thrown off in stages by a dying star."
+      }
     }
   ]
 }

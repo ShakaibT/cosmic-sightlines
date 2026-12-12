@@ -195,7 +195,9 @@ describe('three telescopes', () => {
 
   it('pictures taken from ESA carry its licence, and their credit is kept word for word', () => {
     const esa = others.filter((i) => /esahubble\.org/.test(i.m.pageUrl));
-    expect(esa.length).toBe(10);
+    expect(esa.length).toBe(17);
+    // Webb pictures taken from ESA/Webb's archive carry the same licence.
+    for (const im of others.filter((i) => /esawebb\.org/.test(i.m.pageUrl))) expect(im.m.licence, im.id).toBe('Creative Commons Attribution 4.0 International License');
     for (const im of esa) expect(im.m.licence, im.id).toBe('Creative Commons Attribution 4.0 International License');
     expect(by('hubble-pillars').m.release.credit).toBe('NASA, ESA/Hubble and the Hubble Heritage Team');
   });
@@ -206,7 +208,9 @@ describe('three telescopes', () => {
       expect(t.local, im.id).toBe(true);
       expect([t.width, t.height], im.id).toEqual(im.m.wcs!.referenceDimension);
       // Full resolution: the deepest level is the published picture, pixel for pixel.
-      expect([t.width, t.height], im.id).toEqual([im.m.original!.width, im.m.original!.height]);
+      // (ESA's record for the Butterfly Nebula gives a width one pixel more than its own full-size file has.)
+      expect(Math.abs(t.width - im.m.original!.width), im.id).toBeLessThanOrEqual(im.id === 'hubble-butterfly' ? 1 : 0);
+      expect(t.height, im.id).toBe(im.m.original!.height);
       expect(t.tileSize, im.id).toBe(512);
       // Same shape as the original, so nothing was cropped on the way.
       expect((t.width / t.height) / (im.m.original!.width / im.m.original!.height), im.id).toBeCloseTo(1, 2);
@@ -271,8 +275,11 @@ describe('three telescopes', () => {
 
   it('Webb was on its trajectory and inside its 85-135 degree Sun-angle band on every listed date', () => {
     const jwst = loadTrack('jwst');
-    const dated = images.filter((i) => i.telescope === 'JWST');
+    // The ten from NASA's pages list their exposure dates; the ones from ESA/Webb's archive do not, and are not placed in time.
+    const dated = images.filter((i) => i.telescope === 'JWST' && /science\.nasa\.gov/.test(i.m.pageUrl));
+    expect(dated).toHaveLength(10);
     expect(dated.every((i) => i.obs && !i.obs.exact)).toBe(true);
+    expect(images.filter((i) => i.telescope === 'JWST' && /esawebb\.org/.test(i.m.pageUrl)).every((i) => !i.obs)).toBe(true);
     for (const im of dated) {
       expect(jwst.covers(im.obs!.mid), im.id).toBe(true);
       expect(formatInstant(im.obs!.start) > '2022-05', im.id).toBe(true);

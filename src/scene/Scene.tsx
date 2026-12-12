@@ -10,6 +10,7 @@ import { Bodies } from './Bodies';
 import { EngineDriver } from './Controls';
 import { Galaxy } from './Galaxy';
 import { ImageSky } from './ImageSky';
+import { MeasureMarks } from './MeasureMarks';
 import { LabelProjector } from './labels';
 import { PlanetHosts } from './PlanetHosts';
 import { Orbits } from './Orbits';
@@ -93,6 +94,7 @@ function Staged({ onReady }: { onReady: () => void }) {
       {stage >= 3 && <PlanetHosts />}
       <SkyLines />
       {stage >= 2 && <ImageSky />}
+      <MeasureMarks />
       <Bodies />
       {stage >= 2 && <Orbits />}
       {stage >= 3 && <Telescopes />}

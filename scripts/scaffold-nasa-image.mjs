@@ -199,7 +199,7 @@ async function fromEsa(id, url) {
     released: j.Date ?? null,
     release: {
       objectName: uniq(j['Subject.Name']).join(', ') || null, objectDescription: null, ra: null, dec: null, constellation: null,
-      distance: j.Distance?.[0] ? `${Number(j.Distance[0]).toLocaleString('en-US')} light-years${esaText(j['Distance.Notes']) ? ` (${esaText(j['Distance.Notes'])})` : ''}` : null, dimensions: null,
+      distance: j.Distance?.[0] ? `${Number(j.Distance[0]).toLocaleString('en-US')} light-years${esaText(j['Distance.Notes']) && !/https?:/.test(esaText(j['Distance.Notes'])) ? ` (${esaText(j['Distance.Notes'])})` : ''}` : null, dimensions: null,
       exposureDates: null, filters: uniq(j['Spectral.Bandpass']), colours: bands.join(', ') || null, credit: esaText(j.Credit), imageProcessing: null,
     },
     program: null, instrument: uniq(j.Instrument).join(', ') || null,

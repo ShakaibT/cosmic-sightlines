@@ -151,11 +151,11 @@ describe('the shipped logs', () => {
     expect(total).toBeGreaterThan(1500);
   });
   // Webb's released pictures carry no exposure dates, so the check is the other way round: the log must hold a visit to each one.
-  it('Webb\'s log holds at least one pointing at each of the ten Webb images in the gallery', () => {
+  it('Webb\'s log holds at least one pointing at each of the Webb images in the gallery', () => {
     const log = load('jwst');
     const { images } = JSON.parse(readFileSync(join(DATA, 'images', 'images.json'), 'utf8')) as { images: { id: string; telescope?: string; wcs?: { referenceValue: [number, number] }; position?: { ra: number; dec: number } }[] };
     const webb = images.filter((i) => i.telescope === 'JWST');
-    expect(webb).toHaveLength(10);
+    expect(webb).toHaveLength(16);
     for (const im of webb) {
       const c = im.wcs ? im.wcs.referenceValue : [im.position!.ra, im.position!.dec];
       const v = raDecToDir(c[0], c[1]);

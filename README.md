@@ -131,6 +131,13 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
   only the paths of the spacecraft it is about). Steps are animated: the clock runs, the camera follows, and a
   step that plays a set stretch of time stops at its end. *Replay* plays a step again. Ending the tour puts your
   layers, survey and clock setting back as they were.
+- **Measure**: a panel for the sky. *Identify*: click or tap and SIMBAD (CDS) is asked what is within
+  about 14 screen pixels; the best-known object is named with its type and, where SIMBAD has a good
+  parallax or a modest redshift, a distance. *Ruler*: two clicks give the angle between them, the
+  direction from one to the other, and the width that angle spans at a distance you enter (filled in
+  from the identified object or the selected picture). It also shows the coordinates under the pointer
+  and goes to coordinates you type (`05:34:32 +22:00:52`, or degrees `83.63 22.01`); the search box
+  takes coordinates too. Needs a network connection for Identify only.
 - **Sky map** (M): all-sky Aitoff or equirectangular map with image positions, planned survey
   regions and Roman's current field of regard.
 - **Search** (/): telescopes, planets, images, Local Group galaxies, named stars, constellations.
