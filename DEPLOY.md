@@ -71,6 +71,16 @@ npm run preview
   tracking.
 - New images: `npm run scaffold:image` (see README).
 
+### The scheduled refresh and branches
+
+`.github/workflows/data-refresh.yml` refreshes the data weekly and puts the result up for review (README,
+"Automatic refresh"). It starts in the mode that pushes no branch. Its pull-request mode pushes a branch
+called `data-refresh`, so before switching that on (repository variable `DATA_REFRESH_PR` = `true`) check,
+in the Cloudflare dashboard under the project's Settings → Build → Branch control, that a push to a branch
+other than `main` cannot reach the public site: either untick "Enable Preview Builds", or make sure the
+command run for other branches is the preview one (`npx wrangler preview`), not `npx wrangler deploy`.
+As of 2026-12-10 this project was deploying other branches to the public address.
+
 ## Courtesy and terms
 
 - The detailed sky is fetched by each visitor's browser from CDS (Strasbourg), and the DSS data is

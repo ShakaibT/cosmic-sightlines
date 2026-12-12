@@ -1,0 +1,94 @@
+# Refreshes the data the site ships with (orbit elements, trajectories, pointing logs; once a month
+# also exposures, comet and asteroid orbits and exoplanet hosts) and checks STScI for new Roman
+# pictures. It never changes main and deploys nothing: what it finds is put up for a person to review.
+#
+# How the result is put up:
+#   - by default, as an issue ("Data refresh waiting for review") with the report, and the changes as a
+#     patch file attached to the run;
+#   - as a pull request from the branch data-refresh, once the repository variable DATA_REFRESH_PR is
+#     set to true. Set it only after Cloudflare has been told not to deploy other branches (DEPLOY.md),
+#     and after allowing Actions to create pull requests (Settings > Actions > General).
+name: Data refresh
+on:
+  schedule:
+    - cron: '17 6 * * 1' # Mondays 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      what:
+        description: Which sources to refresh
+        type: choice
+        options: [weekly, all]
+        default: weekly
+permissions:
+  contents: read
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write # to push the data-refresh branch (pull-request mode only)
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ASKED: ${{ inputs.what }}
+      AS_PULL_REQUEST: ${{ vars.DATA_REFRESH_PR }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # Archive pages for past months, so only recent months are asked for again.
+      - uses: actions/cache@v4
+        with:
+          path: .cache/pointing
+          key: pointing-pages-${{ github.run_id }}
+          restore-keys: pointing-pages-
+      - name: Refresh
+        run: |
+          what="$ASKED"
+          # On schedule: the monthly set too on the first Monday of the month.
+          if [ -z "$what" ]; then if [ "$(date -u +%d)" -le 7 ]; then what=all; else what=weekly; fi; fi
+          node scripts/refresh-data.mjs "$what"
+          {
+            echo "changed=$(node -p "require('./.cache/refresh/result.json').changed")"
+            echo "review=$(node -p "const r=require('./.cache/refresh/result.json'); r.changed || r.failed > 0 || r.newImages > 0")"
+          } >> "$GITHUB_OUTPUT"
+        id: refresh
+      - name: Report
+        run: cat .cache/refresh/report.md >> "$GITHUB_STEP_SUMMARY"
+      # The same checks as the Tests workflow's first job: refreshed data must still pass them.
+      # (A pull request opened by this job does not start the Tests workflow by itself.)
+      - name: Check the refreshed data
+        if: steps.refresh.outputs.changed == 'true'
+        run: npm run typecheck && npm test
+      - name: Save the changes as a patch
+        if: steps.refresh.outputs.changed == 'true'
+        run: git diff --binary HEAD -- public/data tests/fixtures > data-refresh.patch
+      - uses: actions/upload-artifact@v4
+        if: steps.refresh.outputs.changed == 'true'
+        with: { name: data-refresh-patch, path: data-refresh.patch, retention-days: 30 }
+      - name: Put up as a pull request
+        if: steps.refresh.outputs.changed == 'true' && env.AS_PULL_REQUEST == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B data-refresh
+          git add public/data tests/fixtures
+          git commit -m "Data refresh $(date -u +%F)"
+          git push --force origin data-refresh
+          { cat .cache/refresh/report.md; printf '\nUnit tests and the type check passed on this data in [the run that made it](%s). Browser tests do not start by themselves on this pull request: close and reopen it to run them.\n' "$RUN_URL"; } > body.md
+          number=$(gh pr list --head data-refresh --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then gh pr edit "$number" --body-file body.md; else gh pr create --base main --head data-refresh --title "Data refresh" --body-file body.md; fi
+      - name: Put up as an issue
+        if: steps.refresh.outputs.review == 'true' && !(steps.refresh.outputs.changed == 'true' && env.AS_PULL_REQUEST == 'true')
+        run: |
+          { cat .cache/refresh/report.md
+            if [ -f data-refresh.patch ]; then printf '\n### To take these changes\n\nUnit tests and the type check passed on this data. Either run `npm run refresh:data` on your own machine, or download `data-refresh-patch` from [the run](%s), unzip it and run `git apply --binary data-refresh.patch`. Then review, commit and push as usual.\n' "$RUN_URL"; fi
+          } > body.md
+          number=$(gh issue list --state open --search 'in:title "Data refresh waiting for review"' --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then gh issue edit "$number" --body-file body.md; else gh issue create --title "Data refresh waiting for review" --body-file body.md; fi

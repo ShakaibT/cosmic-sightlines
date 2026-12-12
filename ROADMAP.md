@@ -413,6 +413,14 @@ Each gets a full write-up (how, to verify, badges, tests, done when) when it is 
   not done: real Safari and real phones (WebKit and phone-size emulation only), slow-connection behaviour.
 - **22. Automatic data refresh.** Scheduled jobs that update trajectories and element sets, detect new
   Roman image releases, and open a pull request for review. Nothing deploys without approval.
+  **Status (2026-12-12).** Built, awaiting review; not pushed. `npm run refresh:data` runs the fetch
+  scripts, puts back files that changed only in their date stamp, lists STScI image pages the app does
+  not have, and writes a report. A weekly GitHub job runs it, tests the result and puts it up for review.
+  One change from the plan: because Cloudflare currently deploys every pushed branch, the job starts by
+  opening an issue with the report and a patch file instead of a pull request; the pull-request mode is
+  built and is switched on with one repository variable once the Cloudflare setting is changed. New
+  pictures are reported, not added, so their text and distances stay hand-checked. Not done: the job has
+  never run on GitHub.
 - **23. More telescopes' images.** Euclid, Chandra, Spitzer and Rubin pictures through the Phase 11
   pipeline, so the compare divider can show one object in X-ray, visible and infrared. Licences first.
 - **24. Identify and measure.** Click the sky to name what is there (a CDS lookup); an angular ruler,

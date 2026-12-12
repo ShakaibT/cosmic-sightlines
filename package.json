@@ -27,6 +27,7 @@
     "build:footprints": "node scripts/build-footprints.mjs",
     "build:galaxies": "node scripts/build-galaxies.mjs",
     "fetch:models": "node scripts/fetch-models.mjs",
+    "refresh:data": "node scripts/refresh-data.mjs",
     "test:e2e": "npm run build && playwright test",
     "test:e2e:quick": "playwright test --project=chromium"
   },

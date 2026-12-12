@@ -369,6 +369,33 @@ now runs from January 2022) and for Hubble (on its present orbit only).
 
 Downloads are cached in `.cache/`.
 
+### Automatic refresh
+
+`npm run refresh:data` runs the fetch scripts in one go and keeps only real changes: every script stamps
+its output with the time it ran, and a file that differs from the committed one only in that stamp is put
+back. With no arguments it refreshes the weekly set (orbit elements, trajectories, pointing logs);
+`npm run refresh:data -- all` adds the monthly set (exposures, comet and asteroid orbits, exoplanet
+hosts); source names (`tles`, `horizons`, `pointing`, `exposures`, `smallbodies`, `exoplanets`) pick
+single ones. A script that fails has its files put back and is reported; the others still run. It also
+looks at STScI's gallery and Roman first-images pages for image pages the app does not have, and lists
+them. It does not add them: a new picture's text and distance are checked by a person
+(`npm run scaffold:image`). It writes a report to `.cache/refresh/report.md` and never commits or pushes.
+
+A scheduled job (`.github/workflows/data-refresh.yml`) runs this every Monday at 06:17 UTC, with the
+monthly set on the first Monday of the month, and can be started by hand from the Actions tab. It runs
+the type check and unit tests on the refreshed data and then puts the result up for review. It never
+changes `main`, so nothing reaches the site until a person commits it.
+
+- **By default** the result is an issue, "Data refresh waiting for review", holding the report; the
+  changes are attached to the run as a patch file (`git apply --binary data-refresh.patch`).
+- **As a pull request** from the branch `data-refresh`, once the repository variable `DATA_REFRESH_PR`
+  is `true`. Before setting it: tell Cloudflare not to deploy other branches (see DEPLOY.md, "Keeping it
+  current"), and allow Actions to create pull requests (GitHub: Settings → Actions → General). A pull
+  request opened by the job does not start the browser tests by itself; close and reopen it to run them.
+
+GitHub switches scheduled jobs off in a repository with no activity for 60 days; the Actions tab then
+offers a button to switch it back on.
+
 ## How it is built
 
 - **Stack:** Vite, TypeScript, React, Three.js through React Three Fiber, postprocessing (bloom),

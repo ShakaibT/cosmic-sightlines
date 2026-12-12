@@ -100,5 +100,6 @@ async function run(image) {
 const MANIFEST = join(ROOT, 'public', 'data', 'images', 'images.json');
 const manifest = JSON.parse(await readFile(MANIFEST, 'utf8'));
 const only = process.argv.slice(2);
-for (const image of manifest.images) if (image.program && image.wcs && (!only.length || only.includes(image.id))) await run(image);
+// Roman pictures only: the query asks the Roman archive, so a Webb or Hubble programme number would come back empty.
+for (const image of manifest.images) if (image.telescope === 'Roman' && image.program && image.wcs && (!only.length || only.includes(image.id))) await run(image);
 await writeFile(MANIFEST, JSON.stringify(manifest, null, 2));
