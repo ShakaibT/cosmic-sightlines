@@ -15,15 +15,17 @@ const ORIENT: Record<string, { bore: Axis; sun: Axis; metres: number }> = {
   jwst: { bore: [0, 0, 1], sun: [0, -1, 0], metres: 1 },
   hubble: { bore: [0, 1, 0], sun: [0, 0, 1], metres: 1 },
   euclid: { bore: [0, 1, 0], sun: [1, 0, 0], metres: 1 },
-  tess: { bore: [0, 1, 0], sun: [0, 0, 1], metres: 1 },
+  // The file's solar arrays span 7.39 units; the real span is 3.9 m.
+  tess: { bore: [0, 1, 0], sun: [0, 0, 1], metres: 3.9 / 7.39 },
   chandra: { bore: [-1, 0, 0], sun: [0, 1, 0], metres: 1 },
   // ESA's file is in arbitrary units; its sunshield is 10.2 m across.
   gaia: { bore: [1, 0, 0], sun: [0, -1, 0], metres: 10.2 / 197.45 },
   iss: { bore: [0, 0, 1], sun: [0, 1, 0], metres: 1 },
   // Deep-space probes: "bore" is the way the big dish faces (it is kept on Earth), "sun" any axis square to it.
-  voyager: { bore: [0, 0, 1], sun: [1, 0, 0], metres: 1 },
-  pioneer: { bore: [0, 0, 1], sun: [1, 0, 0], metres: 1 },
-  newhorizons: { bore: [0, 0, 1], sun: [1, 0, 0], metres: 1 },
+  // Dish axes read from the meshes and checked on screen: Voyager's and New Horizons' dishes open toward file +y, Pioneer's toward file -z.
+  voyager: { bore: [0, 1, 0], sun: [1, 0, 0], metres: 1 },
+  pioneer: { bore: [0, 0, -1], sun: [1, 0, 0], metres: 1 },
+  newhorizons: { bore: [0, 1, 0], sun: [1, 0, 0], metres: 1 },
 };
 /** Bodies that share a model file: the two Voyagers were built alike, and so were the two Pioneers. */
 const MODEL_OF: Record<string, string> = { voyager1: 'voyager', voyager2: 'voyager', pioneer10: 'pioneer', pioneer11: 'pioneer' };
