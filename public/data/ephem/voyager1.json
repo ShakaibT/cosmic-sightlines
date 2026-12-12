@@ -3,21 +3,80 @@
   "horizonsId": "-31",
   "name": "Voyager 1",
   "center": "sun",
-  "fetchedUtc": "2026-12-11T03:54:35.529Z",
+  "fetchedUtc": "2026-12-12T16:49:08.272Z",
   "trajectoryNote": "This trajectory is composed of two merged sections:",
   "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='-31', CENTER='500@10', ICRF, km and km/s, TDB)",
+  "flybys": [
+    [
+      "1979-03-05",
+      "jupiter"
+    ],
+    [
+      "1980-11-12",
+      "saturn"
+    ]
+  ],
+  "flybyNote": "Within 40 days of each flyby the probe is placed at (astronomy-engine planet + JPL planet-centred probe position), fully within 5 days, so it passes the planet as drawn on this site the way it passed the real one.",
   "segments": [
     {
       "t0": -8152.5,
       "stepDays": 0.25,
-      "count": 4853,
+      "count": 2161,
       "offset": 0
+    },
+    {
+      "t0": -7612.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 2161
+    },
+    {
+      "t0": -7608.5,
+      "stepDays": 0.0034722222222222225,
+      "count": 865,
+      "offset": 2258
+    },
+    {
+      "t0": -7605.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 3123
+    },
+    {
+      "t0": -7601.5,
+      "stepDays": 0.25,
+      "count": 2429,
+      "offset": 3220
+    },
+    {
+      "t0": -6994.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 5649
+    },
+    {
+      "t0": -6990.5,
+      "stepDays": 0.0034722222222222225,
+      "count": 865,
+      "offset": 5746
+    },
+    {
+      "t0": -6987.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 6611
+    },
+    {
+      "t0": -6983.5,
+      "stepDays": 0.25,
+      "count": 177,
+      "offset": 6708
     },
     {
       "t0": -6939.5,
       "stepDays": 20,
       "count": 2174,
-      "offset": 4853
+      "offset": 6885
     }
   ]
 }

@@ -3,21 +3,52 @@
   "horizonsId": "-23",
   "name": "Pioneer 10",
   "center": "sun",
-  "fetchedUtc": "2026-12-11T03:54:38.388Z",
+  "fetchedUtc": "2026-12-12T16:49:45.036Z",
   "trajectoryNote": "",
   "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='-23', CENTER='500@10', ICRF, km and km/s, TDB)",
+  "flybys": [
+    [
+      "1973-12-04",
+      "jupiter"
+    ]
+  ],
+  "flybyNote": "Within 40 days of each flyby the probe is placed at (astronomy-engine planet + JPL planet-centred probe position), fully within 5 days, so it passes the planet as drawn on this site the way it passed the real one.",
   "segments": [
     {
       "t0": -10164.5,
       "stepDays": 0.25,
-      "count": 3277,
+      "count": 2541,
       "offset": 0
+    },
+    {
+      "t0": -9529.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 2541
+    },
+    {
+      "t0": -9525.5,
+      "stepDays": 0.0034722222222222225,
+      "count": 865,
+      "offset": 2638
+    },
+    {
+      "t0": -9522.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 3503
+    },
+    {
+      "t0": -9518.5,
+      "stepDays": 0.25,
+      "count": 693,
+      "offset": 3600
     },
     {
       "t0": -9345.5,
       "stepDays": 20,
       "count": 1381,
-      "offset": 3277
+      "offset": 4293
     }
   ]
 }

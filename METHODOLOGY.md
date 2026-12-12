@@ -88,7 +88,7 @@ pointings (12 Sep to 2 Dec 2026); Webb 303,471 rows into 13,188 pointings (28 Ja
   Horizons at an instant between points; the others are held to a millionth of their distance.
 - Pluto swings about 2,100 km round the centre of mass it shares with Charon every 6.4 days. Its
   slow path round the Sun is stored for that centre of mass (1950 to 2100) and its own swing
-  separately (2020 to 2035).
+  separately (2015 to 2035, which takes in the New Horizons flyby).
 - Radii are the mean radii on each body's Horizons data sheet. Eris, Makemake and Haumea have none
   there, so they are dots; no spacecraft has visited them, so no surface is drawn or invented.
 - Surfaces (`npm run build:assets -- moons`): global mosaics from USGS Astrogeology (Io, Europa,
@@ -108,6 +108,11 @@ pointings (12 Sep to 2 Dec 2026); Webb 303,471 rows into 13,188 pointings (28 Ja
   at true size. The dish is kept on Earth; the turn about that line and any spin are not modelled.
   They are lit at Earth-strength sunlight so they can be seen; real sunlight at Voyager 1 is about
   30,000 times fainter.
+- Flybys. The site's giant planets (astronomy-engine) sit 20,000 km (Jupiter) to 110,000 km (Neptune) from JPL's,
+  and the probes are JPL's. Within 5 days of each of the ten giant-planet flybys a probe is therefore placed at the
+  site's planet plus JPL's planet-centred position of the probe, fading back to JPL's Sun-centred path over 40 days.
+  The tables step every 5 minutes through closest approach. A unit test holds four closest approaches to within
+  5 km of JPL's planet-centred vectors.
 - Horizons describes the Voyagers' paths before 1981 (Voyager 1) and before August 1989 (Voyager 2)
   as rough mission-design reconstructions, and everything after 1992 as a prediction from a 2022
   refit of tracking that ended that year.

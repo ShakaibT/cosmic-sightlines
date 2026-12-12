@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { AU_KM } from '../src/core/constants';
 import { length, sub, type Vec3 } from '../src/core/vec';
-import { jupiterMoons } from '../src/ephem/bodies';
+import { bodyPosition, jupiterMoons } from '../src/ephem/bodies';
 import { HorizonsTrack, type HorizonsMeta } from '../src/ephem/horizons';
 import { ceresToIcrs, lockedFrame } from '../src/ephem/orientation';
 import { BODIES, BODY_BY_ID, SolarSystem, TABLED_KEYS } from '../src/ephem/system';
@@ -51,9 +51,20 @@ describe('moons, dwarf planets and probes from Horizons tables', () => {
     expect(err).toBeLessThan(Math.max(12, r * 1e-6));
   });
 
-  it('follows the fast parts of a probe’s path too: Voyager 1 near Jupiter, New Horizons at Pluto', () => {
-    const v = load('voyager1').positionAt(2443937.3 - JD_J2000)!; // 3 March 1979, two days before closest approach to Jupiter
-    expect(length(sub(v, [-480705423.420553, 572050804.4534355, 256936082.7367451]))).toBeLessThan(500);
+  it('each probe passes the planet drawn here as it passed the real one (JPL planet-centred vectors at closest approach)', () => {
+    // [probe, planet, JD (TDB), JPL Horizons position relative to the planet's centre, km]
+    const cases: [string, 'jupiter' | 'saturn' | 'neptune', number, Vec3][] = [
+      ['voyager1', 'jupiter', 2443938.0035, [184103.9209336495, 279199.3517452176, 97779.66723148963]],
+      ['pioneer11', 'saturn', 2444118.188, [-42089.54772581354, 68220.95598524297, -10621.64291895635]],
+      ['voyager2', 'neptune', 2447763.664, [15473.29197333272, -14355.73744425923, 20238.61571635914]],
+      ['pioneer10', 'jupiter', 2442020.6, [-68000.98520322997, -169466.7592784224, -89032.69377568555]],
+    ];
+    for (const [probe, planet, jd, ref] of cases) {
+      const t = jd - JD_J2000;
+      const fromSun = sub(bodyPosition(planet, t).pos, bodyPosition('sun', t).pos);
+      const d = length(sub(sub(load(probe).positionAt(t)!, fromSun), ref));
+      expect(d, `${probe} at ${planet}`).toBeLessThan(5);
+    }
     const n = load('newhorizons').positionAt(2457217.99 - JD_J2000)!; // 14 July 2015
     expect(length(sub(n, [1197216759.082418, -4443935324.105186, -1747672522.502629]))).toBeLessThan(500);
   });

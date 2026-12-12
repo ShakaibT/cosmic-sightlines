@@ -3,21 +3,80 @@
   "horizonsId": "-24",
   "name": "Pioneer 11",
   "center": "sun",
-  "fetchedUtc": "2026-12-11T03:54:39.306Z",
+  "fetchedUtc": "2026-12-12T16:49:56.489Z",
   "trajectoryNote": "Trajectory provided by JPL Navigation Team. JPL Multimission NAV and Solar System Dynamics Group source files:",
   "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='-24', CENTER='500@10', ICRF, km and km/s, TDB)",
+  "flybys": [
+    [
+      "1974-12-03",
+      "jupiter"
+    ],
+    [
+      "1979-09-01",
+      "saturn"
+    ]
+  ],
+  "flybyNote": "Within 40 days of each flyby the probe is placed at (astronomy-engine planet + JPL planet-centred probe position), fully within 5 days, so it passes the planet as drawn on this site the way it passed the real one.",
   "segments": [
     {
       "t0": -9765.5,
       "stepDays": 0.25,
-      "count": 9841,
+      "count": 2401,
       "offset": 0
+    },
+    {
+      "t0": -9165.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 2401
+    },
+    {
+      "t0": -9161.5,
+      "stepDays": 0.0034722222222222225,
+      "count": 865,
+      "offset": 2498
+    },
+    {
+      "t0": -9158.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 3363
+    },
+    {
+      "t0": -9154.5,
+      "stepDays": 0.25,
+      "count": 6889,
+      "offset": 3460
+    },
+    {
+      "t0": -7432.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 10349
+    },
+    {
+      "t0": -7428.5,
+      "stepDays": 0.0034722222222222225,
+      "count": 865,
+      "offset": 10446
+    },
+    {
+      "t0": -7425.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 11311
+    },
+    {
+      "t0": -7421.5,
+      "stepDays": 0.25,
+      "count": 465,
+      "offset": 11408
     },
     {
       "t0": -7305.5,
       "stepDays": 20,
       "count": 1279,
-      "offset": 9841
+      "offset": 11873
     }
   ]
 }

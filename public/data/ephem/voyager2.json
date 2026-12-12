@@ -3,21 +3,136 @@
   "horizonsId": "-32",
   "name": "Voyager 2",
   "center": "sun",
-  "fetchedUtc": "2026-12-11T03:54:49.487Z",
+  "fetchedUtc": "2026-12-12T16:49:29.805Z",
   "trajectoryNote": "This trajectory is composed of two merged sections:",
   "source": "https://ssd.jpl.nasa.gov/api/horizons.api (COMMAND='-32', CENTER='500@10', ICRF, km and km/s, TDB)",
+  "flybys": [
+    [
+      "1979-07-09",
+      "jupiter"
+    ],
+    [
+      "1981-08-26",
+      "saturn"
+    ],
+    [
+      "1986-01-24",
+      "uranus"
+    ],
+    [
+      "1989-08-25",
+      "neptune"
+    ]
+  ],
+  "flybyNote": "Within 40 days of each flyby the probe is placed at (astronomy-engine planet + JPL planet-centred probe position), fully within 5 days, so it passes the planet as drawn on this site the way it passed the real one.",
   "segments": [
     {
       "t0": -8168.5,
       "stepDays": 0.25,
-      "count": 18065,
+      "count": 2729,
       "offset": 0
+    },
+    {
+      "t0": -7486.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 2729
+    },
+    {
+      "t0": -7482.5,
+      "stepDays": 0.0034722222222222225,
+      "count": 865,
+      "offset": 2826
+    },
+    {
+      "t0": -7479.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 3691
+    },
+    {
+      "t0": -7475.5,
+      "stepDays": 0.25,
+      "count": 3073,
+      "offset": 3788
+    },
+    {
+      "t0": -6707.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 6861
+    },
+    {
+      "t0": -6703.5,
+      "stepDays": 0.0034722222222222225,
+      "count": 865,
+      "offset": 6958
+    },
+    {
+      "t0": -6700.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 7823
+    },
+    {
+      "t0": -6696.5,
+      "stepDays": 0.25,
+      "count": 6405,
+      "offset": 7920
+    },
+    {
+      "t0": -5095.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 14325
+    },
+    {
+      "t0": -5091.5,
+      "stepDays": 0.0034722222222222225,
+      "count": 865,
+      "offset": 14422
+    },
+    {
+      "t0": -5088.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 15287
+    },
+    {
+      "t0": -5084.5,
+      "stepDays": 0.25,
+      "count": 5193,
+      "offset": 15384
+    },
+    {
+      "t0": -3786.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 20577
+    },
+    {
+      "t0": -3782.5,
+      "stepDays": 0.0034722222222222225,
+      "count": 865,
+      "offset": 20674
+    },
+    {
+      "t0": -3779.5,
+      "stepDays": 0.041666666666666664,
+      "count": 97,
+      "offset": 21539
+    },
+    {
+      "t0": -3775.5,
+      "stepDays": 0.25,
+      "count": 493,
+      "offset": 21636
     },
     {
       "t0": -3652.5,
       "stepDays": 20,
       "count": 2007,
-      "offset": 18065
+      "offset": 22129
     }
   ]
 }
