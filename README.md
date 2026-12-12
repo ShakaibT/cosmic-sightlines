@@ -323,6 +323,7 @@ fetches each picture, reads its published astrometry, and cuts this site's own t
 ```
 npm run scaffold:nasa -- JWST   <id>=https://science.nasa.gov/asset/webb/<page>/
 npm run scaffold:nasa -- Hubble <id>=https://esahubble.org/images/<heic-id>/
+npm run scaffold:nasa -- Chandra <id>=https://www.astropix.org/image/<provider>/<id>   # also Spitzer, Euclid, Rubin
 npm run scaffold:nasa -- --probe JWST <id>=<url>     # report only, write nothing
 ```
 

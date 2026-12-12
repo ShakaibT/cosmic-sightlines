@@ -61,6 +61,7 @@ export function ImageCard({ im }: { im: SkyImage }) {
   const isRoman = im.telescope === 'Roman';
   const check = useImages((s) => s.checks[im.id]);
   const corrected = (im.m.wcs as { corrected?: string } | null)?.corrected;
+  const sourcePage = (im.m.release as { sourcePage?: string | null }).sourcePage?.replace(/^http:/, 'https:');
   const images = useImages((s) => s.images);
   const comparing = useImages((s) => s.compare);
   const others = useMemo(() => overlapping(im, images), [im, images]);
@@ -70,7 +71,7 @@ export function ImageCard({ im }: { im: SkyImage }) {
   const sys = engine.system;
   const c = vecToRaDec(im.dir);
   // Roman and Webb have a trajectory to place them at the observation; Hubble's orbit is only known near today.
-  const track = im.telescope === 'Hubble' ? null : sys.tracks[tel.craft] ?? null;
+  const track = im.telescope === 'Hubble' || !tel.craft ? null : sys.tracks[tel.craft] ?? null;
   const regard = isRoman ? ROMAN_FIELD_OF_REGARD : JWST_FIELD_OF_REGARD;
 
   // Geometry at the observation midpoint, from the telescope's trajectory.
@@ -100,7 +101,9 @@ export function ImageCard({ im }: { im: SkyImage }) {
 
   const exp = exposures?.[exposureIndex];
   const top = m.tiles ? dziMaxLevel(m.tiles) : 0;
-  const lookingFromRoman = mode === 'look' && focus === tel.craft;
+  const lookingFromRoman = mode === 'look' && !!tel.craft && focus === tel.craft;
+  // Chandra and Euclid have a path in the app but their pictures here carry no dates: the view is from where the telescope is at the shown time.
+  const fromShownTime = !!tel.craft && im.telescope !== 'Hubble' && !im.obs;
   const released = m.releaseDate ? /\d{4}/.exec(m.releaseDate)?.[0] : null;
   const lookingFromSite = mode === 'look' && BODY_BY_ID.get(focus)?.kind === 'site';
 
@@ -108,14 +111,14 @@ export function ImageCard({ im }: { im: SkyImage }) {
     <section className="card imagecard">
       <button className="close" onClick={() => selectImage(null)} aria-label="Close image details">×</button>
       <h3 style={{ color: im.color }}>{im.title}</h3>
-      <p className="dim imagecard-from">{tel.key === 'JWST' ? 'James Webb Space Telescope' : tel.key === 'Hubble' ? 'Hubble Space Telescope' : 'Roman Space Telescope'}{m.instrument ? ` · ${m.instrument}` : ''}{!isRoman && released ? ` · released ${released}` : ''}</p>
+      <p className="dim imagecard-from">{tel.full}{tel.light ? ` · ${tel.light}` : ''}{m.instrument ? ` · ${m.instrument}` : ''}{!isRoman && released ? ` · released ${released}` : ''}</p>
       <p>{m.curated.summary}</p>
 
       {m.tiles && im.wcs && <button className="primary" onClick={() => useApp.getState().set({ viewer: im.id })} title="Open the whole image flat, with nothing in the way, and zoom to single pixels (V)">Explore the full image</button>}
       <div className="viewfrom dim">View it from</div>
       <div className="viewmodes" role="group" aria-label="Viewpoint">
         <button className={mode === 'look' && focus === 'eye' ? 'active' : ''} onClick={() => zoomFromHere(im.id)} title="Stay where you are, turn to the image and zoom in on it in place (or double-click the image in space)">Here</button>
-        <button className={lookingFromRoman ? 'active' : ''} onClick={() => viewFromTelescope(im.id)} title={im.telescope === 'Hubble' ? 'Sit at Hubble as it orbits now and look at the target. Where Hubble was on its orbit when it took this picture is not known here.' : `Sit at ${tel.label} when the image was taken and look at the target`}>{tel.label}</button>
+        {tel.craft && <button className={lookingFromRoman ? 'active' : ''} onClick={() => viewFromTelescope(im.id)} title={im.telescope === 'Hubble' ? 'Sit at Hubble as it orbits now and look at the target. Where Hubble was on its orbit when it took this picture is not known here.' : fromShownTime ? `Sit at ${tel.label} where it is at the shown time and look at the target. When this picture was taken is not in its source record.` : `Sit at ${tel.label} when the image was taken and look at the target`}>{tel.label}</button>}
         <button className={lookingFromSite ? 'active' : ''} onClick={() => viewFromSite(im.id, site)} title="Stand at a ground observatory now and look toward the target">Earth</button>
         <button className={mode === 'orbit' ? 'active' : ''} onClick={godView} title="Outside (god) view">Outside</button>
       </div>
@@ -158,7 +161,7 @@ export function ImageCard({ im }: { im: SkyImage }) {
           {atObs && <div><dt>Sun angle</dt><dd>{atObs.sunAngle.toFixed(1)}° — {inFieldOfRegard(atObs.sunAngle, ROMAN_FIELD_OF_REGARD) ? 'inside' : 'OUTSIDE'} the 54°–126° band</dd></div>}
         </dl>
       ) : (
-        <p className="dim">{isRoman ? 'Observation date not published.' : `Exposure dates are not listed in the source record${released ? `; the picture was released in ${released}` : ''}.${im.telescope === 'Hubble' ? ' Hubble circles Earth about every 95 minutes, so it took this from low Earth orbit.' : ''}`}</p>
+        <p className="dim">{isRoman ? 'Observation date not published.' : `Exposure dates are not listed in the source record${released ? `; the picture was released in ${released}` : ''}.${im.telescope === 'Hubble' ? ' Hubble circles Earth about every 95 minutes, so it took this from low Earth orbit.' : ''}${tel.noCraft ? ` ${tel.noCraft}` : ''}`}</p>
       )}
       {sunAngleNow !== null && <dl><div><dt>At shown time</dt><dd>{sunAngleNow.toFixed(1)}° from the Sun: {inFieldOfRegard(sunAngleNow, ROMAN_FIELD_OF_REGARD) ? 'Roman could point here' : 'Roman could not point here'}</dd></div></dl>}
       {isRoman && <VisibilityStrip im={im} />}
@@ -206,23 +209,24 @@ export function ImageCard({ im }: { im: SkyImage }) {
         {m.release.credit && <div><dt>Credit</dt><dd>{m.release.credit}{m.release.imageProcessing ? `. Image processing: ${m.release.imageProcessing}` : ''}</dd></div>}
         {m.licence && <div><dt>Licence</dt><dd>{m.licence}</dd></div>}
         {m.original && <div><dt>Original</dt><dd>{m.original.width.toLocaleString('en-US')} × {m.original.height.toLocaleString('en-US')} pixels, on the source page</dd></div>}
-        <div><dt>Source</dt><dd><a href={m.pageUrl} target="_blank" rel="noreferrer">{/esa(hubble|webb)\.org/.test(m.pageUrl) ? 'ESA/Hubble image page' : /science\.nasa\.gov/.test(m.pageUrl) ? 'NASA Science image page' : m.kind === 'image' ? 'STScI image page' : 'NASA first-images page'}</a></dd></div>
+        <div><dt>Source</dt><dd><a href={m.pageUrl} target="_blank" rel="noreferrer">{/astropix\.org/.test(m.pageUrl) ? 'AstroPix record' : /esa(hubble|webb)\.org/.test(m.pageUrl) ? 'ESA/Hubble image page' : /science\.nasa\.gov/.test(m.pageUrl) ? 'NASA Science image page' : m.kind === 'image' ? 'STScI image page' : 'NASA first-images page'}</a>{sourcePage && <>, <a href={sourcePage} target="_blank" rel="noreferrer">release page</a></>}</dd></div>
       </dl>
 
       <div className="badges">
         {m.kind === 'marker' && <Badge kind="approximate" note="Released as a video with no astrometry, filter or date. Only the star’s catalogue position and the coronagraph’s 7.2″ field are drawn; the video is not mapped." />}
-        {m.kind === 'image' && m.tiles?.local && <Badge kind="simplified" note={`Placed with the astrometry published ${m.licence ? 'in ESA’s archive record' : 'in the image file'} (gnomonic projection). ${m.original && m.tiles.width < m.original.width ? `Shown at ${m.tiles.width.toLocaleString('en-US')} × ${m.tiles.height.toLocaleString('en-US')} pixels, reduced from the ${m.original.width.toLocaleString('en-US')} × ${m.original.height.toLocaleString('en-US')} original; the full-resolution file is on the source page.` : `Shown at full resolution, ${m.tiles.width.toLocaleString('en-US')} × ${m.tiles.height.toLocaleString('en-US')} pixels, re-encoded as JPEG tiles for this site.`}`} />}
+        {m.kind === 'image' && m.tiles?.local && <Badge kind="simplified" note={`Placed with the astrometry published ${/astropix\.org/.test(m.pageUrl) ? 'in the picture’s AstroPix record' : m.licence ? 'in ESA’s archive record' : 'in the image file'} (gnomonic projection). ${m.original && m.tiles.width < m.original.width ? `Shown at ${m.tiles.width.toLocaleString('en-US')} × ${m.tiles.height.toLocaleString('en-US')} pixels, reduced from the ${m.original.width.toLocaleString('en-US')} × ${m.original.height.toLocaleString('en-US')} original; the full-resolution file is on the source page.` : `Shown at full resolution, ${m.tiles.width.toLocaleString('en-US')} × ${m.tiles.height.toLocaleString('en-US')} pixels, re-encoded as JPEG tiles for this site.`}`} />}
         {check && <Badge kind="checked" note={check.confirmed === 'survey'
           ? `Checked independently: laid on the sky as placed here, this picture matches the ${check.survey} survey, and matches it far better than any flipped or turned version of itself.`
           : `Checked independently against a landmark: ${check.landmark}.`} />}
         {corrected && <Badge kind="approximate" note={`Corrected: ${corrected}`} />}
         {m.wcs?.approximate && <Badge kind="approximate" note={`The source says of this picture’s position: “${m.wcs.approximate}”`} />}
         {!isRoman && im.obs && <Badge kind="approximate" note={`Only whole observing days are published${im.obs.end - im.obs.start > 2 ? ', and this picture combines exposures from several dates' : ''}; ${tel.label} is placed at the middle of that span.`} />}
+        {fromShownTime && <Badge kind="simplified" note={`“View it from ${tel.label}” puts you where ${tel.label} is at the shown time. Where it was when the picture was taken is not reconstructed, because the source record gives no dates.`} />}
         {im.telescope === 'Hubble' && <Badge kind="simplified" note="“View it from Hubble” puts you on Hubble’s orbit as it is now (the clock jumps to the present if it is far from it). Its place on that orbit when the picture was taken is not reconstructed." />}
         {m.kind === 'image' && !m.tiles?.local && <Badge kind="simplified" note={`Placed with the astrometry published in the image file (gnomonic projection). Tiles to level ${m.tiles?.mirroredMaxLevel} of ${top} are stored locally; deeper zoom loads from STScI through the dev server${import.meta.env.DEV ? '' : ' and is unavailable in this build'}.`} />}
         {m.observation && m.release.filters && m.observation.filters.join() !== [...m.release.filters].sort().join() && <Badge kind="approximate" note="The archive’s filters for this frame differ from the release’s list; both are shown as published." />}
         {m.observation && m.observation.exposures < 10 && <Badge kind="approximate" note={`Only ${m.observation.exposures} exposures of this field are public in the archive, so the times shown may cover just part of the observation.`} />}
-        <Badge kind="simplified" note={`${im.telescope === 'Hubble' ? '“From the ground”' : `Line of sight and Sun angle use ${tel.label}’s position; “from the ground”`} ignores refraction, weather and daylight.`} />
+        <Badge kind="simplified" note={`${im.telescope === 'Hubble' || !tel.craft || fromShownTime ? '“From the ground”' : `Line of sight and Sun angle use ${tel.label}’s position; “from the ground”`} ignores refraction, weather and daylight.`} />
         {layers.compare && <Badge kind="simplified" note="Camera fields of view: detector shapes, sizes and gaps are from STScI’s aperture files, but the roll is illustrative (each camera is drawn upright, not at the angle a telescope actually held), and the cameras of one telescope are drawn around one centre although they look at slightly different patches of sky." />}
         {comparing && <Badge kind="simplified" note="Comparing: each picture is placed by its own published astrometry, so the two can be offset by a few arcseconds. Their colours stand for different filters and are not comparable." />}
       </div>

@@ -6,7 +6,7 @@ import OpenSeadragon from 'openseadragon';
 import { useEffect, useRef, useState } from 'react';
 import { vecToRaDec } from '../core/frames';
 import { DEG } from '../core/vec';
-import { imageById, shown, useImages, type SkyImage } from '../images/catalog';
+import { imageById, shown, telescopeInfo, useImages, type SkyImage } from '../images/catalog';
 import { dziMaxLevel, tileUrl } from '../images/wcs';
 import { formatDec, formatRa, niceAngle } from '../images/format';
 import { useApp } from '../state/store';
@@ -117,7 +117,7 @@ export function ImageViewer() {
       <header className="viewer-head">
         <div>
           <b>{im.title}</b>
-          <small>{im.telescope === 'JWST' ? 'Webb' : im.telescope}{im.m.instrument ? ` · ${im.m.instrument}` : ''} · {t.width.toLocaleString('en-US')} × {t.height.toLocaleString('en-US')} pixels · {im.m.release.credit ?? 'NASA'}</small>
+          <small>{telescopeInfo(im.telescope).label}{im.m.instrument ? ` · ${im.m.instrument}` : ''} · {t.width.toLocaleString('en-US')} × {t.height.toLocaleString('en-US')} pixels · {im.m.release.credit ?? 'NASA'}</small>
         </div>
         <nav>
           {list.map((x) => (

@@ -1,5 +1,5 @@
 {
- "checkedUtc": "2026-12-11",
+ "checkedUtc": "2026-12-12",
  "method": "Each picture laid on a north-up grid by the site’s placement code and correlated with a CDS hips2fits cut-out of the same sky, against the seven flipped or turned alternatives.",
  "images": [
   {
@@ -313,6 +313,114 @@
    "bestOtherWayMatch": 0.042,
    "confirmed": "landmark",
    "landmark": "Field stars match the DESI Legacy Survey DR10 and Pan-STARRS, within about 1″"
+  },
+  {
+   "id": "chandra-carina",
+   "telescope": "Chandra",
+   "survey": "DSS2 colour (visible light)",
+   "structure": "broad",
+   "cellArcsec": 20.15,
+   "match": 0.11,
+   "bestOtherWay": "anti-transposed",
+   "bestOtherWayMatch": 0.088,
+   "confirmed": "landmark",
+   "landmark": "The star cluster Trumpler 14 (RA 160.950, Dec −59.553) falls on the cluster of X-ray stars; mirrored east–west it falls on empty sky"
+  },
+  {
+   "id": "chandra-tarantula",
+   "telescope": "Chandra",
+   "survey": "DSS2 colour (visible light)",
+   "structure": "broad",
+   "cellArcsec": 7.01,
+   "match": 0.117,
+   "bestOtherWay": "transposed",
+   "bestOtherWayMatch": 0.119,
+   "confirmed": "landmark",
+   "landmark": "The supernova remnant N157B (RA 84.446, Dec −69.172) falls on the bright X-ray knot south-west of the centre; mirrored east–west it falls on empty sky"
+  },
+  {
+   "id": "chandra-whirlpool",
+   "telescope": "Chandra",
+   "survey": "2MASS colour (near-infrared)",
+   "structure": "broad",
+   "cellArcsec": 2.81,
+   "match": 0.774,
+   "bestOtherWay": "anti-transposed",
+   "bestOtherWayMatch": 0.273,
+   "confirmed": "survey",
+   "landmark": null
+  },
+  {
+   "id": "chandra-crab",
+   "telescope": "Chandra",
+   "survey": "DSS2 colour (visible light)",
+   "structure": "fine",
+   "cellArcsec": 2.59,
+   "match": 0.035,
+   "bestOtherWay": "turned 90°",
+   "bestOtherWayMatch": 0.036,
+   "confirmed": "landmark",
+   "landmark": "The pulsar (RA 83.6331, Dec 22.0145) falls on the central point within about 3″, and its jet points south-east, as measured (position angle about 124°, Ng & Romani 2004)"
+  },
+  {
+   "id": "spitzer-helix",
+   "telescope": "Spitzer",
+   "survey": "2MASS colour (near-infrared)",
+   "structure": "fine",
+   "cellArcsec": 8.36,
+   "match": 0.269,
+   "bestOtherWay": "mirrored left-right",
+   "bestOtherWayMatch": 0.043,
+   "confirmed": "survey",
+   "landmark": null
+  },
+  {
+   "id": "spitzer-sombrero",
+   "telescope": "Spitzer",
+   "survey": "DSS2 colour (visible light)",
+   "structure": "fine",
+   "cellArcsec": 2.8,
+   "match": 0.012,
+   "bestOtherWay": "turned 180°",
+   "bestOtherWayMatch": 0.013,
+   "confirmed": "landmark",
+   "landmark": "The bright star south-west of the galaxy and the stars north of it match the 2MASS survey"
+  },
+  {
+   "id": "spitzer-orion",
+   "telescope": "Spitzer",
+   "survey": "2MASS colour (near-infrared)",
+   "structure": "fine",
+   "cellArcsec": 25.27,
+   "match": 0.405,
+   "bestOtherWay": "mirrored left-right",
+   "bestOtherWayMatch": 0.019,
+   "confirmed": "survey",
+   "landmark": null
+  },
+  {
+   "id": "euclid-horsehead",
+   "telescope": "Euclid",
+   "survey": "DSS2 colour (visible light)",
+   "structure": "fine",
+   "cellArcsec": 12,
+   "match": 0.354,
+   "bestOtherWay": "anti-transposed",
+   "bestOtherWayMatch": 0.175,
+   "confirmed": "survey",
+   "landmark": null
+  },
+  {
+   "id": "rubin-seagull",
+   "telescope": "Rubin",
+   "survey": "DSS2 colour (visible light)",
+   "structure": "fine",
+   "cellArcsec": 15.8,
+   "match": 0.464,
+   "bestOtherWay": "mirrored left-right",
+   "bestOtherWayMatch": 0.07,
+   "confirmed": "survey",
+   "landmark": null
   }
  ]
 }

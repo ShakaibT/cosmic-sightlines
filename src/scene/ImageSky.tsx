@@ -315,7 +315,7 @@ function LineOfSight() {
     l.frustumCulled = false;
     return l;
   }, []);
-  const visible = !!(im && im.telescope !== 'Hubble' && on && available && mode === 'orbit');
+  const visible = !!(im && (im.telescope === 'Roman' || im.telescope === 'JWST') && on && available && mode === 'orbit');
   useFrame(() => {
     line.visible = visible;
     if (!visible || !im) return;

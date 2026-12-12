@@ -1,5 +1,5 @@
 import { selectImage, zoomFromHere } from '../images/actions';
-import { shown, TELESCOPES, useImages, type SkyImage, type Telescope } from '../images/catalog';
+import { shown, TELESCOPES, telescopeInfo, useImages, type SkyImage, type Telescope } from '../images/catalog';
 import { formatInstant } from '../core/time';
 import { useApp } from '../state/store';
 
@@ -38,7 +38,7 @@ export function Gallery() {
         <button key={im.id} aria-label={im.title} aria-pressed={selected === im.id} className={`thumb ${selected === im.id ? 'active' : ''}`} onClick={() => selectImage(selected === im.id ? null : im.id)} onDoubleClick={() => { if (useApp.getState().tier <= 3) zoomFromHere(im.id); }} title={`${im.title} (${im.telescope === 'JWST' ? 'Webb' : im.telescope}) — double-click to turn to it and zoom in from where you are`} style={{ borderColor: selected === im.id ? im.color : undefined }}>
           {im.m.preview?.thumb ? <img src={im.m.preview.thumb} alt="" loading="lazy" /> : <span className="nothumb" style={{ color: im.color }}>◎</span>}
           <span>{im.title.replace(' (coronagraph video)', '')}</span>
-          <small>{only === null ? `${im.telescope === 'JWST' ? 'Webb' : im.telescope} · ` : ''}{when(im)}</small>
+          <small>{only === null ? `${telescopeInfo(im.telescope).label} · ` : ''}{when(im)}</small>
         </button>
       ))}
     </nav>

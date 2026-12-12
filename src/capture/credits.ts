@@ -26,7 +26,7 @@ export interface SceneView {
 
 /** Credit used when an image's release page gave no credit line of its own. */
 const TELESCOPE_CREDIT: Record<string, string> = { Roman: 'NASA, STScI, Caltech/IPAC', JWST: 'NASA, ESA, CSA, STScI', Hubble: 'NASA, ESA' };
-const TELESCOPE_NAME: Record<string, string> = { Roman: 'Roman', JWST: 'Webb', Hubble: 'Hubble' };
+const TELESCOPE_NAME: Record<string, string> = { Roman: 'Roman', JWST: 'Webb', Hubble: 'Hubble', Chandra: 'Chandra', Spitzer: 'Spitzer', Euclid: 'Euclid', Rubin: 'Rubin' };
 
 /** At most this many images are credited by name; the rest are counted. */
 export const MAX_IMAGE_CREDITS = 3;

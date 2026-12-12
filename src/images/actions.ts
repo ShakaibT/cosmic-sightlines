@@ -59,6 +59,7 @@ export function viewFromTelescope(id: string): boolean {
   const im = imageById(id);
   if (!im) return false;
   const craft = telescopeInfo(im.telescope).craft;
+  if (!craft) return false;
   if (im.telescope === 'Hubble') {
     // Hubble's orbit is only trustworthy near the date of its orbital elements; anywhere else, come back to the present.
     if (engine.system.tles.hubble?.quality(engine.tt) !== 'nominal') setTime(dateToTt(new Date()));

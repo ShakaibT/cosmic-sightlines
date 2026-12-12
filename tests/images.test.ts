@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { raDecToVec, vecToRaDec } from '../src/core/frames';
 import { formatInstant } from '../src/core/time';
 import { DEG } from '../src/core/vec';
-import { mjdUtcToTt, toSkyImage, type Exposure, type ManifestImage } from '../src/images/catalog';
+import { viewFromTelescope } from '../src/images/actions';
+import { mjdUtcToTt, TELESCOPES, toSkyImage, type Exposure, type ManifestImage } from '../src/images/catalog';
+// @ts-expect-error plain script without types
+import { parseAstropix } from '../scripts/scaffold-nasa-image.mjs';
 import { altAz, craftToSun, riseSet } from '../src/images/observing';
 import { dziLevelSize, dziMaxLevel, dziTileRect, ImageWcs, tileUrl } from '../src/images/wcs';
 import { inFieldOfRegard, JWST_FIELD_OF_REGARD, ROMAN_FIELD_OF_REGARD, sunAngleDeg } from '../src/telescopes/pointing';
@@ -143,7 +146,8 @@ describe('three telescopes', () => {
   const others = images.filter((i) => i.telescope !== 'Roman');
 
   it('every entry names its telescope and carries a position, a credit and a source page', () => {
-    expect(new Set(images.map((i) => i.telescope))).toEqual(new Set(['Roman', 'JWST', 'Hubble']));
+    expect(new Set(images.map((i) => i.telescope))).toEqual(new Set(['Roman', 'JWST', 'Hubble', 'Chandra', 'Spitzer', 'Euclid', 'Rubin']));
+    expect(new Set(TELESCOPES.map((t) => t.key))).toEqual(new Set(images.map((i) => i.telescope)));
     for (const t of ['JWST', 'Hubble']) expect(images.filter((i) => i.telescope === t).length, t).toBeGreaterThanOrEqual(10);
     for (const im of images) {
       expect(Math.hypot(...im.dir), im.id).toBeCloseTo(1, 9);
@@ -151,6 +155,42 @@ describe('three telescopes', () => {
       if (im.m.kind === 'image') expect(im.m.release.credit, im.id).toBeTruthy();
       expect(im.m.curated.summary, im.id).toBeTruthy();
     }
+  });
+
+  it('pictures from Chandra, Spitzer, Euclid and Rubin each carry a use policy that was read, a credit and their own release page', () => {
+    const added = others.filter((i) => /astropix\.org/.test(i.m.pageUrl));
+    expect(added.map((i) => i.id).sort()).toEqual(['chandra-carina', 'chandra-crab', 'chandra-tarantula', 'chandra-whirlpool', 'euclid-horsehead', 'rubin-seagull', 'spitzer-helix', 'spitzer-orion', 'spitzer-sombrero']);
+    const policy: Record<string, RegExp> = { Chandra: /chandra\.harvard\.edu\/photo\/image_use|Creative Commons Attribution 4\.0/, Spitzer: /spitzer\.caltech\.edu\/page\/image-use-policy/, Euclid: /CC BY-SA 3\.0 IGO/, Rubin: /Creative Commons Attribution 4\.0/ };
+    for (const im of added) {
+      expect(im.m.licence, im.id).toMatch(policy[im.telescope]);
+      expect(im.m.release.credit, im.id).toBeTruthy();
+      expect((im.m.release as { sourcePage?: string }).sourcePage, im.id).toMatch(/^https?:\/\//);
+      expect(im.m.wcs!.projection, im.id).toBe('TAN');
+    }
+    // Word for word, including the processing credit ESA's page gives and the record leaves out.
+    expect(by('euclid-horsehead').m.release.credit).toBe('ESA/Euclid/Euclid Consortium/NASA');
+    expect(by('euclid-horsehead').m.release.imageProcessing).toBe('J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi');
+    // A telescope the app cannot sit at offers no view from it, and says why.
+    for (const t of TELESCOPES) expect(!!t.craft || !!t.noCraft, t.key).toBe(true);
+    expect(viewFromTelescope('spitzer-helix')).toBe(false);
+  });
+
+  it('an AstroPix record is read field by field, and an incomplete position is not accepted', () => {
+    const dd = (p: string, v: string) => `<dt>x</dt>\n<dd property='${p}'>\n${v}\n</dd>`;
+    const page = (scale: string) => `<h1>\nNearby Supernova Factory\n</h1><p>Image Use Policy:\n<a href='http://chandra.harvard.edu/photo/image_use.html' target='_avm_rights'>x</a></p>
+      <li class='original'>Full Size Image\n(2416 x 2436)<br><a href="https://www.astropix.org/archive/chandra/483/chandra_483_original.jpg">JPG</a><a href="http://chandra.harvard.edu/photo/2011/carina/carina.tif">Source</a></li>
+      ${dd('dc:subject', 'Carina Nebula')}${dd('photoshop:Credit', 'NASA/CXC/PSU/L.Townsley et al.')}<dt>Release Date</dt>\n<dd>\n2011-05-24\n</dd>${dd('avm:Distance', '7,500')}
+      ${dd('avm:Facility', 'Chandra, Chandra')}${dd('avm:Instrument', 'ACIS, ACIS')}${dd('avm:Spectral.ColorAssignment', 'Red, Blue')}${dd('avm:Spectral.Band', 'X-ray, X-ray')}${dd('avm:Spectral.CentralWavelength', '0.74, 1.13')}
+      ${dd('avm:Spatial.CoordinateFrame', 'ICRS')}${dd('avm:Spatial.ReferenceValue', '161.3016728, -59.7809334')}${dd('avm:Spatial.ReferenceDimension', '2416.0, 2436.0')}${dd('avm:Spatial.ReferencePixel', '1209.0, 1219.0')}
+      ${dd('avm:Spatial.Scale', scale)}${dd('avm:Spatial.Rotation', '0.01')}${dd('avm:Spatial.CoordsystemProjection', 'TAN')}${dd('avm:Spatial.Quality', 'Full')}`;
+    const p = parseAstropix(page('-0.000470625, 0.0004706254'));
+    expect(p.complete).toBe(true);
+    expect([p.title, p.credit, p.released, p.objectName, p.lightYears, p.policy]).toEqual(['Nearby Supernova Factory', 'NASA/CXC/PSU/L.Townsley et al.', '2011-05-24', 'Carina Nebula', '7,500', 'http://chandra.harvard.edu/photo/image_use.html']);
+    expect([p.width, p.height, p.files[0]]).toEqual([2416, 2436, 'https://www.astropix.org/archive/chandra/483/chandra_483_original.jpg']);
+    expect(p.avm.referenceValue).toEqual([161.3016728, -59.7809334]);
+    expect(p.avm.scale).toEqual([-0.000470625, 0.0004706254]);
+    expect(p.layers).toEqual(['Red: X-ray (0.74 nm)', 'Blue: X-ray (1.13 nm)']);
+    expect(parseAstropix(page('')).complete).toBe(false);
   });
 
   it('pictures taken from ESA carry its licence, and their credit is kept word for word', () => {
@@ -187,7 +227,11 @@ describe('three telescopes', () => {
   it('rescaling the astrometry to the stored grid leaves the frame where the published grid put it', () => {
     for (const im of others) {
       const pub = (im.m.wcs as unknown as { published: { referenceDimension: [number, number]; referencePixel: [number, number]; scale: [number, number] } }).published;
-      const orig = new ImageWcs({ ...im.m.wcs!, ...pub } as never);
+      // Three Chandra records give the east-west scale without its minus sign; the stored grid restores it (see wcs.corrected).
+      const restored = pub.scale[0] > 0 && im.m.wcs!.scale[0] < 0;
+      expect(restored, im.id).toBe(['chandra-carina', 'chandra-tarantula', 'chandra-whirlpool'].includes(im.id));
+      if (restored) expect((im.m.wcs as { corrected?: string }).corrected, im.id).toMatch(/minus sign/);
+      const orig = new ImageWcs({ ...im.m.wcs!, ...pub, scale: restored ? [-pub.scale[0], pub.scale[1]] : pub.scale } as never);
       const kx = pub.referenceDimension[0] / im.m.wcs!.referenceDimension[0], ky = pub.referenceDimension[1] / im.m.wcs!.referenceDimension[1];
       for (const [fx, fy] of [[0, 0], [1, 1], [0.5, 0.5], [0.2, 0.9]]) {
         const a = im.wcs!.pixelToVec(fx * im.wcs!.width, fy * im.wcs!.height), b = orig.pixelToVec(fx * im.wcs!.width * kx, fy * im.wcs!.height * ky);

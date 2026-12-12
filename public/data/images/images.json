@@ -2571,6 +2571,856 @@
         "title": "Hubble Ultra Deep Field",
         "summary": "Thousands of galaxies in a patch of sky about a tenth the width of the full Moon, seen from ultraviolet to near-infrared light."
       }
+    },
+    {
+      "id": "chandra-carina",
+      "title": "Nearby Supernova Factory Ramps Up",
+      "kind": "image",
+      "telescope": "Chandra",
+      "pageUrl": "https://www.astropix.org/image/chandra/483",
+      "releaseDate": "2011-05-24",
+      "licence": "No copyright claimed; used under NASA guidelines with credit (chandra.harvard.edu/photo/image_use.html)",
+      "preview": {
+        "file": "/images/chandra-carina.jpg",
+        "thumb": "/images/chandra-carina_thumb.jpg",
+        "width": 1984,
+        "height": 2000,
+        "sourceUrl": "https://www.astropix.org/archive/chandra/483/chandra_483_original.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          2416,
+          2436
+        ],
+        "referencePixel": [
+          1209,
+          1219
+        ],
+        "referenceValue": [
+          161.3016728,
+          -59.7809334
+        ],
+        "scale": [
+          -0.000470625,
+          0.0004706254
+        ],
+        "rotation": 0.01,
+        "published": {
+          "referenceDimension": [
+            2416,
+            2436
+          ],
+          "referencePixel": [
+            1209,
+            1219
+          ],
+          "scale": [
+            0.000470625,
+            0.0004706254
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/chandra/483"
+        },
+        "approximate": null,
+        "corrected": "The source record gives the east–west pixel scale without its minus sign, which would lay the picture on the sky mirrored. With the sign restored, the star cluster Trumpler 14 falls on its catalogue position (checked by eye, 12 December 2026)."
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121850",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 2416,
+        "height": 2436,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 2416,
+        "height": 2436
+      },
+      "release": {
+        "objectName": "Carina Nebula",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "7,500 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "X-ray"
+        ],
+        "colours": "Red: X-ray (0.74 nm), Green: X-ray (0.97 nm), Blue: X-ray (1.13 nm)",
+        "credit": "NASA/CXC/PSU/L.Townsley et al.",
+        "imageProcessing": null,
+        "sourcePage": "http://chandra.harvard.edu/photo/2011/carina/"
+      },
+      "program": null,
+      "instrument": "ACIS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Carina Nebula in X-rays",
+        "summary": "Chandra’s wide X-ray survey of the Carina Nebula: thousands of hot young stars, and gas heated to millions of degrees by their winds and by past supernovae."
+      }
+    },
+    {
+      "id": "chandra-tarantula",
+      "title": "Drama In The Heart Of The Tarantula",
+      "kind": "image",
+      "telescope": "Chandra",
+      "pageUrl": "https://www.astropix.org/image/chandra/411",
+      "releaseDate": "2008-12-11",
+      "licence": "No copyright claimed; used under NASA guidelines with credit (chandra.harvard.edu/photo/image_use.html)",
+      "preview": {
+        "file": "/images/chandra-tarantula.jpg",
+        "thumb": "/images/chandra-tarantula_thumb.jpg",
+        "width": 2000,
+        "height": 2000,
+        "sourceUrl": "https://www.astropix.org/archive/chandra/411/chandra_411_original.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          3600,
+          3600
+        ],
+        "referencePixel": [
+          1801,
+          1801
+        ],
+        "referenceValue": [
+          84.6733359,
+          -69.1159588
+        ],
+        "scale": [
+          -0.000110823,
+          0.00011082317
+        ],
+        "rotation": -0.01,
+        "published": {
+          "referenceDimension": [
+            3600,
+            3600
+          ],
+          "referencePixel": [
+            1801,
+            1801
+          ],
+          "scale": [
+            0.000110823,
+            0.00011082317
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/chandra/411"
+        },
+        "approximate": null,
+        "corrected": "The source record gives the east–west pixel scale without its minus sign, which would lay the picture on the sky mirrored. With the sign restored, the supernova remnant N157B falls on its catalogue position (checked by eye, 12 December 2026)."
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121850",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 3600,
+        "height": 3600,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 3600,
+        "height": 3600
+      },
+      "release": {
+        "objectName": "Tarantula Nebula",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "160,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "X-ray"
+        ],
+        "colours": "Blue: X-ray (0.8 nm), Green: X-ray (1.38 nm), Red: X-ray (2.06 nm)",
+        "credit": "NASA/CXC/Penn State/L.Townsley, et al.",
+        "imageProcessing": null,
+        "sourcePage": "http://chandra.harvard.edu/photo/2008/30dor/"
+      },
+      "program": null,
+      "instrument": "ACIS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Tarantula Nebula in X-rays",
+        "summary": "The heart of the Tarantula Nebula in X-rays: bubbles of gas at millions of degrees blown by its most massive stars and by exploded ones."
+      }
+    },
+    {
+      "id": "chandra-whirlpool",
+      "title": "Chandra Captures Galaxy Sparkling in X-rays",
+      "kind": "image",
+      "telescope": "Chandra",
+      "pageUrl": "https://www.astropix.org/image/chandra/570a",
+      "releaseDate": "2014-06-03",
+      "licence": "No copyright claimed; used under NASA guidelines with credit (chandra.harvard.edu/photo/image_use.html)",
+      "preview": {
+        "file": "/images/chandra-whirlpool.jpg",
+        "thumb": "/images/chandra-whirlpool_thumb.jpg",
+        "width": 1324,
+        "height": 2000,
+        "sourceUrl": "http://chandra.harvard.edu/photo/2014/m51/m51_xray.tif"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          2384,
+          3600
+        ],
+        "referencePixel": [
+          1193,
+          1801
+        ],
+        "referenceValue": [
+          202.4682856,
+          47.2134616
+        ],
+        "scale": [
+          -4.44411e-05,
+          4.4441128e-05
+        ],
+        "rotation": -0.03,
+        "published": {
+          "referenceDimension": [
+            2384,
+            3600
+          ],
+          "referencePixel": [
+            1193,
+            1801
+          ],
+          "scale": [
+            4.44411e-05,
+            4.4441128e-05
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/chandra/570a"
+        },
+        "approximate": null,
+        "corrected": "The source record gives the east–west pixel scale without its minus sign, which would lay the picture on the sky mirrored. With the sign restored, the companion galaxy NGC 5195 falls on its catalogue position (checked by eye, 12 December 2026)."
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121850",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 2384,
+        "height": 3600,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 2384,
+        "height": 3600
+      },
+      "release": {
+        "objectName": "Whirlpool Galaxy, M51",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "30,000,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "X-ray"
+        ],
+        "colours": "Purple: X-ray (0.8267 nm)",
+        "credit": "X-ray: NASA/CXC/Wesleyan Univ./R.Kilgard, et al; Optical: NASA/STScI",
+        "imageProcessing": null,
+        "sourcePage": "http://chandra.harvard.edu/photo/2014/m51/"
+      },
+      "program": null,
+      "instrument": "ACIS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Whirlpool Galaxy in X-rays",
+        "summary": "The Whirlpool Galaxy as Chandra sees it: hundreds of X-ray points, most thought to be pairs in which a neutron star or black hole pulls gas from a companion star."
+      }
+    },
+    {
+      "id": "chandra-crab",
+      "title": "Chandra X-ray Observatory (X-ray) Image of the Crab Nebula",
+      "kind": "image",
+      "telescope": "Chandra",
+      "pageUrl": "https://www.astropix.org/image/esahubble/potw1720f",
+      "releaseDate": "2017-05-15T06:00:00",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/chandra-crab.jpg",
+        "thumb": "/images/chandra-crab_thumb.jpg",
+        "width": 2000,
+        "height": 2000,
+        "sourceUrl": "https://www.astropix.org/archive/esahubble/potw1720f/esahubble_potw1720f_original.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          5290,
+          5290
+        ],
+        "referencePixel": [
+          2645,
+          2645
+        ],
+        "referenceValue": [
+          83.6334511837,
+          22.0151236394
+        ],
+        "scale": [
+          -2.78194934801e-05,
+          2.78194934801e-05
+        ],
+        "rotation": 0.4999999999999996,
+        "published": {
+          "referenceDimension": [
+            5290,
+            5290
+          ],
+          "referencePixel": [
+            2645,
+            2645
+          ],
+          "scale": [
+            -2.78194934801e-05,
+            2.78194934801e-05
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/esahubble/potw1720f"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121850",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 5290,
+        "height": 5290,
+        "mirroredMaxLevel": 13
+      },
+      "original": {
+        "width": 5290,
+        "height": 5290
+      },
+      "release": {
+        "objectName": "Crab Nebula",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "6,500 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "X-ray"
+        ],
+        "colours": "Magenta: X-ray",
+        "credit": "CXC",
+        "imageProcessing": null,
+        "sourcePage": "https://www.spacetelescope.org/images/potw1720f/"
+      },
+      "program": null,
+      "instrument": null,
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Crab Nebula in X-rays",
+        "summary": "The Crab Nebula in X-rays: rings and jets of fast particles thrown out by the spinning neutron star at its centre."
+      }
+    },
+    {
+      "id": "spitzer-helix",
+      "title": "Comets Kick Up Dust in Helix Nebula",
+      "kind": "image",
+      "telescope": "Spitzer",
+      "pageUrl": "https://www.astropix.org/image/spitzer/ssc2007-03a1",
+      "releaseDate": "2007-02-12",
+      "licence": "Any purpose without prior permission, with credit (spitzer.caltech.edu/page/image-use-policy)",
+      "preview": {
+        "file": "/images/spitzer-helix.jpg",
+        "thumb": "/images/spitzer-helix_thumb.jpg",
+        "width": 2000,
+        "height": 1663,
+        "sourceUrl": "https://www.astropix.org/archive/spitzer/ssc2007-03a1/spitzer_ssc2007-03a1_original.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          4279,
+          3559
+        ],
+        "referencePixel": [
+          2140.5,
+          1780.5
+        ],
+        "referenceValue": [
+          337.4104259,
+          -20.8367878
+        ],
+        "scale": [
+          -0.000111092,
+          0.000111092
+        ],
+        "rotation": -60.92,
+        "published": {
+          "referenceDimension": [
+            4279,
+            3559
+          ],
+          "referencePixel": [
+            2140.5,
+            1780.5
+          ],
+          "scale": [
+            -0.000111092,
+            0.000111092
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/spitzer/ssc2007-03a1"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121850",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 4279,
+        "height": 3559,
+        "mirroredMaxLevel": 13
+      },
+      "original": {
+        "width": 4279,
+        "height": 3559
+      },
+      "release": {
+        "objectName": "Helix Nebula, NGC7293",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "650 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Infrared"
+        ],
+        "colours": "Blue: Infrared (3600 nm), Green: Infrared (5800 nm), Red: Infrared (24000 nm)",
+        "credit": "NASA/JPL-Caltech/K. Su (Univ. of Arizona)",
+        "imageProcessing": null,
+        "sourcePage": "http://www.spitzer.caltech.edu/images/1746-ssc2007-03a1-Dusty-Helix-Nebula"
+      },
+      "program": null,
+      "instrument": "IRAC, MIPS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Helix Nebula in infrared",
+        "summary": "The Helix Nebula in infrared light. The glow at the centre is dust around the dead star, probably from comets that survived the star’s death."
+      }
+    },
+    {
+      "id": "spitzer-sombrero",
+      "title": "Spitzer Spies Spectacular Sombrero",
+      "kind": "image",
+      "telescope": "Spitzer",
+      "pageUrl": "https://www.astropix.org/image/spitzer/ssc2005-11a3",
+      "releaseDate": "2005-05-04",
+      "licence": "Any purpose without prior permission, with credit (spitzer.caltech.edu/page/image-use-policy)",
+      "preview": {
+        "file": "/images/spitzer-sombrero.jpg",
+        "thumb": "/images/spitzer-sombrero_thumb.jpg",
+        "width": 2000,
+        "height": 1121,
+        "sourceUrl": "https://www.astropix.org/archive/spitzer/ssc2005-11a3/spitzer_ssc2005-11a3_original.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          3000,
+          1681
+        ],
+        "referencePixel": [
+          2587.89355469,
+          1425.447177887
+        ],
+        "referenceValue": [
+          189.941259706,
+          -11.5869704984
+        ],
+        "scale": [
+          -5.3083114895765e-05,
+          5.3083114895765e-05
+        ],
+        "rotation": -5.0978925445378,
+        "published": {
+          "referenceDimension": [
+            3000,
+            1681
+          ],
+          "referencePixel": [
+            2587.89355469,
+            1425.447177887
+          ],
+          "scale": [
+            -5.3083114895765e-05,
+            5.3083114895765e-05
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/spitzer/ssc2005-11a3"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121850",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 3000,
+        "height": 1681,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 3000,
+        "height": 1681
+      },
+      "release": {
+        "objectName": "Sombrero Galaxy, Messier 104, M104, NGC 4594",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "28,000,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Infrared"
+        ],
+        "colours": "Blue: Infrared (3600 nm), Green: Infrared (4500 nm), Red: Infrared (5800 nm), Red: Infrared (8000 nm)",
+        "credit": "NASA/JPL-Caltech/R. Kennicutt (University of Arizona) and the SINGS Team",
+        "imageProcessing": null,
+        "sourcePage": "http://www.spitzer.caltech.edu/images/1425-ssc2005-11a3-Spitzer-Spies-Spectacular-Sombrero"
+      },
+      "program": null,
+      "instrument": "IRAC",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Sombrero Galaxy in infrared",
+        "summary": "The Sombrero Galaxy in infrared light, which shows its dark dust lane as a bright ring around the smooth glow of old stars."
+      }
+    },
+    {
+      "id": "spitzer-orion",
+      "title": "The Sword of Orion in the Infrared",
+      "kind": "image",
+      "telescope": "Spitzer",
+      "pageUrl": "https://www.astropix.org/image/spitzer/ssc2006-16b1",
+      "releaseDate": "2006-08-14",
+      "licence": "Any purpose without prior permission, with credit (spitzer.caltech.edu/page/image-use-policy)",
+      "preview": {
+        "file": "/images/spitzer-orion.jpg",
+        "thumb": "/images/spitzer-orion_thumb.jpg",
+        "width": 1073,
+        "height": 2000,
+        "sourceUrl": "http://www.spitzer.caltech.edu/uploaded_files/images/0001/1850/ssc2006-16b1.tif"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          3220,
+          6000
+        ],
+        "referencePixel": [
+          1314.11547852,
+          459.24243164
+        ],
+        "referenceValue": [
+          83.81786190879494,
+          -6.014220208762096
+        ],
+        "scale": [
+          -0.00023968074797943,
+          0.00023968074797943
+        ],
+        "rotation": -0.0327671586216,
+        "published": {
+          "referenceDimension": [
+            3220,
+            6000
+          ],
+          "referencePixel": [
+            1314.11547852,
+            459.24243164
+          ],
+          "scale": [
+            -0.00023968074797943,
+            0.00023968074797943
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/spitzer/ssc2006-16b1"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121851",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 3220,
+        "height": 6000,
+        "mirroredMaxLevel": 13
+      },
+      "original": {
+        "width": 3220,
+        "height": 6000
+      },
+      "release": {
+        "objectName": "Orion Nebula, Messier 42, M42, NGC 1976",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "1,450 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Infrared"
+        ],
+        "colours": "Blue: Infrared (3600 nm), Green: Infrared (4500 nm), Orange: Infrared (5800 nm), Red: Infrared (8000 nm)",
+        "credit": "NASA/JPL-Caltech/T. Megeath (University of Toledo, Ohio)",
+        "imageProcessing": null,
+        "sourcePage": "http://www.spitzer.caltech.edu/images/1647-ssc2006-16b1-The-Sword-of-Orion-in-the-Infrared"
+      },
+      "program": null,
+      "instrument": "IRAC",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Sword of Orion in infrared",
+        "summary": "The Orion Nebula and the clouds north of it in infrared light, where Spitzer picks out young stars still wrapped in dust."
+      }
+    },
+    {
+      "id": "euclid-horsehead",
+      "title": "Euclid’s view of the Horsehead Nebula",
+      "kind": "image",
+      "telescope": "Euclid",
+      "pageUrl": "https://www.astropix.org/image/ensci/euclid20231107c",
+      "releaseDate": "2023-11-07",
+      "licence": "CC BY-SA 3.0 IGO (esa.int/terms-and-conditions/terms-and-conditions-for-images-and-videos)",
+      "preview": {
+        "file": "/images/euclid-horsehead.jpg",
+        "thumb": "/images/euclid-horsehead_thumb.jpg",
+        "width": 2000,
+        "height": 2000,
+        "sourceUrl": "http://www.euclid.caltech.edu/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBdUVDIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--9f7404c5bafd33baae7bac0b5d4e52d4b2d4c6d6/Euclid-ERO-Horsehead.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          8200,
+          8200
+        ],
+        "referencePixel": [
+          4099.133333333333,
+          4099.133333333333
+        ],
+        "referenceValue": [
+          85.16512124532824,
+          -2.5313721576172075
+        ],
+        "scale": [
+          -8.326829268292683e-05,
+          8.326829268292683e-05
+        ],
+        "rotation": 91.53,
+        "published": {
+          "referenceDimension": [
+            3000,
+            3000
+          ],
+          "referencePixel": [
+            1500,
+            1500
+          ],
+          "scale": [
+            -0.0002276,
+            0.0002276
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/ensci/euclid20231107c"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121851",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 8200,
+        "height": 8200,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 8200,
+        "height": 8200
+      },
+      "release": {
+        "objectName": "Horsehead Nebula, Barnard 33",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "1,375 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Optical",
+          "Infrared"
+        ],
+        "colours": "Blue: Optical (700 nm), Green: Infrared (1100 nm), Red: Infrared (1700 nm)",
+        "credit": "ESA/Euclid/Euclid Consortium/NASA",
+        "imageProcessing": "J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi",
+        "sourcePage": "https://euclid.caltech.edu/image/euclid20231107c-euclid-s-view-of-the-horsehead-nebula"
+      },
+      "program": null,
+      "instrument": "VIS, NISP",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Horsehead Nebula",
+        "summary": "Euclid’s wide view of the Horsehead Nebula and the clouds around it, taken in about an hour in visible and near-infrared light."
+      }
+    },
+    {
+      "id": "rubin-seagull",
+      "title": "Seagull Nebula captured by NSF–DOE Vera C. Rubin Observatory ComCam",
+      "kind": "image",
+      "telescope": "Rubin",
+      "pageUrl": "https://www.astropix.org/image/noirlab/noirlab2625a",
+      "releaseDate": "2026-10-22",
+      "licence": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/rubin-seagull.jpg",
+        "thumb": "/images/rubin-seagull_thumb.jpg",
+        "width": 2000,
+        "height": 1838,
+        "sourceUrl": "https://noirlab.edu/public/resources/image/original/noirlab2625a.tif"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          16185,
+          14875
+        ],
+        "referencePixel": [
+          1514.91035461,
+          8401.9362793
+        ],
+        "referenceValue": [
+          106.169032233,
+          -10.1353021028
+        ],
+        "scale": [
+          -5.55532029270108e-05,
+          5.55543908020669e-05
+        ],
+        "rotation": 89.976233892998,
+        "published": {
+          "referenceDimension": [
+            16185,
+            14875
+          ],
+          "referencePixel": [
+            1514.91035461,
+            8401.9362793
+          ],
+          "scale": [
+            -5.55532029270108e-05,
+            5.55543908020669e-05
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/noirlab/noirlab2625a"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612121852",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 512,
+        "overlap": 1,
+        "width": 16185,
+        "height": 14875,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 16185,
+        "height": 14875
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": null,
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Optical"
+        ],
+        "colours": "Red: Optical (868 nm), Red: Optical (622 nm), Green: Optical (480 nm), Blue: Optical (372 nm)",
+        "credit": "NSF–DOE Vera C. Rubin Observatory/NOIRLab/SLAC/AURA Image Processing: T.A. Rector (University of Alaska Anchorage/NSF NOIRLab), D. de Martin & M. Zamani (NSF NOIRLab)",
+        "imageProcessing": null,
+        "sourcePage": "https://noirlab.edu/public/images/noirlab2625a/"
+      },
+      "program": null,
+      "instrument": "Simonyi Survey Telescope · LSSTCam",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Seagull Nebula",
+        "summary": "The Seagull Nebula, a cloud of glowing gas and dark dust on the border of Monoceros and Canis Major, photographed by the Rubin Observatory."
+      }
     }
   ]
 }

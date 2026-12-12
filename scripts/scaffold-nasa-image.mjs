@@ -206,8 +206,90 @@ async function fromEsa(id, url) {
   };
 }
 
+/**
+ * What an AstroPix page says: `https://www.astropix.org/image/<provider>/<id>`. AstroPix (IPAC, with
+ * Chandra, STScI, ESA and NOIRLab) republishes observatories' press pictures with their sky position,
+ * colour assignment, credit and use policy as labelled fields, the same for every observatory.
+ */
+export function parseAstropix(html) {
+  const all = (prop) => [...html.matchAll(new RegExp(`<dd property='${prop.replace('.', '\\.')}'>([\\s\\S]*?)</dd>`, 'g'))].map((m) => text(m[1]));
+  const one = (prop) => all(prop).find((v) => v) ?? null;
+  const list = (prop) => (one(prop) ?? '').split(/,\s*/).filter(Boolean);
+  const nums = (prop) => { const v = list(prop).map(Number); return v.length === 2 && v.every(Number.isFinite) ? v : null; };
+  const rotation = one('avm:Spatial.Rotation');
+  const avm = {
+    coordinateFrame: one('avm:Spatial.CoordinateFrame'), projection: one('avm:Spatial.CoordsystemProjection'), quality: one('avm:Spatial.Quality'),
+    referenceValue: nums('avm:Spatial.ReferenceValue'), referenceDimension: nums('avm:Spatial.ReferenceDimension'), referencePixel: nums('avm:Spatial.ReferencePixel'), scale: nums('avm:Spatial.Scale'),
+    rotation: rotation === null || rotation === '' || !Number.isFinite(Number(rotation)) ? null : Number(rotation), proposal: null,
+  };
+  const original = /<li class='original'>[\s\S]*?\((\d+)\s*x\s*(\d+)\)[\s\S]*?<\/li>/.exec(html);
+  const files = original ? [...original[0].matchAll(/<a href="([^"]+)"/g)].map((m) => decode(m[1])) : [];
+  const policy = /Image Use Policy:\s*(?:<a href='([^']+)'[^>]*>)?\s*([^<]*)/.exec(html);
+  const bands = list('avm:Spectral.Band'), colours = list('avm:Spectral.ColorAssignment'), facilities = list('avm:Facility'), instruments = list('avm:Instrument'), wavelengths = list('avm:Spectral.CentralWavelength');
+  const uniq = (a) => [...new Set(a.filter(Boolean))];
+  return {
+    title: text(/<h1>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? '') || null,
+    avm, complete: [avm.referenceValue, avm.referenceDimension, avm.referencePixel, avm.scale].every(Boolean) && avm.rotation !== null && avm.scale[1] !== 0,
+    width: original ? +original[1] : 0, height: original ? +original[2] : 0, files,
+    policy: policy ? (policy[1] ?? text(policy[2])) || null : null,
+    credit: one('photoshop:Credit'), released: /<dt>Release Date<\/dt>\s*<dd>\s*([^<\s]+)/.exec(html)?.[1] ?? null,
+    objectName: one('dc:subject'), lightYears: one('avm:Distance'), sourcePage: /<dd property='avm:ReferenceURL'>\s*<a href="([^"]+)"/.exec(html)?.[1] ?? null,
+    facilities: uniq(facilities), instruments: uniq(instruments), bands: uniq(bands),
+    // One entry per colour layer: "Red: X-ray (0.74 nm)". The wavelength unit is AstroPix's (nanometres).
+    layers: bands.map((b, i) => `${colours[i] ?? '?'}: ${facilities[i] && uniq(facilities).length > 1 ? `${facilities[i]} ` : ''}${b}${wavelengths[i] ? ` (${wavelengths[i]} nm)` : ''}`),
+    startTime: one('avm:Temporal.StartTime'),
+  };
+}
+
+/** Licence names for the use policies AstroPix pages point to; each was read on the date given in NOTICE.md. */
+const POLICIES = [
+  [/chandra\.harvard\.edu\/photo\/image_use/, 'No copyright claimed; used under NASA guidelines with credit (chandra.harvard.edu/photo/image_use.html)'],
+  [/spitzer\.caltech\.edu|Public Domain/i, 'Any purpose without prior permission, with credit (spitzer.caltech.edu/page/image-use-policy)'],
+  [/esa\.int/, 'CC BY-SA 3.0 IGO (esa.int/terms-and-conditions/terms-and-conditions-for-images-and-videos)'],
+  [/Creative Commons Attribution 4\.0/i, 'Creative Commons Attribution 4.0 International License'],
+];
+
+/**
+ * Image-processing credits that the picture's own release page gives and AstroPix's record leaves out.
+ * euclid-horsehead: esa.int/ESA_Multimedia/Images/2023/11/Euclid_s_view_of_the_Horsehead_Nebula, read 2026-12-12.
+ */
+const PROCESSING = { 'euclid-horsehead': 'J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi' };
+/**
+ * Release dates where AstroPix's record is plainly a typing slip, from the publisher's own record.
+ * rubin-seagull: AstroPix says 2126-10-21; noirlab.edu/public/images/noirlab2625a/api/json/ says 2026-10-22 (read 2026-12-12).
+ */
+const RELEASED = { 'rubin-seagull': '2026-10-22' };
+/**
+ * Records whose east-west pixel scale is written without its minus sign (east is to the left on a sky
+ * picture, so the first scale value is negative). Taken as written, the picture lands mirrored. Each was
+ * checked by marking a landmark's catalogue position on the picture both ways (12 December 2026): only
+ * with the sign restored does the landmark named here fall on it.
+ */
+const SIGN_RESTORED = {'chandra-carina': 'the star cluster Trumpler 14', 'chandra-tarantula': 'the supernova remnant N157B', 'chandra-whirlpool': 'the companion galaxy NGC 5195'};
+
+async function fromAstropix(id, url) {
+  const p = parseAstropix((await get(url)).toString('utf8'));
+  if (!p.complete) { console.log(`SKIP ${id}: AstroPix has no complete sky position for this picture`); return null; }
+  if (!p.files.length || !p.width) throw new Error('no full-size download listed on the page');
+  const licence = POLICIES.find(([re]) => re.test(p.policy ?? ''))?.[1] ?? null;
+  if (!licence) { console.log(`SKIP ${id}: use policy "${p.policy}" is not one that has been read and accepted`); return null; }
+  if (!p.credit) { console.log(`SKIP ${id}: no credit line on the page`); return null; }
+  const ly = p.lightYears && /^[\d,.]+$/.test(p.lightYears) ? `${p.lightYears} light-years` : null;
+  return {
+    title: p.title, avm: p.avm, avmFrom: `AstroPix record ${url}`, full: { width: p.width, height: p.height, url: p.files[0] }, licence, approximate: null,
+    // NOIRLab's originals are TIFFs of a gigabyte or more; its full-size JPG of the same picture is tried first.
+    pixels: [...p.files.map((f) => /noirlab\.edu\/public\/resources\/image\/original\/([^/.]+)\.tif$/.exec(f)).filter(Boolean).map((m) => `https://noirlab.edu/public/media/archives/images/large/${m[1]}.jpg`), ...p.files], released: RELEASED[id] ?? p.released,
+    release: {
+      objectName: p.objectName, objectDescription: null, ra: null, dec: null, constellation: null, distance: ly, dimensions: null,
+      exposureDates: p.startTime || null, filters: p.bands, colours: p.layers.join(', ') || null, credit: p.credit, imageProcessing: PROCESSING[id] ?? null, sourcePage: p.sourcePage,
+    },
+    // The camera only; the telescope is named beside it. A facility is kept when it is not just the telescope's name (Rubin's Simonyi Survey Telescope).
+    program: null, instrument: [p.facilities.filter((f) => !/^(Chandra|Spitzer|Euclid)\b/.test(f)).join(', '), p.instruments.filter((i) => i !== 'None').join(', ')].filter(Boolean).join(' · ') || null,
+  };
+}
+
 async function scaffold(telescope, id, url, manifest, probe) {
-  const src = /esa(hubble|webb)\.org/.test(url) ? await fromEsa(id, url) : await fromNasa(id, url);
+  const src = /astropix\.org/.test(url) ? await fromAstropix(id, url) : /esa(hubble|webb)\.org/.test(url) ? await fromEsa(id, url) : await fromNasa(id, url);
   if (!src) return false;
   // A hand-set second source for the astrometry (curated.astrometryFrom, an ESA archive page) replaces the
   // file's own where the file has been found wrong: Stephan's Quintet's NASA file is 180 degrees out.
@@ -217,6 +299,10 @@ async function scaffold(telescope, id, url, manifest, probe) {
     if (!alt || alt.avm.referenceDimension.join() !== src.avm.referenceDimension.join()) throw new Error(`second astrometry source ${second} does not describe the same ${src.avm.referenceDimension.join('x')} picture`);
     console.log(`  ${id}: astrometry from ${second} (rotation ${alt.avm.rotation}; the file says ${src.avm.rotation})`);
     src.fileRotation = src.avm.rotation; src.avm = { ...alt.avm, proposal: src.avm.proposal }; src.avmFrom = `ESA archive record ${second}`;
+  }
+  if (SIGN_RESTORED[id] && src.avm.scale[0] > 0) {
+    src.avm = { ...src.avm, scale: [-src.avm.scale[0], src.avm.scale[1]] };
+    src.corrected = `The source record gives the east–west pixel scale without its minus sign, which would lay the picture on the sky mirrored. With the sign restored, ${SIGN_RESTORED[id]} falls on its catalogue position (checked by eye, 12 December 2026).`;
   }
   const { avm, full } = src;
   if (avm.projection !== 'TAN') { console.log(`SKIP ${id}: projection ${avm.projection}`); return false; }
@@ -275,8 +361,9 @@ async function scaffold(telescope, id, url, manifest, probe) {
     frame: avm.coordinateFrame, projection: avm.projection, quality: avm.quality,
     referenceDimension: [W, H], referencePixel: [(avm.referencePixel[0] - 0.5) * kx + 0.5, (avm.referencePixel[1] - 0.5) * ky + 0.5],
     referenceValue: avm.referenceValue, scale: [avm.scale[0] / kx, avm.scale[1] / ky], rotation: avm.rotation,
-    published: { referenceDimension: avm.referenceDimension, referencePixel: avm.referencePixel, scale: avm.scale, from: src.avmFrom },
+    published: { referenceDimension: avm.referenceDimension, referencePixel: avm.referencePixel, scale: src.corrected ? [-avm.scale[0], avm.scale[1]] : avm.scale, from: src.avmFrom },
     approximate: src.approximate,
+    ...(src.corrected ? { corrected: src.corrected } : {}),
     ...(src.fileRotation !== undefined ? { corrected: `The picture file gives its rotation as ${src.fileRotation.toFixed(2)}°, which lays it on the sky the wrong way round; ESA's archive record gives ${avm.rotation.toFixed(2)}°, which matches the sky survey.` } : {}),
   };
   const prev = manifest.images.find((i) => i.id === id);
@@ -301,7 +388,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const probe = args[0] === '--probe' && !!args.shift();
   const telescope = args.shift();
-  if (!['JWST', 'Hubble'].includes(telescope) || !args.length || args.some((a) => !/^[a-z0-9-]+=https:\/\/(science\.nasa\.gov\/asset|esahubble\.org\/images|esawebb\.org\/images)\//.test(a))) { console.error('usage: npm run scaffold:nasa -- [--probe] <JWST|Hubble> <id>=<https://science.nasa.gov/asset/... | https://esahubble.org/images/<id>/> [...]'); process.exit(1); }
+  if (!['JWST', 'Hubble', 'Chandra', 'Spitzer', 'Euclid', 'Rubin'].includes(telescope) || !args.length || args.some((a) => !/^[a-z0-9-]+=https:\/\/(science\.nasa\.gov\/asset|esahubble\.org\/images|esawebb\.org\/images|www\.astropix\.org\/image)\//.test(a))) { console.error('usage: npm run scaffold:nasa -- [--probe] <JWST|Hubble|Chandra|Spitzer|Euclid|Rubin> <id>=<https://www.astropix.org/image/<provider>/<id> | https://science.nasa.gov/asset/... | https://esahubble.org/images/<id>/> [...]'); process.exit(1); }
   const manifest = JSON.parse(await readFile(MANIFEST, 'utf8'));
   for (const a of args) {
     const [id, url] = [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)];

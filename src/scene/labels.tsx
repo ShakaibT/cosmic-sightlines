@@ -12,7 +12,7 @@ import { add, apply, DEG, scale, transpose, type Vec3 } from '../core/vec';
 import { engine, relToCamera, focusOn, setFocus, motionTime } from '../engine';
 import { BODIES, BODY_BY_ID, type BodyInfo } from '../ephem/system';
 import { selectImage, zoomFromHere } from '../images/actions';
-import { shown, useImages } from '../images/catalog';
+import { shown, telescopeInfo, useImages } from '../images/catalog';
 import { useSky } from '../sky/data';
 import { fromAltAz } from '../sky/horizon';
 import { NAMED_HOSTS, planetCount, useHosts } from '../sky/hosts';
@@ -152,7 +152,7 @@ export function LabelLayer() {
         const far = im.distanceKm ?? 1e9 * PC_KM;
         return (
           <Label key={im.id} id={`image:${im.id}`} where={() => { if (engine.cam.mode === 'look' && im.sizeRad > engine.view.fovRad * 0.15) return null; if (tier >= 4 && engine.system.graph.has(`target:${im.id}`)) return im.distanceKm! * 150 < engine.cam.dist ? null : relToCamera(`target:${im.id}`); const s = relToCamera('ssb'); return [s[0] + im.dir[0] * far, s[1] + im.dir[1] * far, s[2] + im.dir[2] * far]; }} className={`label-image ${selectedImage === im.id ? 'label-focus' : ''}`} color={im.color} onClick={() => selectImage(im.id)} onDoubleClick={() => { if (useApp.getState().tier <= 3) zoomFromHere(im.id); }}>
-            {im.telescope === 'Roman' ? im.title : `${im.title} · ${im.telescope === 'JWST' ? 'Webb' : 'Hubble'}`}
+            {im.telescope === 'Roman' ? im.title : `${im.title} · ${telescopeInfo(im.telescope).label}`}
           </Label>
         );
       })}

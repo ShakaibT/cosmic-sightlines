@@ -423,6 +423,15 @@ Each gets a full write-up (how, to verify, badges, tests, done when) when it is 
   never run on GitHub.
 - **23. More telescopes' images.** Euclid, Chandra, Spitzer and Rubin pictures through the Phase 11
   pipeline, so the compare divider can show one object in X-ray, visible and infrared. Licences first.
+  **Status (2026-12-12).** Built, awaiting review; not pushed. Nine pictures: Chandra (Carina, Tarantula,
+  Whirlpool, Crab in X-rays), Spitzer (Helix, Sombrero, Sword of Orion in infrared), Euclid (Horsehead),
+  Rubin (Seagull Nebula). All come through AstroPix records, which give position, colours, credit and use
+  policy in one form for every observatory; each policy was read first. The Crab can now be compared in
+  X-ray (Chandra), visible (Hubble) and infrared (Webb). Differences from the plan: none of the nine has
+  exposure dates in its record, so none is placed at its observation; Spitzer and Rubin have no "view it
+  from" position; Euclid's picture of Abell 3128 (which would overlap Roman's) has no sky position in its
+  record and was left out. Three Chandra records had the east-west scale sign missing (mirrored);
+  restored, with the evidence on each panel.
 - **24. Identify and measure.** Click the sky to name what is there (a CDS lookup); an angular ruler,
   physical size at the object's distance, cursor coordinates, go to coordinates.
 - **25. Gaia stars in motion.** Many more stars with measured motions; run the clock 100,000 years and

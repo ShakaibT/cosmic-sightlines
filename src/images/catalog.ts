@@ -29,11 +29,20 @@ export interface ManifestImage {
   curated: { title?: string; summary?: string; distancePc?: number; distanceSource?: string; tier?: number; order?: number };
 }
 
-export type Telescope = 'Roman' | 'JWST' | 'Hubble';
-export const TELESCOPES: { key: Telescope; label: string; craft: string }[] = [
-  { key: 'Roman', label: 'Roman', craft: 'roman' },
-  { key: 'JWST', label: 'Webb', craft: 'jwst' },
-  { key: 'Hubble', label: 'Hubble', craft: 'hubble' },
+export type Telescope = 'Roman' | 'JWST' | 'Hubble' | 'Chandra' | 'Spitzer' | 'Euclid' | 'Rubin';
+/**
+ * The telescopes with pictures in the gallery. `craft` is the body the app can sit at to look from that
+ * telescope, or null when it has none: Spitzer was switched off in January 2020 and its path is not in
+ * the app, and Rubin stands on the ground. `light` is the kind of light the telescope's pictures here are made from.
+ */
+export const TELESCOPES: { key: Telescope; label: string; full: string; craft: string | null; light?: string; noCraft?: string }[] = [
+  { key: 'Roman', label: 'Roman', full: 'Roman Space Telescope', craft: 'roman' },
+  { key: 'JWST', label: 'Webb', full: 'James Webb Space Telescope', craft: 'jwst' },
+  { key: 'Hubble', label: 'Hubble', full: 'Hubble Space Telescope', craft: 'hubble' },
+  { key: 'Chandra', label: 'Chandra', full: 'Chandra X-ray Observatory', craft: 'chandra', light: 'X-ray light' },
+  { key: 'Spitzer', label: 'Spitzer', full: 'Spitzer Space Telescope', craft: null, light: 'infrared light', noCraft: 'Spitzer was switched off in January 2020 and its path is not in this app, so there is no view from it.' },
+  { key: 'Euclid', label: 'Euclid', full: 'Euclid space telescope', craft: 'euclid', light: 'visible and near-infrared light' },
+  { key: 'Rubin', label: 'Rubin', full: 'Vera C. Rubin Observatory', craft: null, light: 'visible light', noCraft: 'Rubin stands on Cerro Pachón in Chile; “Earth” looks from a ground observatory.' },
 ];
 export const telescopeInfo = (t: Telescope) => TELESCOPES.find((x) => x.key === t)!;
 

@@ -62,6 +62,12 @@ function correlate(a: Float32Array, b: Float32Array, mask: Uint8Array, dx = 0, d
  * the sky by the site's placement code with a crosshair at the landmark's catalogue position (10 December 2026).
  */
 const BY_LANDMARK: Record<string, string> = {
+  // Added 12 December 2026, with the landmark's catalogue position marked on the picture as stored. X-ray pictures
+  // show little that a visible-light survey shows, so the survey comparison cannot decide them.
+  'chandra-carina': 'The star cluster Trumpler 14 (RA 160.950, Dec −59.553) falls on the cluster of X-ray stars; mirrored east–west it falls on empty sky',
+  'chandra-tarantula': 'The supernova remnant N157B (RA 84.446, Dec −69.172) falls on the bright X-ray knot south-west of the centre; mirrored east–west it falls on empty sky',
+  'chandra-crab': 'The pulsar (RA 83.6331, Dec 22.0145) falls on the central point within about 3″, and its jet points south-east, as measured (position angle about 124°, Ng & Romani 2004)',
+  'spitzer-sombrero': 'The bright star south-west of the galaxy and the stars north of it match the 2MASS survey',
   'hubble-carina': 'Eta Carinae (RA 161.2648, Dec −59.6844) falls on the Homunculus, within about 1″',
   'jwst-sagittarius-c': 'The brightest star at the frame centre and its neighbours match 2MASS K-band stars, within about 1″',
   'hubble-udf': 'Field stars match the DESI Legacy Survey DR10 and Pan-STARRS, within about 1″',

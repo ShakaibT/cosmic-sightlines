@@ -5,7 +5,7 @@ import { DEG, type Vec3 } from '../core/vec';
 import { engine, enterLook, exitLook, goToTier, lookToward, focusOn, setFocus } from '../engine';
 import { BODIES, type BodyInfo } from '../ephem/system';
 import { selectImage } from '../images/actions';
-import { useImages } from '../images/catalog';
+import { telescopeInfo, useImages } from '../images/catalog';
 import { hostDistancePc, planetCount, useHosts } from '../sky/hosts';
 import { useSky } from '../sky/data';
 import { useGalaxies } from '../sky/galaxies';
@@ -42,7 +42,7 @@ export function Search() {
   const hosts = useHosts((s) => s.hosts);
 
   const index = useMemo<Hit[]>(() => [
-    ...images.map((im) => ({ label: im.title, kind: `${im.telescope === 'JWST' ? 'Webb' : im.telescope} image`, go: () => selectImage(im.id) })),
+    ...images.map((im) => ({ label: im.title, kind: `${telescopeInfo(im.telescope).label} image`, go: () => selectImage(im.id) })),
     ...BODIES.map((b) => ({ label: b.label, kind: b.kind === 'spacecraft' ? 'telescope' : b.kind === 'site' ? 'observatory' : b.kind === 'galactic' || b.kind === 'point' ? 'place' : b.kind, go: () => focusBody(b) })),
     ...galaxies.map((g) => ({ label: g.label, kind: 'galaxy', go: () => { const d = Math.hypot(...g.pos); pinSky(g.label, [g.pos[0] / d, g.pos[1] / d, g.pos[2] / d]); } })),
     ...constellations.map((c) => ({ label: c.name, kind: 'constellation', go: () => pinSky(c.name, raDecToVec(c.label[0] * DEG, c.label[1] * DEG)) })),
