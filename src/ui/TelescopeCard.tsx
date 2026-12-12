@@ -70,7 +70,7 @@ export function TelescopeCard({ id }: { id: string }) {
       <dl>
         {craft && <div><dt>From Earth’s centre</dt><dd>{formatDistance(dEarth)}</dd></div>}
         {craft && <div><dt>Signal to Earth</dt><dd>{formatDuration(lightSeconds(dEarth))} at the speed of light</dd></div>}
-        {craft && dEarth < 1e5 && <div><dt>Altitude</dt><dd>{formatDistance(dEarth - R_EARTH_EQ_KM)}</dd></div>}
+        {craft && dEarth < 1e5 && <div><dt>Altitude</dt><dd>{formatDistance(dEarth - R_EARTH_EQ_KM * (1 - (g.relative(id, 'earth')[2] / dEarth) ** 2 / 298.257))}</dd></div>}
         {craft && <div><dt>From the Sun</dt><dd>{formatDistance(sys.distance(id, 'sun'))}</dd></div>}
         {(id === 'roman' || id === 'jwst' || id === 'euclid') && <div><dt>From Sun–Earth L2</dt><dd>{formatDistance(sys.distance(id, 'sel2'))}</dd></div>}
         {log && <Observing log={log} tt={engine.tt} sunDir={g.relative('sun', id)} />}

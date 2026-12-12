@@ -983,7 +983,7 @@
         "imageProcessing": "Joseph DePasquale (STScI), Anton Koekemoer (STScI), Alyssa Pagan (STScI)"
       },
       "program": "2739",
-      "instrument": "JWST&gt;NIRCam",
+      "instrument": "NIRCam",
       "observation": null,
       "dates": {
         "mjdStart": 59805,
@@ -1605,7 +1605,7 @@
         "imageProcessing": null
       },
       "program": "1558",
-      "instrument": "NIRCam (Near-Infrared Camera)",
+      "instrument": "NIRCam",
       "observation": null,
       "dates": {
         "mjdStart": 59795,

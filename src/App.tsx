@@ -115,6 +115,7 @@ export function App() {
         else if (e.key === 'ArrowLeft') welcomeStep(-1);
         return;
       }
+      if (e.code === 'Space' && (e.target as HTMLElement | null)?.closest?.('button, a, select, summary, [role="button"]')) return; // Space presses the control that has focus
       if (e.code === 'Space') { e.preventDefault(); app.set({ playing: !app.playing }); }
       else if (e.key === 'r' || e.key === 'R') app.set({ direction: app.direction === 1 ? -1 : 1 });
       else if (e.key === '[') app.setRateIndex(app.rateIndex - 1);

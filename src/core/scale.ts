@@ -70,7 +70,7 @@ export function tierForDistance(distanceKm: number): Tier {
 
 const trim = (x: number): string => {
   const a = Math.abs(x);
-  const s = a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : a >= 1 ? x.toFixed(2) : x.toPrecision(2);
+  const s = a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : a >= 1 ? x.toFixed(2) : x.toPrecision(3);
   return s.includes('.') ? s.replace(/\.?0+$/, '') : s;
 };
 const group = (x: number): string => Math.round(x).toLocaleString('en-US');
@@ -80,7 +80,7 @@ export function formatDistance(km: number): string {
   const a = Math.abs(km);
   if (a < 1) return `${trim(km * 1000)} m`;
   if (a < 1e7) return `${a < 1000 ? trim(km) : group(km)} km`;
-  if (a < 0.01 * AU_KM) return `${trim(km / 1e6)} million km`;
+  if (a < 0.1 * AU_KM) return `${trim(km / 1e6)} million km`;
   if (a < 0.2 * LY_KM) return `${trim(km / AU_KM)} AU`;
   if (a < 1 * PC_KM) return `${trim(km / LY_KM)} ly`;
   if (a < 1e3 * PC_KM) return `${trim(km / PC_KM)} pc`;

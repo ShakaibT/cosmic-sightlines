@@ -21,6 +21,7 @@ const SITES = BODIES.filter((b) => b.kind === 'site');
 // Rounded once, as whole seconds or whole arcminutes, so a field never reads 60.
 const hms = (deg: number) => { const t = Math.round((((deg % 360) + 360) % 360) * 240) % 86_400; return `${Math.floor(t / 3600)}h ${Math.floor((t % 3600) / 60).toString().padStart(2, '0')}m ${(t % 60).toString().padStart(2, '0')}s`; };
 const dms = (deg: number) => { const t = Math.round(Math.abs(deg) * 60); return `${deg < 0 ? '−' : '+'}${Math.floor(t / 60)}° ${(t % 60).toString().padStart(2, '0')}′`; };
+const arcmin = (rad: number) => { const a = rad / DEG * 60; return a.toFixed(a < 10 ? 1 : 0); };
 const clock = (tt: number | null) => (tt === null ? '—' : formatInstant(tt).slice(11, 16) + ' UTC');
 
 /** When in a year the target is inside Roman's field of regard, with the observation marked. */
@@ -137,7 +138,7 @@ export function ImageCard({ im }: { im: SkyImage }) {
       <dl>
         <div><dt>Centre</dt><dd>RA {hms(c.ra / DEG)}, Dec {dms(c.dec / DEG)}</dd></div>
         <div><dt>Constellation</dt><dd>{m.release.constellation ?? '—'}</dd></div>
-        {im.wcs && <div><dt>Field</dt><dd>{(im.wcs.fieldSize[0] / DEG * 60).toFixed(0)}′ × {(im.wcs.fieldSize[1] / DEG * 60).toFixed(0)}′; image “up” is {((im.wcs.upPositionAngle + 360) % 360).toFixed(1)}° east of north</dd></div>}
+        {im.wcs && <div><dt>Field</dt><dd>{arcmin(im.wcs.fieldSize[0])}′ × {arcmin(im.wcs.fieldSize[1])}′; image “up” is {((im.wcs.upPositionAngle + 360) % 360).toFixed(1)}° east of north</dd></div>}
         {!im.wcs && <div><dt>Field</dt><dd>{m.fieldArcsec}″ across ({m.instrument})</dd></div>}
         <div><dt>Distance</dt><dd>{m.curated.distancePc ? formatDistance(m.curated.distancePc * PC_KM) : '—'}<small> {m.curated.distanceSource}</small>{m.release.distance && <small> Release text: {m.release.distance}.</small>}{im.distanceKm && <small> The light arriving now left {formatYears(lightTravelYears(im.distanceKm))} ago{dependsOnCosmology(im.distanceKm) ? ` (${COSMOLOGY_NAME})` : ''}.</small>}</dd></div>
       </dl>
