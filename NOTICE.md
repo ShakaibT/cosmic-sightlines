@@ -35,7 +35,8 @@ by, produced by or reviewed by NASA, ESA, STScI, JPL, CDS or any other provider 
 | Andromeda, Triangulum | ESA/Hubble, ESO, Digitized Sky Survey 2 (acknowledgment: Davide De Martin) | CC BY 4.0 | Cropped, resized |
 | Magellanic Clouds | ESO/VISTA VMC Survey | CC BY 4.0 | Cropped, resized |
 | Cosmic microwave background | ESA and the Planck Collaboration | CC BY-SA 3.0 IGO | Border cropped, resized. This file stays under CC BY-SA 3.0 IGO |
-| Star catalogue | HYG v4.4 (David Nash), from Hipparcos, Yale and Gliese catalogues | CC BY-SA 4.0 | Packed to a binary file, magnitude 8 and brighter |
+| Star catalogue: positions, parallaxes, proper motions and radial velocities of 131,424 stars | ESA Gaia mission, Data Release 3 (Gaia Collaboration, Vallenari et al. 2023), processed by the Gaia Data Processing and Analysis Consortium (DPAC); fetched from the Gaia Archive at ESAC | Free to use with credit ("ESA/Gaia/DPAC"). The credits page could not be read by script on 2026-12-12 (it needs a browser), so this wording is the long-standing one, from memory | Stars with G < 9; run back from epoch 2016.0 to 2000.0; distance = 1/parallax where the parallax is over five times its error; V magnitude and colour derived from Gaia's G and BP-RP by a fit to the 74,310 stars in both catalogues |
+| Star catalogue: the 2,118 stars Gaia lacks, and V magnitudes, colours and names | HYG v4.4 (David Nash), from Hipparcos, Yale and Gliese catalogues | CC BY-SA 4.0. Share-alike: `stars.bin` and `stars-faint.bin` are offered under the same licence | Merged with the Gaia stars, cut at V = 9, packed to two binary files |
 | Constellation figures | d3-celestial by Olaf Frohn | BSD 3-Clause | Converted to JSON |
 | Galaxy map | 2MASS Redshift Survey (Huchra et al. 2012) | Public catalogue | Converted to positions |
 | Local Group | McConnachie 2012 | Published table | Converted to JSON |

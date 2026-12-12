@@ -14,6 +14,7 @@ import { BODIES, BODY_BY_ID, type BodyInfo } from '../ephem/system';
 import { selectImage, zoomFromHere } from '../images/actions';
 import { shown, telescopeInfo, useImages } from '../images/catalog';
 import { useSky } from '../sky/data';
+import { matchStars, starAt, starDirAt, starYears } from '../sky/starMotion';
 import { useMeasure } from '../sky/identify';
 import { formatAngle } from '../sky/measure';
 import { fromAltAz } from '../sky/horizon';
@@ -127,6 +128,8 @@ export function LabelLayer() {
   const layers = useApp((s) => s.layers);
   const constellations = useSky((s) => s.constellations);
   const namedStars = useSky((s) => s.namedStars);
+  const starTable = useSky((s) => s.stars);
+  const namedMatch = useMemo(() => (starTable ? matchStars(starTable, namedStars.map((s) => raDecToVec(s.ra * DEG, s.dec * DEG)), 0.1 * DEG, 600) : null), [starTable, namedStars]);
   const hosts = useHosts((s) => s.hosts);
   const images = useImages((s) => s.images);
   const measure = useMeasure();
@@ -202,8 +205,13 @@ export function LabelLayer() {
       {layers.starNames && tier <= 4 && namedStars.map((s, i) => {
         const dir = raDecToVec(s.ra * DEG, s.dec * DEG);
         const posKm = s.distPc ? scale(dir, s.distPc * PC_KM) : null;
+        // A name follows its star when the star is in the table (it is, for all but a few).
+        const k = starTable && namedMatch ? namedMatch[i] : -1;
+        const where = k >= 0 && starTable
+          ? () => { const p = starAt(starTable, k, starYears(motionTime('stars'))); return starTable.flags[k] & 1 ? add(scale(p, PC_KM), relToCamera('ssb')) : starDirAt(starTable, k, starYears(motionTime('stars'))); }
+          : posKm ? () => add(posKm, relToCamera('ssb')) : fixed(dir);
         return (
-          <Label key={`${s.name}:${i}`} id={`star:${s.name}:${i}`} where={posKm ? () => add(posKm, relToCamera('ssb')) : fixed(dir)} className="label-sky label-star">
+          <Label key={`${s.name}:${i}`} id={`star:${s.name}:${i}`} where={where} className="label-sky label-star">
             {s.name}
           </Label>
         );

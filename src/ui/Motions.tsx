@@ -1,8 +1,10 @@
-/** The seven layers of motion: each can be frozen on its own, shown on its own, and explained. */
+/** The eight layers of motion: each can be frozen on its own, shown on its own, and explained. */
 import { MPC_KM, SUN_VERTICAL_PERIOD_MYR, V_CIRC_KM_S, H0_KM_S_MPC, R0_PC } from '../core/constants';
 import { AGE_GYR, GALACTIC_YEAR_MYR, M31_APPROACH_KM_S, SUN_Z_AMPLITUDE_PC } from '../core/galactic';
 import { RATES } from '../core/time';
-import { engine, exitLook, goToTier, setFocus } from '../engine';
+import { raDecToVec } from '../core/frames';
+import { DEG } from '../core/vec';
+import { engine, enterLook, exitLook, goToTier, setFocus } from '../engine';
 import type { MotionKey } from '../ephem/system';
 import { useApp, type LayerKey } from '../state/store';
 import { Badge } from './Badge';
@@ -42,6 +44,12 @@ export const MOTIONS: Motion[] = [
     note: 'Long-term precession model, valid for many thousands of years each way; the pole is frozen beyond that.',
     freeze: ['rotation', 'orbiters', 'halo', 'helio'], layers: ['equator', 'grid'],
     go: () => goToTier(1) },
+  { key: 'stars', name: 'Stars’ own motions', period: 'tens of thousands of years to bend a constellation', rate: '10,000 years/s', kind: 'simplified',
+    explain: () => 'Every star is on its own path round the Galaxy, so each drifts against the others. The drift is far too slow to notice in a lifetime, but run the clock 100,000 years and the Plough folds up, Orion’s shoulders slide, and the nearest stars cross whole constellations. What is drawn is each star’s measured motion across the sky and, where it has been measured, toward or away from us, carried forward in a straight line as seen from the Sun.',
+    note: 'Straight-line motion only, at the speed measured today (Gaia DR3; the brightest stars from Hipparcos). No star curves round the Galaxy, pairs do not orbit each other, and stars with no measured line-of-sight speed keep their distance. Fair for some hundred thousand years; the stars are held still beyond a million years either way. The Milky Way background does not change.',
+    freeze: ['rotation', 'orbiters', 'halo', 'helio', 'precession'], layers: ['constellations', 'starNames'],
+    // Look out at the Plough, whose two end stars are leaving the other five.
+    go: () => enterLook('earth', raDecToVec(186 * DEG, 56 * DEG), 55) },
   { key: 'galactic', name: 'Sun’s orbit of the Galaxy', period: `about ${Math.round(GALACTIC_YEAR_MYR)} million years`, rate: '10 Myr/s', kind: 'simplified',
     explain: () => `The Sun and everything round it circle the centre of the Milky Way, ${(R0_PC / 1000).toFixed(1)} kpc away, at about ${V_CIRC_KM_S} km/s. One circuit takes roughly ${Math.round(GALACTIC_YEAR_MYR)} million years. On the way the Sun bobs up and down through the disc about every ${SUN_VERTICAL_PERIOD_MYR} million years, reaching roughly ${Math.round(SUN_Z_AMPLITUDE_PC / 10) * 10} pc either side.`,
     note: 'A circle at constant speed plus a sine-wave bob. The Galaxy picture is an illustration and does not turn; nearby stars are carried along with the Sun, though each really follows its own orbit.',

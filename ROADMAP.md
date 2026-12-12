@@ -442,6 +442,11 @@ Each gets a full write-up (how, to verify, badges, tests, done when) when it is 
   its Harvard mirror, and that fallback is the only path that has been seen working.
 - **25. Gaia stars in motion.** Many more stars with measured motions; run the clock 100,000 years and
   watch the constellations deform. Badge: straight-line motion only.
+  **Status (2026-12-12).** Built and pushed. 133,542 stars to V = 9 (was 41,486 to
+  V = 8), 131,424 of them with Gaia DR3 positions, distances and motions; the brightest, which Gaia
+  lacks, from HYG. A new motion, "Stars' own motions", runs the clock at 10,000 years a second: stars,
+  constellation lines and star names all move. The fainter stars load after start-up and show when the
+  view is zoomed in.
 - **26. Exoplanet systems close-up.** Fly into TRAPPIST-1 and others: orbits to scale, habitable zone,
   comparison with our solar system. Builds on 15b.
 - **27. Eclipses, shadows and phases.** Solar and lunar eclipses, Earth's shadow on Hubble, Roman's

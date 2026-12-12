@@ -201,52 +201,151 @@ function parseCsvLine(line) {
   return out;
 }
 
+/** Gaia DR3 stars brighter than G = 9, with their Hipparcos numbers where Gaia's own cross-match has one. */
+async function gaiaBright() {
+  // The archive gives anonymous jobs at most 50,000 rows, so the sky is asked for in slices of right ascension.
+  const SLICES = 12, rows = [];
+  for (let k = 0; k < SLICES; k++) {
+    const name = `gaia_dr3_g9_${String(k).padStart(2, '0')}of${SLICES}.csv`, path = join(CACHE, name);
+    if (!existsSync(path)) {
+      process.stdout.write(`  fetching ${name} … `);
+      const q = `SELECT g.source_id, g.ra, g.dec, g.parallax, g.parallax_over_error, g.pmra, g.pmdec, g.radial_velocity, g.phot_g_mean_mag, g.bp_rp, h.original_ext_source_id AS hip `
+        + `FROM gaiadr3.gaia_source AS g LEFT JOIN gaiadr3.hipparcos2_best_neighbour AS h ON h.source_id = g.source_id `
+        + `WHERE g.phot_g_mean_mag < 9 AND g.ra >= ${(360 / SLICES) * k} AND g.ra < ${(360 / SLICES) * (k + 1)}`;
+      const TAP = 'https://gea.esac.esa.int/tap-server/tap/async';
+      const start = await fetch(TAP, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ REQUEST: 'doQuery', LANG: 'ADQL', FORMAT: 'csv', PHASE: 'run', QUERY: q }) });
+      const job = start.headers.get('location');
+      if (!job) throw new Error(`Gaia archive did not start a job (HTTP ${start.status})`);
+      let phase = '';
+      for (let t = 0; t < 120 && phase !== 'COMPLETED'; t++) {
+        await new Promise((r) => setTimeout(r, 3000));
+        phase = (await (await fetch(`${job}/phase`)).text()).trim();
+        if (phase === 'ERROR' || phase === 'ABORTED') throw new Error(`Gaia archive job ${phase}`);
+      }
+      const res = await fetch(`${job}/results/result`);
+      if (!res.ok) throw new Error(`Gaia archive result: HTTP ${res.status}`);
+      await writeFile(path, Buffer.from(await res.arrayBuffer()));
+      console.log('done');
+    }
+    const lines = (await readFile(path, 'utf8')).trim().split('\n');
+    if (lines[0] !== 'source_id,ra,dec,parallax,parallax_over_error,pmra,pmdec,radial_velocity,phot_g_mean_mag,bp_rp,hip') throw new Error(`${name}: unexpected columns`);
+    if (lines.length - 1 >= 50000) throw new Error(`${name}: 50,000 rows, so the slice was cut short; use more slices`);
+    const num = (v) => (v === '' || v === 'null' ? NaN : Number(v));
+    for (const line of lines.slice(1)) {
+      const c = line.split(',');
+      rows.push({ ra: num(c[1]), dec: num(c[2]), parallax: num(c[3]), parallaxOverError: num(c[4]), pmra: num(c[5]), pmdec: num(c[6]), rv: num(c[7]), g: num(c[8]), bpRp: num(c[9]), hip: c[10] && c[10] !== 'null' ? Number(c[10]) : null });
+    }
+  }
+  return rows;
+}
+
 async function stars() {
   console.log('stars');
   const binPath = join(SKY, 'stars.bin');
-  if (existsSync(binPath) && !FORCE) return;
+  if (existsSync(binPath) && existsSync(join(SKY, 'stars-faint.bin')) && !FORCE) return;
+  const { absMag, basis, FAR_PC, fitPoly, fromGaia, packStars, poly, RECORD, spaceVelocity } = await import('./lib/stars.mjs');
   // HYG v4.4 (CC BY-SA 4.0). Use /media/, not /raw/ (which returns a Git LFS pointer).
   const gz = await download('https://codeberg.org/astronexus/hyg/media/branch/main/data/hyg/CURRENT/hyg_v44.csv.gz', 'hyg_v44.csv.gz');
   const lines = gunzipSync(await readFile(gz)).toString('utf8').split('\n');
   const head = parseCsvLine(lines[0]).map((h) => h.replace(/"/g, ''));
   const col = (n) => head.indexOf(n);
-  const [iId, iProper, iRa, iDec, iDist, iMag, iAbs, iCi, iX, iY, iZ, iCon, iBf] =
-    ['id', 'proper', 'ra', 'dec', 'dist', 'mag', 'absmag', 'ci', 'x', 'y', 'z', 'con', 'bf'].map(col);
-  const MAG_LIMIT = 8.0;
-  const rows = [];
-  const named = [];
+  const [iId, iHip, iProper, iRa, iDec, iDist, iPmRa, iPmDec, iRv, iMag, iCi, iCon, iBf] =
+    ['id', 'hip', 'proper', 'ra', 'dec', 'dist', 'pmra', 'pmdec', 'rv', 'mag', 'ci', 'con', 'bf'].map(col);
+  // The bright file loads at start-up; the faint one follows.
+  const BRIGHT_LIMIT = 8.0, MAG_LIMIT = 9.0;
+  const hyg = [], byHip = new Map(), named = [];
   for (let i = 1; i < lines.length; i++) {
     if (!lines[i]) continue;
     const c = parseCsvLine(lines[i]);
     if (c[iId] === '0') continue; // the Sun
     const mag = Number(c[iMag]);
-    if (!(mag <= MAG_LIMIT)) continue;
+    if (!Number.isFinite(mag)) continue;
     const dist = Number(c[iDist]);
     const ra = (Number(c[iRa]) * 15 * Math.PI) / 180, dec = (Number(c[iDec]) * Math.PI) / 180;
     // HYG marks a missing or unusable parallax with dist = 100000 pc.
-    const known = dist > 0 && dist < 99999;
-    const d = known ? dist : 100000;
-    const pos = known ? [Number(c[iX]), Number(c[iY]), Number(c[iZ])] : [d * Math.cos(dec) * Math.cos(ra), d * Math.cos(dec) * Math.sin(ra), d * Math.sin(dec)];
-    rows.push({ pos, mag, abs: Number(c[iAbs]), rgb: colourFromBV(c[iCi] === '' ? NaN : Number(c[iCi])), known });
+    const known = dist > 0 && dist < 99999, d = known ? dist : FAR_PC, { p } = basis(ra, dec);
+    const pmRa = Number(c[iPmRa]) || 0, pmDec = Number(c[iPmDec]) || 0, rv = Number(c[iRv]) || 0;
+    // HYG writes an unknown radial velocity as 0.
+    const hasRv = known && rv !== 0, hasPm = pmRa !== 0 || pmDec !== 0;
+    const row = {
+      pos: [p[0] * d, p[1] * d, p[2] * d], vel: spaceVelocity(ra, dec, d, pmRa, pmDec, hasRv ? rv : NaN), mag, abs: known ? absMag(mag, d) : absMag(mag, FAR_PC),
+      ci: c[iCi] === '' ? NaN : Number(c[iCi]), known, hasRv, hasPm, hip: c[iHip] ? Number(c[iHip]) : null, used: false, from: 'hyg',
+    };
+    hyg.push(row);
+    if (row.hip) byHip.set(row.hip, row);
     if (c[iProper] && mag <= 3.0) named.push({ name: c[iProper], ra: Number(c[iRa]) * 15, dec: Number(c[iDec]), mag, distPc: known ? dist : null, con: c[iCon], bf: c[iBf].trim() });
   }
-  rows.sort((a, b) => a.mag - b.mag);
-  // Record layout (little-endian, 24 bytes): x, y, z in parsecs (ICRS, float32); apparent mag, absolute mag (float32); r, g, b, flags (uint8).
-  const buf = Buffer.alloc(rows.length * 24);
-  rows.forEach((r, i) => {
-    const o = i * 24;
-    buf.writeFloatLE(r.pos[0], o); buf.writeFloatLE(r.pos[1], o + 4); buf.writeFloatLE(r.pos[2], o + 8);
-    buf.writeFloatLE(r.mag, o + 12); buf.writeFloatLE(r.abs, o + 16);
-    buf.writeUInt8(r.rgb[0], o + 20); buf.writeUInt8(r.rgb[1], o + 21); buf.writeUInt8(r.rgb[2], o + 22); buf.writeUInt8(r.known ? 1 : 0, o + 23);
-  });
-  await writeFile(binPath, buf);
+
+  const gaia = await gaiaBright();
+  // Gaia measures brightness in its own wide band. Stars that are in both catalogues give the
+  // conversion to the V magnitudes and B-V colours the rest of the app uses.
+  const fx = [], fv = [], fc = [];
+  for (const g of gaia) {
+    const h = g.hip ? byHip.get(g.hip) : null;
+    if (h && Number.isFinite(g.bpRp) && Number.isFinite(h.ci) && g.bpRp > -0.5 && g.bpRp < 3 && Math.abs(g.g - h.mag) < 1.5) { fx.push(g.bpRp); fv.push(g.g - h.mag); fc.push(h.ci); }
+  }
+  const gMinusV = fitPoly(fx, fv, 3), bMinusV = fitPoly(fx, fc, 3);
+  const rms = (c, ys) => Math.sqrt(fx.reduce((s, x, k) => s + (poly(c, x) - ys[k]) ** 2, 0) / fx.length);
+  const fit = { pairs: fx.length, gMinusV, gMinusVRms: rms(gMinusV, fv), bMinusV, bMinusVRms: rms(bMinusV, fc) };
+  console.log(`  ${fit.pairs} stars in both catalogues; G-V fitted to ${fit.gMinusVRms.toFixed(3)} mag rms, B-V to ${fit.bMinusVRms.toFixed(3)}`);
+
+  const rows = [], stills = [];
+  let fromGaiaOnly = 0, fromBoth = 0, noMotion = 0;
+  for (const g of gaia) {
+    const h = g.hip ? byHip.get(g.hip) : null;
+    let s = fromGaia(g);
+    if (!s) {
+      // Gaia has only a position for this one (often a close pair). HYG's row is used if there is one;
+      // otherwise the star is kept where Gaia saw it in 2016, far away and marked as not moving.
+      noMotion++;
+      if (h) continue;
+      const { p: dir } = basis((g.ra * Math.PI) / 180, (g.dec * Math.PI) / 180);
+      s = { pos: dir.map((v) => v * FAR_PC), vel: [0, 0, 0], known: false, hasRv: false, dist: FAR_PC, still: true };
+    }
+    const x = Number.isFinite(g.bpRp) ? Math.max(-0.5, Math.min(3, g.bpRp)) : NaN;
+    // A star in both keeps HYG's magnitude and colour and takes Gaia's place and motion.
+    const mag = h ? h.mag : Number.isFinite(x) ? g.g - poly(gMinusV, x) : g.g;
+    const ci = h && Number.isFinite(h.ci) ? h.ci : Number.isFinite(x) ? poly(bMinusV, x) : NaN;
+    if (h) { if (h.used) continue; h.used = true; fromBoth++; } else if (!s.still) fromGaiaOnly++;
+    // A position-only star waits: if HYG has the same star with a motion (several of the brightest), HYG's is the one to keep.
+    (s.still ? stills : rows).push({ ...s, hasPm: !s.still, mag, abs: absMag(mag, s.known ? s.dist : FAR_PC), rgb: colourFromBV(ci), from: h ? 'both' : 'gaia' });
+  }
+  // What Gaia does not have (it misses most of the brightest stars) comes from HYG. A HYG star with a
+  // Gaia star within 5 arcseconds of it and of similar brightness is the same star and is left out.
+  const cell = (pos) => { const r = Math.hypot(...pos); return `${Math.floor((Math.atan2(pos[1], pos[0]) * 180) / Math.PI * 4)}:${Math.floor((Math.asin(pos[2] / r) * 180) / Math.PI * 4)}`; };
+  const grid = new Map();
+  for (const r of rows) { const k = cell(r.pos); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(r); }
+  let fromHyg = 0, twins = 0;
+  for (const h of hyg) {
+    if (h.used || h.mag > MAG_LIMIT) continue;
+    const hd = Math.hypot(...h.pos), u = h.pos.map((v) => v / hd);
+    const twin = (grid.get(cell(h.pos)) ?? []).some((r) => { const rd = Math.hypot(...r.pos); return Math.acos(Math.min(1, (u[0] * r.pos[0] + u[1] * r.pos[1] + u[2] * r.pos[2]) / rd)) < (5 / 3600) * (Math.PI / 180) && Math.abs(r.mag - h.mag) < 1.5; });
+    if (twin) { twins++; continue; }
+    fromHyg++;
+    rows.push({ pos: h.pos, vel: h.vel, known: h.known, hasRv: h.hasRv, hasPm: h.hasPm, mag: h.mag, abs: h.abs, rgb: colourFromBV(h.ci), from: 'hyg' });
+  }
+  let stillKept = 0;
+  for (const g of stills) {
+    const gd = Math.hypot(...g.pos), u = g.pos.map((v) => v / gd);
+    // HYG rows were added after the grid was made, so look through them directly; there are few of each.
+    const twin = rows.some((r) => r.from === 'hyg' && Math.abs(r.mag - g.mag) < 2 && (u[0] * r.pos[0] + u[1] * r.pos[1] + u[2] * r.pos[2]) / Math.hypot(...r.pos) > Math.cos((30 / 3600) * (Math.PI / 180)));
+    if (!twin) { rows.push(g); stillKept++; }
+  }
+  const kept = rows.filter((r) => r.mag <= MAG_LIMIT).sort((a, b) => a.mag - b.mag);
+  const bright = kept.filter((r) => r.mag <= BRIGHT_LIMIT), faint = kept.filter((r) => r.mag > BRIGHT_LIMIT);
+  await writeFile(binPath, packStars(bright));
+  await writeFile(join(SKY, 'stars-faint.bin'), packStars(faint));
+  const count = (f) => kept.filter(f).length;
   await writeFile(join(SKY, 'stars.json'), JSON.stringify({
-    source: 'HYG Database v4.4, https://codeberg.org/astronexus/hyg (CC BY-SA 4.0)',
-    magLimit: MAG_LIMIT, count: rows.length, withoutDistance: rows.filter((r) => !r.known).length,
-    recordBytes: 24, layout: 'x,y,z pc float32; mag, absmag float32; r,g,b,flags uint8 (flags bit0 = distance known)',
+    source: 'Gaia DR3 (ESA/Gaia/DPAC) for positions, distances and motions where it has the star; HYG Database v4.4, https://codeberg.org/astronexus/hyg (CC BY-SA 4.0) for the rest and for V magnitudes and colours',
+    epoch: 'J2000.0', magLimit: MAG_LIMIT, brightLimit: BRIGHT_LIMIT, count: bright.length, faintCount: faint.length,
+    withoutDistance: count((r) => !r.known), withRadialVelocity: count((r) => r.hasRv), withoutMotion: count((r) => !r.hasPm),
+    fromGaia: count((r) => r.from !== 'hyg'), fromHygOnly: count((r) => r.from === 'hyg'), gaiaToJohnson: fit,
+    recordBytes: RECORD, layout: 'x,y,z pc float32; vx,vy,vz pc/yr float32; mag, absmag thousandths int16; r,g,b,flags uint8 (flags bit0 distance known, bit1 radial velocity measured, bit2 proper motion measured)',
     named: named.sort((a, b) => a.mag - b.mag),
   }));
-  console.log(`  wrote data/sky/stars.bin (${rows.length} stars, ${rows.filter((r) => !r.known).length} without a distance)`);
+  console.log(`  wrote stars.bin (${bright.length}) and stars-faint.bin (${faint.length}): ${fromBoth} in both, ${fromGaiaOnly} Gaia only (${noMotion} Gaia rows with a position only, ${stillKept} of them kept as stars that do not move), ${fromHyg} HYG only (${twins} HYG twins left out)`);
+  console.log(`  of ${kept.length} kept: ${count((r) => !r.known)} without a distance, ${count((r) => r.hasRv)} with a radial velocity, ${count((r) => !r.hasPm)} without a motion`);
 }
 
 async function constellations() {

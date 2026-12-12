@@ -136,7 +136,7 @@ export const SUN_FROM_GALCENTER_KM: Vec3 = apply(GAL_TO_ICRS, [-R0_PC * PC_KM, 0
  * The seven layers of motion. Each can be frozen on its own, which is done by evaluating that
  * layer at the moment it was frozen instead of at the simulation time.
  */
-export type MotionKey = 'rotation' | 'orbiters' | 'halo' | 'helio' | 'precession' | 'galactic' | 'expansion';
+export type MotionKey = 'rotation' | 'orbiters' | 'halo' | 'helio' | 'precession' | 'stars' | 'galactic' | 'expansion';
 export type MotionClock = (motion: MotionKey) => number;
 const CRAFT_MOTION: Record<string, MotionKey> = { roman: 'halo', jwst: 'halo', euclid: 'halo', gaia: 'helio' };
 

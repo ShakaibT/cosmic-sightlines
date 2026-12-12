@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { KPC_KM, PC_KM } from '../core/constants';
 import { ICRS_TO_ECLIPTIC, ICRS_TO_GALACTIC, raDecToVec } from '../core/frames';
 import { apply, DEG, transpose, type Mat3, type Vec3 } from '../core/vec';
-import { engine, relToCamera } from '../engine';
+import { engine, motionTime, relToCamera } from '../engine';
 import { useSky } from '../sky/data';
+import { matchStars, starDirAt, starYears } from '../sky/starMotion';
 import { useApp } from '../state/store';
 import { latLonSphere, lineObject, tiledSkyUniform, segmentsObject } from './geometry';
 import { SKY_FRAG, SKY_VERT, STAR_FRAG, STAR_VERT } from './shaders';
@@ -49,36 +50,33 @@ export function MilkyWay() {
   return <mesh ref={ref} geometry={geom} material={mat} scale={SKY_RADIUS} renderOrder={-10} frustumCulled={false} />;
 }
 
-/** HYG v4.4 stars at their catalogue 3D positions around the Sun. */
+/** Catalogue stars (Gaia DR3 and HYG v4.4) at their 3D positions around the Sun, each moved along its own straight line to the date on the stars' clock. */
 export function Stars() {
   const on = useApp((s) => s.layers.stars);
-  const buffer = useSky((s) => s.starBuffer);
+  const table = useSky((s) => s.stars);
   const dpr = useThree((s) => s.viewport.dpr);
   const group = useRef<THREE.Group>(null);
   const geom = useMemo(() => {
-    if (!buffer) return null;
-    const n = buffer.byteLength / 24;
-    const view = new DataView(buffer);
-    const pos = new Float32Array(n * 3), mags = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    if (!table) return null;
+    const n = table.n, mags = new Float32Array(n * 3), col = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
-      const o = i * 24;
-      pos[i * 3] = view.getFloat32(o, true); pos[i * 3 + 1] = view.getFloat32(o + 4, true); pos[i * 3 + 2] = view.getFloat32(o + 8, true);
-      mags[i * 3] = view.getFloat32(o + 12, true); mags[i * 3 + 1] = view.getFloat32(o + 16, true); mags[i * 3 + 2] = view.getUint8(o + 23) & 1;
+      mags[i * 3] = table.mag[i]; mags[i * 3 + 1] = table.abs[i]; mags[i * 3 + 2] = table.flags[i] & 1;
       // Stored as sRGB bytes; convert to linear for additive blending.
-      for (let c = 0; c < 3; c++) col[i * 3 + c] = Math.pow(view.getUint8(o + 20 + c) / 255, 2.2);
+      for (let c = 0; c < 3; c++) col[i * 3 + c] = Math.pow(table.rgb[i * 3 + c] / 255, 2.2);
     }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('position', new THREE.BufferAttribute(table.pos, 3));
+    g.setAttribute('velocity', new THREE.BufferAttribute(table.vel, 3));
     g.setAttribute('mags', new THREE.BufferAttribute(mags, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     return g;
-  }, [buffer]);
+  }, [table]);
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
         vertexShader: STAR_VERT,
         fragmentShader: STAR_FRAG,
-        uniforms: { pcPerUnit: { value: 1 }, maxDistance: { value: SKY_RADIUS * 0.9 }, pixelRatio: { value: 1 }, fade: { value: 1 } },
+        uniforms: { pcPerUnit: { value: 1 }, maxDistance: { value: SKY_RADIUS * 0.9 }, pixelRatio: { value: 1 }, fade: { value: 1 }, years: { value: 0 }, boost: { value: 0 } },
         transparent: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
@@ -99,6 +97,9 @@ export function Stars() {
     mat.uniforms.pcPerUnit.value = 1 / (s * PC_KM);
     mat.uniforms.pixelRatio.value = dpr;
     mat.uniforms.fade.value = fade;
+    mat.uniforms.years.value = starYears(motionTime('stars'));
+    // Looking out through a narrower field is looking through a bigger telescope: fainter stars come into view, up to three magnitudes more.
+    mat.uniforms.boost.value = engine.cam.mode === 'look' ? Math.max(0, Math.min(3, 2.5 * Math.log10(60 / engine.cam.fov))) : 0;
   });
   if (!geom) return null;
   return (
@@ -107,6 +108,9 @@ export function Stars() {
     </group>
   );
 }
+
+/** A line end is taken to be a star when one of the 9,000 brightest lies within a fifth of a degree of it. */
+export const FIGURE_MATCH_RAD = 0.2 * DEG, FIGURE_STARS = 9000;
 
 function greatCircle(toIcrs: Mat3 | null): Vec3[] {
   const pts: Vec3[] = [];
@@ -138,14 +142,29 @@ export function SkyLines() {
       galactic: lineObject(greatCircle(transpose(ICRS_TO_GALACTIC)), '#d58cff', 0.75),
     };
   }, []);
+  const stars = useSky((s) => s.stars);
   const figures = useMemo(() => {
     const pts: Vec3[] = [];
     for (const c of constellations)
       for (const line of c.lines)
         for (let i = 0; i + 1 < line.length; i++)
           pts.push(raDecToVec(line[i][0] * DEG, line[i][1] * DEG), raDecToVec(line[i + 1][0] * DEG, line[i + 1][1] * DEG));
-    return pts.length ? segmentsObject(pts, '#8fb0d8', 0.45) : null;
-  }, [constellations]);
+    if (!pts.length) return null;
+    // Each end of a line is tied to the star it was drawn to, so the figure bends as its stars move.
+    return { obj: segmentsObject(pts, '#8fb0d8', 0.45), base: pts, star: stars ? matchStars(stars, pts, FIGURE_MATCH_RAD, FIGURE_STARS) : null, years: 0 };
+  }, [constellations, stars]);
+  useFrame(() => {
+    if (!figures || !figures.star || !stars || !figures.obj.visible) return;
+    const years = starYears(motionTime('stars'));
+    if (Math.abs(years - figures.years) < 0.5) return;
+    figures.years = years;
+    const attr = figures.obj.geometry.getAttribute('position') as THREE.BufferAttribute;
+    figures.base.forEach((b, k) => {
+      const d = figures.star![k] >= 0 ? starDirAt(stars, figures.star![k], years) : b;
+      attr.setXYZ(k, d[0], d[1], d[2]);
+    });
+    attr.needsUpdate = true;
+  });
   return (
     <group scale={SKY_RADIUS * 0.95}>
       <primitive object={objs.grid} visible={layers.grid} />
@@ -153,7 +172,7 @@ export function SkyLines() {
       <primitive object={objs.ecliptic} visible={layers.ecliptic} />
       <primitive object={objs.galactic} visible={layers.galactic} />
       {/* Figures are drawn as directions from the Sun, so they are only shown near it. */}
-      {figures && <primitive object={figures} visible={layers.constellations && tier <= 3} />}
+      {figures && <primitive object={figures.obj} visible={layers.constellations && tier <= 3} />}
     </group>
   );
 }

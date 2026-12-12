@@ -122,7 +122,9 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
   Sun and the target are both in view.
 - **Timeline** (bottom): play, reverse, change rate, jump to a date. Coloured dots mark when each
   image was taken.
-- **Motions** (left): seven layers of motion. Untick one to freeze it, open it for an
+- **Motions** (left): eight layers of motion, from Earth's spin to the expansion of space. The sixth,
+  *Stars' own motions*, runs the clock at 10,000 years a second so the constellations change shape
+  (133,542 stars with measured motions, each carried in a straight line). Untick one to freeze it, open it for an
   explanation, press "Show me" to see it on its own.
 - **Tours** (top right): Powers of ten, Roman's journey to L2, Why L2?, A day in Roman's orbit, How far is far?
   (distances by light), One patch of sky in four kinds of light, Seven motions, and one tour per image. Numbers in
@@ -500,7 +502,8 @@ Roman images: NASA, STScI, Caltech/IPAC; each image's own credit line is shown o
 | Cluster positions | NASA/IPAC Extragalactic Database | Public |
 | Image viewer | OpenSeadragon | BSD 3-Clause |
 | Milky Way panorama | NASA SVS Deep Star Maps 2020 | Public domain |
-| Stars | HYG v4.4 (David Nash) | CC BY-SA 4.0 |
+| Stars: positions, distances and motions | Gaia DR3 (ESA/Gaia/DPAC), for stars brighter than G = 9 | Free to use with credit to ESA/Gaia/DPAC |
+| Stars Gaia lacks, V magnitudes, colours, names | HYG v4.4 (David Nash) | CC BY-SA 4.0 |
 | Constellation figures | d3-celestial (Olaf Frohn) | BSD 3-Clause |
 | Local Group | McConnachie 2012, AJ 144, 4 (Jan 2021 update, CADC) | Cite |
 | Galaxy map | 2MASS Redshift Survey, Huchra et al. 2012, ApJS 199, 26 | Cite |

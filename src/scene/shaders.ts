@@ -242,6 +242,9 @@ export const STAR_VERT = /* glsl */ `
 #include <logdepthbuf_pars_vertex>
 attribute vec3 color;
 attribute vec3 mags; // apparent mag from the Sun, absolute mag, distance-known flag
+attribute vec3 velocity; // parsecs per year
+uniform float years; // from J2000, on the stars' clock
+uniform float boost; // magnitudes of extra reach when the view is zoomed in
 uniform float pcPerUnit;
 uniform float maxDistance;
 uniform float pixelRatio;
@@ -249,16 +252,20 @@ uniform float fade;
 varying vec3 vColor;
 varying float vAlpha;
 void main() {
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vec3 moved = position + velocity * years;
+  vec4 mv = modelViewMatrix * vec4(moved, 1.0);
   float d = length(mv.xyz);
   float dPc = max(d * pcPerUnit, 1.0e-6);
+  // A star with no measured distance keeps its catalogue brightness; the others brighten and fade as they near and recede.
   float m = mags.z > 0.5 ? mags.y + 5.0 * log(dPc / 10.0) / log(10.0) : mags.x;
   if (d > maxDistance) mv.xyz *= maxDistance / d;
   gl_Position = projectionMatrix * mv;
   #include <logdepthbuf_vertex>
-  float b = 6.5 - m;
-  gl_PointSize = clamp(1.3 + b * 0.8, 1.0, 11.0) * pixelRatio;
+  float b = 6.5 + boost - m;
+  gl_PointSize = clamp(1.3 + (b - boost * 0.5) * 0.8, 1.0, 11.0) * pixelRatio;
   vAlpha = clamp(0.22 + b * 0.16, 0.0, 1.0) * fade;
+  // A star too faint to show is not drawn at all (most of them, until the view is zoomed in).
+  if (vAlpha <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   vColor = color;
 }`;
 export const STAR_FRAG = /* glsl */ `
