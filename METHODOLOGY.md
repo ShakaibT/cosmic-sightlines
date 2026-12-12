@@ -31,8 +31,10 @@ simplified says so on screen. The full research record, with every constant and 
   galactic centre, the north galactic pole and the Crab Nebula. Alignment was confirmed by eye against
   Orion and the galactic plane for nine of the ten (not near-infrared at the wide view).
 - **Distances.** Stars from the HYG catalogue; Roman's targets at one cited literature distance
-  each; Local Group galaxies from McConnachie (2012); 44,000 galaxies from the 2MASS Redshift
-  Survey placed by redshift in the microwave-background frame with H0 = 67.4 km/s/Mpc; the edge
+  each; Local Group galaxies from McConnachie (2012); 43,500 galaxies from the 2MASS Redshift
+  Survey placed at the comoving distance of their redshift with H0 = 67.4 km/s/Mpc (velocities in the Local Group's
+  frame below 3,000 km/s, where the microwave-background frame puts nearby galaxies up to three times too far, in the
+  background's frame above 6,000 km/s, and a mix between; M87 lands at 17.8 Mpc against a measured 16.5); the edge
   of the observable universe at the Planck 2018 comoving distance.
 
 ### Webb and Hubble images

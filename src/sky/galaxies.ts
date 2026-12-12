@@ -20,7 +20,7 @@ interface GalaxyState {
   m31: { toward: Vec3; separationKpc: number } | null;
   /** 2MRS: x, y, z (Mpc, Sun-centred, ICRS axes), absolute K magnitude. */
   map: Float32Array | null;
-  mapMeta: { count: number; source: string; droppedBelow500KmS: number } | null;
+  mapMeta: { count: number; source: string; droppedBelow200KmS: number } | null;
   error: string | null;
 }
 export const useGalaxies = create<GalaxyState>(() => ({ local: [], localSource: '', m31: null, map: null, mapMeta: null, error: null }));
@@ -53,7 +53,7 @@ export async function loadGalaxies(): Promise<void> {
       m31 = { toward: [-a.pos[0] / sep, -a.pos[1] / sep, -a.pos[2] / sep], separationKpc: sep };
       for (const g of local) g.withM31 = Math.hypot(g.pos[0] - a.pos[0], g.pos[1] - a.pos[1], g.pos[2] - a.pos[2]) < M31_GROUP_RADIUS_KPC;
     }
-    useGalaxies.setState({ local, localSource: lg.source, m31, map: new Float32Array(bin), mapMeta: { count: meta.count, source: meta.source, droppedBelow500KmS: meta.droppedBelow500KmS } });
+    useGalaxies.setState({ local, localSource: lg.source, m31, map: new Float32Array(bin), mapMeta: { count: meta.count, source: meta.source, droppedBelow200KmS: meta.droppedBelow200KmS } });
   } catch (e) {
     useGalaxies.setState({ error: (e as Error).message });
   }
