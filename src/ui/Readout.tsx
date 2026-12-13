@@ -44,6 +44,7 @@ export function Readout() {
             <option key={b.id} value={b.id}>{b.label}</option>
           ))}
           {focus === 'observer' && <option value="observer">Your place on Earth</option>}
+          {focus === 'exo' && <option value="exo">{engine.system.labelOf('exo')} (planetary system)</option>}
           {[...engine.system.targets.entries()].map(([id, t]) => <option key={id} value={id}>{t.label} (target)</option>)}
         </select>
       </label>

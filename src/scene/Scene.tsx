@@ -11,6 +11,7 @@ import { Bodies } from './Bodies';
 import { EngineDriver } from './Controls';
 import { Galaxy } from './Galaxy';
 import { ImageSky } from './ImageSky';
+import { ExoSystem } from './ExoSystem';
 import { MeasureMarks } from './MeasureMarks';
 import { LabelProjector } from './labels';
 import { PlanetHosts } from './PlanetHosts';
@@ -96,6 +97,7 @@ function Staged({ onReady }: { onReady: () => void }) {
       <SkyLines />
       {stage >= 2 && <ImageSky />}
       <MeasureMarks />
+      <ExoSystem />
       <Bodies />
       {stage >= 2 && <Orbits />}
       {stage >= 3 && <Telescopes />}

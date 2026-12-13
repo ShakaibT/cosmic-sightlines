@@ -2,6 +2,8 @@ import { SURVEY_ORDER, SURVEYS, type Survey } from '../sky/surveys';
 import { useSky } from '../sky/data';
 import { useGalaxies } from '../sky/galaxies';
 import { useHosts } from '../sky/hosts';
+import { FEATURED_SYSTEMS, useSystems } from '../sky/systems';
+import { visitSystem } from '../sky/visit';
 import { useState } from 'react';
 import { CLEAR_PARTS, CLEAR_VIEW_CHOICES, LAYERS, useApp, type ClearPart, type LayerKey } from '../state/store';
 import { focusOn } from '../engine';
@@ -112,6 +114,8 @@ export function Layers() {
   const sky = useSky();
   const galaxies = useGalaxies();
   const hostMeta = useHosts((s) => s.meta);
+  const hostCount = useHosts((s) => s.hosts.length);
+  const openSystemName = useSystems((s) => s.open);
   const hidden = useApp((s) => s.hidden);
   const available = useApp((s) => s.available);
   const toggleTelescope = useApp((s) => s.toggleTelescope);
@@ -146,6 +150,17 @@ export function Layers() {
           </fieldset>
         </Section>
       ))}
+      <Section title="Other planetary systems" count={FEATURED_SYSTEMS.length}>
+        <fieldset className="scopes places systems-list">
+          {FEATURED_SYSTEMS.map((f) => (
+            <div key={f.host} title={f.why}>
+              <i style={{ background: '#6bffad' }} />
+              <button className={openSystemName === f.host ? 'on' : ''} onClick={() => { void visitSystem(f.host); }} title={`Fly to ${f.label ?? f.host}: ${f.why}`}>{f.label ?? f.host}</button>
+            </div>
+          ))}
+        </fieldset>
+        <p className="hint">Search finds any of the {hostCount.toLocaleString()} stars with known planets.</p>
+      </Section>
       <Section title="Telescopes" count={TELESCOPES.length}>
         <fieldset className="scopes">
         {TELESCOPES.map((t) => {

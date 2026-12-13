@@ -219,9 +219,12 @@ export class SolarSystem {
       this.targets.set(node, { ...t, base, expands: t.distanceKm > EXPANDING_BEYOND_KM });
     }
   }
+  /** The name of the star whose planetary system is open (node `exo`, see src/sky/visit.ts). */
+  exoLabel = 'another star';
   labelOf(id: string): string {
     if (id === 'eye') return 'your viewpoint';
     if (id === 'observer') return 'your place on Earth';
+    if (id === 'exo') return this.exoLabel;
     return BODY_BY_ID.get(id)?.label ?? this.targets.get(id)?.label ?? id;
   }
 

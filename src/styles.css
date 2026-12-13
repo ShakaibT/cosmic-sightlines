@@ -173,6 +173,17 @@ input[type='datetime-local'] { color-scheme: dark; }
 /* While measuring, a click on a name goes through to the sky behind it. The tab key still reaches the names. */
 .app.measuring .label { pointer-events: none; }
 @media (max-width: 760px) { .measurebox, .app.no-left .measurebox { top: 118px; bottom: auto; max-height: 46dvh; } }
+/* A planetary system's facts. On a phone it is a short strip so the orbits stay in view. */
+.systembox, .app.no-left .systembox, .app.clear .systembox { left: auto; right: calc(var(--right) + 14px); width: 330px; max-height: calc(100% - var(--top) - 250px); overflow-y: auto; }
+.app.clear .systembox { right: 14px; max-height: calc(100% - 90px); }
+.systembox p { margin: 0; line-height: 1.45; }
+.system-planets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.system-planets li { display: flex; flex-direction: column; gap: 1px; padding-left: 8px; border-left: 2px solid var(--line); }
+.system-planets small, .systembox > small { color: var(--dim); }
+.systembox label.check { flex-wrap: nowrap; cursor: pointer; }
+.label-exo span { border-style: solid; }
+.label-ours span { color: #aab2c2; border-color: transparent; background: none; }
+@media (max-width: 760px) { .systembox, .app.no-left .systembox, .app.clear .systembox { left: 8px; right: auto; max-height: 26dvh; width: min(330px, calc(100vw - 16px)); } }
 @media (max-width: 760px) { .nightbox, .app.no-left .nightbox { left: 8px; top: 118px; width: min(290px, calc(100vw - 16px)); z-index: 40; } }
 
 /* The strip is only as wide as its pictures and is centred by its margins, so the empty space beside it still

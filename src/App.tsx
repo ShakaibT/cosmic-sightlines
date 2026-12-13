@@ -34,6 +34,7 @@ import { initMusic } from './music';
 import { TourPanel } from './ui/Tour';
 import { NightSkyPanel } from './ui/NightSky';
 import { MeasurePanel } from './ui/Measure';
+import { SystemPanel } from './ui/SystemPanel';
 import { Readout } from './ui/Readout';
 import { EarthCredit, ScaleHud, TiltControl } from './ui/ScaleHud';
 import { Timeline } from './ui/Timeline';
@@ -202,6 +203,7 @@ export function App() {
       <TourPanel />
       {!EMBED && !KIOSK.on && <NightSkyPanel />}
       {!EMBED && !KIOSK.on && <MeasurePanel />}
+      {!EMBED && <SystemPanel />}
       <EarthCredit />
       {!EMBED && !KIOSK.on && <TiltControl />}
       <Welcome />

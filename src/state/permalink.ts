@@ -20,6 +20,8 @@ export interface ViewLink {
   ttDays?: number;
   paused?: boolean;
   focus?: string;
+  /** The star whose planetary system is open, by its name in the Exoplanet Archive. It stands in for `focus`. */
+  system?: string;
   mode?: 'orbit' | 'look';
   distKm?: number;
   azDeg?: number;
@@ -59,7 +61,8 @@ export function encodeView(v: ViewLink): string {
   else if (v.ttDays !== undefined) p.push(['tt', num(v.ttDays, 12)]);
   if (v.paused) p.push(['p', '0']);
   if (v.tour) p.push(['tour', `${v.tour.id}.${v.tour.step}`]);
-  if (v.focus) p.push(['f', v.focus]);
+  if (v.system) p.push(['sys', v.system]);
+  else if (v.focus) p.push(['f', v.focus]);
   if (v.mode === 'look') p.push(['m', 'look']);
   if (v.distKm !== undefined) p.push(['d', num(v.distKm)]);
   if (v.azDeg !== undefined) p.push(['az', num(v.azDeg, 9)]);
@@ -107,6 +110,8 @@ export function decodeView(hash: string): ViewLink | null {
   const tour = q.get('tour')?.match(/^([A-Za-z0-9:_-]{1,64})\.(\d{1,2})$/);
   if (tour) v.tour = { id: tour[1], step: Number(tour[2]) };
   v.focus = id(q.get('f'));
+  const sys = q.get('sys');
+  if (sys !== null && /^[A-Za-z0-9 .+'()*-]{1,40}$/.test(sys)) { v.system = sys; v.focus = undefined; }
   if (q.get('m') === 'look') v.mode = 'look';
   v.distKm = finite(q.get('d'), 1e-6, 1e25);
   v.azDeg = finite(q.get('az'), -360, 360);

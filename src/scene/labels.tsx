@@ -15,6 +15,8 @@ import { selectImage, zoomFromHere } from '../images/actions';
 import { shown, telescopeInfo, useImages } from '../images/catalog';
 import { useSky } from '../sky/data';
 import { matchStars, starAt, starDirAt, starYears } from '../sky/starMotion';
+import { SOLAR_PLANETS, useSystems } from '../sky/systems';
+import { EXO, exoPlanetKm, exoPointKm, openSystem } from '../sky/visit';
 import { useMeasure } from '../sky/identify';
 import { formatAngle } from '../sky/measure';
 import { fromAltAz } from '../sky/horizon';
@@ -128,6 +130,10 @@ export function LabelLayer() {
   const layers = useApp((s) => s.layers);
   const constellations = useSky((s) => s.constellations);
   const namedStars = useSky((s) => s.namedStars);
+  const exoName = useSystems((s) => s.open), exoSystems = useSystems((s) => s.systems), exoCompare = useSystems((s) => s.compare);
+  const hostList = useHosts((s) => s.hosts);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const exo = useMemo(() => openSystem(), [exoName, exoSystems, hostList]);
   const starTable = useSky((s) => s.stars);
   const namedMatch = useMemo(() => (starTable ? matchStars(starTable, namedStars.map((s) => raDecToVec(s.ra * DEG, s.dec * DEG)), 0.1 * DEG, 600) : null), [starTable, namedStars]);
   const hosts = useHosts((s) => s.hosts);
@@ -139,7 +145,8 @@ export function LabelLayer() {
   const selectedImage = useImages((s) => s.selected);
   const onlyTelescope = useImages((s) => s.only);
   // Constellation figures are only meaningful from near the Sun.
-  const nearSun = tier <= 3;
+  // At another star the Sun's sky is not the sky there, so its names stay behind.
+  const nearSun = tier <= 3 && focus !== 'exo';
   return (
     <div className="labels">
       {layers.labels && bodies.map((b) => (
@@ -184,6 +191,17 @@ export function LabelLayer() {
           {`${BODY_BY_ID.get(k)!.label} as Earth sees it now · light left ${formatDuration(seenFromEarth(k, motionTime(k === 'moon' ? 'orbiters' : 'helio'))?.seconds ?? 0)} ago`}
         </Label>
       ))}
+      {exo && (
+        <>
+          <Label id="exo-star" where={() => relToCamera(EXO)} className="label-pin label-exo">{engine.system.labelOf(EXO)}</Label>
+          {exo.system[1].map((p, i) => (
+            <Label key={`${exo.name}:${p[0]}`} id={`exo:${p[0]}`} where={() => exoPlanetKm(exo, i)} className="label-sky label-exo">{p[0]}</Label>
+          ))}
+          {exoCompare && SOLAR_PLANETS.map(([name, au]) => (
+            <Label key={`ours:${name}`} id={`exo-ours:${name}`} where={() => exoPointKm(exo, [-au * 0.7071, -au * 0.7071])} className="label-sky label-ours">{`${name}’s orbit`}</Label>
+          ))}
+        </>
+      )}
       {measure.on && measure.mode === 'identify' && measure.at && <Label id="measure-at" where={fixed(measure.at)} className="label-pin label-measure">{measure.status === 'done' && measure.hits[0] ? measure.hits[0].name : measure.status === 'loading' ? '…' : 'here'}</Label>}
       {measure.on && measure.mode === 'ruler' && measure.a && <Label id="measure-a" where={fixed(measure.a)} className="label-pin label-measure">{measure.b ? `A · ${formatAngle(angleBetween(measure.a, measure.b))}` : 'A'}</Label>}
       {measure.on && measure.mode === 'ruler' && measure.b && <Label id="measure-b" where={fixed(measure.b)} className="label-pin label-measure">B</Label>}

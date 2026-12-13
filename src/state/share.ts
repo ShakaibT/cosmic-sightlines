@@ -9,6 +9,8 @@ import { engine, enterLook, exitLook, EYE, eyeReturnInfo, lookFromHere, MAX_FOV,
 import { imageById, loadExposures, useImages } from '../images/catalog';
 import { overlaps } from '../images/compare';
 import { DEFAULT_SURVEY, SURVEYS, type SurveyId } from '../sky/surveys';
+import { useSystems } from '../sky/systems';
+import { EXO, visitSystem } from '../sky/visit';
 import { allTours, showTourStep } from '../tours';
 import { LAYERS, useApp, type LayerKey } from './store';
 import { decodeView, encodeView, type ViewLink } from './permalink';
@@ -48,6 +50,11 @@ export function captureView(): ViewLink {
     v.focus = cam.focus;
     v.mode = 'look';
     v.fovDeg = cam.targetFov;
+  } else if (cam.focus === EXO && useSystems.getState().open) {
+    // A planetary system is reopened by its star's name; the view of it starts from the standard one.
+    v.system = useSystems.getState().open!;
+    v.distKm = cam.targetDist;
+    v.azDeg = v.elDeg = undefined;
   } else {
     v.focus = cam.focus;
     v.distKm = cam.targetDist;
@@ -83,7 +90,8 @@ const lookDir = (azDeg: number, elDeg: number): Vec3 => {
  * link leaves out keep their current values; ids that name nothing are ignored. Call once the spacecraft paths and
  * the image list have loaded, or a link that points at them cannot be honoured.
  */
-export function applyView(v: ViewLink): void {
+export function applyView(given: ViewLink): void {
+  let v = given;
   const app = useApp.getState();
   const { cam, system } = engine;
 
@@ -112,6 +120,11 @@ export function applyView(v: ViewLink): void {
     return;
   }
 
+  if (v.system) {
+    const dist = v.distKm;
+    void visitSystem(v.system).then((ok) => { if (ok && dist !== undefined) cam.targetDist = clamp(dist, 50, 1e14); });
+    v = { ...v, focus: undefined, distKm: undefined, azDeg: undefined, elDeg: undefined, eyeKm: undefined, mode: undefined };
+  }
   const focus = v.focus && system.graph.has(v.focus) && system.status.available[v.focus] !== false ? v.focus : null;
   if (focus || v.distKm !== undefined || v.azDeg !== undefined || v.eyeKm) {
     exitLook();

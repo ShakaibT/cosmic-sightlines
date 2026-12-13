@@ -29,6 +29,8 @@ const useShown = (id: string) => useApp((s) => !s.hidden[id]);
 function HaloTrail({ id, stepDays }: { id: string; stepDays: number }) {
   const version = useApp((s) => s.dataVersion);
   const tier = useApp((s) => s.tier);
+  // At another star the Sun's sky, with its pictures, telescopes and pointing lines, is not the sky there.
+  const away = useApp((s) => s.focus === 'exo');
   const layers = useApp((s) => s.layers);
   const only = useApp((s) => s.trailOnly);
   const shown = useShown(id) && (!only || only.includes(id));
@@ -60,7 +62,7 @@ function HaloTrail({ id, stepDays }: { id: string; stepDays: number }) {
     if (rot.current) setRotation(rot.current, sunEarthFrame(engine.tt));
   });
   if (!objs) return null;
-  const visible = layers.trails && shown && tier <= 3;
+  const visible = layers.trails && shown && tier <= 3 && !away;
   return (
     <Anchored id="earth" visible={visible}>
       <group ref={rot} matrixAutoUpdate={false} visible={layers.haloFrame}>
@@ -281,6 +283,7 @@ function PointingLine({ id }: { id: string }) {
   const on = useApp((st) => st.layers.lineOfSight);
   const available = useApp((st) => st.available[id]);
   const tier = useApp((st) => st.tier);
+  const away = useApp((st) => st.focus === 'exo');
   const shown = useShown(id);
   const focused = useApp((st) => st.focus === id);
   useEffect(() => { if (focused || id === 'roman') ensurePointing(id); }, [focused, id]);
@@ -291,7 +294,7 @@ function PointingLine({ id }: { id: string }) {
     l.frustumCulled = false;
     return l;
   }, [body]);
-  const visible = !!(on && available && shown && tier <= 3);
+  const visible = !!(on && available && shown && tier <= 3 && !away);
   useFrame(() => {
     const log = visible && engine.cam.mode === 'orbit' ? pointingLog(id) : undefined;
     const p = log ? pointingAt(log, ttToMjdUtc(engine.tt)) : null;
@@ -356,9 +359,11 @@ function FieldOfRegard({ id, limits, layer, tint }: { id: string; limits: SunAng
   const on = useApp((s) => s.layers[layer]);
   const available = useApp((s) => s.available[id]);
   const tier = useApp((s) => s.tier);
+  // At another star the Sun's sky, with its pictures, telescopes and pointing lines, is not the sky there.
+  const away = useApp((s) => s.focus === 'exo');
   return (
     <SkyZone
-      visible={!!(on && available && tier <= 3)}
+      visible={!!(on && available && tier <= 3 && !away)}
       axis={() => engine.system.graph.relative('sun', id)}
       limits={() => [limits.min, limits.max]}
       inner={[0.5, 0.06, 0.03, 0.5]}
@@ -373,6 +378,8 @@ function FieldOfRegard({ id, limits, layer, tint }: { id: string; limits: SunAng
 function ContinuousViewingZones() {
   const on = useApp((s) => s.layers.forRoman);
   const tier = useApp((s) => s.tier);
+  // At another star the Sun's sky, with its pictures, telescopes and pointing lines, is not the sky there.
+  const away = useApp((s) => s.focus === 'exo');
   const obj = useMemo(() => {
     const g = new THREE.Group();
     const toIcrs = transpose(ICRS_TO_ECLIPTIC);
@@ -384,7 +391,7 @@ function ContinuousViewingZones() {
     }
     return g;
   }, []);
-  return <primitive object={obj} visible={on && tier <= 3} scale={ZONE_RADIUS * 0.99} />;
+  return <primitive object={obj} visible={on && tier <= 3 && !away} scale={ZONE_RADIUS * 0.99} />;
 }
 
 /** The disc of sky hidden behind Earth as seen from Hubble right now. */

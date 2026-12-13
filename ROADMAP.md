@@ -449,6 +449,10 @@ Each gets a full write-up (how, to verify, badges, tests, done when) when it is 
   view is zoomed in.
 - **26. Exoplanet systems close-up.** Fly into TRAPPIST-1 and others: orbits to scale, habitable zone,
   comparison with our solar system. Builds on 15b.
+  **Status (2026-12-13).** Built. Any of the 4,840 stars with known planets
+  can be flown to from search; twelve are listed by name in the left menu. Orbits to scale, the star at
+  true size, the habitable zone (Kopparapu et al. 2014), our planets' orbits at the same scale on request,
+  and a panel of plain facts with estimates marked.
 - **27. Eclipses, shadows and phases.** Solar and lunar eclipses, Earth's shadow on Hubble, Roman's
   sunshade. Removes the "no eclipses or shadows" caveat.
 - **28. Mission timelines, past and future.** Roman's and Webb's launch and cruise to L2; retired

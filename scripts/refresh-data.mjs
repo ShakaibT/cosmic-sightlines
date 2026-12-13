@@ -32,7 +32,7 @@ const SOURCES = {
   pointing: { name: 'Where Roman, Webb and Hubble pointed', what: 'MAST archive', script: 'fetch-pointing.mjs', paths: ['public/data/pointing'], set: 'weekly' },
   exposures: { name: 'Exposures behind the Roman pictures', what: 'MAST archive', script: 'fetch-exposures.mjs', paths: ['public/data/images/exposures', 'public/data/images/images.json'], set: 'monthly' },
   smallbodies: { name: 'Comet and asteroid orbits', what: 'JPL Horizons', script: 'fetch-smallbodies.mjs', paths: ['public/data/ephem/smallbodies.json', 'tests/fixtures/smallbodies-check.json'], set: 'monthly' },
-  exoplanets: { name: 'Stars with planets', what: 'NASA Exoplanet Archive', script: 'fetch-exoplanets.mjs', paths: ['public/data/sky/planethosts.json'], set: 'monthly' },
+  exoplanets: { name: 'Stars with planets', what: 'NASA Exoplanet Archive', script: 'fetch-exoplanets.mjs', paths: ['public/data/sky/planethosts.json', 'public/data/sky/systems.json'], set: 'monthly' },
 };
 const LISTINGS = ['https://www.stsci.edu/gallery', 'https://www.stsci.edu/roman/news-and-events/roman-first-images'];
 const IMAGE_PAGE = 'https://www.stsci.edu/contents/media/images/';

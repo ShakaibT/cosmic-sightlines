@@ -205,3 +205,21 @@ test.describe('identify and measure', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test('a planetary system opens from search, compares with ours, and closes', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await page.locator('.search input').fill('TRAPPIST');
+  await page.locator('.search').getByRole('option', { name: /^TRAPPIST-1/ }).first().click();
+  const panel = page.locator('.systembox');
+  await expect(panel).toBeVisible({ timeout: 20_000 });
+  await expect(panel).toContainText('7 known planets');
+  await expect(panel).toContainText('TRAPPIST-1 e');
+  await expect(panel).toContainText('in the habitable zone');
+  await expect(page.locator('.label-exo').first()).toBeAttached();
+  await panel.getByRole('checkbox').check();
+  await expect(page.locator('.label-ours').first()).toBeAttached();
+  await panel.getByRole('button', { name: 'Leave this planetary system' }).click();
+  await expect(panel).toBeHidden();
+  expect(errors).toEqual([]);
+});

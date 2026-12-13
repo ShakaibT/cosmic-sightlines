@@ -229,6 +229,8 @@ const FOOTPRINT_HOME: Vec3 = [1, 0, 0];
 function Footprints() {
   const on = useApp((s) => s.layers.compare);
   const tier = useApp((s) => s.tier);
+  // At another star the Sun's sky, with its pictures, telescopes and pointing lines, is not the sky there.
+  const away = useApp((s) => s.focus === 'exo');
   const group = useMemo(() => {
     const g = new THREE.Group();
     const moon: Vec3[] = [];
@@ -242,7 +244,7 @@ function Footprints() {
   }, []);
   useEffect(() => () => disposeTree(group), [group]);
   useFrame(() => {
-    group.visible = on && tier <= 3;
+    group.visible = on && tier <= 3 && !away;
     if (!group.visible) return;
     const { selected, images } = useImages.getState();
     const im = selected ? images.find((i) => i.id === selected) : undefined;
@@ -363,11 +365,13 @@ export function ImageSky() {
   const only = useImages((s) => s.only);
   const pair = useImages((s) => (s.compare ? `${s.compare.a} ${s.compare.b}` : null));
   const tier = useApp((s) => s.tier);
+  // At another star the Sun's sky, with its pictures, telescopes and pointing lines, is not the sky there.
+  const away = useApp((s) => s.focus === 'exo');
   const rank = useMemo(() => new Map([...images].sort((a, b) => b.sizeRad - a.sizeRad).map((im, i) => [im.id, i])), [images]);
   // The patches show the sky as seen from the Sun's neighbourhood, so they are hidden from far outside it.
   return (
     <>
-      <group visible={tier <= 3}>
+      <group visible={tier <= 3 && !away}>
         {images.map((im) => (
           <group key={im.id} visible={pair ? pair.split(' ').includes(im.id) : shown(im, only)}>
             <ImagePatch im={im} rank={rank.get(im.id) ?? 0} />

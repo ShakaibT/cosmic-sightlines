@@ -427,10 +427,11 @@ export function Galaxy() {
   const images = useImages((s) => s.images);
   // Full-size pictures of the Galaxy, its neighbours and the microwave background wait until the view is far enough out to show them.
   const tier = useApp((s) => s.tier);
-  useEffect(() => {
+  // Asked for every frame they are wanted: a full-size picture nobody asks for is let go after a while (see sharpen).
+  useFrame(() => {
     if (tier >= 4) { sharpen('milkyway_top.jpg'); for (const c of GALAXY_CARDS) sharpen(c.file); }
     if (tier >= 6) sharpen('cmb.jpg');
-  }, [tier]);
+  });
   return (
     <>
       <MilkyWayModel />

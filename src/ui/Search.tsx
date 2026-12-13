@@ -7,6 +7,8 @@ import { BODIES, type BodyInfo } from '../ephem/system';
 import { selectImage } from '../images/actions';
 import { telescopeInfo, useImages } from '../images/catalog';
 import { hostDistancePc, planetCount, useHosts } from '../sky/hosts';
+import { FEATURED_SYSTEMS } from '../sky/systems';
+import { visitSystem } from '../sky/visit';
 import { useSky } from '../sky/data';
 import { parseSkyPosition } from '../sky/measure';
 import { formatDec, formatRa } from '../images/format';
@@ -48,7 +50,9 @@ export function Search() {
     ...BODIES.map((b) => ({ label: b.label, kind: b.kind === 'spacecraft' ? 'telescope' : b.kind === 'site' ? 'observatory' : b.kind === 'galactic' || b.kind === 'point' ? 'place' : b.kind, go: () => focusBody(b) })),
     ...galaxies.map((g) => ({ label: g.label, kind: 'galaxy', go: () => { const d = Math.hypot(...g.pos); pinSky(g.label, [g.pos[0] / d, g.pos[1] / d, g.pos[2] / d]); } })),
     ...constellations.map((c) => ({ label: c.name, kind: 'constellation', go: () => pinSky(c.name, raDecToVec(c.label[0] * DEG, c.label[1] * DEG)) })),
-    ...hosts.map((h) => ({ label: h[0], kind: `star with ${planetCount(h[4])}`, go: () => { const d = hostDistancePc(h); pinSky(h[0], [h[1] / d, h[2] / d, h[3] / d]); } })),
+    ...hosts.map((h) => ({ label: h[0], kind: `star with ${planetCount(h[4])} · fly to its system`, go: () => { void visitSystem(h[0]).then((ok) => { if (!ok) { const d = hostDistancePc(h); pinSky(h[0], [h[1] / d, h[2] / d, h[3] / d]); } }); } })),
+    // The better-known names of a few systems the archive lists under another name.
+    ...FEATURED_SYSTEMS.filter((f) => f.label).map((f) => ({ label: f.label!, kind: `planetary system · ${f.why}`, go: () => { void visitSystem(f.host); } })),
     ...stars.map((s) => ({ label: s.name, kind: `star in ${s.con}`, go: () => pinSky(s.name, raDecToVec(s.ra * DEG, s.dec * DEG)) })),
   ], [images, stars, constellations, galaxies, hosts]);
 

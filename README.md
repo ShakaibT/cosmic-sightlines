@@ -122,6 +122,9 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
   Sun and the target are both in view.
 - **Timeline** (bottom): play, reverse, change rate, jump to a date. Coloured dots mark when each
   image was taken.
+- **Other planetary systems** (left, or search for any star with planets): fly to TRAPPIST-1 and others.
+  Orbits to scale, the habitable zone, each planet's year, width and mass, and our own planets' orbits
+  at the same scale for comparison.
 - **Motions** (left): eight layers of motion, from Earth's spin to the expansion of space. The sixth,
   *Stars' own motions*, runs the clock at 10,000 years a second so the constellations change shape
   (133,542 stars with measured motions, each carried in a straight line). Untick one to freeze it, open it for an
@@ -367,7 +370,7 @@ now runs from January 2022) and for Hubble (on its present orbit only).
 |---|---|
 | `npm run fetch:horizons` | Spacecraft trajectories, and the positions of moons, dwarf planets and deep-space probes, from JPL Horizons (`public/data/ephem/`). Re-run after new Roman tracking data. |
 | `npm run fetch:smallbodies` | Orbital elements of comets and asteroids from JPL Horizons, every two years from 1950 to 2100 (`public/data/ephem/smallbodies.json`), and the positions the tests compare against. |
-| `npm run fetch:exoplanets` | Stars known to have planets from NASA's Exoplanet Archive, joined to the star catalogue (`public/data/sky/planethosts.json`). Re-run to pick up new discoveries. |
+| `npm run fetch:exoplanets` | Stars known to have planets from NASA's Exoplanet Archive, joined to the star catalogue (`public/data/sky/planethosts.json`), and each star's planets for the close-up view (`public/data/sky/systems.json`). Re-run to pick up new discoveries. |
 | `npm run fetch:tles` | Hubble and ISS orbit data from CelesTrak (`public/data/tle/`). The app also refreshes these itself when its copy is more than three days old. |
 | `npm run build:assets` | Sun, Moon and planet maps, the outer-tier pictures (group `deep`: face-on Milky Way, galaxy pictures, microwave background), Milky Way panorama, star catalogue, constellation figures. The microwave-background file has to be downloaded by hand first; the script says from where. |
 | `npm run build:hosted` | The build for the public site: no local tile mirror, every image tile through the `/stsci-tiles` route (see DEPLOY.md). |
@@ -480,7 +483,8 @@ Roman images: NASA, STScI, Caltech/IPAC; each image's own credit line is shown o
 | Survey plans | STScI `roman_notebooks` | Open source |
 | Spacecraft trajectories; moons, dwarf planets, deep-space probes | NASA/JPL Horizons | Public |
 | Orbits of comets and asteroids | NASA/JPL Horizons and Small-Body Database | Public |
-| Stars known to have planets | NASA Exoplanet Archive (Caltech/IPAC) | Public |
+| Stars known to have planets, and their planets | NASA Exoplanet Archive (Caltech/IPAC) | Public |
+| Habitable-zone formula | Kopparapu et al. 2014, ApJ Letters 787, L29, table 1 | Published formula |
 | Hubble, ISS orbits | CelesTrak; satellite.js | Public; MIT |
 | MP4 files for video export | mp4-muxer (Vanilagy) | MIT |
 | Sun, Moon, planets | astronomy-engine (Don Cross) | MIT |

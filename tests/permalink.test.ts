@@ -53,3 +53,22 @@ describe('view links', () => {
     expect(unpackLayers('NOT-VALID')).toEqual([]);
   });
 });
+
+describe('a planetary system in a link', () => {
+  it('is carried by the star’s name and stands in for the focus', () => {
+    const link = encodeView({ system: "Barnard's star", focus: 'exo', distKm: 2.5e7 });
+    expect(link).toContain('sys=Barnard');
+    expect(link).not.toContain('f=exo');
+    const back = decodeView(link)!;
+    expect(back.system).toBe("Barnard's star");
+    expect(back.focus).toBeUndefined();
+    expect(back.distKm).toBe(2.5e7);
+    expect(decodeView(encodeView({ system: 'TRAPPIST-1' }))?.system).toBe('TRAPPIST-1');
+    expect(decodeView(encodeView({ system: 'WD 1856+534' }))?.system).toBe('WD 1856+534');
+  });
+  it('refuses a name that could not be a star’s', () => {
+    expect(decodeView('sys=%3Cscript%3E')?.system).toBeUndefined();
+    expect(decodeView(`sys=${'a'.repeat(41)}`)?.system).toBeUndefined();
+    expect(decodeView('f=earth')?.system).toBeUndefined();
+  });
+});
