@@ -9,6 +9,8 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { MEMORY } from '../memory';
+import { freeAfterUpload } from './geometry';
 import { KPC_KM, PC_KM } from '../core/constants';
 import { ICRS_TO_GALACTIC } from '../core/frames';
 import { GAL_TO_ICRS } from '../core/galactic';
@@ -19,7 +21,7 @@ import { SURVEYS, type Survey } from '../sky/surveys';
 import { useApp } from '../state/store';
 
 const R = 4.4e8;
-const MAX_TILES = 260;
+const MAX_TILES = MEMORY.surveyTiles;
 const MAX_LOADING = 10;
 /** Turns tile positions given in galactic axes into the scene's ICRS axes. */
 const GALACTIC_TURN = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(
@@ -30,7 +32,9 @@ const GALACTIC_TURN = new THREE.Quaternion().setFromRotationMatrix(new THREE.Mat
 ));
 const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-interface Tile { mesh: THREE.Mesh; lastUsed: number; state: 'new' | 'loading' | 'ready' | 'failed' }
+interface Tile { mesh: THREE.Mesh; lastUsed: number; state: 'new' | 'loading' | 'ready' | 'failed'; /** Thrown away (perhaps before its picture arrived). */ gone?: boolean }
+/** How long a hidden survey's tiles are kept, in case it is switched straight back on. */
+const HIDDEN_KEEP_MS = 20_000;
 
 function tileGeometry(order: number, npix: number): THREE.BufferGeometry {
   const n = order <= 1 ? 16 : order <= 3 ? 8 : order <= 6 ? 4 : 2;
@@ -63,7 +67,7 @@ export function SurveySky() {
   const group = useMemo(() => new THREE.Group(), []);
   const tiles = useMemo(() => new Map<string, Tile>(), []);
   const loader = useMemo(() => new THREE.TextureLoader().setCrossOrigin('anonymous'), []);
-  const state = useMemo(() => ({ frame: 0, loading: 0 }), []);
+  const state = useMemo(() => ({ frame: 0, loading: 0, hiddenSince: 0 }), []);
   // Behind a whole-sky survey the sky is black: where a survey has no data (or a tile has yet to arrive),
   // the visible-light panorama must not show through and pass for part of it.
   const backdrop = useMemo(() => {
@@ -82,10 +86,11 @@ export function SurveySky() {
     if ((SURVEYS[id] as Survey).frame === 'galactic') group.quaternion.copy(GALACTIC_TURN);
     else group.quaternion.identity();
   }, [id, group]);
-  useEffect(() => () => {
-    for (const t of tiles.values()) { (t.mesh.material as THREE.MeshBasicMaterial).map?.dispose(); t.mesh.geometry.dispose(); group.remove(t.mesh); }
+  const clear = useMemo(() => () => {
+    for (const t of tiles.values()) { t.gone = true; (t.mesh.material as THREE.MeshBasicMaterial).map?.dispose(); (t.mesh.material as THREE.Material).dispose(); t.mesh.geometry.dispose(); group.remove(t.mesh); }
     tiles.clear();
-  }, [id, tiles, group]);
+  }, [tiles, group]);
+  useEffect(() => clear, [id, clear]);
 
   useFrame(() => {
     const cam = engine.cam, survey: Survey = SURVEYS[id];
@@ -97,7 +102,14 @@ export function SurveySky() {
     // A survey that shows starlight carries its own stars; over the others the catalogue's dots stay as landmarks.
     engine.view.surveyFade = group.visible && survey.stars ? fade : 0;
     engine.view.surveyShown = group.visible;
-    if (!group.visible) return;
+    // A survey that has been off screen for a while gives its tiles back.
+    if (!group.visible) {
+      const now = performance.now();
+      if (!state.hiddenSince) state.hiddenSince = now;
+      else if (tiles.size && now - state.hiddenSince > HIDDEN_KEEP_MS) clear();
+      return;
+    }
+    state.hiddenSince = 0;
     backdrop.visible = survey.wholeSky;
     (backdrop.material as THREE.MeshBasicMaterial).opacity = fade;
     state.frame++;
@@ -134,12 +146,14 @@ export function SurveySky() {
         loader.load(
           hipsTileUrl(survey.url, w.order, w.npix, survey.ext),
           (tex) => {
+            state.loading--;
+            if (tile.gone) { tex.dispose(); return; }
             tex.colorSpace = THREE.SRGBColorSpace;
             tex.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy());
+            freeAfterUpload(tex);
             const m = tile.mesh.material as THREE.MeshBasicMaterial;
             m.map = tex; m.needsUpdate = true;
             tile.state = 'ready';
-            state.loading--;
           },
           undefined,
           () => { tile.state = 'failed'; state.loading--; },
@@ -155,6 +169,7 @@ export function SurveySky() {
     if (tiles.size > MAX_TILES) {
       const old = [...tiles.entries()].filter(([, t]) => t.lastUsed !== state.frame && t.state !== 'loading').sort((a, b) => a[1].lastUsed - b[1].lastUsed);
       for (const [key, t] of old.slice(0, tiles.size - MAX_TILES)) {
+        t.gone = true;
         (t.mesh.material as THREE.MeshBasicMaterial).map?.dispose();
         t.mesh.geometry.dispose();
         (t.mesh.material as THREE.Material).dispose();

@@ -91,7 +91,13 @@ void main() {
   surface *= sunset;
   surface = mix(surface, vec3(1.0) * lit * sunset, cloud * 0.92);
   vec3 lights = nightCol * vec3(1.0, 0.85, 0.6) * 1.6 * (1.0 - day) * (1.0 - cloud * 0.75);
-  gl_FragColor = vec4(surface + lights, 1.0);
+  // Earth reflects sunlight; it never shines. Sun glint over bright cloud, or city lights at their strongest, would
+  // otherwise pass full white, clip, and set off the glow kept for the Sun (and on a high-dynamic-range screen, glare).
+  vec3 total = surface + lights;
+  float peak = max(total.r, max(total.g, total.b));
+  // A soft shoulder from 0.8 up to 1.0, keeping the hue.
+  if (peak > 0.8) total *= (0.8 + 0.2 * (1.0 - exp(-(peak - 0.8) / 0.2))) / peak;
+  gl_FragColor = vec4(total, 1.0);
   #include <colorspace_fragment>
 }`;
 

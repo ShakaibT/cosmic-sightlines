@@ -19,7 +19,8 @@ html, body { background: var(--bg); }
 .app canvas { display: block; touch-action: none; cursor: grab; }
 .stage { position: absolute; inset: 0; }
 /* The view fades in once its first picture is drawn, so its parts do not pop in one by one. */
-.stage canvas { opacity: 0; transition: opacity 0.45s ease; }
+/* The view is drawn in standard dynamic range: a high-dynamic-range screen must not push its whites (sunlit cloud, the Sun's glow) to full panel brightness. */
+.stage canvas { opacity: 0; transition: opacity 0.45s ease; dynamic-range-limit: standard; }
 .stage.lit canvas { opacity: 1; }
 .app canvas:active { cursor: grabbing; }
 button, select, input { font: inherit; color: inherit; }

@@ -6,6 +6,7 @@ import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { engine, FAR, NEAR, relToCamera } from '../engine';
 import { useApp } from '../state/store';
 import { afterSlowSeconds, QUALITY, SLOW_FPS } from '../quality';
+import { cappedDpr } from '../memory';
 import { Bodies } from './Bodies';
 import { EngineDriver } from './Controls';
 import { Galaxy } from './Galaxy';
@@ -119,6 +120,13 @@ export function Scene() {
   // While an export is drawn at its own size the view takes a box of that shape and pixel density.
   const stage = useCapture((s) => s.stage);
   const [lit, setLit] = useState(false);
+  // A very large window is drawn a little less densely, so its frame buffers stay within the memory ceiling.
+  const [win, setWin] = useState(() => [window.innerWidth, window.innerHeight]);
+  useEffect(() => {
+    const onResize = () => setWin([window.innerWidth, window.innerHeight]);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const lightUp = () => {
     setLit(true);
     // The loading note in index.html has done its job.
@@ -131,7 +139,7 @@ export function Scene() {
       flat
       gl={{ logarithmicDepthBuffer: true, antialias: false, powerPreference: 'high-performance' }}
       camera={{ fov: 45, near: NEAR, far: FAR, position: [0, 0, 0] }}
-      dpr={stage ? stage.dpr : [1, q.dpr]}
+      dpr={stage ? stage.dpr : [1, cappedDpr(q.dpr, win[0], win[1])]}
     >
       <color attach="background" args={['#000000']} />
       <Staged onReady={lightUp} />

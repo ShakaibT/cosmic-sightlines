@@ -23,6 +23,8 @@ import { levelExact, parentTile, TILE_PX, tileKey, tileLat, tileLon, visibleTile
 import { engine, relToCamera } from '../engine';
 import { useApp } from '../state/store';
 import { BODY_VERT } from './shaders';
+import { freeAfterUpload } from './geometry';
+import { MEMORY } from '../memory';
 
 const TILE_FRAG = /* glsl */ `
 #include <common>
@@ -51,7 +53,8 @@ void main() {
   if (nightSide > 0.5) {
     // City lights, in the same warm tone as the built-in globe's, on the side turned away from the Sun.
     float a = (1.0 - day) * fade * opacity;
-    gl_FragColor = vec4(c * vec3(1.0, 0.9, 0.7) * gain * a, a);
+    // Never above full white: brighter than that would set off the glow kept for the Sun.
+    gl_FragColor = vec4(min(c * vec3(1.0, 0.9, 0.7) * gain, vec3(1.0)) * a, a);
   } else {
   // Black means the satellite did not photograph that spot that day.
   float data = smoothstep(0.012, 0.045, max(c.r, max(c.g, c.b)));
@@ -59,13 +62,15 @@ void main() {
   float a = day * data * fade * opacity;
   // On the night side the ground itself is added very faintly over the city lights, so close in there is still land to see.
   float dark = (1.0 - day) * data * fade * opacity * nightGround;
-  gl_FragColor = vec4(c * (0.35 + 0.75 * smoothstep(-0.05, 0.6, ndl)) * sunset * a + c * vec3(0.06, 0.07, 0.1) * dark, a);
+  gl_FragColor = vec4(c * min(1.0, 0.35 + 0.75 * smoothstep(-0.05, 0.6, ndl)) * sunset * a + c * vec3(0.06, 0.07, 0.1) * dark, a);
   }
   if (gl_FragColor.a + gl_FragColor.r + gl_FragColor.g + gl_FragColor.b < 0.002) discard;
   #include <colorspace_fragment>
 }`;
 
-const SEG = 12, MAX_LOADING = 10, KEEP = 360, RETRY_MS = 60_000, FADE_PER_SEC = 2.5, PER_VIEW = 40;
+const SEG = 12, MAX_LOADING = 10, KEEP = MEMORY.earthTiles, RETRY_MS = 60_000, FADE_PER_SEC = 2.5, PER_VIEW = 40;
+/** How long the tiles are kept after Earth's close view is left, in case the camera comes straight back. */
+const OFF_KEEP_MS = 30_000;
 /** The whole globe at this level of the day's view is kept underneath everything else. */
 const UNDERLAY_Z = 2;
 
@@ -122,7 +127,7 @@ export function EarthTiles({ sunDir }: { sunDir: THREE.Vector3 }) {
   const group = useRef<THREE.Group>(null);
   const size = useThree((s) => s.size);
   const cache = useMemo(() => new Map<string, Entry>(), []);
-  const st = useRef({ loading: 0, frame: 0, heightsLoading: 0 });
+  const st = useRef({ loading: 0, frame: 0, heightsLoading: 0, offSince: 0 });
   const stacks = useMemo(() => ({
     daily: { source: DAILY, order: -0.5, opacity: { value: 0 }, gain: { value: 1 }, dark: { value: 0 }, shown: new Set<Entry>() } as Stack,
     ground: { source: S2_CLOUDLESS, order: -0.3, opacity: { value: 0 }, gain: { value: 1 }, dark: { value: 1 }, shown: new Set<Entry>(), land: true } as Stack,
@@ -163,6 +168,7 @@ export function EarthTiles({ sunDir }: { sunDir: THREE.Vector3 }) {
       if (cache.get(key) !== e) { tex.dispose(); return; }
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 4;
+      freeAfterUpload(tex);
       const mat = new THREE.ShaderMaterial({
         vertexShader: BODY_VERT, fragmentShader: TILE_FRAG,
         uniforms: { sunDir: { value: sunDir }, map: { value: tex }, fade: e.fade, opacity: stack.opacity, nightSide: { value: stack.night ? 1 : 0 }, nightGround: stack.dark, gain: stack.gain, lift: { value: 0 } },
@@ -269,7 +275,16 @@ export function EarthTiles({ sunDir }: { sunDir: THREE.Vector3 }) {
         if (!e.target && e.fade.value === 0) { e.mesh!.visible = false; stack.shown.delete(e); }
       }
     if (s.frame++ % 4) return;
-    const off = () => { clear(stacks.daily); clear(stacks.ground); clear(stacks.aerial); clear(stacks.night); engine.earthView = null; engine.earthTileOpacity = 0; engine.groundHeightKm = 0; engine.earthRelief = false; };
+    const off = () => {
+      clear(stacks.daily); clear(stacks.ground); clear(stacks.aerial); clear(stacks.night); engine.earthView = null; engine.earthTileOpacity = 0; engine.groundHeightKm = 0; engine.earthRelief = false;
+      // Away from Earth for a while: the tiles and terrain heights are given back.
+      if (!s.offSince) s.offSince = now;
+      else if (now - s.offSince > OFF_KEEP_MS && (cache.size || heights.size)) {
+        for (const stack of Object.values(stacks)) stack.shown.clear();
+        for (const [k, e] of [...cache]) if (e.state !== 'loading') drop(k, e);
+        heights.clear();
+      }
+    };
 
     // Where the camera is over the turning Earth, and how big Earth is on screen.
     const c = relToCamera('earth');
@@ -298,6 +313,7 @@ export function EarthTiles({ sunDir }: { sunDir: THREE.Vector3 }) {
     const us = inUnitedStates(lat, lon);
     const plan = clockDay ? planImagery(level, clockDay, today, app.layers.clouds, steady, us) : null;
     if (!plan) { off(); return; }
+    s.offSince = 0;
     const aim = Math.abs(aimLevel - level) > 0.5 && clockDay ? planImagery(aimLevel, clockDay, today, app.layers.clouds, steady, us) : null;
     // Leaning, the view runs on toward the horizon: a wider ring of coarser tiles covers the distance.
     const view = (z: number, minZ: number): Tile[] => {

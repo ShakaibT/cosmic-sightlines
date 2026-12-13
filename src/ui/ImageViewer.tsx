@@ -10,6 +10,7 @@ import { imageById, shown, telescopeInfo, useImages, type SkyImage } from '../im
 import { dziMaxLevel, tileUrl } from '../images/wcs';
 import { formatDec, formatRa, niceAngle } from '../images/format';
 import { useApp } from '../state/store';
+import { MEMORY } from '../memory';
 
 interface Hud { ra: string; dec: string; zoom: number; bar: { px: number; label: string } | null; inside: boolean }
 
@@ -33,7 +34,7 @@ function Viewer({ im }: { im: SkyImage }) {
       showNavigator: true, navigatorPosition: 'BOTTOM_RIGHT', navigatorSizeRatio: 0.16, navigatorBackground: '#04060a', navigatorBorderColor: 'rgba(140,160,200,0.4)',
       maxZoomPixelRatio: 4, minZoomImageRatio: 0.7, visibilityRatio: 0.4,
       animationTime: 0.5, springStiffness: 9, zoomPerScroll: 1.35, zoomPerClick: 1.8,
-      imageLoaderLimit: 8, maxImageCacheCount: 400, immediateRender: false, blendTime: 0.15,
+      imageLoaderLimit: 8, maxImageCacheCount: MEMORY.viewerTiles, immediateRender: false, blendTime: 0.15,
       gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: true },
     });
     osd.current = viewer;

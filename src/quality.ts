@@ -4,7 +4,8 @@ export type Quality = 'low' | 'medium' | 'high';
 export const QUALITY = {
   low: { dpr: 1, samples: 0, bloom: false },
   medium: { dpr: 1.5, samples: 2, bloom: true },
-  high: { dpr: 2, samples: 4, bloom: true },
+  // Two samples, not four: at two device pixels per point the edges look the same, and the multisampled buffer is the largest thing the page allocates.
+  high: { dpr: 2, samples: 2, bloom: true },
 } as const;
 
 export interface Device {

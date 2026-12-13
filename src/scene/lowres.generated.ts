@@ -1,4 +1,4 @@
 // Written by scripts/build-lowres.mjs. Textures that have a small copy in public/textures/lo/, those with a 4096 px copy in public/textures/mid/, and those cut into tiles in public/textures/tiles/.
 export const LOW_RES: ReadonlySet<string> = new Set(["callisto.jpg","ceres.jpg","charon.jpg","cmb.jpg","earth_bathymetry.jpg","earth_clouds.jpg","earth_day.jpg","earth_night.jpg","europa.jpg","galaxy_lmc.jpg","galaxy_m31.jpg","galaxy_m33.jpg","galaxy_smc.jpg","ganymede.jpg","iapetus.jpg","io.jpg","jupiter.jpg","mars.jpg","mercury.jpg","milkyway.jpg","milkyway_top.jpg","moon.jpg","pluto.jpg","saturn.jpg","sun.jpg","titan.jpg","triton.jpg","venus.jpg"]);
-export const MID_RES: ReadonlySet<string> = new Set(["earth_day.jpg","earth_night.jpg"]);
+export const MID_RES: ReadonlySet<string> = new Set(["earth_day.jpg","earth_night.jpg","mars.jpg","mercury.jpg","moon.jpg"]);
 export const TILED: Readonly<Record<string, { cols: number; rows: number; width: number; height: number }>> = {"milkyway.jpg":{"cols":16,"rows":8,"width":8192,"height":4096}};

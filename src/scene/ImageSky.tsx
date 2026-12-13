@@ -20,16 +20,20 @@ import { clipFor } from '../images/compare';
 import { useApp } from '../state/store';
 import { footprintOnSky, INSTRUMENTS, MOON_COLOR, MOON_DIAMETER_ARCSEC, offsetOnSky } from '../telescopes/footprints';
 import { placement } from './Anchored';
+import { freeAfterUpload } from './geometry';
+import { MEMORY } from '../memory';
 
 /** Render-space radius of the image shell: in front of the Milky Way panorama and the sky overlays. */
 const R = 4.0e8;
-const BASE_LEVEL = 9; // at most 512 px on the long side: always loaded, a handful of tiles per image
+const BASE_LEVEL = 9; // at most 512 px on the long side: loaded while the image is more than a speck in the view
+const FLOOR_LEVEL = 7; // at most 128 px: always loaded, one small tile per image, so every image has something to show
+/** An image smaller than this on screen (pixels) makes do with its floor tile. */
+const BASE_FROM_PX = 96;
 const GRID = 8;
 const MAX_TILES_IN_VIEW = 96;
-const MAX_CACHED = 320;
 const MAX_LOADING = 8;
 
-interface Tile { mesh: THREE.Mesh; level: number; lastUsed: number; ready: boolean }
+interface Tile { mesh: THREE.Mesh; level: number; lastUsed: number; ready: boolean; /** Thrown away (perhaps before its picture arrived). */ gone?: boolean }
 const loader = new THREE.TextureLoader();
 
 /**
@@ -52,6 +56,10 @@ class TileSet {
   private loading = 0;
   private readonly top: number;
   private readonly deepest: number;
+  private readonly floor: number;
+  /** Every image's tiles count against one ceiling, so looking at many images in turn does not pile them all up. */
+  private static readonly live = new Set<TileSet>();
+  private static count = 0;
   /** Screen cut for the compare divider, shared by every tile of this image. */
   readonly clip = { value: new THREE.Vector2(0, 0) };
 
@@ -61,7 +69,9 @@ class TileSet {
     this.top = dziMaxLevel(t);
     // Levels beyond the local mirror exist only where the tile route does.
     this.deepest = t.local || TILE_PROXY ? this.top : Math.min(this.top, t.mirroredMaxLevel ?? 0);
+    this.floor = Math.min(FLOOR_LEVEL, this.deepest);
     this.group.position.set(im.dir[0] * R, im.dir[1] * R, im.dir[2] * R);
+    TileSet.live.add(this);
   }
 
   private url(level: number, col: number, row: number): string {
@@ -101,15 +111,18 @@ class TileSet {
     mesh.renderOrder = -4 + this.rank * 0.04 + level * 0.002;
     const tile: Tile = { mesh, level, lastUsed: 0, ready: false };
     this.loading++;
+    TileSet.count++;
     loader.load(
       this.url(level, col, row),
       (tex) => {
+        this.loading--;
+        if (tile.gone) { tex.dispose(); return; }
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = Math.min(4, this.maxAnisotropy);
+        freeAfterUpload(tex);
         mat.map = tex;
         mat.needsUpdate = true;
         tile.ready = true;
-        this.loading--;
       },
       undefined,
       () => { this.loading--; }, // a missing tile stays invisible; coarser levels show through
@@ -123,7 +136,8 @@ class TileSet {
    * @param pxPerRad screen pixels per radian
    * @param viewRadius angular radius of the screen's corner from its centre, radians
    */
-  update(look: Vec3, pxPerRad: number, viewRadius: number, frame: number): void {
+  update(look: Vec3, pxPerRad: number, viewRadius: number): void {
+    const now = performance.now();
     const t = this.im.m.tiles!, wcs = this.im.wcs!;
     const need = new Set<string>();
     const want = (level: number, x0: number, y0: number, x1: number, y1: number) => {
@@ -134,12 +148,14 @@ class TileSet {
       for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) need.add(`${level}/${c}/${r}`);
       return true;
     };
-    want(Math.min(BASE_LEVEL, this.deepest), 0, 0, t.width, t.height);
+    want(this.floor, 0, 0, t.width, t.height);
 
     // Finest useful level: one image pixel per screen pixel.
     let level = Math.min(this.deepest, Math.ceil(this.top - Math.log2(1 / (pxPerRad * wcs.pixelScale))));
     const centre = wcs.vecToPixel(look);
     const sep = Math.acos(Math.max(-1, Math.min(1, look[0] * this.im.dir[0] + look[1] * this.im.dir[1] + look[2] * this.im.dir[2])));
+    // The 512-pixel copy, once the image is in or near the view and big enough on screen for it to matter.
+    if (sep < viewRadius + this.im.sizeRad && this.im.sizeRad * pxPerRad > BASE_FROM_PX) want(Math.min(BASE_LEVEL, this.deepest), 0, 0, t.width, t.height);
     if (centre && level > BASE_LEVEL && sep < viewRadius + this.im.sizeRad && viewRadius < 1.2) {
       const r = Math.tan(viewRadius) / wcs.pixelScale; // screen-corner distance in full-resolution pixels
       const x0 = Math.max(0, centre[0] - r), x1 = Math.min(t.width, centre[0] + r), y0 = Math.max(0, centre[1] - r), y1 = Math.min(t.height, centre[1] + r);
@@ -156,31 +172,37 @@ class TileSet {
         const [l, c, r] = key.split('/').map(Number);
         this.tiles.set(key, (tile = this.create(l, c, r)));
       }
-      if (tile) tile.lastUsed = frame;
+      if (tile) tile.lastUsed = now;
     }
     for (const tile of this.tiles.values()) tile.mesh.visible = tile.ready && tile.level <= level;
 
-    if (this.tiles.size > MAX_CACHED) {
-      const old = [...this.tiles.entries()].filter(([k, v]) => !need.has(k) && v.level !== BASE_LEVEL).sort((a, b) => a[1].lastUsed - b[1].lastUsed);
-      for (const [key, tile] of old.slice(0, this.tiles.size - MAX_CACHED)) {
-        this.group.remove(tile.mesh);
-        tile.mesh.geometry.dispose();
-        const m = tile.mesh.material as THREE.MeshBasicMaterial;
-        m.map?.dispose();
-        m.dispose();
-        this.tiles.delete(key);
-      }
-    }
+    if (TileSet.count > MEMORY.imageTiles) TileSet.trim(now);
+  }
+
+  private drop(key: string, tile: Tile): void {
+    tile.gone = true;
+    this.group.remove(tile.mesh);
+    tile.mesh.geometry.dispose();
+    const m = tile.mesh.material as THREE.MeshBasicMaterial;
+    m.map?.dispose();
+    m.dispose();
+    this.tiles.delete(key);
+    TileSet.count--;
+  }
+
+  /** Over the ceiling: throw away the tiles, of any image, that were needed longest ago. Each image's floor tile stays. */
+  private static trim(now: number): void {
+    const old: [TileSet, string, Tile][] = [];
+    for (const set of TileSet.live)
+      for (const [key, tile] of set.tiles) if (tile.level > set.floor && now - tile.lastUsed > 1500) old.push([set, key, tile]);
+    old.sort((a, b) => a[2].lastUsed - b[2].lastUsed);
+    const goal = MEMORY.imageTiles * 0.9;
+    for (const [set, key, tile] of old) { if (TileSet.count <= goal) break; set.drop(key, tile); }
   }
 
   dispose(): void {
-    for (const tile of this.tiles.values()) {
-      tile.mesh.geometry.dispose();
-      const m = tile.mesh.material as THREE.MeshBasicMaterial;
-      m.map?.dispose();
-      m.dispose();
-    }
-    this.tiles.clear();
+    for (const [key, tile] of [...this.tiles]) this.drop(key, tile);
+    TileSet.live.delete(this);
   }
 }
 
@@ -287,7 +309,7 @@ function ImagePatch({ im, rank }: { im: SkyImage; rank: number }) {
     const half = Math.tan(engine.view.fovRad / 2);
     const pxPerRad = (size.height * dpr) / (2 * half);
     const viewRadius = Math.atan(half * Math.hypot(1, size.width / size.height));
-    tiles.update(look, pxPerRad, viewRadius, frame.current);
+    tiles.update(look, pxPerRad, viewRadius);
   });
 
   return (

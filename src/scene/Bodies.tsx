@@ -1,6 +1,6 @@
 import { EarthTiles } from './EarthTiles';
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { R_EARTH_EQ_KM, R_EARTH_POL_KM } from '../core/constants';
 import { geodeticToEarthFixed } from '../core/frames';
@@ -9,7 +9,7 @@ import { engine, relToCamera } from '../engine';
 import { BODIES, SATURN_RING_TEXTURE_KM, type BodyInfo } from '../ephem/system';
 import { useApp } from '../state/store';
 import { Anchored, apparentRadiusPx, placement } from './Anchored';
-import { latLonSphere, lineObject, bindTexture, textureUniform, sharpen, sharpenLater, setRotation } from './geometry';
+import { latLonSphere, lineObject, bindTexture, textureUniform, sharpen, setRotation } from './geometry';
 import { ATMOSPHERE_FRAG, BODY_FRAG, BODY_VERT, EARTH_FRAG, RING_FRAG, PLAIN_FRAG, RING_VERT, SUN_FRAG } from './shaders';
 import { clearOfParent, siteFacesCamera, useVisibleBodies } from './labels';
 
@@ -40,8 +40,6 @@ function graticule(): THREE.Group {
 }
 
 const EARTH_MAPS = ['earth_day.jpg', 'earth_night.jpg', 'earth_bathymetry.jpg', 'earth_clouds.jpg'];
-/** The visitor has asked their browser to save data: full-size maps are fetched only when zoomed in on. */
-const SAVE_DATA = typeof navigator !== 'undefined' && !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
 
 function Earth() {
   const rot = useRef<THREE.Group>(null);
@@ -72,16 +70,17 @@ function Earth() {
         uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, camPos: { value: new THREE.Vector3() }, groundHaze: { value: 1 } },
         side: THREE.BackSide,
         transparent: true,
-        blending: THREE.AdditiveBlending,
+        // The air's light is laid over the ground as on a screen (ground dimmed by as much as the air adds), not
+        // simply added: bright cloud under bright haze then stays at white instead of going past it.
+        blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
         depthWrite: false,
         depthTest: false,
       }),
     [],
   );
-  // The 8192-pixel maps follow in the background once the page has settled (the opening view cannot show the difference)...
-  useEffect(() => { if (!SAVE_DATA) sharpenLater(...EARTH_MAPS); }, []);
   useFrame(() => {
-    // ...or straight away if Earth is already large on screen, as when a shared link opens close in.
+    // The full-size maps (8192 pixels, a third of a gigabyte on the graphics card) are fetched only while Earth is
+    // large enough on screen to show the difference, and let go again some time after it no longer is.
     if (apparentRadiusPx('earth', R_EARTH_EQ_KM) > 320) for (const f of EARTH_MAPS) sharpen(f);
     if (rot.current) { setRotation(rot.current, engine.orient.earth); rot.current.visible = !engine.night.on; }
     setSunDir(surface, 'earth');
@@ -116,8 +115,8 @@ function swatch(color: string): THREE.Texture {
 function TexturedBody({ body }: { body: BodyInfo }) {
   const rot = useRef<THREE.Group>(null);
   const available = useApp((s) => s.available[body.id] !== false);
-  // The far moons and dwarf planets fetch their maps only once they are more than a dot on screen.
-  const lazy = body.parent !== 'ssb' && body.id !== 'moon';
+  // Every body but the Sun fetches its map only once it is more than a dot on screen; until then it is a dot of its own colour.
+  const lazy = body.id !== 'sun';
   const loaded = useRef(!lazy);
   const mat = useMemo(
     () =>

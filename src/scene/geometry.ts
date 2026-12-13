@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { LOW_RES, MID_RES, TILED } from './lowres.generated';
 import type { Vec3 } from '../core/vec';
+import { MEMORY } from '../memory';
 
 /**
  * Unit sphere in a z-up frame with an equirectangular UV map.
@@ -88,6 +89,20 @@ function release(t: THREE.Texture, pic: ImageBitmap): void {
   pic.close();
 }
 
+/**
+ * For a texture made from an ordinary image (a map or picture tile): once it is on the graphics card, let
+ * go of the decoded image, which otherwise stays in memory for as long as the texture does.
+ */
+export function freeAfterUpload(t: THREE.Texture): void {
+  t.onUpdate = () => {
+    t.onUpdate = null;
+    const im = t.image as { width: number; height: number } | null;
+    if (!im) return;
+    (t.source as { data: unknown }).data = { width: im.width, height: im.height };
+    if (typeof HTMLImageElement !== 'undefined' && im instanceof HTMLImageElement) im.removeAttribute('src');
+  };
+}
+
 /** The renderer, once there is one: needed to hand a large picture to the graphics card a strip at a time. */
 let renderer: THREE.WebGLRenderer | null = null;
 export function setTextureRenderer(r: THREE.WebGLRenderer | null): void { renderer = r; }
@@ -129,7 +144,7 @@ async function swapNow(file: string, pic: Picture): Promise<void> {
   if (!r || !bitmap || pic.width * pic.height < 4_000_000) { old.dispose(); setPicture(old, pic); return; }
   const big = new THREE.Texture(pic);
   big.colorSpace = old.colorSpace; big.anisotropy = old.anisotropy; big.wrapS = old.wrapS; big.wrapT = old.wrapT;
-  big.minFilter = old.minFilter; big.magFilter = old.magFilter; big.generateMipmaps = old.generateMipmaps;
+  big.minFilter = old.minFilter; big.magFilter = old.magFilter; big.generateMipmaps = old.generateMipmaps; big.format = old.format;
   big.flipY = false;
   big.source.dataReady = false;      // allocate the full size on the card, but send no pixels yet
   big.mipmapsAutoUpdate = false;     // the smaller levels are made once, at the end
@@ -142,7 +157,7 @@ async function swapNow(file: string, pic: Picture): Promise<void> {
     await new Promise((next) => requestAnimationFrame(next));
     if (renderer !== r) { part.close(); big.dispose(); pic.close(); throw new Error('renderer gone'); }
     const strip = new THREE.Texture(part);
-    strip.flipY = false; strip.colorSpace = big.colorSpace; strip.generateMipmaps = false;
+    strip.flipY = false; strip.colorSpace = big.colorSpace; strip.generateMipmaps = false; strip.format = big.format;
     r.copyTextureToTexture(strip, big, null, at.set(0, y));
     strip.dispose(); part.close();
   }
@@ -177,6 +192,14 @@ function slowLink(): boolean {
   return best > 0 && best < 10;
 }
 
+/** The opening view's maps start as their 4096-pixel copy, except on a small device, whose screen cannot show the difference. */
+const OPENING: ReadonlySet<string> = new Set(['earth_day.jpg', 'earth_night.jpg']);
+const midFirst = (file: string): boolean => OPENING.has(file) && MID_RES.has(file) && !SAVE_DATA && !MEMORY.constrained;
+/** Where a texture's standing copy is, the one it starts with and goes back to when its full picture is let go. */
+const baseUrl = (file: string): string => (midFirst(file) ? `/textures/mid/${file}` : LOW_RES.has(file) ? `/textures/lo/${file}` : `/textures/${file}`);
+/** Where its full picture is: the file itself, or its 4096-pixel copy on a device held to maps that size. */
+const fullUrl = (file: string): string => (MEMORY.maxTexture < 8192 && MID_RES.has(file) ? `/textures/mid/${file}` : `/textures/${file}`);
+
 /**
  * Load a self-hosted texture once. Colour textures are tagged sRGB so shaders sample linear values.
  * Earth and the Milky Way, the two things in the opening view, start as a 4096-pixel copy, which is sharp
@@ -186,16 +209,18 @@ function slowLink(): boolean {
 export function loadTexture(file: string, colour = true): THREE.Texture {
   let t = cache.get(file);
   if (!t) {
-    const hasSmall = LOW_RES.has(file), hasMid = MID_RES.has(file) && !SAVE_DATA;
+    const hasSmall = LOW_RES.has(file), hasMid = midFirst(file);
     const tex = t = new THREE.Texture();
     t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    // A map read as one number a pixel (clouds, sea depth) is kept as one byte a pixel, not four.
+    if (!colour) t.format = THREE.RedFormat;
     t.anisotropy = 8;
     t.wrapS = THREE.RepeatWrapping;
     cache.set(file, t);
     if (hasSmall || hasMid) small.add(file);
     const first = (url: string) => loadPicture(url, false, 'high').then((pic) => { if (!tex.image && cache.get(file) === tex) setPicture(tex, pic); else if (typeof ImageBitmap !== 'undefined' && pic instanceof ImageBitmap) pic.close(); });
     // If the small copy is missing, fall back to the full picture.
-    const viaSmall = () => first(hasSmall ? `/textures/lo/${file}` : `/textures/${file}`).catch(() => { if (hasSmall) sharpen(file); });
+    const viaSmall = () => first(hasSmall ? `/textures/lo/${file}` : `/textures/${file}`).catch(() => { if (hasSmall && !asked.has(file)) { asked.add(file); void fetchFull(file).catch(() => { asked.delete(file); }); } });
     if (!hasMid) firstPicture.set(file, viaSmall());
     else {
       // The 4096-pixel copy is the first picture if it comes promptly; on a slow connection the small copy
@@ -249,8 +274,10 @@ async function fillFromTiles(file: string, grid: { cols: number; rows: number; w
   // The renderer arrives with the canvas, a frame or two after the textures are first asked for.
   for (let i = 0; i < 600 && !renderer; i++) await nextFrame();
   const r = renderer, old = cache.get(file);
-  if (!r || !old || !old.image || r.capabilities.maxTextureSize < grid.width) return;
-  const { cols, rows, width: W, height: H } = grid, tw = W / cols, th = H / rows, stem = file.replace(/\.\w+$/, '');
+  if (!r || !old || !old.image) return;
+  // On a small device the panorama is kept at half its width (a quarter of the memory): each tile is drawn in at that scale.
+  const k = Math.min(1, MEMORY.skyWidth / grid.width, r.capabilities.maxTextureSize / grid.width);
+  const { cols, rows } = grid, W = Math.round(grid.width * k), H = Math.round(grid.height * k), tw = W / cols, th = H / rows, stem = file.replace(/\.\w+$/, '');
   const target = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, colorSpace: old.colorSpace as THREE.ColorSpace, wrapS: old.wrapS, anisotropy: old.anisotropy });
   const big = target.texture;
   // Fill it with the small copy, stretched: every part of the sky has something until its tile lands.
@@ -259,9 +286,19 @@ async function fillFromTiles(file: string, grid: { cols: number; rows: number; w
     vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: 'uniform sampler2D map; varying vec2 vUv; void main() { gl_FragColor = texture2D(map, vUv); }',
   }));
-  const scene = new THREE.Scene().add(quad), was = r.getRenderTarget();
-  r.setRenderTarget(target); r.render(scene, new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)); r.setRenderTarget(was);
-  quad.geometry.dispose(); (quad.material as THREE.Material).dispose();
+  const scene = new THREE.Scene().add(quad), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), was = r.getRenderTarget();
+  r.setRenderTarget(target); r.render(scene, flat); r.setRenderTarget(was);
+  /** Draw one picture into a rectangle of the panorama, scaled to fit. */
+  const drawInto = (tile: THREE.Texture, x: number, y: number, w: number, h: number) => {
+    const m = quad.material as THREE.ShaderMaterial, before = r.getRenderTarget(), clear = r.autoClear;
+    m.uniforms.map.value = tile;
+    target.viewport.set(x, y, w, h); target.scissor.set(x, y, w, h); target.scissorTest = true;
+    r.autoClear = false;
+    r.setRenderTarget(target); r.render(scene, flat); r.setRenderTarget(before);
+    r.autoClear = clear;
+    target.viewport.set(0, 0, W, H); target.scissor.set(0, 0, W, H); target.scissorTest = false;
+    m.uniforms.map.value = null;
+  };
   big.mipmapsAutoUpdate = false; // the smaller levels are remade by hand, once per batch of tiles
   const gl = r.getContext();
   let dirty = false, lastMips = 0;
@@ -292,9 +329,14 @@ async function fillFromTiles(file: string, grid: { cols: number; rows: number; w
     // A bitmap arrives flipped for WebGL, whose rows count from the bottom; an ordinary image is flipped as it is copied.
     const bitmap = typeof ImageBitmap !== 'undefined' && pic instanceof ImageBitmap;
     tile.flipY = false; tile.colorSpace = big.colorSpace; tile.generateMipmaps = false;
-    if (!bitmap) { big.flipY = true; }
-    r.copyTextureToTexture(tile, big, null, at.set(c * tw, H - (row + 1) * th));
-    big.flipY = false;
+    if (k < 1) {
+      tile.flipY = !bitmap; tile.minFilter = THREE.LinearFilter; tile.wrapS = tile.wrapT = THREE.ClampToEdgeWrapping; tile.needsUpdate = true;
+      drawInto(tile, c * tw, H - (row + 1) * th, tw, th);
+    } else {
+      if (!bitmap) { big.flipY = true; }
+      r.copyTextureToTexture(tile, big, null, at.set(c * tw, H - (row + 1) * th));
+      big.flipY = false;
+    }
     tile.dispose();
     if (bitmap) (pic as ImageBitmap).close();
     dirty = true;
@@ -334,12 +376,62 @@ export function texturesReady(files: string[]): Promise<void> {
   return Promise.all(files.map((f) => firstPicture.get(f) ?? Promise.resolve())).then(() => undefined);
 }
 
-/** Swap a texture's small copy for the full picture. Does nothing if that is done, under way, or not needed. */
+/** Full pictures now on the graphics card (and their size in pixels), and when each was last asked for. */
+const sharp = new Map<string, number>(), wantedAt = new Map<string, number>();
+let tidying = false;
+/** A full picture nobody has asked for in this long goes back to its small copy... */
+const IDLE_MS = 45_000;
+/** ...and sooner than that when the full pictures together pass the device's ceiling. */
+const CROWDED_MS = 4_000;
+const fetchFull = (file: string): Promise<void> =>
+  loadPicture(fullUrl(file), false, 'low').then((pic) => { const px = pic.width * pic.height; return swapIn(file, pic).then(() => { small.delete(file); sharp.set(file, px); }); });
+
+/**
+ * Swap a texture's small copy for the full picture. Does nothing if that is done, under way, or not needed.
+ * Call it every frame the full picture is wanted: one that has not been wanted for a while is let go again.
+ */
 export function sharpen(file: string): void {
+  const now = typeof performance !== 'undefined' ? performance.now() : 0;
+  wantedAt.set(file, now);
+  // Checked on a timer, not from here: once nothing is being looked at closely, nobody calls this any more.
+  if (!tidying && typeof window !== 'undefined') { tidying = true; window.setInterval(() => tidy(performance.now()), 3000); }
   if (!small.has(file) || asked.has(file)) return;
   asked.add(file);
   // Wait for the first picture, so the full one never races it onto the texture.
-  (firstPicture.get(file) ?? Promise.resolve()).then(() => loadPicture(`/textures/${file}`, false, 'low')).then((pic) => swapIn(file, pic)).then(() => { small.delete(file); }, () => { asked.delete(file); });
+  (firstPicture.get(file) ?? Promise.resolve()).then(() => fetchFull(file)).catch(() => { asked.delete(file); });
+}
+
+/** Let go of full pictures that are no longer looked at, oldest first, so their memory is not held for the whole visit. */
+function tidy(now: number): void {
+  let total = 0;
+  for (const px of sharp.values()) total += px;
+  const byAge = [...sharp.keys()].sort((a, b) => (wantedAt.get(a) ?? 0) - (wantedAt.get(b) ?? 0));
+  for (const file of byAge) {
+    const idle = now - (wantedAt.get(file) ?? 0);
+    if (idle > IDLE_MS || (total > MEMORY.sharpPixels && idle > CROWDED_MS)) { total -= sharp.get(file) ?? 0; soften(file); }
+  }
+}
+
+/** Put a texture's standing copy back in place of its full picture, and free the full one. */
+function soften(file: string): void {
+  if (!sharp.delete(file)) return;
+  const run = (swaps.get(file) ?? Promise.resolve()).catch(() => undefined).then(async () => {
+    const pic = await loadPicture(baseUrl(file), false, 'low');
+    const old = cache.get(file);
+    if (!old) { if (typeof ImageBitmap !== 'undefined' && pic instanceof ImageBitmap) pic.close(); return; }
+    const t = new THREE.Texture();
+    t.colorSpace = old.colorSpace; t.anisotropy = old.anisotropy; t.wrapS = old.wrapS; t.wrapT = old.wrapT;
+    t.minFilter = old.minFilter; t.magFilter = old.magFilter; t.generateMipmaps = old.generateMipmaps; t.format = old.format;
+    setPicture(t, pic);
+    cache.set(file, t);
+    for (const u of users.get(file) ?? []) u.value = t;
+    old.dispose();
+    sizeShown.set(file, pic.width * pic.height);
+    small.add(file);
+    asked.delete(file);
+  });
+  // If the small copy cannot be fetched (offline, say), the full picture simply stays.
+  swaps.set(file, run.catch(() => { sharp.set(file, sizeShown.get(file) ?? 0); }));
 }
 
 /**
@@ -361,7 +453,7 @@ function drain(): void {
   draining = true;
   asked.add(file);
   const next = () => { draining = false; idle(drain, 350); };
-  loadPicture(`/textures/${file}`, false, 'low').then((pic) => swapIn(file, pic)).then(() => { small.delete(file); next(); }, () => { asked.delete(file); next(); });
+  fetchFull(file).then(next, () => { asked.delete(file); next(); });
 }
 export function sharpenLater(...files: string[]): void {
   for (const f of files) if (!queue.includes(f)) queue.push(f);

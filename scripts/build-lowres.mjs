@@ -34,7 +34,8 @@ for (const file of (await readdir(TEXTURES)).filter((f) => f.endsWith('.jpg')).s
 // high-density screen, and a quarter of the full file, so the first picture is not a blurred one.
 const MID = join(TEXTURES, 'mid'), MID_WIDTH = 4096, mid = [];
 await mkdir(MID, { recursive: true });
-for (const file of ['earth_day.jpg', 'earth_night.jpg']) {
+// The other 8192 px maps get one too: phones and tablets are held to maps of this size (src/memory.ts).
+for (const file of ['earth_day.jpg', 'earth_night.jpg', 'mars.jpg', 'mercury.jpg', 'moon.jpg']) {
   await sharp(join(TEXTURES, file), { limitInputPixels: false }).resize({ width: MID_WIDTH }).jpeg({ quality: 85, mozjpeg: true }).toFile(join(MID, file));
   mid.push(file);
   console.log(`${file}: 4096 px copy, ${((await stat(join(MID, file))).size / 1e6).toFixed(2)} MB`);
