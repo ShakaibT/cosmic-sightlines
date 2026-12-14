@@ -2,11 +2,12 @@ import { EarthTiles } from './EarthTiles';
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { R_EARTH_EQ_KM, R_EARTH_POL_KM } from '../core/constants';
+import { R_EARTH_EQ_KM, R_EARTH_POL_KM, R_SUN_KM } from '../core/constants';
+import { EARTH_SHADOW_RADIUS_KM, shadowClearance } from '../sky/eclipses';
 import { geodeticToEarthFixed } from '../core/frames';
 import { DEG, normalize, type Vec3 } from '../core/vec';
 import { engine, relToCamera } from '../engine';
-import { BODIES, SATURN_RING_TEXTURE_KM, type BodyInfo } from '../ephem/system';
+import { BODIES, BODY_BY_ID, SATURN_RING_TEXTURE_KM, type BodyInfo } from '../ephem/system';
 import { useApp } from '../state/store';
 import { Anchored, apparentRadiusPx, placement } from './Anchored';
 import { latLonSphere, lineObject, bindTexture, textureUniform, sharpen, setRotation } from './geometry';
@@ -20,6 +21,45 @@ function setSunDir(mat: THREE.ShaderMaterial, bodyId: string): Vec3 {
   (mat.uniforms.sunDir.value as THREE.Vector3).set(n[0], n[1], n[2]);
   return n;
 }
+
+/**
+ * Which bodies can throw a shadow on which: a moon's planet on the moon, a planet's moons on the planet, and Pluto
+ * and Charon on each other. One shadow is drawn on a body at a time, the nearest; with two moons' shadows on
+ * Jupiter at once only one shows. Saturn's rings cast none on Saturn.
+ */
+const SHADOW_CASTERS: Record<string, string[]> = (() => {
+  const round = (id: string | null): boolean => !!id && id !== 'sun' && !!BODY_BY_ID.get(id)?.radiusKm;
+  const out: Record<string, string[]> = {};
+  for (const b of BODIES) {
+    if (!round(b.id)) continue;
+    out[b.id] = [...(round(b.parent) ? [b.parent!] : []), ...BODIES.filter((c) => c.parent === b.id && round(c.id)).map((c) => c.id)];
+  }
+  return out;
+})();
+/** Sunlight bent through Earth's air into its shadow: the copper colour of a totally eclipsed Moon. SIMPLIFIED: fixed by hand, and far brighter beside the full Moon than the real thing (which is some ten thousand times dimmer and changes from one eclipse to the next). */
+const EARTH_UMBRA_GLOW = new THREE.Vector3(0.085, 0.026, 0.012);
+const shadeUniforms = () => ({ sunAt: { value: new THREE.Vector4(1, 0, 0, R_SUN_KM) }, caster: { value: new THREE.Vector4(0, 0, 0, 0) } });
+
+/** Point a body's shader at the Sun and at whichever body's shadow is on it or about to be (none, most of the time). */
+function setShadow(uniforms: Record<string, THREE.IUniform>, bodyId: string): void {
+  const g = engine.system.graph, available = engine.system.status.available;
+  const sun = g.relative('sun', bodyId);
+  (uniforms.sunAt.value as THREE.Vector4).set(sun[0], sun[1], sun[2], R_SUN_KM);
+  const me = { pos: [0, 0, 0] as Vec3, radiusKm: BODY_BY_ID.get(bodyId)!.radiusKm! }, star = { pos: sun, radiusKm: R_SUN_KM };
+  let best: { pos: Vec3; radiusKm: number } | null = null, nearest = 0, from = '';
+  for (const id of SHADOW_CASTERS[bodyId] ?? []) {
+    if (available[id] === false) continue;
+    // Earth's shadow on the Moon is a little larger than the solid globe's, because of the air.
+    const c = { pos: g.relative(id, bodyId), radiusKm: id === 'earth' ? EARTH_SHADOW_RADIUS_KM : BODY_BY_ID.get(id)!.radiusKm! };
+    const clear = shadowClearance(me, star, c);
+    if (clear < nearest) { nearest = clear; best = c; from = id; }
+  }
+  const v = uniforms.caster.value as THREE.Vector4;
+  if (best) v.set(best.pos[0], best.pos[1], best.pos[2], best.radiusKm);
+  else v.set(0, 0, 0, 0);
+  if (uniforms.umbraGlow) (uniforms.umbraGlow.value as THREE.Vector3).copy(from === 'earth' ? EARTH_UMBRA_GLOW : ZERO);
+}
+const ZERO = new THREE.Vector3();
 
 /** Latitude/longitude lines in the Earth-fixed frame (prime meridian in amber). */
 function graticule(): THREE.Group {
@@ -46,6 +86,8 @@ function Earth() {
   const atmo = useRef<THREE.Mesh>(null);
   const layers = useApp((s) => s.layers);
   const grid = useMemo(graticule, []);
+  // The Moon's shadow, shared by the globe, the satellite pictures laid over it, and the air.
+  const shade = useMemo(shadeUniforms, []);
   const surface = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -53,6 +95,7 @@ function Earth() {
         fragmentShader: EARTH_FRAG,
         uniforms: {
           sunDir: { value: new THREE.Vector3(1, 0, 0) },
+          ...shade,
           dayMap: textureUniform('earth_day.jpg'),
           nightMap: textureUniform('earth_night.jpg'),
           cloudMap: textureUniform('earth_clouds.jpg', false),
@@ -60,14 +103,14 @@ function Earth() {
           cloudAmount: { value: 1 },
         },
       }),
-    [],
+    [shade],
   );
   const air = useMemo(
     () =>
       new THREE.ShaderMaterial({
         vertexShader: BODY_VERT,
         fragmentShader: ATMOSPHERE_FRAG,
-        uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, camPos: { value: new THREE.Vector3() }, groundHaze: { value: 1 } },
+        uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, ...shade, camPos: { value: new THREE.Vector3() }, groundHaze: { value: 1 } },
         side: THREE.BackSide,
         transparent: true,
         // The air's light is laid over the ground as on a screen (ground dimmed by as much as the air adds), not
@@ -76,7 +119,7 @@ function Earth() {
         depthWrite: false,
         depthTest: false,
       }),
-    [],
+    [shade],
   );
   useFrame(() => {
     // The full-size maps (8192 pixels, a third of a gigabyte on the graphics card) are fetched only while Earth is
@@ -84,6 +127,7 @@ function Earth() {
     if (apparentRadiusPx('earth', R_EARTH_EQ_KM) > 320) for (const f of EARTH_MAPS) sharpen(f);
     if (rot.current) { setRotation(rot.current, engine.orient.earth); rot.current.visible = !engine.night.on; }
     setSunDir(surface, 'earth');
+    setShadow(shade, 'earth');
     surface.uniforms.cloudAmount.value = layers.clouds ? 1 : 0;
     setSunDir(air, 'earth');
     air.uniforms.groundHaze.value = 1 - 0.6 * engine.earthTileOpacity;
@@ -96,7 +140,7 @@ function Earth() {
     <Anchored id="earth">
       <group ref={rot} matrixAutoUpdate={false}>
         <mesh geometry={sphere} material={surface} scale={[R_EARTH_EQ_KM, R_EARTH_EQ_KM, R_EARTH_POL_KM]} renderOrder={-0.6} />
-        <EarthTiles sunDir={surface.uniforms.sunDir.value as THREE.Vector3} />
+        <EarthTiles sunDir={surface.uniforms.sunDir.value as THREE.Vector3} shade={shade} />
         <primitive object={grid} visible={layers.earthGrid} />
       </group>
       <mesh ref={atmo} geometry={sphere} material={air} scale={R_EARTH_EQ_KM * 1.0157} renderOrder={5} />
@@ -123,14 +167,14 @@ function TexturedBody({ body }: { body: BodyInfo }) {
       new THREE.ShaderMaterial({
         vertexShader: BODY_VERT,
         fragmentShader: body.id === 'sun' ? SUN_FRAG : BODY_FRAG,
-        uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, map: lazy ? { value: swatch(body.color) } : textureUniform(body.texture!) },
+        uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, ...shadeUniforms(), bodyRadius: { value: body.radiusKm }, umbraGlow: { value: new THREE.Vector3() }, map: lazy ? { value: swatch(body.color) } : textureUniform(body.texture!) },
       }),
     [body, lazy],
   );
   useFrame(() => {
     const m = engine.orient[body.id];
     if (rot.current && m) setRotation(rot.current, m);
-    if (body.id !== 'sun') setSunDir(mat, body.id);
+    if (body.id !== 'sun') { setSunDir(mat, body.id); setShadow(mat.uniforms, body.id); }
     if (!loaded.current && available && apparentRadiusPx(body.id, body.radiusKm!) > 2) {
       loaded.current = true;
       bindTexture(mat.uniforms.map, body.texture!);
@@ -151,8 +195,8 @@ function TexturedBody({ body }: { body: BodyInfo }) {
 /** A moon or dwarf planet with no surface map: a sphere of its true size in one colour, lit by the Sun. */
 function PlainBody({ body }: { body: BodyInfo }) {
   const available = useApp((s) => s.available[body.id] !== false);
-  const mat = useMemo(() => new THREE.ShaderMaterial({ vertexShader: BODY_VERT, fragmentShader: PLAIN_FRAG, uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, tint: { value: new THREE.Color(body.color) } } }), [body]);
-  useFrame(() => setSunDir(mat, body.id));
+  const mat = useMemo(() => new THREE.ShaderMaterial({ vertexShader: BODY_VERT, fragmentShader: PLAIN_FRAG, uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, ...shadeUniforms(), bodyRadius: { value: body.radiusKm }, tint: { value: new THREE.Color(body.color) } } }), [body]);
+  useFrame(() => { setSunDir(mat, body.id); setShadow(mat.uniforms, body.id); });
   return (
     <Anchored id={body.id} visible={available}>
       <mesh geometry={sphere} material={mat} scale={body.radiusKm} />

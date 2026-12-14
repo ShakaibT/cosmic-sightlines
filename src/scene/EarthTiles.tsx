@@ -22,7 +22,7 @@ import { decodeTerrarium, TERRAIN_CREDIT, mercatorXY, RELIEF_MIN_Z, RELIEF_SEG, 
 import { levelExact, parentTile, TILE_PX, tileKey, tileLat, tileLon, visibleTiles, type Tile } from '../earth/tiles';
 import { engine, relToCamera } from '../engine';
 import { useApp } from '../state/store';
-import { BODY_VERT } from './shaders';
+import { BODY_VERT, SHADOW_GLSL } from './shaders';
 import { freeAfterUpload } from './geometry';
 import { MEMORY } from '../memory';
 
@@ -39,6 +39,7 @@ uniform float nightSide;
 uniform float nightGround;
 uniform float gain;
 uniform float lift;
+` + SHADOW_GLSL + /* glsl */ `
 void main() {
   #include <logdepthbuf_fragment>
   #if defined( USE_LOGARITHMIC_DEPTH_BUFFER )
@@ -62,7 +63,9 @@ void main() {
   float a = day * data * fade * opacity;
   // On the night side the ground itself is added very faintly over the city lights, so close in there is still land to see.
   float dark = (1.0 - day) * data * fade * opacity * nightGround;
-  gl_FragColor = vec4(c * min(1.0, 0.35 + 0.75 * smoothstep(-0.05, 0.6, ndl)) * sunset * a + c * vec3(0.06, 0.07, 0.1) * dark, a);
+  // The Moon's shadow in a solar eclipse darkens the picture; it stays opaque so the globe underneath does not show through.
+  float show = sunShowing(normalize(vN) * 6378.1);
+  gl_FragColor = vec4(c * min(1.0, 0.35 + 0.75 * smoothstep(-0.05, 0.6, ndl)) * sunset * a * show + c * vec3(0.06, 0.07, 0.1) * dark, a);
   }
   if (gl_FragColor.a + gl_FragColor.r + gl_FragColor.g + gl_FragColor.b < 0.002) discard;
   #include <colorspace_fragment>
@@ -123,7 +126,7 @@ interface Heights { state: 'loading' | 'ready' | 'failed'; metres: Float32Array 
 /** One kind of picture (the day's view, or the ground map) and the tiles of it now on screen. */
 interface Stack { source: TileSource; order: number; opacity: { value: number }; gain: { value: number }; /** How strongly ground pictures show on the night side. */ dark: { value: number }; shown: Set<Entry>; night?: boolean; /** Ground pictures, shown faintly at night too. */ land?: boolean }
 
-export function EarthTiles({ sunDir }: { sunDir: THREE.Vector3 }) {
+export function EarthTiles({ sunDir, shade }: { sunDir: THREE.Vector3; shade: { sunAt: THREE.IUniform; caster: THREE.IUniform } }) {
   const group = useRef<THREE.Group>(null);
   const size = useThree((s) => s.size);
   const cache = useMemo(() => new Map<string, Entry>(), []);
@@ -171,7 +174,7 @@ export function EarthTiles({ sunDir }: { sunDir: THREE.Vector3 }) {
       freeAfterUpload(tex);
       const mat = new THREE.ShaderMaterial({
         vertexShader: BODY_VERT, fragmentShader: TILE_FRAG,
-        uniforms: { sunDir: { value: sunDir }, map: { value: tex }, fade: e.fade, opacity: stack.opacity, nightSide: { value: stack.night ? 1 : 0 }, nightGround: stack.dark, gain: stack.gain, lift: { value: 0 } },
+        uniforms: { sunDir: { value: sunDir }, sunAt: shade.sunAt, caster: shade.caster, map: { value: tex }, fade: e.fade, opacity: stack.opacity, nightSide: { value: stack.night ? 1 : 0 }, nightGround: stack.dark, gain: stack.gain, lift: { value: 0 } },
         depthTest: false, depthWrite: false,
         // Colours arrive already multiplied by their strength, so one tile can both cover (by day) and add light (by night).
         blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,

@@ -63,3 +63,9 @@ export function jupiterMoons(ttDays: number): Record<'io' | 'europa' | 'ganymede
   const km = (s: { x: number; y: number; z: number }): Vec3 => [s.x * AU_KM, s.y * AU_KM, s.z * AU_KM];
   return { io: km(m.io), europa: km(m.europa), ganymede: km(m.ganymede), callisto: km(m.callisto) };
 }
+
+/** The Sun and the Moon from Earth's centre at one instant, km (for eclipse searches, which look at times other than the clock's). */
+export function sunMoonAt(ttDays: number): { sun: Vec3; moon: Vec3 } {
+  const s = bodyPosition('sun', ttDays).pos, e = bodyPosition('earth', ttDays).pos;
+  return { sun: [s[0] - e[0], s[1] - e[1], s[2] - e[2]], moon: bodyPosition('moon', ttDays).pos };
+}

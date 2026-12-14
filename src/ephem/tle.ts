@@ -62,6 +62,8 @@ export class TleTrack {
 export interface TleSnapshot { fetchedUtc: string; source: string; sets: Record<string, OMMJsonObject> }
 
 const LIVE_CACHE_KEY = 'roman-sky:tle';
+/** How long a live request may take before the bundled snapshot is used instead, ms. */
+const LIVE_TIMEOUT_MS = 5000;
 const CATNR: Record<string, number> = { hubble: 20580, iss: 25544 };
 
 /**
@@ -82,7 +84,9 @@ export async function loadTles(): Promise<{ tracks: Record<string, TleTrack>; fe
       else {
         const sets: Record<string, OMMJsonObject> = {};
         for (const [key, n] of Object.entries(CATNR)) {
-          const r = await fetch(`https://celestrak.org/NORAD/elements/gp.php?CATNR=${n}&FORMAT=JSON`);
+          // A service that neither answers nor refuses must not hold up the snapshot (and with it Hubble, the ISS and the opening of a shared link).
+          const stop = new AbortController(), timer = setTimeout(() => stop.abort(), LIVE_TIMEOUT_MS);
+          const r = await fetch(`https://celestrak.org/NORAD/elements/gp.php?CATNR=${n}&FORMAT=JSON`, { signal: stop.signal }).finally(() => clearTimeout(timer));
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           sets[key] = ((await r.json()) as OMMJsonObject[])[0];
         }

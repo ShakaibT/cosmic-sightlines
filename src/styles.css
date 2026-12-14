@@ -599,3 +599,7 @@ a.menu-item:hover { border-color: rgba(160, 180, 220, 0.5); }
 .label-seen { pointer-events: none; cursor: default; font-size: 10px; color: #ffe9a8; }
 .label-seen span { left: 12px; top: -7px; background: rgba(4, 6, 10, 0.6); border-radius: 3px; }
 .label-seen::before { content: ''; position: absolute; left: -7px; top: -7px; width: 12px; height: 12px; border: 1px dashed #ffe9a8; border-radius: 50%; }
+
+/* Eclipses block in the left menu: a label and two jumps per row. */
+.eclipse-jumps { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 6px; align-items: center; margin: 6px 0; font-size: 12px; }
+.eclipse-jumps button { padding: 3px 8px; }

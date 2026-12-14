@@ -454,7 +454,8 @@ Each gets a full write-up (how, to verify, badges, tests, done when) when it is 
   true size, the habitable zone (Kopparapu et al. 2014), our planets' orbits at the same scale on request,
   and a panel of plain facts with estimates marked.
 - **27. Eclipses, shadows and phases.** Solar and lunar eclipses, Earth's shadow on Hubble, Roman's
-  sunshade. Removes the "no eclipses or shadows" caveat.
+  sunshade. Removes the "no eclipses or shadows" caveat. Full write-up below, under "Phase 27".
+  **Status (2026-12-13).** Built, awaiting review; not pushed.
 - **28. Mission timelines, past and future.** Roman's and Webb's launch and cruise to L2; retired
   telescopes (Spitzer, Kepler, Herschel, Planck); planned ones (Habitable Worlds Observatory, LISA),
   clearly marked as plans.
@@ -479,6 +480,61 @@ Each gets a full write-up (how, to verify, badges, tests, done when) when it is 
 - **39. Offline and installable.** Install as an app; core views work without a connection (survey
   tiles still need one).
 - **40. Headset and dome output.** VR headset mode and fisheye output for planetarium domes.
+
+---
+
+## Phase 27: Eclipses, shadows and phases
+
+**Goal.** One body's shadow falls on another where and when it really does: the Moon's on Earth, Earth's
+on the Moon, Earth's on Hubble and the ISS. The phase of the Moon and planets is said in words.
+
+**How.**
+- Shadow maths in its own module, `src/sky/eclipses.ts`, with no rendering in it: the share of the Sun's
+  disc left showing from a point when a round body is in the way (two overlapping discs), where the line
+  from the Sun through the Moon meets the ground, what kind of eclipse this instant is, the phase of a
+  body seen from another, and a search for the next or previous eclipse.
+- No shadow maps and no extra textures or frame buffers (memory on phones). Each body's shader gets the
+  Sun's and one shadow-caster's position and size as a few uniforms and works out the share of the Sun
+  showing at every pixel; the uniforms are switched off unless a shadow is near. Earth's surface, its
+  satellite pictures and its air all use the same function.
+- Shadow-caster per body: the Moon for Earth, Earth for the Moon, the planet for each of its moons, and
+  for a planet whichever of its moons' shadows is nearest.
+- Lunar eclipses: Earth's shadow is enlarged for the atmosphere by Danjon's rule as NASA's catalogue
+  applies it (Earth's radius times 1.01). Inside the umbra the Moon takes a fixed copper colour.
+- Spacecraft: the sunlight on the model in view is scaled by the share of the Sun showing from where it
+  is, with Earth and the Moon as the bodies in the way. Hubble's and the ISS's cards say whether they
+  are in sunlight or shadow and when that next changes.
+- Roman: confirm on screen that the solar-array sunshade is the side kept to the Sun, and say on its
+  card how far off square-on the Sun strikes it.
+- Read-outs: phase and lit share of the Moon and planets as seen from Earth; an "Eclipses" entry in the
+  left menu that jumps to the next or previous solar or lunar eclipse and says what is happening now.
+
+**To verify.**
+- Times of greatest eclipse, and where the Moon's shadow falls, against NASA's eclipse pages (Espenak):
+  solar 2023-10-14, 2024-04-08, 2026-08-12, 2027-08-02; lunar 2025-03-14, 2025-09-07, 2026-03-03.
+  Read 2026-12-13: catalogue rows and the decade tables.
+- The shadow enlargement rule (NASA, "Enlargement of Earth's Shadows"): Danjon, factor 1.01. Read 2026-12-13.
+- That nothing Earth draws passes full white with the new shading (it only darkens).
+
+**Simplified badges.** The Sun is a disc of even brightness (the real one is dimmer at its edge). The
+eclipsed Moon's colour and brightness are fixed by hand and shown far brighter, next to the full Moon,
+than the real thing. Positions are for the same instant, with no light-travel delay, so times can differ
+from published ones by up to about a minute. Mountains on the Moon's edge and Earth's flattening are
+left out of the shadow's outline. One shadow per body at a time; Saturn's rings cast none on Saturn.
+All craft in view share one sunlight level. Spacecraft dots and labels do not dim.
+
+**Tests.** Unit tests for the disc overlap, the kinds and times of the published eclipses above, where
+the shadow meets the ground, phases at known dates, and a satellite behind Earth. One browser test.
+
+**Done when.** The seven published eclipses come out at the right time and kind, the Moon's shadow sits
+where NASA's table puts it, Hubble goes dark behind Earth, and the "no eclipses or shadows" caveat is gone.
+
+**Status (2026-12-13).** Built, awaiting review; not pushed. The seven eclipses listed above, and two
+more of each kind, come out within 90 seconds of NASA's times, of the right kind, with the Moon's shadow
+within a degree of NASA's place; every eclipse from 2000 to 2030 agrees with the astronomy library's own
+search. Seen on screen: the 2027 and 2026 solar eclipses, the March 2026 lunar eclipse (partial and total
+stages), Io's shadow on Jupiter, Hubble dark behind Earth, Roman's sunshade toward the Sun. Not checked:
+a real phone, and the look of the shadow's edge against photographs.
 
 ---
 

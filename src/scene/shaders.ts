@@ -29,23 +29,64 @@ varying vec3 vP;
 uniform vec3 sunDir;
 `;
 
+/**
+ * Shadow of one round body on another, worked out per pixel from a few numbers (no shadow map): the share of the
+ * Sun's disc still showing from a point, as two overlapping discs. Same maths as `sunShowing` in src/sky/eclipses.ts.
+ * SIMPLIFIED: the Sun is a disc of even brightness and both bodies are spheres.
+ */
+export const SHADOW_GLSL = /* glsl */ `
+uniform vec4 sunAt;   // the Sun from this body's centre, km; w is its radius
+uniform vec4 caster;  // the body whose shadow may fall here, from this body's centre, km; w is its radius, 0 for none
+float discOverlap(float a, float b, float d) {
+  if (d >= a + b) return 0.0;
+  float m = min(a, b);
+  if (d <= abs(a - b)) return PI * m * m;
+  float x = (d * d + a * a - b * b) / (2.0 * d);
+  float y = d - x;
+  return a * a * acos(clamp(x / a, -1.0, 1.0)) + b * b * acos(clamp(y / b, -1.0, 1.0))
+    - 0.5 * sqrt(max(0.0, (-d + a + b) * (d + a - b) * (d - a + b) * (d + a + b)));
+}
+/** p: a point from this body's centre, km. 1 in full sunlight, 0 in the umbra. */
+float sunShowing(vec3 p) {
+  if (caster.w <= 0.0) return 1.0;
+  vec3 s = sunAt.xyz - p;
+  vec3 o = caster.xyz - p;
+  float ds = length(s);
+  float dc = length(o);
+  if (dc >= ds) return 1.0;
+  float rs = asin(min(1.0, sunAt.w / ds));
+  float rc = asin(min(1.0, caster.w / dc));
+  vec3 sd = s / ds;
+  float apart = atan(length(cross(sd, o)), dot(sd, o));
+  if (apart >= rs + rc) return 1.0;
+  return clamp(1.0 - discOverlap(rs, rc, apart) / (PI * rs * rs), 0.0, 1.0);
+}
+`;
+
 /** Lambert-lit textured body (Moon, planets). */
-export const BODY_FRAG = FRAG_HEAD + /* glsl */ `
+export const BODY_FRAG = FRAG_HEAD + SHADOW_GLSL + /* glsl */ `
 uniform sampler2D map;
+uniform float bodyRadius; // km
+uniform vec3 umbraGlow;   // light that still reaches the umbra (sunlight bent red through Earth's air on to the Moon); black for airless shadow-casters
 void main() {
   #include <logdepthbuf_fragment>
   vec3 c = texture2D(map, vUv).rgb;
-  float ndl = max(dot(normalize(vN), sunDir), 0.0);
-  gl_FragColor = vec4(c * (ndl + 0.004), 1.0);
+  vec3 n = normalize(vN);
+  float ndl = max(dot(n, sunDir), 0.0);
+  float show = sunShowing(n * bodyRadius);
+  vec3 light = vec3(ndl * show) + umbraGlow * ndl * (1.0 - show) * (1.0 - show);
+  gl_FragColor = vec4(c * (light + 0.004), 1.0);
   #include <colorspace_fragment>
 }`;
 
 /** A body with no surface map: one colour, lit by the Sun. */
-export const PLAIN_FRAG = FRAG_HEAD + /* glsl */ `
+export const PLAIN_FRAG = FRAG_HEAD + SHADOW_GLSL + /* glsl */ `
 uniform vec3 tint;
+uniform float bodyRadius; // km
 void main() {
   #include <logdepthbuf_fragment>
-  float ndl = max(dot(normalize(vN), sunDir), 0.0);
+  vec3 n = normalize(vN);
+  float ndl = max(dot(n, sunDir), 0.0) * sunShowing(n * bodyRadius);
   gl_FragColor = vec4(tint * (ndl + 0.004), 1.0);
   #include <colorspace_fragment>
 }`;
@@ -62,7 +103,7 @@ void main() {
 }`;
 
 /** Earth surface: day and night maps, clouds, ocean glint. */
-export const EARTH_FRAG = FRAG_HEAD + /* glsl */ `
+export const EARTH_FRAG = FRAG_HEAD + SHADOW_GLSL + /* glsl */ `
 uniform sampler2D dayMap;
 uniform sampler2D nightMap;
 uniform sampler2D cloudMap;
@@ -74,7 +115,9 @@ void main() {
   vec3 V = normalize(-vP);
   float ndl = dot(N, sunDir);
   float day = smoothstep(-0.12, 0.18, ndl);
-  float lit = max(ndl, 0.0);
+  // The Moon's shadow in a solar eclipse: it only ever takes light away, so nothing here can pass full white because of it.
+  float show = sunShowing(N * 6378.1);
+  float lit = max(ndl, 0.0) * show;
 
   vec3 dayCol = texture2D(dayMap, vUv).rgb;
   vec3 nightCol = texture2D(nightMap, vUv).rgb;
@@ -85,7 +128,7 @@ void main() {
   vec3 H = normalize(sunDir + V);
   float spec = pow(max(dot(N, H), 0.0), 90.0) * ocean * (1.0 - cloud) * 0.9;
 
-  vec3 surface = dayCol * lit + vec3(1.0, 0.95, 0.85) * spec * step(0.0, ndl);
+  vec3 surface = dayCol * lit + vec3(1.0, 0.95, 0.85) * spec * step(0.0, ndl) * show;
   // Warm the light near the terminator, where it has crossed the most air.
   vec3 sunset = mix(vec3(1.0, 0.55, 0.3), vec3(1.0), smoothstep(0.0, 0.25, ndl));
   surface *= sunset;
@@ -114,6 +157,7 @@ varying vec3 vP;
 uniform vec3 sunDir;
 uniform vec3 camPos;
 uniform float groundHaze;
+` + SHADOW_GLSL + /* glsl */ `
 const float RA = 1.0157;                                   // top of atmosphere: 100 km
 const vec3 BR = vec3(5.8e-6, 13.5e-6, 33.1e-6) * 6.3781e6; // Rayleigh coefficients per planet radius
 const float BM = 4.0e-6 * 6.3781e6;                        // Mie coefficient per planet radius
@@ -159,7 +203,8 @@ void main() {
       lR += exp(-hq / HR) * dl;
       lM += exp(-hq / HM) * dl;
     }
-    vec3 att = exp(-(BR * (odR + lR) + BM * 1.1 * (odM + lM)));
+    // Air inside the Moon's shadow scatters only the sunlight that still reaches it.
+    vec3 att = exp(-(BR * (odR + lR) + BM * 1.1 * (odM + lM))) * sunShowing(p * 6378.1);
     sumR += att * dR;
     sumM += att * dM;
   }

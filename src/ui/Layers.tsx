@@ -3,6 +3,7 @@ import { useSky } from '../sky/data';
 import { useGalaxies } from '../sky/galaxies';
 import { useHosts } from '../sky/hosts';
 import { FEATURED_SYSTEMS, useSystems } from '../sky/systems';
+import { EclipseMenu } from './Eclipses';
 import { visitSystem } from '../sky/visit';
 import { useState } from 'react';
 import { CLEAR_PARTS, CLEAR_VIEW_CHOICES, LAYERS, useApp, type ClearPart, type LayerKey } from '../state/store';
@@ -161,6 +162,9 @@ export function Layers() {
         </fieldset>
         <p className="hint">Search finds any of the {hostCount.toLocaleString()} stars with known planets.</p>
       </Section>
+      <Section title="Eclipses">
+        <EclipseMenu />
+      </Section>
       <Section title="Telescopes" count={TELESCOPES.length}>
         <fieldset className="scopes">
         {TELESCOPES.map((t) => {
@@ -217,7 +221,8 @@ export function Layers() {
         {galaxies.error && <Badge kind="approximate" note={`Galaxy data failed to load: ${galaxies.error}`} />}
         {layers.compare && <Badge kind="simplified" note="Camera fields of view: true detector shapes and sizes (STScI aperture files), illustrative roll. Zoom in to a degree or less to see the smaller cameras." />}
         <Badge kind="simplified" note="Roman’s targets in 3D are flat pictures at one literature distance each; the real scenes have depth (the Milky Way core mosaic spans thousands of parsecs along the line of sight)." />
-        <Badge kind="simplified" note="Atmosphere: single-scattering model. Clouds: one static NASA composite, not live weather. No eclipses or shadows between bodies." />
+        <Badge kind="simplified" note="Atmosphere: single-scattering model. Clouds: one static NASA composite, not live weather." />
+        <Badge kind="simplified" note="Eclipses and shadows: worked out from where the Sun, Moon and planets are, with the Sun as an evenly bright disc and no light-travel delay, so times can differ from published ones by up to about a minute. The eclipsed Moon’s copper colour is fixed by hand and shown much brighter than it is. One shadow per body at a time; Saturn’s rings cast none on Saturn." />
         <Badge kind="approximate" note="Saturn ring texture is scaled to NASA’s ring radii by eye-fit; planets other than Earth are drawn as spheres." />
       </div>
       </Section>

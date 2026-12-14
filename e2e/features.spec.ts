@@ -223,3 +223,36 @@ test('a planetary system opens from search, compares with ours, and closes', asy
   await expect(panel).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+test('eclipses: the menu jumps to the next solar and lunar eclipse and says what the shadow is doing', async ({ page }) => {
+  const errors = watchErrors(page);
+  // Twelve days before the total solar eclipse of 2 August 2027 (greatest at 10:07 Terrestrial Time over Egypt, NASA).
+  await open(page, '/#v=1&t=2027-07-21T00:00:00Z');
+  // The link's time is applied once the app's data has loaded; the jumps start from the clock, so wait for it.
+  await expect(page.getByText(/2027-07-21 \d\d:\d\d:\d\d UTC/).first()).toBeVisible({ timeout: 30_000 });
+  const menu = page.locator('.panel.layers');
+  if (!(await menu.isVisible())) await (await tool(page, 'Layers')).click();
+  await expect(menu).toBeVisible();
+  // Open a folded part of the menu by its heading, if it is not open already.
+  const unfold = async (title: string) => {
+    const part = menu.locator('details').filter({ has: page.locator(`summary:text-is("${title}")`) }).last();
+    if (!(await part.evaluate((d) => (d as HTMLDetailsElement).open))) await part.locator('summary').first().click();
+  };
+  await unfold('Go to');
+  await unfold('Eclipses');
+  const box = menu.locator('.eclipses');
+  await expect(box).toContainText('No eclipse at the time shown');
+  await expect(box).toContainText(/Moon: (waning|waxing|full|new|first|last)/);
+  await box.getByRole('button', { name: 'Next solar eclipse' }).click();
+  await expect(box).toContainText('Total solar eclipse');
+  // The shadow's centre: NASA gives 26°N 33°E, to the whole degree.
+  await expect(box).toContainText(/on the ground at 25\.\d°N 3[23]\.\d°E/);
+  await expect(page.getByText(/2027-08-02 10:0[67]:\d\d UTC/).first()).toBeVisible();
+  // The lunar eclipse before it that reaches the umbra: the partial one of 28 August 2026.
+  await box.getByRole('button', { name: 'Previous lunar eclipse' }).click();
+  await expect(box).toContainText(/Partial lunar eclipse: 9\d% of the Moon’s width is inside Earth’s umbra/);
+  await expect(page.getByText(/2026-08-28 04:1[23]:\d\d UTC/).first()).toBeVisible();
+  // The shaders that draw the shadows compiled and the scene is still drawing: a shader that fails logs an error.
+  await page.waitForTimeout(1000);
+  expect(errors).toEqual([]);
+});

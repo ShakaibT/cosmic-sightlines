@@ -11,6 +11,7 @@ import { engine, MAX_RENDER_DISTANCE } from '../engine';
 import { BODY_BY_ID, sunEarthFrame, type BodyInfo } from '../ephem/system';
 import { useApp } from '../state/store';
 import { ensurePointing, facingAt, pointingAt, pointingLog, POINTING_CRAFT, targetFrame, ttToMjdUtc } from '../telescopes/history';
+import { craftSunlight } from '../telescopes/sunlight';
 import { earthBlockedRadiusDeg, JWST_FIELD_OF_REGARD, ROMAN_FIELD_OF_REGARD, type SunAngleLimits } from '../telescopes/pointing';
 import { Anchored, apparentRadiusPx, placement } from './Anchored';
 import { hasCraftModel, loadCraftModel, prepareEnvironment } from './craftModels';
@@ -191,6 +192,26 @@ function sunPointingFrame(toSun: Vec3): Mat3 {
   return [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]];
 }
 
+/**
+ * The craft whose model is drawn nearest the camera this frame, and how much of the Sun shows from it. There is
+ * one sunlight for all the models, so it follows this craft (a model is only drawn from close by, so in practice
+ * it is the one being looked at).
+ */
+const nearestModel = { id: '', distance: Infinity, sunlight: 1 };
+/** Reflected fill on a model's materials, turned down with the sunlight so a craft in Earth's shadow goes dark. */
+function setFill(model: THREE.Object3D, sunlight: number): void {
+  model.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      const std = m as THREE.MeshStandardMaterial;
+      if (!std.isMeshStandardMaterial || !std.envMap) continue;
+      std.userData.fill ??= std.envMapIntensity;
+      std.envMapIntensity = std.userData.fill * (0.12 + 0.88 * sunlight);
+    }
+  });
+}
+
 function CraftModel({ body }: { body: BodyInfo }) {
   const available = useApp((s) => s.available[body.id]);
   const on = useApp((s) => s.layers.models);
@@ -210,12 +231,16 @@ function CraftModel({ body }: { body: BodyInfo }) {
   }, [body.id, gl, wanted]);
   const model = real ?? sketch;
   const rot = useRef<THREE.Group>(null);
+  const lit = useRef(1), litModel = useRef<THREE.Object3D | null>(null);
   useFrame(() => {
     const g = rot.current;
     if (!g) return;
     g.visible = apparentRadiusPx(body.id, body.sizeKm! / 2) > 3 && !(engine.cam.mode === 'look' && engine.cam.focus === body.id);
     if (g.visible && !wanted) setWanted(true);
     if (!g.visible) return;
+    const sunlight = craftSunlight(body.id), p = placement(body.id);
+    if (p.distance < nearestModel.distance) { nearestModel.id = body.id; nearestModel.distance = p.distance; nearestModel.sunlight = sunlight; }
+    if (Math.abs(sunlight - lit.current) > 0.01 || litModel.current !== model) { lit.current = sunlight; litModel.current = model; setFill(model, sunlight); }
     const toSun = engine.system.graph.relative('sun', body.id);
     // Face the real target while the archive has an exposure (and for a while after); otherwise the plain Sun-facing pose.
     const log = pointingLog(body.id);
@@ -234,6 +259,7 @@ function CraftModel({ body }: { body: BodyInfo }) {
   );
 }
 
+const SUNLIGHT = 2.9;
 /** Sunlight for the models: one parallel light along the Sun-to-focus direction, plus a little fill. */
 function CraftLight() {
   const ref = useRef<THREE.DirectionalLight>(null);
@@ -266,12 +292,16 @@ function CraftLight() {
       L.position.set(d[0], d[1], d[2]);
     }
     if (L.castShadow !== fit) L.castShadow = fit;
+    // In Earth's (or the Moon's) shadow the Sun's light goes; the faint fill that is left stands for earthshine.
+    // This reads what the models reported last frame, then clears it for this one.
+    L.intensity = SUNLIGHT * (nearestModel.id ? nearestModel.sunlight : 1);
+    nearestModel.id = ''; nearestModel.distance = Infinity; nearestModel.sunlight = 1;
     target.updateMatrixWorld();
   });
   return (
     <>
       <primitive object={target} />
-      <directionalLight ref={ref} intensity={2.9} target={target} shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
+      <directionalLight ref={ref} intensity={SUNLIGHT} target={target} shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
       <ambientLight intensity={0.07} />
     </>
   );

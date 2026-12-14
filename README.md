@@ -125,6 +125,10 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
 - **Other planetary systems** (left, or search for any star with planets): fly to TRAPPIST-1 and others.
   Orbits to scale, the habitable zone, each planet's year, width and mass, and our own planets' orbits
   at the same scale for comparison.
+- **Eclipses** (left, under Go to): jump to the next or previous solar or lunar eclipse. The Moon's
+  shadow crosses Earth, Earth's shadow darkens and reddens the Moon, and Hubble and the ISS go dark
+  behind Earth; their cards say when they next enter or leave the shadow. The Details panel gives the
+  Moon's phase and each planet's lit share as seen from Earth.
 - **Motions** (left): eight layers of motion, from Earth's spin to the expansion of space. The sixth,
   *Stars' own motions*, runs the clock at 10,000 years a second so the constellations change shape
   (133,542 stars with measured motions, each carried in a straight line). Untick one to freeze it, open it for an

@@ -19,6 +19,7 @@ import { ImageCard } from './ImageCard';
 import { telescopeInfo, useImages } from '../images/catalog';
 import { TELESCOPE_INFO } from '../telescopes/registry';
 import { useTick } from './hooks';
+import { eclipseNow, phaseWords } from './Eclipses';
 
 /** Engine readout: the numbers behind the picture, for checking the simulation against sources. */
 export function Readout() {
@@ -31,6 +32,9 @@ export function Readout() {
   const t = TIERS[tier - 1];
   // Light-time for the focused Sun, Moon or planet: how old the light reaching Earth is, and how far the body has moved since.
   const seen = (LIGHT_TIME_BODIES as string[]).includes(focus) ? seenFromEarth(focus as BodyKey, motionTime(focus === 'moon' ? 'orbiters' : 'helio')) : null;
+  // Phase of the Moon or a planet as Earth sees it, and what the shadows are doing when Earth or the Moon is in focus.
+  const phase = focus === 'moon' || (BODY_BY_ID.get(focus)?.kind === 'planet' && focus !== 'earth') ? phaseWords(focus) : null;
+  const eclipse = focus === 'earth' || focus === 'moon' || focus === 'sun' ? eclipseNow() : null;
   const width = BODY_BY_ID.get(focus)?.radiusKm ? 2 * BODY_BY_ID.get(focus)!.radiusKm! : null;
   return (
     <aside className="panel readout" aria-label="Details">
@@ -55,6 +59,9 @@ export function Readout() {
         <dt>Julian date (TT)</dt><dd>{Math.abs(engine.tt) < 4e7 ? ttToJd(engine.tt).toFixed(5) : '—'}</dd>
         {seen && <><dt>Light to Earth takes</dt><dd>{formatDuration(seen.seconds)}</dd>
           <dt>Seen from Earth</dt><dd>where it was then: {formatDistance(seen.movedKm)} from where it is now{width ? ` (${(seen.movedKm / width).toFixed(seen.movedKm / width < 10 ? 2 : 0)} of its width)` : ''}</dd></>}
+        {phase && <><dt>{focus === 'moon' ? 'Phase seen from Earth' : 'Seen from Earth'}</dt><dd>{phase}</dd></>}
+        {eclipse?.solar && <><dt>Solar eclipse</dt><dd>{eclipse.solar}</dd></>}
+        {eclipse?.lunar && <><dt>Lunar eclipse</dt><dd>{eclipse.lunar}</dd></>}
         <dt>Earth–Sun</dt><dd>{formatDistance(sys.distance('earth', 'sun'))}</dd>
         <dt>Earth–Moon</dt><dd>{formatDistance(sys.distance('moon', 'earth'))}</dd>
         <dt>Earth–L2</dt><dd>{formatDistance(sys.distance('sel2', 'earth'))}</dd>
