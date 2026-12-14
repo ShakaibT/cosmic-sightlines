@@ -455,7 +455,7 @@ Each gets a full write-up (how, to verify, badges, tests, done when) when it is 
   and a panel of plain facts with estimates marked.
 - **27. Eclipses, shadows and phases.** Solar and lunar eclipses, Earth's shadow on Hubble, Roman's
   sunshade. Removes the "no eclipses or shadows" caveat. Full write-up below, under "Phase 27".
-  **Status (2026-12-13).** Built, awaiting review; not pushed.
+  **Status (2026-12-13).** Built and pushed.
 - **28. Mission timelines, past and future.** Roman's and Webb's launch and cruise to L2; retired
   telescopes (Spitzer, Kepler, Herschel, Planck); planned ones (Habitable Worlds Observatory, LISA),
   clearly marked as plans.
@@ -529,7 +529,7 @@ the shadow meets the ground, phases at known dates, and a satellite behind Earth
 **Done when.** The seven published eclipses come out at the right time and kind, the Moon's shadow sits
 where NASA's table puts it, Hubble goes dark behind Earth, and the "no eclipses or shadows" caveat is gone.
 
-**Status (2026-12-13).** Built, awaiting review; not pushed. The seven eclipses listed above, and two
+**Status (2026-12-13).** Built and pushed. The seven eclipses listed above, and two
 more of each kind, come out within 90 seconds of NASA's times, of the right kind, with the Moon's shadow
 within a degree of NASA's place; every eclipse from 2000 to 2030 agrees with the astronomy library's own
 search. Seen on screen: the 2027 and 2026 solar eclipses, the March 2026 lunar eclipse (partial and total
