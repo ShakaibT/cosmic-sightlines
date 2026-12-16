@@ -177,3 +177,112 @@ describe('export sizes, lengths and the box the view is drawn in', () => {
     expect(videoBitrate(3840, 2160, 60)).toBeGreaterThan(videoBitrate(1920, 1080, 30));
   });
 });
+
+import { CAMERA_MOVES, CARD_FADE, ease, END_SECONDS, endAlpha, MAX_TITLE, safeBox, safeOf, safeShift, shotAt, speedLabel, TALL_SAFE, tidyTitle, TIME_LAPSES, TITLE_SECONDS, titleAlpha, ZOOM_SPAN, type CameraMove, type ExportSize, type ShotStart } from '../src/capture/credits';
+
+describe('tall clips: shapes and the area the video apps leave clear', () => {
+  it('offers 9:16, 4:5 and square, each 1080 wide with even sides', () => {
+    expect(EXPORT_SIZES.tall).toMatchObject({ w: 1080, h: 1920 });
+    expect(EXPORT_SIZES.portrait).toMatchObject({ w: 1080, h: 1350 });
+    expect(EXPORT_SIZES.square).toMatchObject({ w: 1080, h: 1080 });
+    for (const k of Object.keys(EXPORT_SIZES) as ExportSize[]) { expect(EXPORT_SIZES[k].w % 2).toBe(0); expect(EXPORT_SIZES[k].h % 2).toBe(0); }
+    expect(EXPORT_SIZES.tall.w / EXPORT_SIZES.tall.h).toBeCloseTo(9 / 16, 12);
+  });
+  it('only the 9:16 frame has a clear area: 14% off the top, 35% off the bottom, 6% off each side', () => {
+    expect((Object.keys(EXPORT_SIZES) as ExportSize[]).filter((k) => safeOf(k))).toEqual(['tall']);
+    expect(TALL_SAFE).toEqual({ top: 0.14, bottom: 0.35, side: 0.06 });
+    const b = safeBox(1080, 1920, TALL_SAFE);
+    expect(b).toEqual({ x: 65, y: 269, w: 950, h: 979 });
+    expect(b.y + b.h).toBe(1248);
+  });
+  it('the subject is drawn at the middle of the clear area, above the middle of the frame', () => {
+    const b = safeBox(1080, 1920, TALL_SAFE), shift = safeShift(1920, TALL_SAFE);
+    expect(shift).toBeLessThan(0);
+    expect(960 + shift).toBeCloseTo(b.y + b.h / 2, 0);
+    expect(safeShift(1000, { top: 0.1, bottom: 0.1, side: 0 })).toBe(0);
+  });
+  it('a tall clip of any allowed length stays under the size cap', () => {
+    for (const fps of [30, 60]) { expect(maxVideoSeconds(1080, 1920, fps)).toBe(300); expect(videoBytes(1080, 1920, fps, 300)).toBeLessThanOrEqual(MAX_VIDEO_BYTES); }
+  });
+});
+
+describe('camera shots depend only on how far through the clip it is', () => {
+  const orbit: ShotStart = { az: 1, dist: 40_000, fov: 45, look: false };
+  const look: ShotStart = { az: 1, dist: 0.001, fov: 2, look: true };
+  it('the same moment gives the same camera, every time', () => {
+    for (const move of Object.keys(CAMERA_MOVES) as CameraMove[]) for (const u of [0, 0.13, 0.5, 0.99, 1]) expect(shotAt(move, u, orbit)).toEqual(shotAt(move, u, orbit));
+  });
+  it('a push in ends exactly on the view it was framed on, having started five times farther back', () => {
+    expect(shotAt('push', 1, orbit)).toEqual({ az: 1, dist: 40_000, fov: 45 });
+    expect(shotAt('push', 0, orbit).dist).toBeCloseTo(40_000 * ZOOM_SPAN, 6);
+    expect(shotAt('push', 1, look)).toEqual({ az: 1, dist: 0.001, fov: 2 });
+    expect(shotAt('push', 0, look).fov).toBeCloseTo(2 * ZOOM_SPAN, 9);
+    // Always moving inward.
+    let last = Infinity;
+    for (let u = 0; u <= 1.0001; u += 0.05) { const d = shotAt('push', u, orbit).dist; expect(d).toBeLessThanOrEqual(last); last = d; }
+  });
+  it('a pull back starts on the view and is the push in run backwards', () => {
+    expect(shotAt('pull', 0, orbit)).toEqual({ az: 1, dist: 40_000, fov: 45 });
+    for (const u of [0, 0.2, 0.5, 0.8, 1]) expect(shotAt('pull', u, look).fov).toBeCloseTo(shotAt('push', 1 - u, look).fov, 9);
+  });
+  it('never widens past the widest view or backs off past the farthest distance', () => {
+    expect(shotAt('pull', 1, { ...look, fov: 60 }, 100).fov).toBeCloseTo(100, 9);
+    expect(shotAt('pull', 1, { ...look, fov: 100 }, 100).fov).toBe(100);
+    expect(shotAt('pull', 1, orbit, 100, 50_000).dist).toBeCloseTo(50_000, 6);
+    expect(shotAt('push', 0, orbit, 100, 30_000).dist).toBe(40_000);
+  });
+  it('turns go round at a steady rate when circling a body and not at all when looking out', () => {
+    expect(shotAt('full', 1, orbit).az).toBeCloseTo(1 + 2 * Math.PI, 12);
+    expect(shotAt('half', 0.5, orbit).az).toBeCloseTo(1 + Math.PI / 2, 12);
+    expect(shotAt('quarter', 1, orbit).dist).toBe(40_000);
+    expect(shotAt('full', 0.7, look).az).toBe(1);
+    expect(shotAt('still', 0.7, orbit)).toEqual({ az: 1, dist: 40_000, fov: 45 });
+  });
+  it('eases in and out', () => {
+    expect([ease(-1), ease(0), ease(0.5), ease(1), ease(2)]).toEqual([0, 0, 0.5, 1, 1]);
+    expect(ease(0.1)).toBeLessThan(0.1);
+    expect(ease(0.9)).toBeGreaterThan(0.9);
+  });
+});
+
+describe('time-lapses, titles and end cards', () => {
+  it('says the clock’s speed in the largest unit that fits', () => {
+    expect(speedLabel(0)).toBeNull();
+    expect(speedLabel(1)).toBeNull();
+    expect(speedLabel(60)).toBe('1 second = 1 minute');
+    expect(speedLabel(TIME_LAPSES.hours.seconds / 12)).toBe('1 second = 20 minutes');
+    expect(speedLabel(TIME_LAPSES.orbit.seconds / 12)).toBe('1 second = 7.5 minutes');
+    expect(speedLabel(86_400)).toBe('1 second = 1 day');
+    expect(speedLabel(TIME_LAPSES.month.seconds / 10)).toBe('1 second = 3 days');
+    expect(speedLabel(TIME_LAPSES.year.seconds / 12)).toBe('1 second = 30 days');
+    expect(speedLabel(1e4 * 365.25 * 86_400)).toBe('1 second = 10,000 years');
+    expect(speedLabel(-3600)).toBe('1 second = 1 hour');
+  });
+  it('half a year is the length of Roman’s loop round L2 as the tours measured it', () => {
+    const days = TIME_LAPSES.halfYear.seconds / 86_400;
+    expect(days).toBeGreaterThanOrEqual(176);
+    expect(days).toBeLessThanOrEqual(183);
+  });
+  it('the title is up for a second and a half and gone half a second later; the end card mirrors it', () => {
+    expect(titleAlpha(0)).toBe(1);
+    expect(titleAlpha(TITLE_SECONDS)).toBe(1);
+    expect(titleAlpha(TITLE_SECONDS + CARD_FADE / 2)).toBeCloseTo(0.5, 9);
+    expect(titleAlpha(TITLE_SECONDS + CARD_FADE)).toBe(0);
+    expect(endAlpha(0, 12)).toBe(0);
+    expect(endAlpha(12 - END_SECONDS, 12)).toBe(0);
+    expect(endAlpha(12 - END_SECONDS + CARD_FADE, 12)).toBe(1);
+    expect(endAlpha(12, 12)).toBe(1);
+    // The two never overlap in a clip long enough to have cards.
+    for (let t = 0; t <= 6; t += 0.05) expect(titleAlpha(t) * endAlpha(t, 6)).toBe(0);
+  });
+  it('the visitor’s line is one line of at most sixty characters', () => {
+    expect(tidyTitle('  First   light\n tonight ')).toBe('First light tonight');
+    expect(tidyTitle('x'.repeat(200))).toHaveLength(MAX_TITLE);
+    expect(tidyTitle('')).toBe('');
+  });
+  it('tall credits wrap inside the clear area', () => {
+    const box = safeBox(1080, 1920, TALL_SAFE), measure = (s: string) => s.length * 13;
+    const lines = sceneCredits(scene({ images: [image('carina-nebula-complex')], surveyShown: true, look: true }));
+    for (const l of capLines(wrapSegments(lines, box.w, measure), 3, measure, box.w)) expect(measure(l)).toBeLessThanOrEqual(box.w);
+  });
+});

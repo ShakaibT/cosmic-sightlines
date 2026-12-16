@@ -2,6 +2,8 @@
  * Eclipses and phases in words: what the shadows are doing at the clock's time, the Moon's and planets' phases,
  * and jumps to the next or previous eclipse. The maths is in src/sky/eclipses.ts.
  */
+import { clipOfEclipse } from '../capture/clips';
+import { useCapture } from '../capture/capture';
 import { ICRS_TO_ECLIPTIC } from '../core/frames';
 import { apply, DEG, transpose, type Vec3 } from '../core/vec';
 import { engine, focusOn, lookToward, setTilt, setTime } from '../engine';
@@ -74,6 +76,7 @@ export function EclipseMenu() {
   useTick(2);
   const now = eclipseNow();
   const real = ephemerisIsReal(engine.tt);
+  const capturing = useCapture((c) => c.recording !== null || c.busy);
   const jump = (type: 'solar' | 'lunar', direction: 1 | -1) => () => { goToEclipse(type, direction); };
   return (
     <div className="eclipses">
@@ -88,6 +91,7 @@ export function EclipseMenu() {
         <button disabled={!real} onClick={jump('lunar', -1)} aria-label="Previous lunar eclipse" title="Set the clock to the middle of the lunar eclipse before this time">‹ Previous</button>
         <button disabled={!real} onClick={jump('lunar', 1)} title="Set the clock to the middle of the next lunar eclipse and look at the Moon from Earth’s side" aria-label="Next lunar eclipse">Next ›</button>
       </div>
+      <button className="clip-button" disabled={!real || capturing || !(now.solar ?? now.lunar)} onClick={() => void clipOfEclipse()} title="A 12-second tall video (9:16) of four hours round the time shown, with the clock’s speed on screen. Jump to an eclipse first.">Make a clip of this eclipse</button>
       <p className="hint">
         The clock stops at the middle of the eclipse; press Play, at about a minute a second, to watch the shadow cross.
         Lunar eclipses in which the Moon only passes through the outer shadow are skipped.

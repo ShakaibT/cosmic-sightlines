@@ -2,11 +2,15 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { Vector3, type PerspectiveCamera } from 'three';
 import { imageAt, zoomFromHere } from '../images/actions';
-import { captureStep } from '../capture/capture';
+import { captureStep, useCapture } from '../capture/capture';
 import { measureClick, useMeasure } from '../sky/identify';
+import { gameClick, guessing } from '../game/game';
 import { useApp } from '../state/store';
 import { EMBED } from '../embed';
 import { canTilt, dragRate, engine, nightTurn, setTilt, FAR, NEAR, stepEngine, zoomBy } from '../engine';
+
+/** The share of the picture's height its centre is moved by now (see the tall export sizes). */
+let shifted = 0;
 
 /** Runs the engine each frame, then orients the camera. The camera never leaves the origin. */
 export function EngineDriver() {
@@ -51,6 +55,9 @@ export function EngineDriver() {
       el.setPointerCapture(e.pointerId);
     };
     const up = (e: PointerEvent) => {
+      // The daily game: a press that lifts where it landed puts the visitor's mark on that spot of sky.
+      if (e.type === 'pointerup' && guessing() && press.alone && pts.size === 1 && e.timeStamp - press.t < 600
+        && Math.hypot(e.clientX - press.x, e.clientY - press.y) < (e.pointerType === 'mouse' ? 5 : 12)) gameClick(skyAt(e.clientX, e.clientY));
       if (e.type === 'pointerup' && useMeasure.getState().on && engine.cam.mode === 'look' && press.alone && pts.size === 1 && e.timeStamp - press.t < 600
         && Math.hypot(e.clientX - press.x, e.clientY - press.y) < (e.pointerType === 'mouse' ? 5 : 12)) measureClick(skyAt(e.clientX, e.clientY));
       if (e.type === 'pointerup' && e.pointerType !== 'mouse' && tapStart.ok && pts.size === 1 && e.timeStamp - tapStart.t < 350 && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) < 12) {
@@ -147,6 +154,13 @@ export function EngineDriver() {
     camera.position.set(0, 0, 0);
     camera.lookAt(-d[0], -d[1], -d[2]);
     const cam = camera as PerspectiveCamera;
+    // A tall export puts the subject above the middle of the frame, clear of the video apps' captions: the
+    // picture's centre is moved, not the camera, so everything placed by the camera's projection follows.
+    const shift = useCapture.getState().stage?.shift ?? 0;
+    if (shift !== shifted) {
+      shifted = shift;
+      if (shift) cam.setViewOffset(1, 1, 0, -shift, 1, 1); else cam.clearViewOffset();
+    }
     if (Math.abs(cam.fov - engine.cam.fov) > 1e-9) {
       cam.fov = engine.cam.fov;
       cam.updateProjectionMatrix();

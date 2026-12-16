@@ -34,6 +34,8 @@ import { initMusic } from './music';
 import { TourPanel } from './ui/Tour';
 import { NightSkyPanel } from './ui/NightSky';
 import { MeasurePanel } from './ui/Measure';
+import { GamePanel } from './ui/Game';
+import { isGameSearch, startGame, useGame } from './game/game';
 import { SystemPanel } from './ui/SystemPanel';
 import { Readout } from './ui/Readout';
 import { EarthCredit, ScaleHud, TiltControl } from './ui/ScaleHud';
@@ -51,6 +53,8 @@ const HORIZONS_CRAFT = ['roman', 'jwst', 'euclid', 'tess', 'chandra', 'gaia'];
 initCamera();
 // A first visit opens on Earth alone and walks the visitor in; a shared link opens its view instead.
 if (shouldWelcome()) startWelcome(true);
+// A link to the daily game opens straight into it.
+const GAME_LINK = typeof window !== 'undefined' && isGameSearch(window.location.search) && !EMBED && !KIOSK.on;
 // Development handle for inspecting the engine from the browser console.
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).romanSky = { engine, useApp, setTime, setFocus, goToTier, goToLevel, focusOn, captureView, applyView, capture };
 
@@ -172,6 +176,8 @@ export function App() {
   const clearView = useApp((s) => s.clearView);
   const touring = useApp((s) => s.tour !== null);
   const measuring = useMeasure((s) => s.on);
+  const gaming = useGame((s) => s.on);
+  useEffect(() => { if (GAME_LINK) startGame(); }, []);
   const keepClasses = useApp((s) => (Object.keys(CLEAR_PARTS) as (keyof typeof CLEAR_PARTS)[]).filter((k) => s.clearKeep[k]).map((k) => `keep-${k}`).join(' '));
   const welcome = useApp((s) => s.welcome);
   const viewerOpen = useApp((s) => s.viewer !== null);
@@ -182,12 +188,13 @@ export function App() {
     stage = 'welcome ' + UI_PARTS.map((p) => (!now.has(p) ? `hide-${p}` : !was.has(p) ? `new-${p}` : '')).join(' ');
   }
   return (
-    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? `clear ${keepClasses}` : ''} ${EMBED ? 'embed' : ''} ${KIOSK.on ? 'kiosk' : ''} ${touring ? 'touring' : ''} ${measuring ? 'measuring' : ''} ${stage}`}>
+    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? `clear ${keepClasses}` : ''} ${EMBED ? 'embed' : ''} ${KIOSK.on ? 'kiosk' : ''} ${touring ? 'touring' : ''} ${measuring ? 'measuring' : ''} ${gaming ? 'gaming' : ''} ${stage}`}>
       {sceneOn && <Scene />}
       <LabelLayer />
       <Compare />
       <TopBar />
-      <Gallery />
+      {/* During the daily game the picture strip is not on the page at all: it shows every picture beside its name. */}
+      {!gaming && <Gallery />}
       <SkyMap />
       {/* The same two buttons in the same corner whether the panels are showing or not. */}
       {!EMBED && !KIOSK.on && !touring && (
@@ -203,6 +210,7 @@ export function App() {
       <TourPanel />
       {!EMBED && !KIOSK.on && <NightSkyPanel />}
       {!EMBED && !KIOSK.on && <MeasurePanel />}
+      {!EMBED && !KIOSK.on && <GamePanel />}
       {!EMBED && <SystemPanel />}
       <EarthCredit />
       {!EMBED && !KIOSK.on && <TiltControl />}

@@ -37,3 +37,21 @@ describe('music', () => {
     expect(readMusicSettings('{"volume":-2}').volume).toBe(0);
   });
 });
+
+import { musicPlan } from '../src/music';
+describe('music for a clip', () => {
+  const dice = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  it('a twelve-second clip gets at least two chords from its first instant, and bells inside it', () => {
+    for (const m of Object.values(MOODS)) {
+      const plan = musicPlan(12, m, dice(7));
+      expect(plan.chords[0]).toEqual({ t: 0, index: 0 });
+      expect(plan.chords.length).toBeGreaterThanOrEqual(2);
+      for (const c of plan.chords) { expect(c.t).toBeLessThan(12); expect(c.index).toBeLessThan(m.chords.length); }
+      for (const b of plan.bells) { expect(b.t).toBeGreaterThan(0); expect(b.t).toBeLessThan(11); expect(b.step).toBeLessThan(m.scale.length); expect(plan.chords[b.chord]).toBeDefined(); }
+    }
+    expect(musicPlan(12, MOODS.wonder, dice(7)).bells.length).toBeGreaterThan(0);
+  });
+  it('the same chances give the same piece', () => {
+    expect(musicPlan(30, MOODS.orbit, dice(3))).toEqual(musicPlan(30, MOODS.orbit, dice(3)));
+  });
+});

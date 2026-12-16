@@ -1,3 +1,4 @@
+import { startGame } from '../game/game';
 import { useApp } from '../state/store';
 import { endWelcome, WELCOME_STEPS, welcomeStep } from '../welcome';
 import { APP_NAME, AUTHOR } from './credits';
@@ -18,6 +19,7 @@ export function Welcome() {
           <div className="wt-actions">
             <button className="active wt-go" onClick={() => welcomeStep(1)} autoFocus>Show me around <span className="dim">· 1 min</span></button>
             <button onClick={endWelcome} title="Go straight to the full interface (Esc)">Skip and explore</button>
+            <button onClick={() => startGame()} title="Where in the sky? One telescope picture a day: find where it sits on the sky in five guesses">Play today’s puzzle</button>
           </div>
           {AUTHOR && <small>An interactive model by {AUTHOR}</small>}
         </div>

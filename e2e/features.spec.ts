@@ -1,6 +1,7 @@
-import { statSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { isPhone, open, tool, watchErrors } from './helpers';
+import { isPhone, open, saved, tool, watchErrors } from './helpers';
 
 test.describe('night sky', () => {
   test('stands at the browser’s location, and keeps it out of shared links', async ({ page, context, browserName }) => {
@@ -57,7 +58,7 @@ test.describe('saving the view', () => {
     await open(page);
     await page.waitForTimeout(1500);
     await (await tool(page, 'Capture')).click();
-    const [file] = await Promise.all([page.waitForEvent('download', { timeout: 45_000 }), page.getByRole('button', { name: /Save picture/ }).click()]);
+    const file = await saved(page, page.getByRole('button', { name: /Save picture/ }));
     expect(file.suggestedFilename()).toMatch(/^cosmic-sightlines.*\.png$/);
     expect(statSync(await file.path()).size).toBeGreaterThan(20_000);
     expect(errors).toEqual([]);
@@ -74,10 +75,51 @@ test.describe('saving the view', () => {
     const record = menu.getByRole('button', { name: /^Record/ });
     const note = (await record.textContent()) ?? '';
     test.skip(/cannot record video/.test(note), `${browserName}: the app says this browser cannot record`);
-    const [file] = await Promise.all([page.waitForEvent('download', { timeout: 200_000 }), record.click()]);
+    const file = await saved(page, record, 200_000);
     expect(file.suggestedFilename()).toMatch(/\.(mp4|webm)$/);
     expect(statSync(await file.path()).size).toBeGreaterThan(30_000);
     test.info().annotations.push({ type: 'video format', description: `${browserName}: ${file.suggestedFilename().split('.').pop()}, ${statSync(await file.path()).size} bytes` });
+    expect(errors).toEqual([]);
+  });
+
+  /** Keep a copy of what a test saved, for a person to look at, when CLIP_OUT names a folder. */
+  const keep = (path: string, name: string, project: string): void => { const dir = process.env.CLIP_OUT; if (dir) { mkdirSync(dir, { recursive: true }); copyFileSync(path, join(dir, `${project}_${name}`)); } };
+
+  test('a tall picture is exactly 1080 by 1920, for Reels, Shorts and TikTok', async ({ page }, info) => {
+    const errors = watchErrors(page);
+    await open(page);
+    await page.waitForTimeout(1500);
+    await (await tool(page, 'Capture')).click();
+    const menu = page.locator('.capture-menu');
+    await menu.locator('label.cap-row', { hasText: 'Size' }).locator('select').selectOption('tall');
+    await expect(menu).toContainText('top 14%');
+    const file = await saved(page, page.getByRole('button', { name: /Save picture/ }));
+    const png = readFileSync(await file.path());
+    // A PNG states its width and height in its first chunk.
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
+    keep(await file.path(), file.suggestedFilename(), info.project.name);
+    // The view goes back to filling the window afterwards.
+    await expect.poll(async () => page.locator('canvas').first().evaluate((c) => Math.round(c.getBoundingClientRect().width))).toBeGreaterThan((page.viewportSize()?.width ?? 0) * 0.5);
+    expect(errors).toEqual([]);
+  });
+
+  test('one click on a picture makes a tall clip with a title and credits', async ({ page, browserName }, info) => {
+    test.setTimeout(420_000);
+    const errors = watchErrors(page);
+    await open(page);
+    await page.locator('.gallery').getByRole('button', { name: 'Orion Nebula', exact: true }).first().click();
+    const make = page.getByRole('button', { name: 'Make a clip', exact: true });
+    await make.scrollIntoViewIfNeeded();
+    const file = await saved(page, make, 400_000);
+    expect(file.suggestedFilename()).toMatch(/orion.*\.(mp4|webm)$/);
+    const bytes = statSync(await file.path()).size;
+    expect(bytes).toBeGreaterThan(200_000);
+    const note = (await page.locator('.capture-status').textContent()) ?? '';
+    // Where the browser can draw a clip frame by frame it is exactly the tall size; elsewhere the window is recorded and says so.
+    if (/MP4, \d+ × \d+, 30 frames/.test(note)) expect(note).toContain('1080 × 1920');
+    else expect(note).toMatch(/real time/);
+    test.info().annotations.push({ type: 'clip', description: `${browserName}: ${note} (${bytes} bytes)` });
+    keep(await file.path(), file.suggestedFilename(), info.project.name);
     expect(errors).toEqual([]);
   });
 });
@@ -254,5 +296,37 @@ test('eclipses: the menu jumps to the next solar and lunar eclipse and says what
   await expect(page.getByText(/2026-08-28 04:1[23]:\d\d UTC/).first()).toBeVisible();
   // The shaders that draw the shadows compiled and the scene is still drawing: a shader that fails logs an error.
   await page.waitForTimeout(1000);
+  expect(errors).toEqual([]);
+});
+
+test('a reel directs itself: the game reel plays the game, and stopping it puts the site back', async ({ page, browserName }) => {
+  test.setTimeout(300_000);
+  const errors = watchErrors(page);
+  await open(page);
+  await page.waitForTimeout(1500);
+  await (await tool(page, 'Capture')).click();
+  const menu = page.locator('.capture-menu');
+  // Every reel on offer is in the list, with the two asked for by name among them.
+  const titles = await menu.locator('.reel-picker option').allTextContents();
+  expect(titles.length).toBeGreaterThanOrEqual(6);
+  expect(titles).toEqual(expect.arrayContaining(['One sky, many telescopes', 'Where in the sky?']));
+  await menu.locator('.reel-picker select').selectOption('game');
+  const record = menu.getByRole('button', { name: 'Make this reel' });
+  test.skip(await page.evaluate(() => typeof MediaRecorder === 'undefined' && typeof VideoEncoder === 'undefined'), `${browserName}: no way to record here`);
+  await record.click();
+  // The reel has taken over: the game is on, with a picture that is not the day's own puzzle being found.
+  const status = page.locator('.capture-status');
+  await expect(status).toContainText(/Drawing frame|Recording/, { timeout: 60_000 });
+  await expect(page.locator('.gamebox')).toBeVisible();
+  await expect(page.locator('.gamebox')).toContainText('practice');
+  await page.waitForTimeout(4000);
+  // Stopped part-way, it still saves what it has, and hands the site back as it was.
+  const file = await saved(page, status.getByRole('button', { name: /Stop/ }), 120_000);
+  expect(file.suggestedFilename()).toMatch(/where-in-the-sky.*\.(mp4|webm)$/);
+  expect(statSync(await file.path()).size).toBeGreaterThan(20_000);
+  await expect(page.locator('.gamebox')).toBeHidden();
+  await expect(page.locator('.gallery')).toBeVisible();
+  // A demonstration is never counted as a day played.
+  expect(await page.evaluate(() => window.localStorage.getItem('cosmic-sightlines:game'))).toBeNull();
   expect(errors).toEqual([]);
 });

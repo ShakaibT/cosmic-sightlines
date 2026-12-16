@@ -8,15 +8,19 @@
 import { addAfterEffect } from '@react-three/fiber';
 import { create } from 'zustand';
 import { ZOOM_LEVELS } from '../core/scale';
-import { ttToDate } from '../core/time';
+import { SECONDS_PER_DAY } from '../core/constants';
+import { MAX_CAMERA_DISTANCE_KM } from '../core/scale';
+import { RATES, ttToDate } from '../core/time';
 import { angleBetween, DEG, type Vec3 } from '../core/vec';
-import { engine } from '../engine';
+import { engine, MAX_FOV, setTime } from '../engine';
 import { imageById, shown, useImages, type SkyImage } from '../images/catalog';
 import { SURVEYS, type Survey } from '../sky/surveys';
+import { musicStream, renderMusic, useMusic } from '../music';
+import { isPhone } from '../quality';
 import { useApp } from '../state/store';
 import { allTours, showTourStep } from '../tours';
 import { APP_NAME, AUTHOR } from '../ui/credits';
-import { CAMERA_MOVES, capLines, captureFileName, EXPORT_SIZES, lengthLabel, maxVideoSeconds, pickVideoType, sceneCredits, siteCredit, stageBox, videoBitrate, wrapSegments, type CameraMove, type ExportSize, type SceneView } from './credits';
+import { CAMERA_MOVES, capLines, captureFileName, endAlpha, EXPORT_SIZES, lengthLabel, maxVideoSeconds, MIN_CARD_CLIP, pickVideoType, safeBox, safeOf, safeShift, sceneCredits, shotAt, siteCredit, speedLabel, stageBox, tidyTitle, TIME_LAPSES, titleAlpha, videoBitrate, wrapSegments, type CameraMove, type ExportSize, type SceneView, type ShotStart, type TimeLapse } from './credits';
 
 /** Longest recording, seconds. */
 export const MAX_SECONDS = 300;
@@ -25,7 +29,30 @@ const MAX_VIDEO_WIDTH = 3840;
 /** Lines of source credits a video keeps room for (its strip cannot change height part-way). */
 const VIDEO_CREDIT_LINES = 2;
 
-export interface CaptureOptions { size: ExportSize; seconds: number; fps: 30 | 60; move: CameraMove }
+/** A scripted recording as the recorder sees it: something to call each frame, with words to put on the picture. */
+export interface ReelRun {
+  title: string;
+  /** Put the scene where it belongs `t` seconds into the clip. */
+  tick: (t: number) => void;
+  /** True while a scene that has just begun is still fetching what it shows; frame-by-frame recording waits. */
+  holding: () => boolean;
+  caption: (t: number) => { text: string; alpha: number } | null;
+  inset: (t: number) => { image: CanvasImageSource; aspect: number; alpha: number } | null;
+  end: () => void;
+}
+export interface CaptureOptions {
+  size: ExportSize; seconds: number; fps: 30 | 60; move: CameraMove;
+  /** Simulated time the clip runs through, or the clock as it is set. */
+  lapse: TimeLapse;
+  /** A title at the start and the site's address at the end. */
+  cards: boolean;
+  /** The visitor's own line under the title. */
+  title: string;
+  /** The site's music in the clip. Null: as the music switch is set. */
+  sound: boolean | null;
+  /** A scripted recording (a reel) that sets the scenes itself. Passed for one recording; never kept. */
+  reel?: ReelRun | null;
+}
 interface CaptureState {
   /** A recording in progress: when it began (ms), how long it will run (s); `frames` while it is drawn frame by frame. */
   recording: { started: number; seconds: number; frames?: { done: number; total: number } } | null;
@@ -33,12 +60,18 @@ interface CaptureState {
   note: string | null;
   /** What the next picture or video will be. */
   options: CaptureOptions;
-  /** While an export is drawn at its own size: the box the 3D view takes on the page and its pixel density. */
-  stage: { cssW: number; cssH: number; dpr: number } | null;
+  /**
+   * While an export is drawn at its own size: the box the 3D view takes on the page and its pixel density.
+   * `shift` moves the middle of the picture down by that share of its height (negative: up), so the subject
+   * sits in the part of a tall frame the video apps leave clear.
+   */
+  stage: { cssW: number; cssH: number; dpr: number; shift: number } | null;
+  /** A finished file waiting for the visitor to share or save it (phones). */
+  ready: { file: File; summary: string } | null;
   /** A picture is being prepared. */
   busy: boolean;
 }
-export const useCapture = create<CaptureState>(() => ({ recording: null, note: null, options: { size: 'window', seconds: 10, fps: 30, move: 'still' }, stage: null, busy: false }));
+export const useCapture = create<CaptureState>(() => ({ recording: null, note: null, options: { size: 'window', seconds: 10, fps: 30, move: 'still', lapse: 'clock', cards: false, title: '', sound: null }, stage: null, ready: null, busy: false }));
 export const setCaptureOptions = (patch: Partial<CaptureOptions>): void => useCapture.setState((s) => ({ options: { ...s.options, ...patch } }));
 let noteTimer = 0;
 function say(note: string): void {
@@ -110,11 +143,15 @@ function subject(): { name: string; caption: string; iso: string | null } {
 }
 
 const FONT = '-apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
-interface Strip { height: number; lines: number; draw: (ctx: CanvasRenderingContext2D, y: number) => void }
-/** Lay out the credit strip for a picture `width` pixels wide. `maxCredits` caps the source lines (videos). */
-function layoutStrip(measureCtx: CanvasRenderingContext2D, width: number, maxCredits: number | null): Strip {
-  const big = Math.round(Math.max(12, Math.min(36, width / 68))), small = Math.round(big * 0.8);
-  const pad = Math.round(big * 0.9), gap = Math.round(small * 0.5);
+interface Strip { height: number; lines: number; draw: (ctx: CanvasRenderingContext2D, x: number, y: number, over?: boolean) => void }
+/**
+ * Lay out the credits for a picture: the site, what is shown, and the sources on screen, `width` pixels
+ * wide. `maxCredits` caps the source lines (videos). `scale` enlarges the text (tall frames are watched
+ * on phones). Drawn as a strip with its own background, or `over` the picture with none.
+ */
+function layoutStrip(measureCtx: CanvasRenderingContext2D, width: number, maxCredits: number | null, scale = 1): Strip {
+  const big = Math.round(Math.max(12, Math.min(36, width / 68)) * scale), small = Math.round(big * 0.8);
+  const pad = scale > 1 ? 0 : Math.round(big * 0.9), gap = Math.round(small * 0.5);
   const s = subject();
   const host = window.location.host;
   const head = siteCredit(APP_NAME, AUTHOR, host);
@@ -126,27 +163,32 @@ function layoutStrip(measureCtx: CanvasRenderingContext2D, width: number, maxCre
   const height = pad + big + gap + small + gap + lines * (small + gap) - gap + pad;
   return {
     height, lines,
-    draw: (ctx, y) => {
-      ctx.fillStyle = '#06080d';
-      ctx.fillRect(0, y, width, height);
-      ctx.fillStyle = 'rgba(255,255,255,0.14)';
-      ctx.fillRect(0, y, width, 1);
+    draw: (ctx, x, y, over = false) => {
+      if (!over) {
+        ctx.fillStyle = '#06080d';
+        ctx.fillRect(x, y, width, height);
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.fillRect(x, y, width, 1);
+      } else { ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = big * 0.35; }
       ctx.textBaseline = 'top';
       ctx.textAlign = 'left';
       let ty = y + pad;
       ctx.font = `600 ${big}px ${FONT}`;
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(head, pad, ty, width - 2 * pad);
+      ctx.fillText(head, x + pad, ty, width - 2 * pad);
       ty += big + gap;
       ctx.font = `${small}px ${FONT}`;
-      ctx.fillStyle = '#c9d3e6';
-      ctx.fillText(s.caption, pad, ty, width - 2 * pad);
+      ctx.fillStyle = over ? '#e3e9f5' : '#c9d3e6';
+      ctx.fillText(s.caption, x + pad, ty, width - 2 * pad);
       ty += small + gap;
-      ctx.fillStyle = '#8d99b0';
-      for (const line of credits) { ctx.fillText(line, pad, ty, width - 2 * pad); ty += small + gap; }
+      ctx.fillStyle = over ? '#c3ccdd' : '#8d99b0';
+      for (const line of credits) { ctx.fillText(line, x + pad, ty, width - 2 * pad); ty += small + gap; }
+      ctx.shadowBlur = 0;
     },
   };
 }
+/** How much larger the credits are written on a tall frame, and how many lines of sources it keeps room for. */
+const TALL_TEXT = 1.75, TALL_CREDIT_LINES = 3;
 
 /** Draw the on-screen name labels (they are page text over the canvas, not part of it) at their places. */
 function drawLabels(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, w: number, h: number): void {
@@ -182,12 +224,52 @@ function download(blob: Blob, name: string): void {
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(a.href), 30_000);
 }
+/**
+ * Hand a finished file to the visitor. On a phone that can pass files to other apps it waits for them to
+ * choose Share or Save (a share sheet may only open from a tap); everywhere else it is saved at once.
+ */
+function deliver(blob: Blob, name: string, summary: string): void {
+  const file = typeof File === 'undefined' ? null : new File([blob], name, { type: blob.type });
+  let can = false;
+  try { can = !!file && isPhone() && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }); } catch { /* cannot share */ }
+  if (file && can) { window.clearTimeout(noteTimer); useCapture.setState({ ready: { file, summary }, note: null }); return; }
+  download(blob, name);
+  say(summary);
+}
+/** Open the phone's share sheet with the finished file. */
+export async function shareReady(): Promise<void> {
+  const r = useCapture.getState().ready;
+  if (!r) return;
+  try { await navigator.share({ files: [r.file] }); useCapture.setState({ ready: null }); }
+  catch (e) { if ((e as Error).name !== 'AbortError') { download(r.file, r.file.name); useCapture.setState({ ready: null }); say('Sharing did not work here, so the file was saved instead.'); } }
+}
+/** Save the finished file to the device instead of sharing it. */
+export function saveReady(): void {
+  const r = useCapture.getState().ready;
+  if (!r) return;
+  download(r.file, r.file.name);
+  useCapture.setState({ ready: null });
+  say(r.summary);
+}
+export const dismissReady = (): void => useCapture.setState({ ready: null });
 
 const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
 /** The canvas after the next frame is drawn. */
 const nextFrame = (): Promise<HTMLCanvasElement> => new Promise((resolve) => { afterFrame.push(resolve); });
+/** Wait until the camera has finished flying to where it was sent (or about three seconds have gone). */
+export async function settled(): Promise<void> {
+  const c = engine.cam;
+  for (let i = 0; i < 200; i++) {
+    await nextFrame();
+    if (!c.lookTarget && Math.abs(Math.log(c.fov / c.targetFov)) < 0.004 && Math.abs(Math.log(c.dist / c.targetDist)) < 0.004) return;
+  }
+}
 
-interface Frame { w: number; viewH: number; stripH: number; lines: number; staged: boolean }
+interface Frame {
+  w: number; viewH: number; stripH: number; lines: number; staged: boolean;
+  /** A tall frame: the box the video apps leave clear. Credits are written over the view at its foot, and there is no strip. */
+  safe: { x: number; y: number; w: number; h: number } | null;
+}
 /**
  * Get the 3D view ready to be drawn at an export size. For a fixed size the whole frame, credit strip
  * included, is exactly that size, so the view is re-drawn at the frame's width and the height left
@@ -201,25 +283,114 @@ async function prepare(size: ExportSize, maxCredits: number | null): Promise<Fra
     const w = even(glCanvas.width * scale), viewH = even(glCanvas.height * scale);
     probe.width = w; probe.height = viewH;
     const strip = layoutStrip(probe.getContext('2d')!, w, maxCredits);
-    return { w, viewH, stripH: even(strip.height), lines: strip.lines, staged: false };
+    return { w, viewH, stripH: even(strip.height), lines: strip.lines, staged: false, safe: null };
   }
   const { w, h } = EXPORT_SIZES[size];
+  const safe = safeOf(size);
   probe.width = w; probe.height = h;
-  const strip = layoutStrip(probe.getContext('2d')!, w, maxCredits);
-  const stripH = even(strip.height), viewH = h - stripH;
-  useCapture.setState({ stage: stageBox(w, viewH, window.innerWidth, window.innerHeight) });
+  const box = safe ? safeBox(w, h, safe) : null;
+  const strip = box ? layoutStrip(probe.getContext('2d')!, box.w, TALL_CREDIT_LINES, TALL_TEXT) : layoutStrip(probe.getContext('2d')!, w, maxCredits);
+  const stripH = box ? 0 : even(strip.height), viewH = h - stripH;
+  useCapture.setState({ stage: { ...stageBox(w, viewH, window.innerWidth, window.innerHeight), shift: safe ? safeShift(h, safe) / h : 0 } });
   // The view takes a few frames to take its new size; then two more so labels and glow settle.
   for (let i = 0; i < 90; i++) {
     const c = await nextFrame();
     if (Math.abs(c.width - w) <= 2 && Math.abs(c.height - viewH) <= 2) break;
   }
   await nextFrame(); await nextFrame();
-  return { w, viewH, stripH, lines: strip.lines, staged: true };
+  return { w, viewH, stripH, lines: strip.lines, staged: true, safe: box };
 }
 const unstage = (): void => useCapture.setState({ stage: null });
 
+/** What a video frame carries besides the view: where it is in the clip, the title and end card, the clock's speed. */
+interface Dressing { t: number; seconds: number; cards: boolean; name: string; line: string; speed: string | null; reel?: ReelRun | null }
+
+function wrapLine(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {
+  return wrapSegments([text], width, (t) => ctx.measureText(t).width);
+}
+/** The title at the start of a clip, the site's name and address at its end, and the clock's speed between them. */
+function drawDressing(ctx: CanvasRenderingContext2D, f: Frame, d: Dressing): void {
+  const box = f.safe ?? { x: Math.round(f.w * 0.06), y: Math.round(f.viewH * 0.08), w: Math.round(f.w * 0.88), h: Math.round(f.viewH * 0.84) };
+  const unit = Math.min(f.w, f.viewH * 1.2) / 1080;
+  const cx = box.x + box.w / 2;
+  const a = d.cards ? titleAlpha(d.t) : 0, z = d.cards ? endAlpha(d.t, d.seconds) : 0;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  if (d.speed && a < 1 && z < 1) {
+    const size = Math.round(30 * unit);
+    ctx.globalAlpha = (1 - a) * (1 - z);
+    ctx.font = `600 ${size}px ${FONT}`;
+    const tw = ctx.measureText(d.speed).width, padX = size * 0.7, padY = size * 0.4;
+    ctx.fillStyle = 'rgba(6,8,13,0.62)';
+    ctx.beginPath();
+    ctx.roundRect(cx - tw / 2 - padX, box.y, tw + 2 * padX, size + 2 * padY, size);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(d.speed, cx, box.y + padY);
+  }
+  const card = (alpha: number, big: string, small: string, bigPx: number) => {
+    if (alpha <= 0) return;
+    ctx.globalAlpha = alpha * 0.5;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, f.w, f.viewH);
+    ctx.globalAlpha = alpha;
+    ctx.shadowColor = 'rgba(0,0,0,0.9)';
+    ctx.shadowBlur = bigPx * 0.3;
+    ctx.font = `700 ${bigPx}px ${FONT}`;
+    const top = wrapLine(ctx, big, box.w).slice(0, 3);
+    const smallPx = Math.round(bigPx * 0.46);
+    ctx.font = `${smallPx}px ${FONT}`;
+    const under = small ? wrapLine(ctx, small, box.w).slice(0, 3) : [];
+    const height = top.length * bigPx * 1.15 + (under.length ? bigPx * 0.35 + under.length * smallPx * 1.3 : 0);
+    let y = box.y + (box.h - height) / 2;
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `700 ${bigPx}px ${FONT}`;
+    for (const line of top) { ctx.fillText(line, cx, y, box.w); y += bigPx * 1.15; }
+    y += bigPx * 0.35;
+    ctx.font = `${smallPx}px ${FONT}`;
+    ctx.fillStyle = '#dfe6f3';
+    for (const line of under) { ctx.fillText(line, cx, y, box.w); y += smallPx * 1.3; }
+    ctx.shadowBlur = 0;
+  };
+  // A reel's own words: a small picture at the top of the clear area, a caption at its foot.
+  const quiet = (1 - a) * (1 - z);
+  const inset = quiet > 0 ? d.reel?.inset(d.t) : null;
+  if (inset && inset.alpha > 0) {
+    const iw = Math.round(box.w * 0.36), ih = Math.round(iw / inset.aspect), ix = box.x, iy = box.y;
+    ctx.globalAlpha = inset.alpha * quiet;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(ix - 3, iy - 3, iw + 6, ih + 6);
+    ctx.drawImage(inset.image, ix, iy, iw, ih);
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = Math.max(2, 3 * unit);
+    ctx.strokeRect(ix - 1.5, iy - 1.5, iw + 3, ih + 3);
+  }
+  const cap = quiet > 0 ? d.reel?.caption(d.t) : null;
+  if (cap && cap.alpha > 0) {
+    const size = Math.round(40 * unit), pad = size * 0.55;
+    ctx.font = `600 ${size}px ${FONT}`;
+    const lines = wrapLine(ctx, cap.text, box.w - 2 * pad).slice(0, 4);
+    const tw = Math.max(...lines.map((l) => ctx.measureText(l).width));
+    const hgt = lines.length * size * 1.25 + 2 * pad - size * 0.25;
+    // On the tall frame the credits stand at the foot of the clear area, so the caption sits above them.
+    const y0 = box.y + box.h * (f.safe ? 0.66 : 0.86) - hgt;
+    ctx.globalAlpha = cap.alpha * quiet * 0.68;
+    ctx.fillStyle = '#06080d';
+    ctx.beginPath();
+    ctx.roundRect(cx - tw / 2 - pad, y0, tw + 2 * pad, hgt, size * 0.4);
+    ctx.fill();
+    ctx.globalAlpha = cap.alpha * quiet;
+    ctx.fillStyle = '#ffffff';
+    lines.forEach((l, k) => ctx.fillText(l, cx, y0 + pad + k * size * 1.25));
+  }
+  card(a, d.name, d.line, Math.round(84 * unit));
+  card(z, APP_NAME, window.location.host, Math.round(76 * unit));
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'left';
+}
+
 /** Draw one frame of the view, its labels and (when `withStrip`) its credit strip onto an export canvas. */
-function compose(ctx: CanvasRenderingContext2D, src: HTMLCanvasElement, f: Frame, withStrip: boolean): void {
+function compose(ctx: CanvasRenderingContext2D, src: HTMLCanvasElement, f: Frame, withStrip: boolean, dressing: Dressing | null = null): void {
   // The window may change shape during a real-time recording: the view is fitted inside the frame it started with.
   const k = f.staged ? f.w / src.width : Math.min(f.w / src.width, f.viewH / src.height);
   const dw = f.staged ? f.w : src.width * k, dh = f.staged ? f.viewH : src.height * k;
@@ -230,12 +401,23 @@ function compose(ctx: CanvasRenderingContext2D, src: HTMLCanvasElement, f: Frame
   ctx.drawImage(src, 0, 0, dw, dh);
   drawLabels(ctx, src, dw, dh);
   ctx.restore();
-  if (withStrip) {
+  if (f.safe) {
+    // Credits over the view, ending where the apps' own captions begin, on a band of shade so they read on any picture.
+    const strip = layoutStrip(ctx, f.safe.w, TALL_CREDIT_LINES, TALL_TEXT);
+    const foot = f.safe.y + f.safe.h, top = foot - strip.height, lead = strip.height * 0.6;
+    const shade = ctx.createLinearGradient(0, top - lead, 0, foot + lead);
+    shade.addColorStop(0, 'rgba(0,0,0,0)'); shade.addColorStop(lead / (strip.height + 2 * lead), 'rgba(0,0,0,0.55)');
+    shade.addColorStop(1 - lead / (strip.height + 2 * lead), 'rgba(0,0,0,0.55)'); shade.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, top - lead, f.w, strip.height + 2 * lead);
+    strip.draw(ctx, f.safe.x, top, true);
+  } else if (withStrip) {
     const strip = layoutStrip(ctx, f.w, f.lines);
     ctx.fillStyle = '#06080d';
     ctx.fillRect(0, f.viewH, f.w, f.stripH);
-    strip.draw(ctx, f.viewH);
+    strip.draw(ctx, 0, f.viewH);
   }
+  if (dressing) drawDressing(ctx, f, dressing);
 }
 
 /** The current view with labels and the credit strip, as a canvas of the chosen size. */
@@ -259,37 +441,65 @@ export async function savePicture(): Promise<void> {
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
     if (!blob) throw new Error('The browser could not make the picture.');
     const s = subject();
-    download(blob, captureFileName(s.name, s.iso, 'png'));
-    say(`Picture saved (${canvas.width} × ${canvas.height}), credits included.`);
+    deliver(blob, captureFileName(s.name, s.iso, 'png'), `Picture saved (${canvas.width} × ${canvas.height}), credits included.`);
   } catch (e) {
     say(`Could not save the picture: ${(e as Error).message}`);
   } finally { useCapture.setState({ busy: false }); }
 }
 
-/** The format this browser would record in, or null when it cannot record the canvas. */
-export function videoFormat(): { type: string; ext: 'mp4' | 'webm' } | null {
+/** The format this browser would record in, or null when it cannot record the canvas. With sound, formats are asked for without naming a picture codec, so the browser may add the sound's. */
+export function videoFormat(withSound = false): { type: string; ext: 'mp4' | 'webm' } | null {
   if (typeof MediaRecorder === 'undefined' || typeof HTMLCanvasElement === 'undefined' || !('captureStream' in HTMLCanvasElement.prototype)) return null;
-  return pickVideoType((t) => MediaRecorder.isTypeSupported(t));
+  return pickVideoType((t) => (!withSound || !t.includes('codecs')) && MediaRecorder.isTypeSupported(t));
 }
 
 interface Video { frame: (src: HTMLCanvasElement) => void; stop: () => void }
 let video: Video | null = null;
 
-/** Turn the camera round its subject: `turns` over `seconds`, advanced by `dt` seconds. Only while circling a body. */
-function moveCamera(turns: number, seconds: number, dt: number): void {
-  if (!turns || engine.cam.mode !== 'orbit') return;
-  engine.cam.lookTarget = null;
-  engine.cam.az += (turns * 2 * Math.PI * dt) / seconds;
+/** What the camera and the clock do over a clip, from where they stood when it began. */
+interface Shot { move: CameraMove; start: ShotStart; el: number; seconds: number; lapse: { t0: number; days: number } | null; wasPlaying: boolean }
+function beginShot(o: CaptureOptions, seconds: number): Shot {
+  const c = engine.cam, app = useApp.getState();
+  const span = TIME_LAPSES[o.lapse].seconds;
+  if (span) app.set({ playing: false });
+  return { move: o.move, start: { az: c.az, dist: c.targetDist, fov: c.targetFov, look: c.mode === 'look' }, el: c.el, seconds, lapse: span ? { t0: engine.tt, days: span / SECONDS_PER_DAY } : null, wasPlaying: app.playing };
 }
+/** Put the camera and the clock where they belong a share `u` of the way through the clip. */
+function applyShot(shot: Shot, u: number): void {
+  const c = engine.cam, m = CAMERA_MOVES[shot.move];
+  if (shot.lapse) setTime(shot.lapse.t0 + shot.lapse.days * Math.max(0, Math.min(1, u)));
+  if (!m.turns && !m.zoom) return;
+  // The visitor may have left the mode the clip began in (a tour, a click): then the camera is theirs again.
+  if ((c.mode === 'look') !== shot.start.look) return;
+  const at = shotAt(shot.move, u, shot.start, MAX_FOV, MAX_CAMERA_DISTANCE_KM);
+  c.lookTarget = null;
+  if (m.turns) c.az = at.az;
+  if (m.zoom) { c.dist = c.targetDist = at.dist; c.fov = c.targetFov = at.fov; }
+}
+function endShot(shot: Shot): void {
+  const c = engine.cam;
+  if (CAMERA_MOVES[shot.move].zoom && (c.mode === 'look') === shot.start.look) { c.targetDist = shot.start.dist; c.targetFov = shot.start.fov; }
+  if (shot.lapse && shot.wasPlaying) useApp.getState().set({ playing: true });
+}
+/** The clock's speed during a clip, in words, or null when time stands still or runs as on a watch. */
+function clipSpeed(shot: Shot): string | null {
+  const app = useApp.getState();
+  if (shot.lapse) return speedLabel((shot.lapse.days * SECONDS_PER_DAY) / shot.seconds);
+  return app.playing ? speedLabel(RATES[app.rateIndex].rate) : null;
+}
+const wantsSound = (o: CaptureOptions): boolean => o.sound ?? useMusic.getState().on;
+const wantsCards = (o: CaptureOptions, seconds: number): boolean => o.cards && seconds >= MIN_CARD_CLIP;
 
 /**
  * Record the view in real time for `seconds`, then save it: what the screen shows, as fast as this
  * computer draws it. Used for tour steps and where the browser cannot encode frame by frame.
  */
-export function startRecording(seconds: number, fps: 30 | 60 = 30, move: CameraMove = 'still'): void {
+export function startRecording(seconds: number, fps: 30 | 60 = 30, move: CameraMove = 'still', more: Partial<CaptureOptions> = {}): void {
   if (video || offline) return;
-  const format = videoFormat();
-  if (!glCanvas || !format) { say('This browser cannot record video of the view. Save a picture instead.'); return; }
+  const o: CaptureOptions = { ...useCapture.getState().options, lapse: 'clock', cards: false, ...more, seconds, fps, move };
+  const sound = wantsSound(o) ? musicStream() : null;
+  const format = videoFormat(!!sound);
+  if (!glCanvas || !format) { sound?.stop(); say('This browser cannot record video of the view. Save a picture instead.'); return; }
   const src = glCanvas;
   const scale = Math.min(1, MAX_VIDEO_WIDTH / src.width);
   const w = even(src.width * scale), viewH = even(src.height * scale);
@@ -297,38 +507,41 @@ export function startRecording(seconds: number, fps: 30 | 60 = 30, move: CameraM
   out.width = w; out.height = viewH;
   const ctx = out.getContext('2d', { alpha: false })!;
   const first = layoutStrip(ctx, w, VIDEO_CREDIT_LINES);
-  const f: Frame = { w, viewH, stripH: even(first.height), lines: VIDEO_CREDIT_LINES, staged: false };
+  const f: Frame = { w, viewH, stripH: even(first.height), lines: VIDEO_CREDIT_LINES, staged: false, safe: null };
   out.height = viewH + f.stripH;
+  const length = Math.max(1, Math.min(MAX_SECONDS, seconds));
+  const reel = o.reel ?? null;
+  const shot = beginShot(o, length), s0 = reel ? { ...subject(), name: reel.title } : subject(), began = performance.now();
+  const cards = wantsCards(o, length), line = tidyTitle(o.title);
   let frames = 0;
   // Credits follow the scene (a tour may fly from one source's picture to another's).
-  const frame = (c: HTMLCanvasElement) => compose(ctx, c, f, frames++ % 20 === 0);
+  const frame = (c: HTMLCanvasElement) => compose(ctx, c, f, frames++ % 20 === 0, { t: (performance.now() - began) / 1000, seconds: length, cards, name: s0.name, line, speed: reel ? null : clipSpeed(shot), reel });
   let recorder: MediaRecorder;
-  const stream = out.captureStream(fps);
+  const picture = out.captureStream(fps);
+  const stream = sound ? new MediaStream([...picture.getVideoTracks(), ...sound.stream.getAudioTracks()]) : picture;
   try { recorder = new MediaRecorder(stream, { mimeType: format.type, videoBitsPerSecond: videoBitrate(w, out.height, fps) }); }
-  catch (e) { say(`Recording could not start: ${(e as Error).message}`); return; }
+  catch (e) { sound?.stop(); say(`Recording could not start: ${(e as Error).message}`); return; }
   const chunks: Blob[] = [];
-  const s0 = subject();
   recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   recorder.onerror = () => { say('Recording failed part-way.'); finish(); };
   recorder.onstop = () => {
     const blob = new Blob(chunks, { type: format.type.split(';')[0] });
-    if (blob.size) { download(blob, captureFileName(s0.name, s0.iso, format.ext)); say(`Video saved (${format.ext.toUpperCase()}, ${w} × ${out.height}, recorded in real time, ${(blob.size / 1e6).toFixed(1)} MB), credits included.`); }
+    if (blob.size) deliver(blob, captureFileName(s0.name, s0.iso, format.ext), `Video saved (${format.ext.toUpperCase()}, ${w} × ${out.height}, recorded in real time, ${(blob.size / 1e6).toFixed(1)} MB${sound ? ', with music' : ''}), credits included.`);
     else say('Recording produced no video.');
   };
-  const length = Math.max(1, Math.min(MAX_SECONDS, seconds));
   const timer = window.setTimeout(() => video?.stop(), length * 1000);
-  const finish = () => { window.clearTimeout(timer); video = null; realtimeMove = null; stream.getTracks().forEach((t) => t.stop()); useCapture.setState({ recording: null }); };
+  const finish = () => { window.clearTimeout(timer); video = null; realtime = null; endShot(shot); reel?.end(); sound?.stop(); picture.getTracks().forEach((t) => t.stop()); useCapture.setState({ recording: null }); };
   video = { frame, stop: () => { if (recorder.state !== 'inactive') recorder.stop(); finish(); } };
-  realtimeMove = { turns: CAMERA_MOVES[move].turns, seconds: length };
+  realtime = { shot, began, reel };
   frame(src);
   recorder.start(1000);
-  useCapture.setState({ recording: { started: performance.now(), seconds: length }, note: null });
+  useCapture.setState({ recording: { started: performance.now(), seconds: length }, note: null, ready: null });
 }
-let realtimeMove: { turns: number; seconds: number } | null = null;
+let realtime: { shot: Shot; began: number; reel: ReelRun | null } | null = null;
 
 /** A video being drawn one frame at a time and encoded as it goes. */
 interface Offline {
-  fps: number; total: number; done: number; seconds: number; turns: number;
+  fps: number; total: number; done: number; seconds: number; shot: Shot; reel: ReelRun | null;
   /** The frame now being drawn is the next one of the video (false while the encoder catches up). */
   pending: boolean;
   ready: () => boolean;
@@ -345,12 +558,14 @@ let offline: Offline | null = null;
  */
 export function captureStep(dt: number): number {
   if (offline) {
-    offline.pending = offline.ready();
+    offline.pending = offline.ready() && !offline.reel?.holding();
     if (!offline.pending) return 0;
-    moveCamera(offline.turns, offline.seconds, 1 / offline.fps);
+    offline.reel?.tick(offline.done / offline.fps);
+    applyShot(offline.shot, offline.total > 1 ? offline.done / (offline.total - 1) : 1);
     return 1 / offline.fps;
   }
-  if (video && realtimeMove) moveCamera(realtimeMove.turns, realtimeMove.seconds, Math.min(dt, 0.1));
+  if (video && realtime) realtime.reel?.tick((performance.now() - realtime.began) / 1000);
+  if (video && realtime) applyShot(realtime.shot, (performance.now() - realtime.began) / 1000 / realtime.shot.seconds);
   return dt;
 }
 
@@ -364,48 +579,81 @@ async function h264Config(width: number, height: number, fps: number): Promise<V
   }
   return null;
 }
+/** AAC sound, the kind every video app takes inside an MP4. */
+const AAC: AudioEncoderConfig = { codec: 'mp4a.40.2', sampleRate: 48_000, numberOfChannels: 2, bitrate: 128_000 };
+/** Whether this browser can put sound into a clip it draws frame by frame. */
+export async function canEncodeSound(): Promise<boolean> {
+  if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return false;
+  try { return (await AudioEncoder.isConfigSupported(AAC)).supported === true; } catch { return false; }
+}
+/** Encode a whole piece of music and hand its packets to `add`. */
+async function encodeSound(buffer: AudioBuffer, add: (chunk: EncodedAudioChunk, meta?: EncodedAudioChunkMetadata) => void): Promise<void> {
+  let failed: Error | null = null;
+  const enc = new AudioEncoder({ output: add, error: (e) => { failed = e; } });
+  enc.configure(AAC);
+  const left = buffer.getChannelData(0), right = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : left;
+  const step = buffer.sampleRate;
+  for (let at = 0; at < buffer.length; at += step) {
+    const n = Math.min(step, buffer.length - at), data = new Float32Array(n * 2);
+    data.set(left.subarray(at, at + n), 0); data.set(right.subarray(at, at + n), n);
+    const piece = new AudioData({ format: 'f32-planar', sampleRate: buffer.sampleRate, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((at * 1e6) / buffer.sampleRate), data });
+    enc.encode(piece);
+    piece.close();
+  }
+  await enc.flush();
+  enc.close();
+  if (failed) throw failed as Error;
+}
 
 /**
- * Make a video with the settings chosen in the capture menu. Where the browser can encode frames
- * itself, the clip is drawn one frame at a time at the chosen size and rate (an MP4); otherwise the
- * window is recorded in real time.
+ * Make a video with the settings chosen in the capture menu, or with `over` in their place (the
+ * one-click clips). Where the browser can encode frames itself, the clip is drawn one frame at a time at
+ * the chosen size and rate (an MP4); otherwise the window is recorded in real time.
  */
-export async function recordVideo(): Promise<void> {
+export async function recordVideo(over: Partial<CaptureOptions> = {}): Promise<void> {
   if (video || offline || useCapture.getState().busy) return;
-  const o = useCapture.getState().options;
+  const o: CaptureOptions = { ...useCapture.getState().options, ...over };
   if (!glCanvas) { say('The 3D view is not ready yet.'); return; }
   const fixed = EXPORT_SIZES[o.size];
   const wGuess = o.size === 'window' ? even(Math.min(glCanvas.width, MAX_VIDEO_WIDTH)) : fixed.w;
   const hGuess = o.size === 'window' ? even(glCanvas.height) : fixed.h;
   const seconds = Math.max(1, Math.min(o.seconds, maxVideoSeconds(wGuess, hGuess, o.fps)));
   if (!(await h264Config(wGuess, hGuess, o.fps))) {
-    startRecording(seconds, o.fps, o.move);
+    startRecording(seconds, o.fps, o.move, o);
     if (video && o.size !== 'window') say('This browser cannot draw a video frame by frame, so it is recording this window in real time instead of the chosen size.');
     return;
   }
-  useCapture.setState({ busy: true });
+  useCapture.setState({ busy: true, ready: null });
   let f: Frame;
   try {
     f = await prepare(o.size, VIDEO_CREDIT_LINES);
     const w = f.w, h = f.viewH + f.stripH;
     const config = await h264Config(w, h, o.fps);
     if (!config) throw new Error('this size is not supported by the video encoder here');
+    const music = wantsSound(o) && (await canEncodeSound()) ? await renderMusic(seconds) : null;
     const { Muxer, ArrayBufferTarget } = await import('mp4-muxer');
     const target = new ArrayBufferTarget();
-    const muxer = new Muxer({ target, video: { codec: 'avc', width: w, height: h, frameRate: o.fps }, fastStart: 'in-memory' });
+    const muxer = new Muxer({ target, video: { codec: 'avc', width: w, height: h, frameRate: o.fps }, ...(music ? { audio: { codec: 'aac' as const, numberOfChannels: 2, sampleRate: music.sampleRate } } : {}), fastStart: 'in-memory' });
+    let sound = false;
+    if (music) { try { await encodeSound(music, (chunk, meta) => muxer.addAudioChunk(chunk, meta)); sound = true; } catch { /* a silent clip is still a clip */ } }
     const out = document.createElement('canvas');
     out.width = w; out.height = h;
     const ctx = out.getContext('2d', { alpha: false })!;
-    const s0 = subject();
+    const reel = o.reel ?? null;
+    const s0 = reel ? { ...subject(), name: reel.title } : subject();
+    const cards = wantsCards(o, seconds), line = tidyTitle(o.title);
     let failed: string | null = null, closing = false;
     const encoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => { failed = e.message; void end(); } });
     encoder.configure(config);
     const total = Math.round(seconds * o.fps);
+    const shot = beginShot(o, seconds);
     const end = async (): Promise<void> => {
       if (closing) return;
       closing = true;
       const made = offline?.done ?? 0;
       offline = null;
+      endShot(shot);
+      reel?.end();
       unstage();
       try {
         if (failed) throw new Error(failed);
@@ -413,18 +661,18 @@ export async function recordVideo(): Promise<void> {
         muxer.finalize();
         const blob = new Blob([target.buffer], { type: 'video/mp4' });
         if (!made || !blob.size) say('Recording produced no video.');
-        else { download(blob, captureFileName(s0.name, s0.iso, 'mp4')); say(`Video saved (MP4, ${w} × ${h}, ${o.fps} frames a second, ${(made / o.fps).toFixed(0)} s, ${(blob.size / 1e6).toFixed(1)} MB), credits included.`); }
+        else deliver(blob, captureFileName(s0.name, s0.iso, 'mp4'), `Video saved (MP4, ${w} × ${h}, ${o.fps} frames a second, ${(made / o.fps).toFixed(0)} s, ${(blob.size / 1e6).toFixed(1)} MB${sound ? ', with music' : ''}), credits included.`);
       } catch (e) { say(`The video could not be made: ${(e as Error).message}`); }
       finally { if (encoder.state !== 'closed') encoder.close(); useCapture.setState({ recording: null }); }
     };
     offline = {
-      fps: o.fps, total, done: 0, seconds, turns: CAMERA_MOVES[o.move].turns, pending: false,
+      fps: o.fps, total, done: 0, seconds, shot, reel, pending: false,
       ready: () => !closing && encoder.encodeQueueSize <= 2,
       drawn: (src) => {
         const me = offline;
         if (!me || !me.pending || closing) return;
         me.pending = false;
-        compose(ctx, src, f, me.done % 20 === 0);
+        compose(ctx, src, f, me.done % 20 === 0, { t: me.done / me.fps, seconds, cards, name: s0.name, line, speed: reel ? null : clipSpeed(shot), reel });
         const vf = new VideoFrame(out, { timestamp: Math.round((me.done * 1e6) / me.fps), duration: Math.round(1e6 / me.fps) });
         encoder.encode(vf, { keyFrame: me.done % (me.fps * 2) === 0 });
         vf.close();
@@ -437,6 +685,7 @@ export async function recordVideo(): Promise<void> {
     useCapture.setState({ recording: { started: performance.now(), seconds, frames: { done: 0, total } }, note: null });
   } catch (e) {
     offline = null;
+    o.reel?.end();
     unstage();
     say(`The video could not be made: ${(e as Error).message}`);
   } finally { useCapture.setState({ busy: false }); }

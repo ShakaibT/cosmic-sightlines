@@ -54,6 +54,14 @@ Size is a rough guide: S is about a session, M two or three, L more.
 | 43 | Bring your own model | L |
 | 44 | Vetting and reporting candidates | M |
 | 45 | Shared candidate lists (needs a server) | L |
+| 46 | Daily "Where in the sky?" game | S to M |
+| 47 | Vertical clips and cinematic shots | S to M |
+| 48 | Size line-up | S to M |
+| 49 | Your birthday sky | M |
+| 50 | Camera sky overlay and "see Hubble tonight" | M |
+| 51 | Fly into a deep field | L |
+| 52 | Be the telescope | M to L |
+| 53 | Black hole close-up | M |
 
 **Reassessed 2026-12-10, after Phase 14.** Order agreed with the author: 17, 16, 15, 18, 19, then the
 proposed phases 21 onward; Phase 20 (other languages) runs last of all, after every other phase. Phase 17 is the smallest and feeds later tours. Phase 16 is the heart of the "sightlines"
@@ -63,6 +71,11 @@ orbit solver, new archive). Phase 18 can now use compare (12), wavelengths (13) 
 kiosk mode can share the embed plumbing. Phase 20 goes to the very end, because every feature phase adds text to translate.
 Phases 21 to 45 are proposals, written the same day; none is researched yet and every source named in
 them is from memory. First picks: 21, 22, 23, 24, 36.
+
+**Added 2026-12-15.** Phases 46 to 53 are eight features the owner chose to make the site more
+eye-catching, more hands-on and more shared. They have full write-ups near the end of this file, none
+researched yet. Where they run among phases 28 to 45 is not decided; Phase 20 still runs last of all.
+Phases 47 and 46 were built first, on 2026-12-15, in that order, at the owner's request.
 
 Phases 9 and 10 come first because the site is already public: links get shared and most are opened on
 phones. After that the order follows what builds on what; 13, 14, 17, 18 and 20 are independent and can move.
@@ -471,7 +484,7 @@ Each gets a full write-up (how, to verify, badges, tests, done when) when it is 
   bursts as layers.
 - **34. Cosmic web upgrade.** SDSS and DESI galaxies; the volumes Roman and Euclid will map, at true scale.
 - **35. Milky Way upgrade.** Gaia-based dust and spiral arms, clusters, stellar streams, and the stars
-  orbiting the central black hole.
+  orbiting the central black hole (those stars are built in Phase 53 if it runs first).
 - **36. Build your own tour.** Visitors assemble steps from saved views with their own captions and
   share the tour as a link. Builds on share links and tours; no server needed if the tour fits in a link.
 - **37. Classroom pack.** Lesson plans, worksheets, a quiz mode in tours, a teacher's link builder.
@@ -575,6 +588,393 @@ artefacts or known objects; the site says so next to every result and shows what
 **Needs from you.** Who it is for (curious visitors, students, amateur astronomers, researchers);
 whether a server with accounts is acceptable (cost, moderation, privacy); whether visitors' own services
 may be called from the page.
+
+---
+
+## Proposed phases 46 to 53: reasons to come, stay and share (requested 2026-12-15, not yet researched)
+
+Eight features chosen by the owner on 2026-12-15 to make the site more eye-catching, more hands-on and
+more often shared. Written from the code as it stands and from memory: **every number, source and browser
+behaviour under "To verify" is unchecked**, and each phase starts with that check, as the rules at the top
+say. Numbered in the suggested build order: the two small ones first, 47 early because later phases end in
+a clip or a card, the two that need a real phone or a large new data set later.
+
+Shared rules for all eight: nothing a visitor types (a date, a place, a guess) leaves the browser or goes
+into a link unless they choose to share it; nothing new takes a server; each phase keeps to the memory
+ceilings in `src/memory.ts` and adds no frame buffers on phones.
+
+## Phase 46: Daily "Where in the sky?" game (S to M)
+
+**Status (2026-12-15).** Built and pushed the same day at the owner's word; not yet reviewed by eye on the live site. Rules in `src/game/daily.ts`,
+the game itself in `src/game/game.ts`, panel in `src/ui/Game.tsx`, schedule written by
+`npm run build:game` into `src/game/schedule.generated.ts` (730 days from the 48 pictures that have a
+frame on the sky and a preview; no picture returns within a week). Entry from the top bar, the welcome
+panel and `?game=1`. Decided here, open to change: one picture a day; five guesses; a click places a mark
+and a button makes it a guess; the visitor sits 3 million km north of Earth so nothing hides any sky;
+past days are not playable, practice with a random other picture is. What differed from the plan: the
+picture strip is taken off the page altogether during a game (a browser test found its names and file
+addresses still in the page when it was only hidden), and the picture is shown from memory, since its
+file name is its id. The hint names the constellation from the release page where it gives one (17 of
+48), otherwise the nearest constellation figure. Checked: unit tests for the day, the schedule, scoring,
+the result and the saved run; a browser test in all five targets that plays a day through and reads
+every attribute on the page for the title and id before the reveal. Not checked: a real phone (at phone
+size the panel covers about two thirds of the screen until folded), a second person in another time zone,
+how hard the pictures are in practice, and the observatories' use policies were not read again for this use.
+
+**Goal.** One puzzle a day: a telescope picture with its name hidden, and the visitor finds where on the
+sky it sits. A result that can be copied and posted without giving the answer away.
+
+**How.**
+- The puzzle for a day is picked from the picture list by the UTC date, the same for everyone, with no
+  server: a fixed shuffled order kept in the repo, so adding pictures never changes a past or current day.
+- The picture is shown small with its title, target name and outline hidden; its credit stays (the
+  telescope's name is a fair clue). The visitor turns the sky and clicks. The miss is the angle from the
+  click to the picture's centre, from `src/sky/measure.ts`; a click inside the picture's outline is a hit.
+- Up to five guesses. After each: the miss in degrees and which way to go. Then the reveal: the camera
+  flies to the picture and it opens as usual, so the game ends inside the real site.
+- Result text to copy: day number, one mark per guess by how close it was, the final miss, and a link to
+  the game (not to the answer). The Web Share sheet on phones.
+- Kept on the device only: today's guesses, streak, best miss. A practice mode with a random picture.
+- Harder setting: constellation lines and names off. Easier: a hint naming the constellation.
+- A link `?game=1` opens straight into today's puzzle, and the welcome panel offers it.
+
+**To verify.**
+- That nothing gives the answer away before the reveal: the preview's file name, the address bar, the
+  page title, labels on the sky, the gallery order.
+- That 49 pictures are enough to start (a seven-week cycle), and which further pictures or crops of the
+  all-sky surveys could widen the pool.
+- Each observatory's use policy as it applies to a game (the same display with credit; read them again
+  with this use in mind).
+
+**Simplified badges.** None expected. The reveal says how the miss was measured (to the centre; inside the
+outline counts as a hit).
+
+**Tests.** Date to puzzle, the same in every time zone and across the UTC midnight; adding a picture
+leaves earlier days unchanged; scoring, including a hit inside a large picture and a click across the
+0h/24h line; result text; streak over consecutive and skipped days. One browser test: play a day through
+and check the title appears nowhere on the page before the reveal.
+
+**Done when.** Two people in different time zones get the same puzzle, the copied result pastes cleanly
+into a message, and a first-time visitor can finish a round on a phone without instructions.
+
+**Needs from you.** One picture a day or a round of three; whether past days stay playable.
+
+## Phase 47: Vertical clips and cinematic shots (S to M)
+
+**Status (2026-12-15).** Built and pushed the same day at the owner's word; not yet reviewed by eye on the live site. Sizes 9:16, 4:5 and square;
+on the 9:16 frame the view fills the frame, its centre is moved up to the middle of the clear area, and
+the credits are written over the view where that area ends. Shots: push in and pull back (both ways of
+looking), beside the existing turns; a Clock setting that runs the clip through a set stretch of time
+and writes the speed on it; a title at the start and the site's address at the end; the site's music,
+made all at once for the clip's length; a share sheet on phones. "Make a clip" in the Capture menu, on
+every picture's card, in the Eclipses menu and on a planetary system's panel.
+Read 2026-12-15: Meta's ads guide for Instagram Reels ("at least 14% of the top, 35% of the bottom, and
+6% on each side"; file types MP4 and MOV); TikTok's in-feed ad specifications (9:16 recommended; .mp4,
+.mov and others, no WebM; no safe-area numbers, only template files); YouTube's help pages (a square or
+vertical upload of up to three minutes is a Short; MP4 and WebM both accepted). Instagram's own Reels
+help page and TikTok's upload help would not load, so nothing is claimed from them, and the safe area is
+Meta's figures applied to all three.
+What differed from the plan: no separate "along the sightline" or "from Earth out" shot (a push in from
+the outside view does that job); a tour step is still recorded as the window, in real time; time-lapses
+are a Clock setting, not shots. Checked: all five browser targets make a 1080 x 1920 H.264 MP4 from one
+click, with AAC sound in all but Firefox (it has no AAC encoder; its clips are silent); frames looked at
+by eye for framing, title, speed label and credits. Not checked: an upload to any of the three apps, a
+real phone, the share sheet (no emulator has one), how the music sounds, the real-time path with sound.
+
+**Added the same day at the owner's request, before anything was pushed: reels.** Eleven recordings that
+direct themselves, chosen in the Capture menu (`src/capture/reels.ts`): the telescopes compared (Earth
+close, Earth far, across to a picture, into it, two or three telescopes side by side), Earth to the edge,
+where the telescopes are, the daily game played through, the next solar eclipse, the sky in other
+light, into a picture, a day on Earth, the Moon and three planets, the Plough over 100,000 years, and
+another star's planets. A reel is a list of scenes that call the same functions the buttons call, with a caption each;
+frame-by-frame recording waits a few seconds of real time at the start of a scene for its pictures to
+arrive. The game reel never uses the day's own picture and is not counted as a day played. Afterwards the
+layers, survey, clock and panels are put back and the view returns to the opening one. Checked: each reel
+recorded once in headless Chromium at 1080 x 1920 and its frames looked at; unit tests for scene timing,
+captions and the choice of pictures to compare; a browser test that starts the game reel, stops it and
+checks the site is handed back. Not checked: any reel on a real graphics card or a phone (headless
+drawing took two to four minutes a reel; the other-light reel was changed after its last recording and
+not recorded again), the X-ray sky (left out of that reel: toward the Galaxy's centre it is nearly black), the real-time path, how well pictures have loaded at the moment
+each scene begins on a slow connection, and reels in Firefox or Safari beyond starting and stopping one.
+
+**Goal.** A clip made in two clicks that suits Reels, Shorts and TikTok: tall, well framed, with a title
+and credits that stay readable under those apps' own buttons.
+
+**How.**
+- New sizes beside the four in `EXPORT_SIZES` (`src/capture/credits.ts`): 1080 x 1920 (9:16),
+  1080 x 1350 (4:5) and 1080 x 1080. The scene is drawn at that shape, not cropped from the wide one.
+- A safe area for each shape: the subject, the title and the credit strip are kept clear of the bands
+  where the apps draw their own captions and buttons.
+- Shots beyond today's turns round the subject (`CAMERA_MOVES`): push in, pull back to the whole sky,
+  along the sightline from the telescope to its picture, from Earth out to the picture, and a time-lapse
+  with the clock running (a Hubble orbit, an eclipse shadow crossing, Roman's loop round L2). Each is a
+  camera path that depends only on time, so the frame-by-frame recorder gives the same clip every time.
+- A title card (object name and one line the visitor types) for the first second and a half, and an end
+  card with the site's address. Time-lapse clips carry the clock speed on screen.
+- "Make a clip" on the picture card, the eclipse panel, a planetary system and a tour step: it chooses
+  the shot and a length of 10 to 15 seconds; the Save menu keeps every option for those who want them.
+- The site's own generated music in the clip when it is switched on (nothing to license). On phones the
+  finished file goes to the share sheet.
+
+**To verify.**
+- Each platform's current size, length and safe-area guidance.
+- Which browsers record MP4 (H.264) and which only WebM, and whether the platforms accept WebM; whether a
+  sound track can be recorded in both the live and the frame-by-frame paths.
+- Sharing a file through the Web Share sheet on iOS and Android.
+
+**Simplified badges.** Time-lapses state their speed. Otherwise as the scene shown.
+
+**Tests.** The framing box for each shape; credits and title wrapped inside the safe area; camera position
+at a given time for each shot; file name. A browser test that a five-second 9:16 clip is saved in every
+engine.
+
+**Done when.** A 12-second vertical push-in on Carina is made in two clicks on a phone, its credits are
+readable, and it uploads to one of the three platforms without being re-encoded.
+
+**Needs from you.** The address or handle for the end card; whether music is in clips by default.
+
+## Phase 48: Size line-up (S to M)
+
+**Goal.** Any two or more bodies side by side at one true scale, from Hubble to the largest known stars,
+with the numbers said plainly.
+
+**How.**
+- A plain stage: the chosen bodies in a row, at one scale, with their real maps and models, a scale bar,
+  and a line in words ("109 Earths across", "1.3 million Earths by volume").
+- A ladder: one continuous pull-back through a fixed list (a spacecraft, Ceres, the Moon, Earth, Jupiter,
+  the Sun, then larger and larger stars), each new body arriving as the last shrinks. This is the part
+  made to be recorded with Phase 47.
+- "Compare with Earth" on every body's card, and the stars of other planetary systems from
+  `systems.json`, which already holds their widths.
+- Stars are drawn as discs coloured by temperature and darker toward the edge; only the Sun has a picture.
+- The choice of bodies goes in the share link.
+
+**To verify.**
+- A radius and a source for each body: the IAU values for planets and moons, mission pages for
+  spacecraft, a measured (interferometric) radius with its uncertainty for each star.
+- Which stars to call "largest": the published sizes of the biggest red supergiants disagree by tens of
+  per cent and those stars swell and shrink. Each needs a range, not one number.
+
+**Simplified badges.** The gaps between bodies are not to scale (they are side by side). Stars other than
+the Sun are plain discs. The largest stars carry their size range. Bodies that are not round keep their
+real shape where a model exists and are marked where it does not.
+
+**Tests.** Scale and spacing so every chosen body fits the screen at phone and desktop sizes; the ratio
+and volume wording; the ladder's order; link round trip.
+
+**Done when.** Earth beside the Sun, the Sun beside the largest star and Hubble beside the ISS each read
+correctly at a glance on a phone, with every size traceable to a named source.
+
+**Needs from you.** Which stars go in the ladder.
+
+## Phase 49: Your birthday sky (M)
+
+**Goal.** Type a date and see what Hubble, Webb and Roman were looking at that day, and meet your
+"birthday star": the one whose light left it about when you were born.
+
+**How.**
+- What the telescopes saw. The pointing logs in `public/data/pointing/` are short today: Roman from
+  September 2026, Webb from February 2022, Hubble only from 1 August 2026. This phase extends
+  `scripts/fetch-pointing.mjs` back to Hubble's launch in 1990, written as one file per year and fetched
+  only for the year asked about.
+- A date gives two answers: the day itself, when a telescope was flying then, and the same day of the
+  year in other years. Calibration exposures are left out; a target that is one of the gallery's pictures
+  or a named object comes first. Each answer flies to the place with the sightline drawn.
+- The birthday star: from the 133,542-star catalogue, the brightest star whose distance in light-years
+  matches the visitor's age within the distance's own uncertainty. It is shown on the sky with its
+  constellation, and whether it can be seen from the visitor's place tonight if Phase 19 has one. It
+  changes every year, which is a reason to come back.
+- The light bubble: a sphere of that radius round the Sun and the count of stars inside it (the
+  light-travel work of Phase 17).
+- A share card (4:5 and wide) with the day, the target, the star and the credits. The year is left off
+  the card unless the visitor ticks it, and the date is never put in a link.
+
+**To verify.**
+- Whether the archive can give Hubble's whole log (the row count, the paging fault found in Phase 16,
+  fair-use limits), and how large the yearly files come out.
+- How to turn observers' target names ("DARK", catalogue numbers) into something readable, and how many
+  days have nothing worth showing.
+- Distance uncertainties in the star catalogue for nearby bright stars, which come from HYG, not Gaia.
+- NASA's own "What did Hubble see on your birthday" page: this phase uses the observation log, not their
+  list of pictures; confirm nothing is taken from it.
+
+**Simplified badges.** Target names are as the observers typed them. "Light left when you were born" is
+true to within the star's distance uncertainty, which is shown. Telescope positions are whole pointings,
+not single exposures.
+
+**Tests.** Date to day of year, including 29 February and both sides of midnight; the right observations
+for dates already known from the gallery's exposure records; the star choice for a set of ages, with the
+uncertainty rule; the card's credits; the date absent from every link.
+
+**Done when.** Three known dates (one in each telescope's era) give the observation the archive lists, the
+birthday star for three ages matches a hand check against the catalogue, and the card saves on a phone.
+
+**Needs from you.** Whether the card may show the year at all; whether to open with this on the welcome panel.
+
+## Phase 50: Camera sky overlay and "see Hubble tonight" (M)
+
+**Goal.** Hold up a phone and see, over the real sky, where the pictures and telescopes are. Know when
+Hubble or the ISS will cross your own sky tonight.
+
+**How.**
+- Passes. From the place given in night-sky mode and the orbit elements already loaded
+  (`src/ephem/tle.ts`): the next passes that can really be seen, meaning the craft in sunlight
+  (`src/telescopes/sunlight.ts`), the sky dark at the visitor's place, and the craft well above the
+  horizon. Each pass lists start time, direction, greatest height, length and a rough brightness, is
+  drawn as a path on the night sky, and can be saved to a calendar as a file.
+- Said plainly where it applies: Hubble's orbit keeps it over the tropics, so from higher latitudes it
+  never rises, and the ISS is the one to look for.
+- Camera overlay. The rear camera's view behind the night-sky scene, steered by the phone's orientation
+  sensors (`deviceLook` in `src/sky/horizon.ts`, written in Phase 19 and never tried on a real phone).
+  Picture outlines, telescope directions (including "Webb is that way, below your feet"), planets and
+  bright star names. A picture's thumbnail opens when it is held in the centre.
+- Lining up: a phone's compass can be many degrees out and its camera's field of view is not reported,
+  so the visitor drags the overlay onto the Moon or a bright star once, and pinches to match the scale.
+- Camera frames stay on the device and are not recorded.
+
+**To verify.**
+- Orientation and camera permissions on iOS Safari and Android Chrome, and the changes they need in
+  `public/_headers` (the content security policy and permissions policy set in Phase 21).
+- Pass times against a published predictor for three places at different latitudes; how many days ahead
+  the orbit elements stay good enough.
+- A brightness model for Hubble and the ISS, or leave brightness out.
+
+**Simplified badges.** No bending of light by the air. Brightness is a rough estimate. The overlay is as
+good as the phone's compass until it is lined up by hand.
+
+**Tests.** The pass finder against published passes; the sunlit and dark-sky conditions; a latitude where
+Hubble never rises; orientation to direction; the calendar file.
+
+**Done when.** On a real iPhone and a real Android phone the overlay, once lined up, keeps the Moon's
+label on the Moon as the phone turns, and a predicted ISS pass is seen in the sky at the stated time.
+
+**Needs from you.** A real iPhone and Android phone for the check; nothing in this phase can be signed
+off in an emulator.
+
+## Phase 51: Fly into a deep field (L)
+
+**Goal.** A deep-field picture stops being flat: its galaxies sit at their measured distances and the
+visitor flies down the sightline through them, back through time.
+
+**How.**
+- One field to start, chosen for its catalogue: the JADES field in GOODS-South (which holds the Hubble
+  Ultra Deep Field) is the first candidate; the gallery's `jwst-deep-field` is the second. The field's
+  picture joins the gallery if it is not there.
+- A build script turns the public catalogue into a compact file: for each galaxy its place on the sky,
+  its redshift and whether that was measured from a spectrum or estimated from colours, its size, and
+  its cutout from the real picture.
+- Each galaxy is drawn as its own cutout, placed at its distance along the sightline (distances from
+  `src/core/cosmology.ts`). Seen from the telescope, the 3D galaxies fall exactly on the flat picture;
+  that is both the opening shot and the test.
+- The flight: out from the telescope, the Milky Way's foreground stars fall behind first, then galaxy
+  after galaxy, with a read-out of when the light now passing left ("9.2 billion years ago; the universe
+  was 4.6 billion years old") and the galaxy's name where it has one. It ends at the farthest galaxy
+  with a measured distance, with the microwave background as the wall beyond.
+- The true shape is shown first: a needle a few millionths as wide as it is long. A "widen" control then
+  spreads it sideways by a stated factor so the galaxies can be told apart.
+- Galaxies in an atlas of small pictures, fewer on phones, within the memory ceilings.
+
+**To verify.**
+- The JADES public release: what it contains (positions, redshifts of both kinds, outlines of each
+  galaxy), where it is hosted, and its terms and requested citation.
+- That the catalogue's positions line up with the released colour picture's own sky position.
+- The farthest galaxy with a spectroscopic distance in the field, and its published redshift.
+- Typical error of the colour-based redshifts, to state on screen.
+
+**Simplified badges.** Distances estimated from colours are marked and their typical error given.
+Galaxies are flat pictures facing the telescope, each as it looked when its light left, so the scene is
+not one moment in time. Sideways widening, when on, is stated. Distances depend on the cosmology named.
+
+**Tests.** Redshift to distance and to light-travel time against published values; the catalogue reader;
+cutout bounds; every placed galaxy projecting back onto its own pixel of the picture from the
+telescope's position.
+
+**Done when.** From the telescope the 3D galaxies match the flat picture to within a pixel, the flight
+holds its frame rate on a mid-range laptop and a phone, and the read-out at three well-known galaxies
+matches their published redshifts.
+
+**Needs from you.** Which field first; whether the flight also becomes a tour.
+
+## Phase 52: Be the telescope (M to L)
+
+**Goal.** The visitor operates Roman, Webb or Hubble: chooses a target, finds out whether it can be
+observed now, turns to it, and watches the exposure build from noise into the real picture.
+
+**How.**
+- The seat: the camera rides the spacecraft and looks down its sightline, with the instrument's real
+  field of view as the frame (the footprints of Phase 12).
+- The target comes from the gallery or the search box. The checks are the real ones already in
+  `src/telescopes/pointing.ts`: the allowed angles from the Sun for Roman and Webb, and Earth in the way
+  for Hubble, orbit by orbit. A target that fails is told why and when its next window opens, with a
+  button that moves the clock there.
+- The turn: the model swings to the target at its real turning rate, with the time it would take stated
+  and then shortened.
+- The exposure: the released picture is the end point. Frames are drawn from it with the grain of too
+  few photons, cosmic-ray streaks included, and add up; the picture clears as the square root of the
+  time. For Hubble the exposure stops each time Earth blocks the view. The clock on screen is the real
+  total exposure time where the archive records it (`public/data/images/exposures/`).
+- Afterwards: what the real telescope did, from the pointing log (when it observed this, for how long).
+- The whole run can be saved as a clip (Phase 47).
+
+**To verify.**
+- Turning rates and settling times for the three telescopes.
+- Hubble's avoidance angles for the Sun, the Moon and the bright edge of Earth, and whether passes
+  through the South Atlantic Anomaly are worth showing.
+- Which gallery pictures have their exposure times on record.
+
+**Simplified badges.** The grain is an illustration, not a model of the detector. Colour arrives in
+stages for show; rebuilding it from real filter layers is Phase 31. Guide stars, roll and schedules
+planned weeks ahead are left out.
+
+**Tests.** Every gallery picture with a known exposure date passes the checks on that date; a target
+known to be forbidden fails with the right reason; turn time for a given angle; the grain's statistics
+(signal to noise rising as the square root of time).
+
+**Done when.** A visitor can take Hubble's picture of a chosen target end to end on a phone, a forbidden
+target is refused with a true reason and a true next date, and the stated exposure time matches the archive.
+
+**Needs from you.** Whether to open with all three telescopes or Hubble alone.
+
+## Phase 53: Black hole close-up (M)
+
+**Goal.** Fly to the black hole at the centre of the Milky Way and to the one in M87, and see the sky
+behind each bent round it, with the stars that orbit ours moving on their real paths.
+
+**How.**
+- Two places, reached from search and the Go to menu: Sagittarius A* and M87*, each with its mass,
+  distance and size from the published measurements.
+- Light bending in the sky's own shaders: for each pixel, the direction looked up is turned by the angle
+  a non-rotating black hole gives it, from a small table worked out once. This gives the dark shadow, the
+  bright ring and the doubled sky round it. The Milky Way picture is bent exactly; stars drawn as points
+  are moved to their main bent position only. No extra frame buffers.
+- The Event Horizon Telescope's two pictures placed where they belong at true size, through the Phase 11
+  pipeline, so the shadow drawn can be compared with the shadow observed.
+- The stars round Sagittarius A*: S2 and the others with published orbits, moved by the existing orbit
+  solver (`src/ephem/kepler.ts`), with speed read out at closest approach. (These were listed under
+  Phase 35; they are built here and Phase 35 reuses them.)
+- "Our solar system at the same scale", as the planetary systems of Phase 26 have.
+- Glowing gas round the hole is off at first and, when switched on, is labelled as a model.
+
+**To verify.**
+- Mass and distance of both black holes and the measured ring sizes, from the Event Horizon Telescope
+  and GRAVITY papers.
+- Orbits of the S stars: the source, the elements, and the dates of S2's closest approaches.
+- The use terms of the Event Horizon Telescope's pictures.
+- That the bending holds frame rate on phones.
+
+**Simplified badges.** The black holes are treated as not spinning; real ones spin. Only the main bent
+image of each star is drawn. Effects of the visitor's own speed and of slowed time near the hole are left
+out. Glowing gas is a model.
+
+**Tests.** The bending table against the two textbook limits (the small-angle formula far out, and the
+critical distance at which light is captured); the shadow's size as seen from Earth against the published
+ring sizes; S2's position at published dates.
+
+**Done when.** The drawn shadow of each black hole matches the size of the observed ring, S2 passes
+closest approach on the published date, and the view holds its frame rate on a phone.
+
+**Needs from you.** Whether a modelled glowing disc is wanted at all, given that it is the one part not
+drawn from data.
 
 ---
 

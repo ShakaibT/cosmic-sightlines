@@ -1,3 +1,5 @@
+import { clipOfImage } from '../capture/clips';
+import { useCapture } from '../capture/capture';
 import { useMemo, useState } from 'react';
 import { PC_KM } from '../core/constants';
 import { vecToRaDec } from '../core/frames';
@@ -55,6 +57,7 @@ export function ImageCard({ im }: { im: SkyImage }) {
   const layers = useApp((s) => s.layers);
   const toggle = useApp((s) => s.toggleLayer);
   const mode = useApp((s) => s.viewMode);
+  const capturing = useCapture((c) => c.recording !== null || c.busy);
   const focus = useApp((s) => s.focus);
   const romanNow = useApp((s) => s.available.roman);
   const tel = telescopeInfo(im.telescope);
@@ -115,6 +118,7 @@ export function ImageCard({ im }: { im: SkyImage }) {
       <p>{m.curated.summary}</p>
 
       {m.tiles && im.wcs && <button className="primary" onClick={() => useApp.getState().set({ viewer: im.id })} title="Open the whole image flat, with nothing in the way, and zoom to single pixels (V)">Explore the full image</button>}
+      <button className="clip-button" disabled={capturing} onClick={() => void clipOfImage(im.id)} title="A 12-second tall video (9:16) that pushes in on this picture where it sits on the sky, with its title and credits. For Reels, Shorts and TikTok; more choices are in the Capture menu.">Make a clip</button>
       <div className="viewfrom dim">View it from</div>
       <div className="viewmodes" role="group" aria-label="Viewpoint">
         <button className={mode === 'look' && focus === 'eye' ? 'active' : ''} onClick={() => zoomFromHere(im.id)} title="Stay where you are, turn to the image and zoom in on it in place (or double-click the image in space)">Here</button>

@@ -1,4 +1,4 @@
-import { stopRecording, useCapture } from '../capture/capture';
+import { dismissReady, saveReady, shareReady, stopRecording, useCapture } from '../capture/capture';
 import { fullUrl } from '../capture/credits';
 import { shareUrl } from '../state/share';
 import { APP_NAME, AUTHOR } from './credits';
@@ -10,6 +10,15 @@ export function CaptureStatus() {
   const note = useCapture((s) => s.note);
   useTick(recording ? 4 : 0.5);
   const busy = useCapture((s) => s.busy);
+  const ready = useCapture((s) => s.ready);
+  if (ready && !recording && !busy) return (
+    <div className="capture-status capture-ready" role="status">
+      <span>{/\.png$/.test(ready.file.name) ? 'Picture' : 'Clip'} ready.</span>
+      <button className="primary" onClick={() => void shareReady()}>Share</button>
+      <button onClick={saveReady}>Save to this device</button>
+      <button onClick={dismissReady} aria-label="Discard it">×</button>
+    </div>
+  );
   if (!recording && !note && !busy) return null;
   const elapsed = recording ? Math.min(recording.seconds, (performance.now() - recording.started) / 1000) : 0;
   return (

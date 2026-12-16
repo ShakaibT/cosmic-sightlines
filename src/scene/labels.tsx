@@ -18,6 +18,8 @@ import { matchStars, starAt, starDirAt, starYears } from '../sky/starMotion';
 import { SOLAR_PLANETS, useSystems } from '../sky/systems';
 import { EXO, exoPlanetKm, exoPointKm, openSystem } from '../sky/visit';
 import { useMeasure } from '../sky/identify';
+import { useGame } from '../game/game';
+import { markOf, MARKS, missWords } from '../game/daily';
 import { formatAngle } from '../sky/measure';
 import { fromAltAz } from '../sky/horizon';
 import { NAMED_HOSTS, planetCount, useHosts } from '../sky/hosts';
@@ -139,6 +141,7 @@ export function LabelLayer() {
   const hosts = useHosts((s) => s.hosts);
   const images = useImages((s) => s.images);
   const measure = useMeasure();
+  const game = useGame();
   const pin = useApp((s) => s.pin);
   const night = useApp((s) => s.night);
   const localGroup = useGalaxies((s) => s.local);
@@ -205,6 +208,8 @@ export function LabelLayer() {
       {measure.on && measure.mode === 'identify' && measure.at && <Label id="measure-at" where={fixed(measure.at)} className="label-pin label-measure">{measure.status === 'done' && measure.hits[0] ? measure.hits[0].name : measure.status === 'loading' ? '…' : 'here'}</Label>}
       {measure.on && measure.mode === 'ruler' && measure.a && <Label id="measure-a" where={fixed(measure.a)} className="label-pin label-measure">{measure.b ? `A · ${formatAngle(angleBetween(measure.a, measure.b))}` : 'A'}</Label>}
       {measure.on && measure.mode === 'ruler' && measure.b && <Label id="measure-b" where={fixed(measure.b)} className="label-pin label-measure">B</Label>}
+      {game.on && game.guesses.map((x, i) => <Label key={`guess${i}`} id={`game-guess-${i}`} where={fixed(x.dir)} className="label-pin label-measure label-guess">{`${i + 1} ${MARKS[markOf(x)].square} ${x.hit ? 'found' : missWords(x.missRad)}`}</Label>)}
+      {game.on && game.pending && !game.revealed && <Label id="game-mark" where={fixed(game.pending)} className="label-pin label-mark">Your mark</Label>}
       {pin && <Label id="pin" where={fixed(pin.dir)} className="label-pin" onClick={() => useApp.getState().set({ pin: null })}>{pin.label}</Label>}
       {layers.constellationNames && nearSun && constellations.map((c, i) => (
         <Label key={`${c.id}:${i}`} id={`con:${c.id}:${i}`} where={fixed(raDecToVec(c.label[0] * DEG, c.label[1] * DEG))} className="label-sky label-con">

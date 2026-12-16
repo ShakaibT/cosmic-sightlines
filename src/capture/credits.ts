@@ -133,19 +133,105 @@ export function embedSnippet(viewUrl: string, title: string): string {
   return `<iframe src="${esc(embedUrl(viewUrl))}" title="${esc(title)}" width="800" height="500" style="border:0;max-width:100%" loading="lazy" allowfullscreen></iframe>`;
 }
 
-/** Export sizes on offer. 'window' is the view as it is on screen; the others are whole-frame sizes, credit strip included. */
+/**
+ * The parts of a tall frame the video apps cover with their own captions and buttons, as shares of the
+ * frame. Meta's ads guide for Instagram Reels (read 2026-12-15) says to leave "at least 14% of the top,
+ * 35% of the bottom, and 6% on each side" free of text and anything important; it is the strictest rule
+ * any of the three apps publishes as numbers, so one set serves Reels, Shorts and TikTok.
+ */
+export interface SafeArea { top: number; bottom: number; side: number }
+export const TALL_SAFE: SafeArea = { top: 0.14, bottom: 0.35, side: 0.06 };
+export interface ExportShape { label: string; w: number; h: number; safe?: SafeArea }
+/**
+ * Export sizes on offer. 'window' is the view as it is on screen; the others are whole-frame sizes,
+ * credit strip included. A size with a `safe` area has no strip: the view fills the frame and the
+ * credits are written over it, inside that area.
+ */
 export const EXPORT_SIZES = {
   window: { label: 'This window', w: 0, h: 0 },
+  tall: { label: 'Tall 9:16 (1080 × 1920): Reels, Shorts, TikTok', w: 1080, h: 1920, safe: TALL_SAFE },
+  portrait: { label: 'Portrait 4:5 (1080 × 1350)', w: 1080, h: 1350 },
+  square: { label: 'Square (1080 × 1080)', w: 1080, h: 1080 },
   '1080': { label: '1080p (1920 × 1080)', w: 1920, h: 1080 },
   '1440': { label: '1440p (2560 × 1440)', w: 2560, h: 1440 },
   '2160': { label: '4K (3840 × 2160)', w: 3840, h: 2160 },
-} as const;
+} as const satisfies Record<string, ExportShape>;
 export type ExportSize = keyof typeof EXPORT_SIZES;
+export const safeOf = (size: ExportSize): SafeArea | null => (EXPORT_SIZES[size] as ExportShape).safe ?? null;
+/** The box inside a `w` by `h` frame that the apps leave clear, in pixels. */
+export function safeBox(w: number, h: number, safe: SafeArea): { x: number; y: number; w: number; h: number } {
+  const x = Math.round(w * safe.side), y = Math.round(h * safe.top);
+  return { x, y, w: w - 2 * x, h: Math.round(h * (1 - safe.bottom)) - y };
+}
+/** How far below the middle of the frame the middle of the clear box sits, pixels (negative: above). The subject is drawn there. */
+export const safeShift = (h: number, safe: SafeArea): number => ((safe.top - safe.bottom) / 2) * h;
 export const VIDEO_LENGTHS = [5, 10, 15, 30, 60, 120, 300] as const;
 export const VIDEO_RATES = [30, 60] as const;
-/** How far the camera circles its subject over the whole clip, in turns. */
-export const CAMERA_MOVES = { still: { label: 'Still (or as you move it)', turns: 0 }, quarter: { label: 'Quarter turn round the subject', turns: 0.25 }, half: { label: 'Half turn', turns: 0.5 }, full: { label: 'Full turn', turns: 1 } } as const;
+/**
+ * What the camera does over a clip. `turns`: how far it circles its subject. `zoom`: 'in' ends on the
+ * view as it was framed, having started farther back; 'out' starts there and draws back.
+ */
+export const CAMERA_MOVES = {
+  still: { label: 'Still (or as you move it)', turns: 0, zoom: null },
+  push: { label: 'Push in: ends on this view', turns: 0, zoom: 'in' },
+  pull: { label: 'Pull back: starts on this view', turns: 0, zoom: 'out' },
+  quarter: { label: 'Quarter turn round the subject', turns: 0.25, zoom: null },
+  half: { label: 'Half turn', turns: 0.5, zoom: null },
+  full: { label: 'Full turn', turns: 1, zoom: null },
+} as const satisfies Record<string, { label: string; turns: number; zoom: 'in' | 'out' | null }>;
 export type CameraMove = keyof typeof CAMERA_MOVES;
+/** How many times farther back (or wider) the far end of a push or pull is. */
+export const ZOOM_SPAN = 5;
+/** Slow at both ends, 0 to 1. */
+export const ease = (u: number): number => { const t = Math.max(0, Math.min(1, u)); return t * t * (3 - 2 * t); };
+export interface ShotStart { az: number; dist: number; fov: number; look: boolean }
+/**
+ * Where the camera is a share `u` (0 to 1) of the way through a clip, from where it stood when the clip
+ * began. It depends on nothing else, so a clip drawn twice is the same clip. Looking out from one spot
+ * the zoom changes the field of view (never wider than `maxFov`); circling a body it changes the distance
+ * (never beyond `maxDist`), and only then can the camera turn round its subject.
+ */
+export function shotAt(move: CameraMove, u: number, start: ShotStart, maxFov = 100, maxDist = Infinity): { az: number; dist: number; fov: number } {
+  const m = CAMERA_MOVES[move];
+  const t = Math.max(0, Math.min(1, u));
+  const out = m.zoom === 'in' ? 1 - ease(t) : m.zoom === 'out' ? ease(t) : 0;
+  const far = start.look ? Math.min(ZOOM_SPAN, maxFov / start.fov) : Math.min(ZOOM_SPAN, maxDist / start.dist);
+  const k = Math.max(1, far) ** out;
+  return { az: start.look ? start.az : start.az + m.turns * 2 * Math.PI * t, dist: start.look ? start.dist : start.dist * k, fov: start.look ? start.fov * k : start.fov };
+}
+
+/** Stretches of simulated time a clip can run through, whatever its length. 'clock' leaves the clock as the visitor set it. */
+export const TIME_LAPSES = {
+  clock: { label: 'As the clock is set', seconds: 0 },
+  orbit: { label: 'One and a half hours (a Hubble orbit)', seconds: 5400 },
+  hours: { label: 'Four hours (an eclipse)', seconds: 4 * 3600 },
+  day: { label: 'One day', seconds: 86_400 },
+  month: { label: 'Thirty days', seconds: 30 * 86_400 },
+  halfYear: { label: 'Half a year (Roman’s loop round L2)', seconds: 182.625 * 86_400 },
+  year: { label: 'One year', seconds: 365.25 * 86_400 },
+} as const satisfies Record<string, { label: string; seconds: number }>;
+export type TimeLapse = keyof typeof TIME_LAPSES;
+/** The clock's speed in words, for the clip: simulated seconds that pass in one second of video. Null at real time or stopped. */
+export function speedLabel(simPerSecond: number): string | null {
+  const s = Math.abs(simPerSecond);
+  if (!Number.isFinite(s) || s < 1.5) return null;
+  const units: [number, string][] = [[365.25 * 86_400, 'year'], [86_400, 'day'], [3600, 'hour'], [60, 'minute'], [1, 'second']];
+  const [size, name] = units.find(([n]) => s >= n * 0.995) ?? units[4];
+  const n = s / size, shown = n >= 100 ? Math.round(n).toLocaleString('en-US') : n >= 10 ? n.toFixed(0) : (Math.round(n * 10) / 10).toString();
+  return `1 second = ${shown} ${name}${shown === '1' ? '' : 's'}`;
+}
+
+/** Seconds the title stays up at the start of a clip, and the end card at its end; each fades over `CARD_FADE`. */
+export const TITLE_SECONDS = 1.5, END_SECONDS = 1.5, CARD_FADE = 0.5;
+/** Clips shorter than this get no cards: there would be nothing left between them. */
+export const MIN_CARD_CLIP = 6;
+/** How strongly the title (0 to 1) is drawn `t` seconds into a clip. */
+export const titleAlpha = (t: number): number => Math.max(0, Math.min(1, (TITLE_SECONDS + CARD_FADE - t) / CARD_FADE));
+/** How strongly the end card is drawn `t` seconds into a clip `seconds` long. */
+export const endAlpha = (t: number, seconds: number): number => Math.max(0, Math.min(1, (t - (seconds - END_SECONDS)) / CARD_FADE));
+/** The visitor's own line for the title, tidied: one line, no more than `MAX_TITLE` characters. */
+export const MAX_TITLE = 60;
+export const tidyTitle = (text: string): string => text.replace(/\s+/g, ' ').trim().slice(0, MAX_TITLE);
 
 /** Video bit rate for a frame size and rate, bits per second: generous, because star fields compress badly. */
 export const videoBitrate = (w: number, h: number, fps: number): number => Math.round(Math.max(8e6, w * h * fps * 0.12));

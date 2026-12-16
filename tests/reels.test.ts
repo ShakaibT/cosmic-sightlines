@@ -1,0 +1,100 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { CAPTION_FADE, captionAlpha, comparisonSet, logBetween, REELS, reelSeconds, runOf, sceneAt, type Scene } from '../src/capture/reels';
+import { toSkyImage, type ManifestImage } from '../src/images/catalog';
+import { overlaps } from '../src/images/compare';
+
+const manifest = JSON.parse(readFileSync(join(__dirname, '..', 'public', 'data', 'images', 'images.json'), 'utf8')) as { images: ManifestImage[] };
+const images = manifest.images.map(toSkyImage).filter((im) => im.wcs && im.m.tiles && im.m.kind === 'image');
+
+describe('a reel’s scenes over the length of the clip', () => {
+  const scenes: Scene[] = [{ seconds: 4 }, { seconds: 2 }, { seconds: 6 }];
+  it('adds up to the clip’s length', () => expect(reelSeconds(scenes)).toBe(12));
+  it('finds the scene playing at a time, and how far through it is', () => {
+    expect(sceneAt(scenes, 0)).toMatchObject({ index: 0, u: 0 });
+    expect(sceneAt(scenes, 3)).toMatchObject({ index: 0, u: 0.75 });
+    expect(sceneAt(scenes, 4)).toMatchObject({ index: 1, u: 0 });
+    expect(sceneAt(scenes, 5)).toMatchObject({ index: 1, u: 0.5, into: 1 });
+    expect(sceneAt(scenes, 9)).toMatchObject({ index: 2, u: 0.5 });
+  });
+  it('holds the last scene at its end if the clock runs over', () => {
+    expect(sceneAt(scenes, 12)).toMatchObject({ index: 2, u: 1 });
+    expect(sceneAt(scenes, 99)).toMatchObject({ index: 2, u: 1 });
+  });
+  it('fades a caption in at the start of its scene and out at the end', () => {
+    expect(captionAlpha(0, 4)).toBe(0);
+    expect(captionAlpha(CAPTION_FADE / 2, 4)).toBeCloseTo(0.5, 9);
+    expect(captionAlpha(2, 4)).toBe(1);
+    expect(captionAlpha(4 - CAPTION_FADE / 2, 4)).toBeCloseTo(0.5, 9);
+    expect(captionAlpha(4, 4)).toBe(0);
+  });
+  it('zooms evenly in ratio, not in kilometres', () => {
+    expect(logBetween(10, 1000, 0)).toBeCloseTo(10, 9);
+    expect(logBetween(10, 1000, 0.5)).toBeCloseTo(100, 9);
+    expect(logBetween(10, 1000, 1)).toBeCloseTo(1000, 9);
+  });
+});
+
+describe('running a reel', () => {
+  const log: string[] = [];
+  const scenes: Scene[] = [
+    { seconds: 2, caption: 'one', enter: () => log.push('enter 0'), during: (u) => log.push(`0@${u.toFixed(2)}`), hold: 500 },
+    { seconds: 1, enter: () => log.push('enter 1') },
+    { seconds: 2, caption: 'three', enter: () => log.push('enter 2'), inset: 'x.jpg' },
+  ];
+  it('enters every scene once and in order, even when a frame steps over a short one', () => {
+    let clock = 0;
+    const run = runOf(REELS[0], scenes, null, () => clock);
+    run.tick(0);
+    run.tick(1);
+    expect(log).toEqual(['enter 0', '0@0.00', '0@0.50']);
+    // Straight from the first scene into the third.
+    run.tick(3.5);
+    run.tick(4);
+    expect(log.filter((l) => l.startsWith('enter'))).toEqual(['enter 0', 'enter 1', 'enter 2']);
+    clock = 10;
+  });
+  it('waits at the start of a scene that asks for time to load, and no longer', () => {
+    let clock = 1000;
+    const run = runOf(REELS[0], scenes, null, () => clock);
+    run.tick(0);
+    expect(run.holding()).toBe(true);
+    clock = 1499;
+    expect(run.holding()).toBe(true);
+    clock = 1500;
+    expect(run.holding()).toBe(false);
+  });
+  it('gives the caption and the corner picture of the scene that is playing', () => {
+    const picture = { image: {} as CanvasImageSource, aspect: 1.5 };
+    const run = runOf(REELS[0], scenes, picture, () => 0);
+    expect(run.caption(1)).toEqual({ text: 'one', alpha: 1 });
+    expect(run.caption(2.5)).toBeNull();
+    expect(run.caption(4)?.text).toBe('three');
+    expect(run.inset(1)).toBeNull();
+    expect(run.inset(4)).toMatchObject({ aspect: 1.5, alpha: 1 });
+    expect(run.title).toBe(REELS[0].title);
+  });
+});
+
+describe('the reels on offer', () => {
+  it('each has its own id, a title and a line for the menu', () => {
+    expect(new Set(REELS.map((r) => r.id)).size).toBe(REELS.length);
+    expect(REELS.length).toBeGreaterThanOrEqual(6);
+    for (const r of REELS) { expect(r.title.length, r.id).toBeGreaterThan(3); expect(r.blurb.length, r.id).toBeGreaterThan(10); }
+    // The ones asked for by name: the telescopes compared, and the daily game.
+    expect(REELS.map((r) => r.id)).toEqual(expect.arrayContaining(['compared', 'game']));
+  });
+  it('the comparison reel finds a picture that other telescopes have also taken', () => {
+    const set = comparisonSet(images)!;
+    expect(set).not.toBeNull();
+    expect(set.others.length).toBeGreaterThanOrEqual(1);
+    const scopes = [set.main.telescope, ...set.others.map((o) => o.telescope)];
+    expect(new Set(scopes).size).toBe(scopes.length);
+    for (const o of set.others) expect(overlaps(set.main, o), o.id).toBe(true);
+  });
+  it('finds nothing to compare among pictures that share no sky', () => {
+    expect(comparisonSet([])).toBeNull();
+    expect(comparisonSet(images.slice(0, 1))).toBeNull();
+  });
+});

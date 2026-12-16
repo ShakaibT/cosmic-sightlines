@@ -170,6 +170,22 @@ input[type='datetime-local'] { color-scheme: dark; }
 .measurebox a { color: inherit; }
 .label-measure span { border-style: solid; }
 .app.measuring canvas { cursor: crosshair; }
+/* The daily game takes the screen: the picture strip, the side panels and the tools that would name the picture are put away. */
+.app.gaming canvas { cursor: crosshair; }
+.app.gaming .label { pointer-events: none; }
+.app.gaming .gallery, .app.gaming .layers, .app.gaming .readout, .app.gaming .menu-tab, .app.gaming .timeline, .app.gaming .clear-exit, .app.gaming .search, .app.gaming .tiers, .app.gaming .scalehud { display: none; }
+.gamebox .check { flex-wrap: nowrap; align-items: flex-start; }
+.gamebox { width: 300px; max-height: calc(100% - var(--top) - 120px); overflow-y: auto; left: 14px; }
+.gamebox .bar > span:last-child { display: flex; gap: 4px; }
+.gamebox .game-picture { display: flex; align-items: center; justify-content: center; min-height: 120px; background: #000; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.gamebox .game-picture img { display: block; max-width: 100%; max-height: 240px; user-select: none; -webkit-user-drag: none; }
+.gamebox .game-guesses { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+.gamebox .game-end { display: flex; flex-direction: column; gap: 6px; }
+.gamebox textarea { width: 100%; box-sizing: border-box; font: 11px/1.4 ui-monospace, Menlo, monospace; background: #05070b; color: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 4px; }
+.label-guess span { border-style: solid; }
+.label-mark span { border-style: solid; color: #fff; border-color: #fff; }
+.label-mark::before { border-color: #fff; }
+@media (max-width: 760px) { .gamebox, .app.no-left .gamebox { left: 8px; top: calc(var(--top) + 8px); width: min(250px, calc(100vw - 16px)); max-height: 62dvh; } .gamebox .game-picture img { max-height: 130px; } .gamebox .game-picture { min-height: 70px; } }
 /* While measuring, a click on a name goes through to the sky behind it. The tab key still reaches the names. */
 .app.measuring .label { pointer-events: none; }
 @media (max-width: 760px) { .measurebox, .app.no-left .measurebox { top: 118px; bottom: auto; max-height: 46dvh; } }
@@ -246,6 +262,8 @@ button.link { background: none; border: none; padding: 0; margin: 0; color: #7fb
 
 /* ---- Phase 7: top-bar tools, search, tours, About, narrow windows ---- */
 .tools { display: flex; gap: 6px; margin-left: auto; align-items: center; flex-wrap: wrap; }
+/* On an ordinary laptop the bar's buttons sit a little closer, so that all of them stay on one row. */
+@media (min-width: 761px) and (max-width: 1720px) { .topbar { column-gap: 10px; } .tools { gap: 4px; } .tools > button, .tools > * > button { padding-left: 7px; padding-right: 7px; } }
 .mapbtn { margin-left: 0; }
 .menu { position: relative; }
 .menu-body { right: 0; top: calc(100% + 6px); width: 300px; max-height: 70vh; overflow: auto; z-index: 30; display: flex; flex-direction: column; gap: 4px; }
@@ -556,6 +574,11 @@ button.primary { display: block; width: 100%; margin-bottom: 6px; border-color: 
 .capture-menu .cap-row select { flex: 1; min-width: 0; }
 .capture-menu .cap-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
 .capture-menu .cap-buttons button { padding: 2px 7px; font-size: 11px; }
+.capture-menu .reel-picker { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+.capture-menu .cap-check { display: flex; align-items: center; gap: 6px; margin: 3px 0; font-size: 12px; }
+.capture-menu .cap-title { width: 100%; margin: 2px 0 4px; }
+.clip-button { display: block; width: 100%; margin-bottom: 6px; }
+.capture-ready button.primary { display: inline-block; width: auto; margin: 0; }
 .capture-menu hr { width: 100%; border: none; border-top: 1px solid var(--line); margin: 6px 0; }
 .capture-menu > small { margin-bottom: 4px; }
 .capture-menu textarea { width: 100%; font: 10px/1.3 ui-monospace, Menlo, monospace; background: #05070b; color: var(--text, #dfe6f3); border: 1px solid var(--line); border-radius: 4px; padding: 4px; resize: vertical; }

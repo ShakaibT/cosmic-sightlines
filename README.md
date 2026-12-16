@@ -74,16 +74,44 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
     outermost zoom level reads 13.8 billion years for the microwave background, with the cosmology
     named (flat ΛCDM, Planck 2018: H₀ 67.4 km/s/Mpc, Ωm 0.315).
 - **Capture** (top bar): take the view with you, with credit attached.
-  - *Size*: this window, or a fixed frame of 1080p, 1440p or 4K (3840 × 2160). A fixed size is the
-    whole file, credit strip included; the view is re-drawn at that size and shape, not enlarged
-    from the screen.
+  - *Make a clip of this view*: one click for a 12-second tall video (9:16, 1080 × 1920) made for
+    Reels, Shorts and TikTok, with a title, the credits, the site's music if it is on, and a camera
+    move chosen to suit: a push in when looking out at the sky, half a turn when circling a body.
+    The same button is on every picture's card, in the Eclipses menu (four hours round the time
+    shown, with the clock's speed on screen) and on a planetary system's panel. On a phone the
+    finished clip can go straight to the share sheet.
+  - *Reel* and *Make this reel*: recordings that direct themselves. The site plays a short piece
+    with captions, in the size chosen below, and then puts the view back as it was:
+    *One sky, many telescopes* (in to Earth, out past the Moon, across to a picture, into it, and
+    the same patch of sky from two or three telescopes with the divider sweeping across);
+    *From Earth to the edge* (straight out to the largest scale); *Where the telescopes are*
+    (Hubble in low orbit, Webb and Roman at L2); *Where in the sky?* (the daily game played through,
+    never with the day's own picture, and never counted as a day played); *The Moon's shadow* (the
+    next solar eclipse after the date shown, three hours in ten seconds); *The sky in other light*
+    (the Milky Way's centre from radio to gamma rays); *Into a picture* (one picture from its place
+    on the sky down to its fine detail); *A day on Earth* (daylight, dusk and city lights); *Worlds
+    next door* (the Moon, Mars, Jupiter and Saturn); *Stars on the move* (the Plough over 100,000
+    years); *Another sun's planets* (TRAPPIST-1 beside our own planets' orbits). Every frame is the site itself doing what a
+    visitor could make it do; nothing is drawn specially for the recording but the words. A reel
+    takes a few minutes to draw at the tall size. *Stop and save* keeps what has been drawn.
+  - *Size*: this window; tall 9:16, portrait 4:5 or square, each 1080 wide; or a fixed frame of
+    1080p, 1440p or 4K (3840 × 2160). A fixed size is the whole file, credit strip included; the
+    view is re-drawn at that size and shape, not enlarged from the screen. The tall frame has no
+    strip: the view fills it, and the subject, title and credits are kept out of the top 14%, the
+    bottom 35% and the outer 6% of each side, where those apps draw their own buttons and captions
+    (the figures are from Meta's ads guide for Reels, the strictest any of the three publishes).
   - *Camera*: move to the sunlit side, the night side, straight above or below the plane of the
     planets, closer or farther. These move the live view, so what you see is what is saved.
   - *Save picture* (or press P): a PNG with the name labels drawn in and a strip underneath naming
     the site, its author, what is shown and the sources of what is on screen (the image's own
     credit line first).
   - *Record* (Shift+P starts, or stops): a video of 5 seconds to 5 minutes at 30 or 60 frames a
-    second, optionally with the camera making a quarter, half or full turn round its subject. In
+    second, optionally with the camera pushing in to the view as framed, pulling back from it, or
+    making a quarter, half or full turn round its subject. *Clock* runs the clip through a set
+    stretch of time (a Hubble orbit, a day, a month, half a year, a year) whatever its length, and
+    writes the speed on the clip ("1 second = 20 minutes"). *Title* puts the subject's name, and a
+    line of your own, over the first second and a half and the site's address over the last. *Music*
+    puts the site's generated music in the clip (not in Firefox, which cannot encode it). In
     browsers that can encode video themselves (WebCodecs: current Chrome, Edge, Safari and Firefox)
     the clip is drawn one frame at a time and written as an H.264 MP4, so 4K at 60 frames a second
     plays smoothly however long it took to draw; the simulation's clock advances by exactly one
@@ -207,6 +235,35 @@ credit, at the bottom right (and in the credits of any picture or video you expo
 
 Not modelled: buildings and trees, land below sea level (drawn at sea level), live weather for the present hour,
 sub-metre imagery (none is openly licensed worldwide).
+
+## Daily game: Where in the sky?
+
+*Game* in the top bar (or the address with `?game=1`) shows one telescope picture a day with its
+name hidden. Turn the sky, click where you think the picture sits, and press *Guess here*; you have
+five guesses. A click inside the picture's own outline is a hit; a miss is measured from your mark to
+the middle of the picture, and you are told how far off you were and which way to go. At the end the
+picture appears where it belongs, and *Copy result* gives a few lines to post that name neither the
+picture nor its place:
+
+```
+Cosmic Sightlines: Where in the sky? #12
+⬛🟥🟧🟩
+Found in 4 of 5
+https://…/?game=1
+```
+
+- The puzzle is the same for everyone and changes at midnight UTC. No server is involved: the day
+  number is counted from 15 December 2026 and looked up in a list kept in the repository
+  (`src/game/schedule.generated.ts`).
+- While you play, the picture strip, the side panels, search and every label that would name a
+  picture are put away, and the picture itself is shown from memory so that its file name is not on
+  the page.
+- *Hint* names the constellation, and *Harder* removes the constellation lines and names; the result
+  says when either was used. *Mark the centre* places the mark without a click.
+- Your guesses, and how many days in a row you have found the picture, are kept on your device only.
+- *Practise with another* plays any other picture; practice is not counted or saved.
+- After adding pictures, `npm run build:game` plans them into the days that have not come yet. Days
+  already played, today and tomorrow are never changed.
 
 ## Night sky
 

@@ -92,27 +92,27 @@ function build(): boolean {
 }
 const track = (...o: OscillatorNode[]): void => { for (const x of o) { live.push(x); x.onended = () => { live = live.filter((y) => y !== x); }; } };
 
-function pad(freq: number, t: number, dur: number, level: number, wave: OscillatorType): void {
-  if (!ctx) return;
+function pad(freq: number, t: number, dur: number, level: number, wave: OscillatorType, c: BaseAudioContext | null = ctx, into: AudioNode = filter): void {
+  if (!c) return;
   for (const [k, cents] of [-6, 5].entries()) {
-    const o = ctx.createOscillator(), g = ctx.createGain(), pan = ctx.createStereoPanner(), sway = ctx.createOscillator(), depth = ctx.createGain();
+    const o = c.createOscillator(), g = c.createGain(), pan = c.createStereoPanner(), sway = c.createOscillator(), depth = c.createGain();
     o.type = wave; o.frequency.value = freq; o.detune.value = cents;
     sway.frequency.value = 0.05 + Math.random() * 0.12; depth.gain.value = 4; sway.connect(depth); depth.connect(o.detune);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(level, t + dur * 0.4); g.gain.linearRampToValueAtTime(0, t + dur * 1.25);
     pan.pan.value = k ? 0.5 : -0.5;
-    o.connect(g); g.connect(pan); pan.connect(filter);
+    o.connect(g); g.connect(pan); pan.connect(into);
     o.start(t); sway.start(t); o.stop(t + dur * 1.3); sway.stop(t + dur * 1.3);
-    track(o, sway);
+    if (c === ctx) track(o, sway);
   }
 }
-function bell(freq: number, t: number): void {
-  if (!ctx) return;
-  const o = ctx.createOscillator(), over = ctx.createOscillator(), g = ctx.createGain(), og = ctx.createGain();
+function bell(freq: number, t: number, c: BaseAudioContext | null = ctx, into: AudioNode = filter): void {
+  if (!c) return;
+  const o = c.createOscillator(), over = c.createOscillator(), g = c.createGain(), og = c.createGain();
   o.frequency.value = freq; over.frequency.value = freq * 2.01; og.gain.value = 0.25;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 5);
-  o.connect(g); over.connect(og); og.connect(g); g.connect(filter);
+  o.connect(g); over.connect(og); og.connect(g); g.connect(into);
   o.start(t); over.start(t); o.stop(t + 5.2); over.stop(t + 5.2);
-  track(o, over);
+  if (c === ctx) track(o, over);
 }
 function nextChord(): void {
   if (!running || !ctx) return;
@@ -157,6 +157,59 @@ function begin(): void {
     useMusic.setState({ sounding: true });
     nextChord(); nextBell();
   }).catch(() => { /* not allowed yet */ });
+}
+
+/**
+ * When the chords and bells of a piece `seconds` long begin, for a mood: chords one after another from the
+ * start, bells at the moments `chance` allows. `random` is the source of chance (0 to 1), so a test can fix it.
+ */
+export function musicPlan(seconds: number, mood: Mood, random: () => number = Math.random): { chords: { t: number; index: number }[]; bells: { t: number; chord: number; step: number; high: boolean }[] } {
+  const chords: { t: number; index: number }[] = [], bells: { t: number; chord: number; step: number; high: boolean }[] = [];
+  // Clips are short, so chords change faster than in the endless version: at least two in any clip.
+  const hold = Math.max(3, Math.min(mood.hold, seconds / 2));
+  for (let t = 0, i = 0; t < seconds; t += hold, i++) chords.push({ t, index: i % mood.chords.length });
+  for (let t = 0.6 + random() * 1.5; t < seconds - 1; t += 1.2 + random() * 2.8)
+    if (random() < mood.bells) bells.push({ t, chord: Math.min(chords.length - 1, Math.floor(t / hold)), step: Math.floor(random() * mood.scale.length), high: random() < 0.3 });
+  return { chords, bells };
+}
+
+/** Sample rate of music made for a clip, Hz. */
+export const CLIP_SAMPLE_RATE = 48_000;
+/**
+ * The music for a clip, made all at once instead of as it plays: `seconds` of the chosen mood in stereo,
+ * fading in at the start and out at the end. Null where the browser cannot make sound off-line.
+ */
+export async function renderMusic(seconds: number, moodId: MoodId = useMusic.getState().mood, volume = 1): Promise<AudioBuffer | null> {
+  const OC = typeof window === 'undefined' ? undefined : window.OfflineAudioContext ?? (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext }).webkitOfflineAudioContext;
+  if (!OC) return null;
+  try {
+    const c = new OC(2, Math.ceil(seconds * CLIP_SAMPLE_RATE), CLIP_SAMPLE_RATE);
+    const m: Mood = MOODS[moodId];
+    const out = c.createGain(), low = c.createBiquadFilter(), echo = c.createConvolver(), wet = c.createGain(), dry = c.createGain();
+    low.type = 'lowpass'; low.Q.value = 0.4; low.frequency.value = m.cutoff;
+    wet.gain.value = 0.75; dry.gain.value = 0.5;
+    const n = Math.floor(c.sampleRate * 4), buf = c.createBuffer(2, n, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2.6; }
+    echo.buffer = buf;
+    low.connect(dry); low.connect(echo); echo.connect(wet); dry.connect(out); wet.connect(out); out.connect(c.destination);
+    const level = Math.max(0, Math.min(1, volume)) * LOUDEST, fade = Math.min(1.2, seconds / 4);
+    out.gain.setValueAtTime(0, 0); out.gain.linearRampToValueAtTime(level, fade);
+    out.gain.setValueAtTime(level, Math.max(fade, seconds - fade)); out.gain.linearRampToValueAtTime(0, seconds);
+    const plan = musicPlan(seconds, m);
+    const hold = plan.chords.length > 1 ? plan.chords[1].t : seconds;
+    // The first chord is shorter, so it rises sooner and the clip does not open on silence.
+    for (const ch of plan.chords) m.chords[ch.index].forEach((s, i) => pad(semitone(m.root, s), Math.max(0, ch.t - (ch.t === 0 ? 0 : 0.3)), ch.t === 0 ? hold * 0.6 : hold, i === 0 ? 0.11 : 0.06, i === 0 ? 'sine' : m.wave, c, low));
+    for (const b of plan.bells) bell(semitone(m.root, m.chords[plan.chords[b.chord].index][0] + m.scale[b.step] + 24 + (b.high ? 12 : 0)), b.t, c, low);
+    return await c.startRendering();
+  } catch { return null; }
+}
+
+/** The music now playing, as a stream a recorder can take; null when no music is sounding. The caller ends it with `stop`. */
+export function musicStream(): { stream: MediaStream; stop: () => void } | null {
+  if (!ctx || !running || typeof ctx.createMediaStreamDestination !== 'function') return null;
+  const tap = ctx.createMediaStreamDestination();
+  master.connect(tap);
+  return { stream: tap.stream, stop: () => { try { master.disconnect(tap); } catch { /* already gone */ } } };
 }
 
 export function setMusicOn(on: boolean): void { useMusic.setState({ on }); save(); if (on) begin(); else halt(); }

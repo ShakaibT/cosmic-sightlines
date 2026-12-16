@@ -1,4 +1,6 @@
 /** The panel beside a planetary system: the star, each planet in plain figures, and what is and is not known. */
+import { clipOfSubject } from '../capture/clips';
+import { useCapture } from '../capture/capture';
 import { useEffect } from 'react';
 import { planetColour } from '../scene/ExoSystem';
 import { habitableZone, luminosity, orbitAu, sizeClass, useSystems, zoneOf, type SystemPlanet, type SystemStar } from '../sky/systems';
@@ -38,6 +40,7 @@ export function SystemPanel() {
   const fetched = useSystems((s) => s.fetchedUtc);
   const compare = useSystems((s) => s.compare);
   const focus = useApp((s) => s.focus);
+  const capturing = useCapture((c) => c.recording !== null || c.busy);
   useHosts((s) => s.hosts);
   // Going anywhere else closes the system.
   useEffect(() => { if (name && focus !== EXO) leaveSystem(); }, [name, focus]);
@@ -53,6 +56,7 @@ export function SystemPanel() {
         {star[0] !== null && `, ${fig(star[0], 3)} K at its surface`}{star[1] !== null && `, ${fig(star[1])} × the Sun’s width`}
         {lum !== null && `, giving ${fig(lum, 2)} × the Sun’s light`}. {planets.length === 1 ? 'One known planet.' : `${planets.length} known planets.`}
       </p>
+      <button className="clip-button" disabled={capturing} onClick={() => void clipOfSubject()} title="A 12-second tall video (9:16) that turns half-way round this system, with its name and credits.">Make a clip</button>
       <ol className="system-planets">
         {planets.map((p) => {
           const orbit = orbitAu(p, star), zone = orbit ? zoneOf(orbit.au, hz) : null;

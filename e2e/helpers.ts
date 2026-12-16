@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Download, type Locator, type Page } from '@playwright/test';
 
 /** Errors the page raised, minus noise that is not the app's: analytics blocked on localhost, and live map or survey tiles the test machine may not reach. */
 export function watchErrors(page: Page): string[] {
@@ -37,4 +37,17 @@ export async function canvasHasPicture(page: Page): Promise<boolean> {
   const seen = new Set<number>();
   for (let i = 0; i < shot.length; i += 997) seen.add(shot[i]);
   return shot.length > 20_000 && seen.size > 40;
+}
+
+/**
+ * Click something that saves a file and return the file. On a phone that can pass files to other apps
+ * the site first asks whether to share or save; the test chooses to save.
+ */
+export async function saved(page: Page, button: Locator, timeout = 45_000): Promise<Download> {
+  const file = page.waitForEvent('download', { timeout });
+  await button.click();
+  const ask = page.locator('.capture-ready');
+  await Promise.race([file.catch(() => null), ask.waitFor({ timeout }).catch(() => null)]);
+  if (await ask.isVisible()) await ask.getByRole('button', { name: 'Save to this device' }).click();
+  return file;
 }

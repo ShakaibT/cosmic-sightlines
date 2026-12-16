@@ -5,6 +5,8 @@ import { canPlaceCamera, engine, goToLevel, resetView, viewFrom, zoomBy, exitNig
 import { APP_NAME } from './credits';
 import { useImages } from '../images/catalog';
 import { setMeasure, useMeasure } from '../sky/identify';
+import { leaveGame, startGame, useGame } from '../game/game';
+import { ReelPicker } from './Reels';
 import { useApp } from '../state/store';
 import { allTours, startTour } from '../tours';
 import { copyShareUrl } from '../state/share';
@@ -13,7 +15,8 @@ import { useTick } from './hooks';
 import { isPhone, saveQuality, type Quality } from '../quality';
 import { Search } from './Search';
 import { recordTourStep, recordVideo, savePicture, setCaptureOptions, stopRecording, TOUR_STEP_SECONDS, useCapture, videoFormat } from '../capture/capture';
-import { CAMERA_MOVES, EXPORT_SIZES, lengthLabel, maxVideoSeconds, VIDEO_LENGTHS, VIDEO_RATES, videoBytes, type CameraMove, type ExportSize } from '../capture/credits';
+import { CAMERA_MOVES, EXPORT_SIZES, lengthLabel, MAX_TITLE, maxVideoSeconds, MIN_CARD_CLIP, safeOf, TIME_LAPSES, VIDEO_LENGTHS, VIDEO_RATES, videoBytes, type CameraMove, type ExportSize, type TimeLapse } from '../capture/credits';
+import { clipOfSubject } from '../capture/clips';
 import { embedSnippet } from '../capture/credits';
 import { shareUrl } from '../state/share';
 
@@ -84,6 +87,7 @@ function CaptureMenu() {
   const tour = useApp((s) => s.tour !== null);
   const o = useCapture((s) => s.options);
   const busy = useCapture((s) => s.busy);
+  const musicOn = useMusic((s) => s.on);
   // Redrawn when the focus or view mode changes, so the camera buttons enable and disable.
   useApp((s) => s.focus + s.viewMode);
   const [snippet, setSnippet] = useState<{ html: string; copied: boolean } | null>(null);
@@ -106,12 +110,15 @@ function CaptureMenu() {
         const longest = maxVideoSeconds(vw, vh, o.fps);
         return (
           <div className="capture-menu">
+            {!recording && <button className="menu-item" disabled={busy} onClick={rec(() => void clipOfSubject())}><b>Make a clip of this view</b><small>Twelve seconds, tall (9:16) for Reels, Shorts and TikTok, with a title, the credits{musicOn ? ', the music' : ''} and a camera move chosen to suit. The choices below are for doing it your own way.</small></button>}
+            {!recording && <ReelPicker disabled={busy} run={rec} />}
+            <hr />
             <label className="cap-row"><span>Size</span>
               <select value={o.size} onChange={(e) => setCaptureOptions({ size: e.target.value as ExportSize })}>
                 {(Object.keys(EXPORT_SIZES) as ExportSize[]).map((k) => <option key={k} value={k}>{EXPORT_SIZES[k].label}</option>)}
               </select>
             </label>
-            <small className="dim">{o.size === 'window' ? 'The view as it is on screen, with a credit strip added underneath.' : 'The whole frame, credit strip included, is exactly this size. The view is re-drawn in that shape, so its edges can differ from the window.'}</small>
+            <small className="dim">{o.size === 'window' ? 'The view as it is on screen, with a credit strip added underneath.' : safeOf(o.size) ? 'The view fills the frame. The subject, the title and the credits are kept out of the top 14%, the bottom 35% and the outer 6% of each side, where those apps put their own buttons and captions (Meta’s published guidance, the strictest of the three).' : 'The whole frame, credit strip included, is exactly this size. The view is re-drawn in that shape, so its edges can differ from the window.'}</small>
             <div className="cap-row"><span>Camera</span>
               <div className="cap-buttons">
                 <button disabled={!place} onClick={() => viewFrom('sunlit')} title="Move the camera to the sunlit side of what is in view">Sunlit side</button>
@@ -141,9 +148,18 @@ function CaptureMenu() {
                   </label>
                   <label className="cap-row"><span>Motion</span>
                     <select value={o.move} onChange={(e) => setCaptureOptions({ move: e.target.value as CameraMove })}>
-                      {(Object.keys(CAMERA_MOVES) as CameraMove[]).map((k) => <option key={k} value={k} disabled={!place && k !== 'still'}>{CAMERA_MOVES[k].label}</option>)}
+                      {(Object.keys(CAMERA_MOVES) as CameraMove[]).map((k) => <option key={k} value={k} disabled={!place && CAMERA_MOVES[k].turns > 0}>{CAMERA_MOVES[k].label}</option>)}
                     </select>
                   </label>
+                  <label className="cap-row"><span>Clock</span>
+                    <select value={o.lapse} onChange={(e) => setCaptureOptions({ lapse: e.target.value as TimeLapse })}>
+                      {(Object.keys(TIME_LAPSES) as TimeLapse[]).map((k) => <option key={k} value={k}>{TIME_LAPSES[k].label}</option>)}
+                    </select>
+                  </label>
+                  {o.lapse !== 'clock' && <small className="dim">The clip runs through that much time from the moment shown, whatever its length, and says how fast on screen.</small>}
+                  <label className="cap-check"><input type="checkbox" checked={o.cards} onChange={(e) => setCaptureOptions({ cards: e.target.checked })} /> Title at the start, site address at the end{o.cards && o.seconds < MIN_CARD_CLIP ? ` (clips of ${MIN_CARD_CLIP} seconds or more)` : ''}</label>
+                  {o.cards && <input className="cap-title" type="text" maxLength={MAX_TITLE} value={o.title} placeholder="Your own line under the title (optional)" aria-label="Your own line under the title" onChange={(e) => setCaptureOptions({ title: e.target.value })} onKeyDown={(e) => e.stopPropagation()} />}
+                  <label className="cap-check"><input type="checkbox" checked={o.sound ?? musicOn} onChange={(e) => setCaptureOptions({ sound: e.target.checked })} /> The site’s music in the clip</label>
                   <button className="menu-item" disabled={busy} onClick={rec(() => void recordVideo())}><b>Record {lengthLabel(Math.min(o.seconds, longest))}</b>
                     <small>{frameByFrame
                       ? `MP4, ${vw} × ${vh}, about ${Math.round(videoBytes(vw, vh, o.fps, Math.min(o.seconds, longest)) / 1e6)} MB. Drawn one frame at a time, so it plays smoothly at full speed even if making it takes longer than the clip. Keep this tab in front. Shift+P.`
@@ -173,6 +189,7 @@ export function TopBar() {
   const here = focus === 'observer' ? 'Night sky' : level === 1 && focus !== 'earth' && focus !== 'eye' ? `Close-up: ${engine.system.labelOf(focus)}` : ZOOM_LEVELS[level - 1].name;
   const { skyMapOpen, aboutOpen, leftOpen, rightOpen, quality, set } = useApp();
   const measuring = useMeasure((s) => s.on);
+  const gaming = useGame((s) => s.on);
   const music = useMusic();
   const night = useApp((s) => s.night);
   useImages((s) => s.images);
@@ -227,6 +244,7 @@ export function TopBar() {
         </Menu>
         <button className={skyMapOpen ? 'active' : ''} onClick={() => set({ skyMapOpen: !skyMapOpen })} title="All-sky map (M)">Sky map</button>
         <button className={night ? 'active' : ''} onClick={() => (night ? exitNightSky() : set({ nightOpen: !useApp.getState().nightOpen }))} title="Stand on Earth where you are and see where these images are in your sky">Night sky</button>
+        <button className={gaming ? 'active' : ''} aria-pressed={gaming} onClick={() => (gaming ? leaveGame() : startGame())} title="Where in the sky? One telescope picture a day: find where it sits on the sky in five guesses">Game</button>
         <button className={measuring ? 'active' : ''} aria-pressed={measuring} onClick={() => setMeasure(!measuring)} title="Name what is under a click, read sky coordinates, and measure angles and sizes">Measure</button>
         <button onClick={resetView} title="Back to the opening view of Earth (0)">Reset view</button>
         <CopyLink />
