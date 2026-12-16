@@ -87,18 +87,23 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
     square is 2160 × 2160, and this window or any wide size is 3840 × 2160. That is about 4,000
     frames and a file near 500 MB: about a minute to draw on a fast graphics card, far longer
     without one. Unticked, a reel uses the size and rate chosen below as they are.
-    The reels:
-    *One sky, many telescopes* (in to Earth, out past the Moon, across to a picture, into it, and
-    the same patch of sky from two or three telescopes with the divider sweeping across);
-    *From Earth to the edge* (straight out to the largest scale); *Where the telescopes are*
-    (Hubble in low orbit, Webb and Roman at L2); *Where in the sky?* (the daily game played through,
-    never with the day's own picture, and never counted as a day played); *The Moon's shadow* (the
-    next solar eclipse after the date shown, three hours in ten seconds); *The sky in other light*
-    (the Milky Way's centre from radio to gamma rays); *Into a picture* (one picture from its place
-    on the sky down to its fine detail); *A day on Earth* (daylight, dusk and city lights); *Worlds
-    next door* (the Moon, Mars, Jupiter and Saturn); *Stars on the move* (the Plough over 100,000
-    years); *Another sun's planets* (TRAPPIST-1 beside our own planets' orbits). Every frame is the site itself doing what a
-    visitor could make it do; nothing is drawn specially for the recording but the words. *Stop and save*
+    The reels, each ten or more short shots with the camera moving in every one:
+    *One sky, many telescopes* (low over Earth, out, across to a picture, into it, the same patch
+    from two or three telescopes with the divider sweeping and the two flipping, then across the
+    sky to a second set); *From Earth to the edge* (the Moon, L2, the Sun, Jupiter, Saturn, the
+    neighbouring stars, the Milky Way, the Local Group, superclusters, the microwave background);
+    *Where the telescopes are* (Hubble, the space station, Chandra, TESS, then Webb, Roman and
+    Euclid at L2 and six months of their loops); *Where in the sky?* (the daily game played through
+    twice, never with the day's own picture, and never counted as a day played); *The Moon's shadow*
+    (the next solar eclipse from three viewpoints, the next lunar eclipse, a month of phases); *The
+    sky in other light* (once round the Milky Way through eight kinds of light, then the same view
+    in each); *Into a picture* (out from Earth, across to a picture, down into three parts of it,
+    then across the sky into another); *A day on Earth* (a day, the night side, the space station,
+    a year from above the pole, a month of the Moon); *Worlds next door* (twelve close passes from
+    the Moon to Pluto); *Stars on the move* (the Plough, Cassiopeia, Orion and the Southern Cross
+    over up to a million years); *Another sun's planets* (four planetary systems, each beside our
+    own). Nothing is drawn specially for the recording but the words. A reel is never made longer
+    by playing it slowly. *Stop and save*
     keeps what has been drawn.
   - *Size*: this window; tall 9:16, portrait 4:5 or square, each 1080 wide; or a fixed frame of
     1080p, 1440p or 4K (3840 × 2160). A fixed size is the whole file, credit strip included; the

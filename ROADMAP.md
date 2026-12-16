@@ -711,6 +711,20 @@ seconds and goes on without Hubble if need be. Not checked: 4K at 60 on any othe
 is held in memory, about 500 MB), whether Safari's and Firefox's encoders accept 4K at 60, the look of
 labels at 4K (they are small), and the Plough reel after its view was narrowed from 50 to 34 degrees.
 
+**Rebuilt on 2026-12-16 after the owner's review.** The owner's verdict on the above: the reels had only
+been slowed down to pass a minute, and almost nothing moved. That was right: `stretched` multiplied every
+scene's length. All eleven were rewritten so that the length comes from material: ten to twenty-odd shots
+of five to ten seconds, the camera moving in every one (`flyTo`, `turn`, `panTo`, `zoomTo`), most opening
+low over Earth and flying out. `stretched` remains only as a last resort when something a reel shows is
+missing on the day. Natural lengths as recorded: 68 to 80 seconds. Checked: all eleven recorded at
+3840 x 2160 and 60 frames a second on this Mac's graphics card, and a frame every three seconds of each
+looked at; "Into a picture" also at 2160 x 3840. Changed after looking: Earth no longer drifts through
+the look-out reels (the camera stands 4 million km off first), the Milky Way shot starts outside the
+disc's glow, a moon inside its planet's shadow is left out, and the planetary systems are framed from
+farther back. Not checked: the videos played at speed (only still frames were looked at, so the pace and
+smoothness of the moves are unjudged), any other computer, Firefox or Safari, and the tall shape for ten
+of the eleven.
+
 **Goal.** A clip made in two clicks that suits Reels, Shorts and TikTok: tall, well framed, with a title
 and credits that stay readable under those apps' own buttons.
 

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CAPTION_FADE, CAPTION_SECONDS, captionAlpha, comparisonSet, logBetween, MIN_REEL_SECONDS, REELS, reelSeconds, runOf, sceneAt, stretched, type Scene } from '../src/capture/reels';
+import { between, CAPTION_FADE, CAPTION_SECONDS, captionAlpha, comparisonSet, comparisonSets, logBetween, MIN_REEL_SECONDS, REELS, reelSeconds, runOf, sceneAt, stretched, type Scene } from '../src/capture/reels';
 import { EXPORT_SIZES, exportDims, maxVideoSeconds, type ExportSize } from '../src/capture/credits';
 import { toSkyImage, type ManifestImage } from '../src/images/catalog';
 import { overlaps } from '../src/images/compare';
@@ -96,7 +96,7 @@ describe('running a reel', () => {
   });
   it('gives the caption and the corner picture of the scene that is playing', () => {
     const picture = { image: {} as CanvasImageSource, aspect: 1.5 };
-    const run = runOf(REELS[0], scenes, picture, () => 0);
+    const run = runOf(REELS[0], scenes, new Map([['x.jpg', picture]]), () => 0);
     expect(run.caption(1)).toEqual({ text: 'one', alpha: 1 });
     expect(run.caption(2.5)).toBeNull();
     expect(run.caption(4)?.text).toBe('three');
@@ -121,6 +121,24 @@ describe('the reels on offer', () => {
     const scopes = [set.main.telescope, ...set.others.map((o) => o.telescope)];
     expect(new Set(scopes).size).toBe(scopes.length);
     for (const o of set.others) expect(overlaps(set.main, o), o.id).toBe(true);
+  });
+  it('offers a second comparison on a different patch of sky, so the reel can go somewhere new', () => {
+    const sets = comparisonSets(images);
+    expect(sets.length).toBeGreaterThanOrEqual(2);
+    for (let i = 0; i < sets.length; i++) for (let j = i + 1; j < sets.length; j++) expect(overlaps(sets[i].main, sets[j].main), `${sets[i].main.id} and ${sets[j].main.id}`).toBe(false);
+    expect(sets[0].others.length).toBeGreaterThanOrEqual(sets[1].others.length);
+  });
+  it('pans the short way round the sky, and by way of a side direction when the target is dead behind', () => {
+    const x: [number, number, number] = [1, 0, 0], y: [number, number, number] = [0, 1, 0];
+    expect(between(x, y, 0)).toEqual(x);
+    const mid = between(x, y, 0.5);
+    expect(mid[0]).toBeCloseTo(Math.SQRT1_2, 9);
+    expect(mid[1]).toBeCloseTo(Math.SQRT1_2, 9);
+    expect(between(x, y, 1)[1]).toBeCloseTo(1, 9);
+    const back = between(x, [-1, 0, 0], 0.5);
+    expect(Math.hypot(...back)).toBeCloseTo(1, 9);
+    expect(Math.abs(back[0])).toBeLessThan(1e-6);
+    expect(between(x, [-1, 0, 0], 1)[0]).toBeCloseTo(-1, 6);
   });
   it('finds nothing to compare among pictures that share no sky', () => {
     expect(comparisonSet([])).toBeNull();
