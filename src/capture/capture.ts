@@ -20,7 +20,7 @@ import { isPhone } from '../quality';
 import { useApp } from '../state/store';
 import { allTours, showTourStep } from '../tours';
 import { APP_NAME, AUTHOR } from '../ui/credits';
-import { CAMERA_MOVES, capLines, captureFileName, endAlpha, EXPORT_SIZES, lengthLabel, maxVideoSeconds, MIN_CARD_CLIP, pickVideoType, safeBox, safeOf, safeShift, sceneCredits, shotAt, siteCredit, speedLabel, stageBox, tidyTitle, TIME_LAPSES, titleAlpha, videoBitrate, wrapSegments, type CameraMove, type ExportSize, type SceneView, type ShotStart, type TimeLapse } from './credits';
+import { CAMERA_MOVES, capLines, captureFileName, endAlpha, exportDims, lengthLabel, maxVideoSeconds, MIN_CARD_CLIP, pickVideoType, safeBox, safeOf, safeShift, sceneCredits, shotAt, siteCredit, speedLabel, stageBox, tidyTitle, TIME_LAPSES, titleAlpha, videoBitrate, wrapSegments, type CameraMove, type ExportSize, type SceneView, type ShotStart, type TimeLapse } from './credits';
 
 /** Longest recording, seconds. */
 export const MAX_SECONDS = 300;
@@ -52,6 +52,8 @@ export interface CaptureOptions {
   sound: boolean | null;
   /** A scripted recording (a reel) that sets the scenes itself. Passed for one recording; never kept. */
   reel?: ReelRun | null;
+  /** Draw at 4K scale in the chosen shape (see `exportDims`). Passed for one recording; never kept. */
+  best?: boolean;
 }
 interface CaptureState {
   /** A recording in progress: when it began (ms), how long it will run (s); `frames` while it is drawn frame by frame. */
@@ -275,17 +277,17 @@ interface Frame {
  * included, is exactly that size, so the view is re-drawn at the frame's width and the height left
  * above the strip, whatever the window's shape. `maxCredits` caps the credit lines (videos).
  */
-async function prepare(size: ExportSize, maxCredits: number | null): Promise<Frame> {
+async function prepare(size: ExportSize, maxCredits: number | null, best = false): Promise<Frame> {
   if (!glCanvas) throw new Error('The 3D view is not ready yet.');
   const probe = document.createElement('canvas');
-  if (size === 'window') {
+  if (size === 'window' && !best) {
     const scale = Math.min(1, MAX_VIDEO_WIDTH / glCanvas.width);
     const w = even(glCanvas.width * scale), viewH = even(glCanvas.height * scale);
     probe.width = w; probe.height = viewH;
     const strip = layoutStrip(probe.getContext('2d')!, w, maxCredits);
     return { w, viewH, stripH: even(strip.height), lines: strip.lines, staged: false, safe: null };
   }
-  const { w, h } = EXPORT_SIZES[size];
+  const { w, h } = exportDims(size, best);
   const safe = safeOf(size);
   probe.width = w; probe.height = h;
   const box = safe ? safeBox(w, h, safe) : null;
@@ -614,19 +616,19 @@ export async function recordVideo(over: Partial<CaptureOptions> = {}): Promise<v
   if (video || offline || useCapture.getState().busy) return;
   const o: CaptureOptions = { ...useCapture.getState().options, ...over };
   if (!glCanvas) { say('The 3D view is not ready yet.'); return; }
-  const fixed = EXPORT_SIZES[o.size];
-  const wGuess = o.size === 'window' ? even(Math.min(glCanvas.width, MAX_VIDEO_WIDTH)) : fixed.w;
-  const hGuess = o.size === 'window' ? even(glCanvas.height) : fixed.h;
+  const fixed = exportDims(o.size, !!o.best), asWindow = o.size === 'window' && !o.best;
+  const wGuess = asWindow ? even(Math.min(glCanvas.width, MAX_VIDEO_WIDTH)) : fixed.w;
+  const hGuess = asWindow ? even(glCanvas.height) : fixed.h;
   const seconds = Math.max(1, Math.min(o.seconds, maxVideoSeconds(wGuess, hGuess, o.fps)));
   if (!(await h264Config(wGuess, hGuess, o.fps))) {
     startRecording(seconds, o.fps, o.move, o);
-    if (video && o.size !== 'window') say('This browser cannot draw a video frame by frame, so it is recording this window in real time instead of the chosen size.');
+    if (video && !asWindow) say('This browser cannot draw a video frame by frame, so it is recording this window in real time instead of the chosen size.');
     return;
   }
   useCapture.setState({ busy: true, ready: null });
   let f: Frame;
   try {
-    f = await prepare(o.size, VIDEO_CREDIT_LINES);
+    f = await prepare(o.size, VIDEO_CREDIT_LINES, !!o.best);
     const w = f.w, h = f.viewH + f.stripH;
     const config = await h264Config(w, h, o.fps);
     if (!config) throw new Error('this size is not supported by the video encoder here');

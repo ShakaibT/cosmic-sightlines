@@ -416,7 +416,7 @@ function loadPicture(url: string): Promise<{ image: CanvasImageSource; aspect: n
 }
 
 /** Record a reel with the size, frame rate and music chosen in the Capture menu. Returns a reason when it cannot start. */
-export async function recordReel(id: string, quality: Partial<Pick<CaptureOptions, 'size' | 'fps'>> = {}): Promise<string | null> {
+export async function recordReel(id: string, quality: Partial<Pick<CaptureOptions, 'size' | 'fps' | 'best'>> = {}): Promise<string | null> {
   const reel = REELS.find((r) => r.id === id), c = useCapture.getState();
   if (!reel || c.recording || c.busy) return null;
   clearStage();

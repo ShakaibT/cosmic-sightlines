@@ -157,6 +157,15 @@ export const EXPORT_SIZES = {
   '2160': { label: '4K (3840 × 2160)', w: 3840, h: 2160 },
 } as const satisfies Record<string, ExportShape>;
 export type ExportSize = keyof typeof EXPORT_SIZES;
+/**
+ * The frame a chosen size gives, in pixels. `best` asks for the same shape at 4K scale: the tall, 4:5 and
+ * square frames doubled (2160 wide), and every wide frame, the window included, at 3840 × 2160.
+ */
+export function exportDims(size: ExportSize, best = false): { w: number; h: number } {
+  const { w, h } = EXPORT_SIZES[size];
+  if (!best) return { w, h };
+  return w && h >= w ? { w: w * 2, h: h * 2 } : { w: 3840, h: 2160 };
+}
 export const safeOf = (size: ExportSize): SafeArea | null => (EXPORT_SIZES[size] as ExportShape).safe ?? null;
 /** The box inside a `w` by `h` frame that the apps leave clear, in pixels. */
 export function safeBox(w: number, h: number, safe: SafeArea): { x: number; y: number; w: number; h: number } {

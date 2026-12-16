@@ -82,9 +82,11 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
     finished clip can go straight to the share sheet.
   - *Reel* and *Make this reel*: recordings that direct themselves. The site plays a piece of a
     little over a minute (66 seconds or more) with captions, and then puts the view back as it was.
-    *4K at 60 frames a second* (ticked by default away from phones) makes it 3840 × 2160 at 60
-    frames a second, about 4,000 frames and a file near 500 MB: under a minute to draw on a fast
-    graphics card, far longer without one. Unticked, a reel uses the size and rate chosen below.
+    *4K at 60 frames a second* (ticked by default away from phones) draws it at 4K scale and 60
+    frames a second in the shape chosen under *Size*: tall is 2160 × 3840, 4:5 is 2160 × 2700,
+    square is 2160 × 2160, and this window or any wide size is 3840 × 2160. That is about 4,000
+    frames and a file near 500 MB: about a minute to draw on a fast graphics card, far longer
+    without one. Unticked, a reel uses the size and rate chosen below as they are.
     The reels:
     *One sky, many telescopes* (in to Earth, out past the Moon, across to a picture, into it, and
     the same patch of sky from two or three telescopes with the divider sweeping across);

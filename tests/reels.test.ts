@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CAPTION_FADE, CAPTION_SECONDS, captionAlpha, comparisonSet, logBetween, MIN_REEL_SECONDS, REELS, reelSeconds, runOf, sceneAt, stretched, type Scene } from '../src/capture/reels';
-import { EXPORT_SIZES, maxVideoSeconds } from '../src/capture/credits';
+import { EXPORT_SIZES, exportDims, maxVideoSeconds, type ExportSize } from '../src/capture/credits';
 import { toSkyImage, type ManifestImage } from '../src/images/catalog';
 import { overlaps } from '../src/images/compare';
 
@@ -47,6 +47,16 @@ describe('a reel’s scenes over the length of the clip', () => {
     const k = EXPORT_SIZES['2160'];
     expect([k.w, k.h]).toEqual([3840, 2160]);
     expect(maxVideoSeconds(k.w, k.h, 60)).toBeGreaterThanOrEqual(MIN_REEL_SECONDS * 2);
+  });
+  it('4K scale keeps the shape chosen: tall stays tall, square stays square, wide frames are 3840 by 2160', () => {
+    expect(exportDims('tall', true)).toEqual({ w: 2160, h: 3840 });
+    expect(exportDims('portrait', true)).toEqual({ w: 2160, h: 2700 });
+    expect(exportDims('square', true)).toEqual({ w: 2160, h: 2160 });
+    for (const k of ['window', '1080', '1440', '2160'] as ExportSize[]) expect(exportDims(k, true), k).toEqual({ w: 3840, h: 2160 });
+    // Without it, a size is exactly what the menu says.
+    for (const k of Object.keys(EXPORT_SIZES) as ExportSize[]) expect(exportDims(k), k).toEqual({ w: EXPORT_SIZES[k].w, h: EXPORT_SIZES[k].h });
+    // Every one of them fits in memory for the length of a reel at 60 frames a second.
+    for (const k of Object.keys(EXPORT_SIZES) as ExportSize[]) { const d = exportDims(k, true); expect(maxVideoSeconds(d.w, d.h, 60), k).toBeGreaterThanOrEqual(MIN_REEL_SECONDS); }
   });
   it('zooms evenly in ratio, not in kilometres', () => {
     expect(logBetween(10, 1000, 0)).toBeCloseTo(10, 9);
