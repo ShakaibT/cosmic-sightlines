@@ -697,6 +697,20 @@ drawing took two to four minutes a reel; the other-light reel was changed after 
 not recorded again), the X-ray sky (left out of that reel: toward the Galaxy's centre it is nearly black), the real-time path, how well pictures have loaded at the moment
 each scene begins on a slow connection, and reels in Firefox or Safari beyond starting and stopping one.
 
+**Changed later the same day at the owner's request: every reel over a minute, at 4K and 60 frames a
+second.** Each reel's scenes are lengthened in proportion to at least 66 seconds; a caption leaves after
+nine seconds so the rest of a long scene is the picture alone; camera turns are set from how far through
+the scene the clip is, not added per frame, so they are the same at 30 and 60 frames a second. The reel
+picker has a "4K at 60 frames a second" box, ticked by default away from phones. Checked: all eleven
+recorded in Chromium on this Mac's own graphics card (Apple M5 Max) and measured with ffprobe: H.264,
+3840 x 2160, 60 frames a second, 66 or 67 seconds, AAC sound, 400 to 500 MB each, 37 to 64 seconds to
+draw; frames from each looked at. Found on the way: the telescopes reel refused to start when asked
+within a few seconds of the page opening, because Hubble's orbit had not arrived; it now waits up to ten
+seconds and goes on without Hubble if need be. Not checked: 4K at 60 on any other computer or browser
+(a machine without a fast graphics card will be far slower, and one short of memory may fail: the clip
+is held in memory, about 500 MB), whether Safari's and Firefox's encoders accept 4K at 60, the look of
+labels at 4K (they are small), and the Plough reel after its view was narrowed from 50 to 34 degrees.
+
 **Goal.** A clip made in two clicks that suits Reels, Shorts and TikTok: tall, well framed, with a title
 and credits that stay readable under those apps' own buttons.
 

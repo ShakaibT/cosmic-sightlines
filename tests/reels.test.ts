@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CAPTION_FADE, captionAlpha, comparisonSet, logBetween, REELS, reelSeconds, runOf, sceneAt, type Scene } from '../src/capture/reels';
+import { CAPTION_FADE, CAPTION_SECONDS, captionAlpha, comparisonSet, logBetween, MIN_REEL_SECONDS, REELS, reelSeconds, runOf, sceneAt, stretched, type Scene } from '../src/capture/reels';
+import { EXPORT_SIZES, maxVideoSeconds } from '../src/capture/credits';
 import { toSkyImage, type ManifestImage } from '../src/images/catalog';
 import { overlaps } from '../src/images/compare';
 
@@ -28,6 +29,24 @@ describe('a reel’s scenes over the length of the clip', () => {
     expect(captionAlpha(2, 4)).toBe(1);
     expect(captionAlpha(4 - CAPTION_FADE / 2, 4)).toBeCloseTo(0.5, 9);
     expect(captionAlpha(4, 4)).toBe(0);
+  });
+  it('a long scene’s caption leaves after a while, so the picture is seen alone', () => {
+    expect(captionAlpha(CAPTION_SECONDS - 1, 30)).toBe(1);
+    expect(captionAlpha(CAPTION_SECONDS, 30)).toBe(0);
+    expect(captionAlpha(20, 30)).toBe(0);
+  });
+  it('is stretched in proportion to run over a minute, and never shortened', () => {
+    const long = stretched(scenes);
+    expect(reelSeconds(long)).toBeGreaterThanOrEqual(MIN_REEL_SECONDS - 0.05);
+    expect(MIN_REEL_SECONDS).toBeGreaterThan(60);
+    expect(long.map((s) => s.seconds / long[0].seconds).map((x) => +x.toFixed(2))).toEqual([1, 0.5, 1.5]);
+    const already: Scene[] = [{ seconds: 50 }, { seconds: 40 }];
+    expect(stretched(already)).toBe(already);
+  });
+  it('fits in memory at 4K and 60 frames a second, with room to spare', () => {
+    const k = EXPORT_SIZES['2160'];
+    expect([k.w, k.h]).toEqual([3840, 2160]);
+    expect(maxVideoSeconds(k.w, k.h, 60)).toBeGreaterThanOrEqual(MIN_REEL_SECONDS * 2);
   });
   it('zooms evenly in ratio, not in kilometres', () => {
     expect(logBetween(10, 1000, 0)).toBeCloseTo(10, 9);

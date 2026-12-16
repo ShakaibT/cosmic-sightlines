@@ -80,8 +80,12 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
     The same button is on every picture's card, in the Eclipses menu (four hours round the time
     shown, with the clock's speed on screen) and on a planetary system's panel. On a phone the
     finished clip can go straight to the share sheet.
-  - *Reel* and *Make this reel*: recordings that direct themselves. The site plays a short piece
-    with captions, in the size chosen below, and then puts the view back as it was:
+  - *Reel* and *Make this reel*: recordings that direct themselves. The site plays a piece of a
+    little over a minute (66 seconds or more) with captions, and then puts the view back as it was.
+    *4K at 60 frames a second* (ticked by default away from phones) makes it 3840 × 2160 at 60
+    frames a second, about 4,000 frames and a file near 500 MB: under a minute to draw on a fast
+    graphics card, far longer without one. Unticked, a reel uses the size and rate chosen below.
+    The reels:
     *One sky, many telescopes* (in to Earth, out past the Moon, across to a picture, into it, and
     the same patch of sky from two or three telescopes with the divider sweeping across);
     *From Earth to the edge* (straight out to the largest scale); *Where the telescopes are*
@@ -92,8 +96,8 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
     on the sky down to its fine detail); *A day on Earth* (daylight, dusk and city lights); *Worlds
     next door* (the Moon, Mars, Jupiter and Saturn); *Stars on the move* (the Plough over 100,000
     years); *Another sun's planets* (TRAPPIST-1 beside our own planets' orbits). Every frame is the site itself doing what a
-    visitor could make it do; nothing is drawn specially for the recording but the words. A reel
-    takes a few minutes to draw at the tall size. *Stop and save* keeps what has been drawn.
+    visitor could make it do; nothing is drawn specially for the recording but the words. *Stop and save*
+    keeps what has been drawn.
   - *Size*: this window; tall 9:16, portrait 4:5 or square, each 1080 wide; or a fixed frame of
     1080p, 1440p or 4K (3840 × 2160). A fixed size is the whole file, credit strip included; the
     view is re-drawn at that size and shape, not enlarged from the screen. The tall frame has no

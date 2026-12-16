@@ -21,7 +21,7 @@ import { FEATURED_SYSTEMS } from '../sky/systems';
 import { leaveSystem, setCompare, visitSystem } from '../sky/visit';
 import { tourLayers, useApp, type LayerKey } from '../state/store';
 import { endTour } from '../tours';
-import { recordVideo, useCapture, type ReelRun } from './capture';
+import { recordVideo, useCapture, type CaptureOptions, type ReelRun } from './capture';
 import { ease } from './credits';
 
 export interface Scene {
@@ -46,6 +46,17 @@ export interface Reel {
   build: () => Scene[] | string | Promise<Scene[] | string>;
 }
 
+/** Every reel runs at least this long: over a minute, with room for the end card. */
+export const MIN_REEL_SECONDS = 66;
+/** A caption stays up no longer than this, however long its scene; the rest of the scene is the picture alone. */
+export const CAPTION_SECONDS = 9;
+/** Lengthen every scene in proportion until the reel is at least `min` seconds long. Never shortens. */
+export function stretched(scenes: Scene[], min = MIN_REEL_SECONDS): Scene[] {
+  const total = scenes.reduce((a, s) => a + s.seconds, 0);
+  if (!total || total >= min) return scenes;
+  const k = min / total;
+  return scenes.map((s) => ({ ...s, seconds: Math.round(s.seconds * k * 100) / 100 }));
+}
 /** Seconds over which a caption fades in and out. */
 export const CAPTION_FADE = 0.35;
 export const reelSeconds = (scenes: Scene[]): number => scenes.reduce((a, s) => a + s.seconds, 0);
@@ -61,7 +72,8 @@ export function sceneAt(scenes: Scene[], t: number): { index: number; u: number;
 }
 /** How strongly a scene's caption shows `into` seconds after the scene began: in, held, out. */
 export function captionAlpha(into: number, seconds: number): number {
-  return Math.max(0, Math.min(1, into / CAPTION_FADE, (seconds - into) / CAPTION_FADE));
+  const shown = Math.min(seconds, CAPTION_SECONDS);
+  return Math.max(0, Math.min(1, into / CAPTION_FADE, (shown - into) / CAPTION_FADE));
 }
 /** A value between `a` and `b` on a logarithmic scale, as distances and fields of view are zoomed. */
 export const logBetween = (a: number, b: number, u: number): number => Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * u);
@@ -90,6 +102,16 @@ function fly(from: number, to: number, turn = 0): (u: number) => void {
 function lapse(seconds: number): (u: number) => void {
   let t0: number | null = null;
   return (u) => { t0 ??= engine.tt; setTime(t0 + (seconds / SECONDS_PER_DAY) * u); };
+}
+/** Turn the camera through `rad` over the scene, eased, however many frames the scene has. */
+function turn(rad: number): (u: number) => void {
+  let az0: number | null = null;
+  return (u) => { const c = cam(); az0 ??= c.az; c.lookTarget = null; c.az = az0 + rad * ease(u); };
+}
+/** Widen (or narrow) the field of view by `factor` over the scene, looking out from a point. */
+function widen(factor: number): (u: number) => void {
+  let f0: number | null = null;
+  return (u) => { const c = cam(); if (c.mode !== 'look') return; f0 ??= c.targetFov; c.fov = c.targetFov = Math.min(60, logBetween(f0, f0 * factor, ease(u))); };
 }
 const both = (...fs: ((u: number) => void)[]) => (u: number) => fs.forEach((f) => f(u));
 const layers = (...show: LayerKey[]): void => { const app = useApp.getState(); app.set({ layers: tourLayers(saved?.layers ?? app.layers, show) }); };
@@ -146,7 +168,7 @@ function telescopesCompared(): Scene[] | string {
   pair.forEach((o, i) => {
     scenes.push({ seconds: 6, caption: `Left: ${scope(main)}. Right: ${scope(o)}. The same patch of sky.`, enter: () => { startCompare(main.id, o.id); }, during: i % 2 ? split(0.75, 0.25) : split(0.25, 0.75), hold: 2500 });
   });
-  scenes.push({ seconds: 4, caption: 'Any two pictures that overlap can be compared like this', enter: () => { endCompare(); zoomFromHere(main.id); }, during: (u) => { const c = cam(); if (c.mode === 'look') c.targetFov = Math.min(60, c.targetFov * (1 + 0.012 * u)); } });
+  scenes.push({ seconds: 4, caption: 'Any two pictures that overlap can be compared like this', enter: () => { endCompare(); zoomFromHere(main.id); }, during: widen(2.2) });
   return scenes;
 }
 
@@ -170,18 +192,21 @@ function earthToTheEdge(): Scene[] {
 }
 
 /** The telescopes themselves, where they really are. */
-function whereTheyAre(): Scene[] | string {
+async function whereTheyAre(): Promise<Scene[] | string> {
   const ok = (id: string) => engine.system.graph.has(id) && engine.system.status.available[id] !== false;
-  if (!ok('hubble')) return 'Hubble’s position is not available at the time shown.';
-  const scenes: Scene[] = [
-    { seconds: 6, caption: 'Hubble, 500 km up, circling Earth every 95 minutes', enter: () => { layers('orbits'); focusOn('hubble'); cut(); useApp.getState().set({ playing: false }); }, during: both(lapse(1500), (u) => { cam().lookTarget = null; cam().az += 0.004 * (1 - u * 0.5); }), hold: 1500 },
+  // Hubble's orbit arrives a few seconds after the page opens: give it time before going on without it.
+  for (let i = 0; i < 40 && !ok('hubble'); i++) await new Promise((r) => setTimeout(r, 250));
+  const craft = (['jwst', 'roman'] as const).filter(ok);
+  if (!ok('hubble') && !craft.length) return 'The telescopes’ positions are not available at the time shown.';
+  const scenes: Scene[] = !ok('hubble') ? [] : [
+    { seconds: 6, caption: 'Hubble, 500 km up, circling Earth every 95 minutes', enter: () => { layers('orbits'); focusOn('hubble'); cut(); useApp.getState().set({ playing: false }); }, during: both(lapse(1500), turn(0.8)), hold: 1500 },
     { seconds: 5, caption: 'Its whole orbit fits close round the planet', enter: () => { setFocus('earth'); cam().targetDist = KM_HOME; }, during: lapse(2400) },
   ];
-  for (const [id, name] of [['jwst', 'Webb'], ['roman', 'Roman']] as const) {
-    if (!ok(id)) continue;
-    scenes.push({ seconds: 6, caption: `${name} is four times farther than the Moon, on the far side from the Sun`, enter: () => { layers('orbits', 'trails'); focusOn(id); }, during: (u) => { cam().az += 0.003 * u; }, hold: 1000 });
+  for (const id of craft) {
+    const name = id === 'jwst' ? 'Webb' : 'Roman', first = !scenes.length;
+    scenes.push({ seconds: 6, caption: `${name} is four times farther than the Moon, on the far side from the Sun`, enter: () => { layers('orbits', 'trails'); if (first) useApp.getState().set({ playing: false }); focusOn(id); if (first) cut(); }, during: (() => { const t = turn(0.5); return (u: number) => { if (u > 0.35) t((u - 0.35) / 0.65); }; })(), hold: 1000 });
   }
-  scenes.push({ seconds: 6, caption: 'Earth, the Moon and L2 together: the positions are the real ones for the date shown', enter: () => { layers('orbits', 'trails'); exitLook(); goToTier(2); }, during: (u) => { cam().lookTarget = null; cam().az += 0.004 * ease(u); } });
+  scenes.push({ seconds: 6, caption: 'Earth, the Moon and L2 together: the positions are the real ones for the date shown', enter: () => { layers('orbits', 'trails'); exitLook(); goToTier(2); }, during: turn(0.6) });
   return scenes;
 }
 
@@ -215,7 +240,7 @@ function nextEclipse(): Scene[] | string {
   const HOURS = 3 * 3600;
   return [
     { seconds: 4, caption: `The next solar eclipse after the date shown: ${when}`, enter: () => { layers(); useApp.getState().set({ playing: false, frozen: {} }); setTime(found.tt - HOURS / 2 / SECONDS_PER_DAY); engine.system.update(engine.tt); earthFrom(KM_HOME * 1.3); }, hold: 1500 },
-    { seconds: 10, caption: `The Moon’s shadow crosses Earth (${kind} eclipse). One second here is 18 minutes.`, during: both(lapse(HOURS), fly(KM_HOME * 1.3, KM_HOME * 0.75)) },
+    { seconds: 10, caption: `The Moon’s shadow crosses Earth (${kind} eclipse). Three hours pass here.`, during: both(lapse(HOURS), fly(KM_HOME * 1.3, KM_HOME * 0.75)) },
     { seconds: 6, caption: 'Step back: the Moon is in line between Earth and the Sun', enter: () => layers('orbits'), during: fly(KM_HOME * 0.75, KM_MOON * 0.9, 0.5) },
   ];
 }
@@ -248,7 +273,7 @@ function dayOnEarth(): Scene[] {
   const DAY = 86_400;
   return [
     { seconds: 8, caption: 'Earth turning through a day, seen from a fixed point in space', enter: () => { layers(); useApp.getState().set({ playing: false, frozen: {} }); earthFrom(KM_HOME * 0.85); }, during: lapse(DAY * 0.6), hold: 1500 },
-    { seconds: 6, caption: 'Round to the night side: city lights, where the Sun has set', during: both(lapse(DAY * 0.4), (u) => { const c = cam(); c.lookTarget = null; c.az += 0.035 * Math.sin(Math.PI * u); }) },
+    { seconds: 6, caption: 'Round to the night side: city lights, where the Sun has set', during: both(lapse(DAY * 0.4), turn(3.6)) },
     { seconds: 5, caption: 'Sunlight and shadow are worked out for the date and time shown', during: both(lapse(DAY * 0.25), fly(KM_HOME * 0.85, KM_HOME * 1.6)) },
   ];
 }
@@ -280,7 +305,7 @@ function starsOnTheMove(): Scene[] {
   const plough: Vec3 = [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];
   const YEARS = 100_000, span = YEARS * JULIAN_YEAR_DAYS * SECONDS_PER_DAY;
   return [
-    { seconds: 5, caption: 'The Plough (Big Dipper) as it looks today', enter: () => { layers('constellations', 'starNames'); useApp.getState().set({ playing: false }); exitLook(); goToTier(1); setFocus('earth'); cut(); lookFromHere(plough, 50); cut(); }, hold: 1500 },
+    { seconds: 5, caption: 'The Plough (Big Dipper) as it looks today', enter: () => { layers('constellations', 'starNames'); useApp.getState().set({ playing: false }); exitLook(); goToTier(1); setFocus('earth'); cut(); lookFromHere(plough, 34); cut(); }, hold: 1500 },
     { seconds: 9, caption: 'Every star is moving. Run the clock forward 100,000 years…', during: lapse(span) },
     { seconds: 4, caption: '…and the figure has changed shape. Motions measured by Gaia and Hipparcos.' },
     { seconds: 5, caption: 'And back to today', during: lapse(-span) },
@@ -293,8 +318,8 @@ async function anotherSun(): Promise<Scene[] | string> {
   if (!(await visitSystem(host.host))) return 'The list of planetary systems could not be loaded.';
   const name = host.label ?? host.host;
   return [
-    { seconds: 8, caption: `${name}: ${host.why}`, enter: () => { cut(); }, during: (u) => { const c = cam(); c.lookTarget = null; c.az += 0.004 * u; }, hold: 2000 },
-    { seconds: 7, caption: 'Each planet goes round in the time astronomers have measured for it', during: (u) => { cam().az += 0.004 * (1 - u); } },
+    { seconds: 8, caption: `${name}: ${host.why}`, enter: () => { cut(); }, during: turn(0.7), hold: 2000 },
+    { seconds: 7, caption: 'Each planet goes round in the time astronomers have measured for it', during: turn(0.6) },
     { seconds: 7, caption: 'With our own planets’ orbits drawn at the same scale', enter: () => setCompare(true) },
   ];
 }
@@ -319,7 +344,7 @@ export const REELS: Reel[] = [
   { id: 'edge', title: 'From Earth to the edge', blurb: 'Straight out, from just above Earth to the largest scale', build: earthToTheEdge },
   { id: 'where', title: 'Where the telescopes are', blurb: 'Hubble in low orbit, Webb and Roman out at L2', build: whereTheyAre },
   { id: 'game', title: 'Where in the sky?', blurb: 'The daily game, played through (never with today’s picture)', build: theGame },
-  { id: 'eclipse', title: 'The Moon’s shadow', blurb: 'The next solar eclipse, three hours in ten seconds', build: nextEclipse },
+  { id: 'eclipse', title: 'The Moon’s shadow', blurb: 'The next solar eclipse: three hours of the Moon’s shadow crossing Earth', build: nextEclipse },
   { id: 'light', title: 'The sky in other light', blurb: 'The Milky Way’s centre from radio to gamma rays', build: otherLight },
   { id: 'deep', title: 'Into a picture', blurb: 'One telescope picture, from its place on the sky down to its finest detail', build: intoAPicture },
   { id: 'day', title: 'A day on Earth', blurb: 'Twenty-four hours of daylight, dusk and city lights', build: dayOnEarth },
@@ -391,11 +416,12 @@ function loadPicture(url: string): Promise<{ image: CanvasImageSource; aspect: n
 }
 
 /** Record a reel with the size, frame rate and music chosen in the Capture menu. Returns a reason when it cannot start. */
-export async function recordReel(id: string): Promise<string | null> {
+export async function recordReel(id: string, quality: Partial<Pick<CaptureOptions, 'size' | 'fps'>> = {}): Promise<string | null> {
   const reel = REELS.find((r) => r.id === id), c = useCapture.getState();
   if (!reel || c.recording || c.busy) return null;
   clearStage();
-  const scenes = await reel.build();
+  const built = await reel.build();
+  const scenes = typeof built === 'string' ? built : stretched(built);
   if (typeof scenes === 'string') { restore(); useCapture.setState({ note: scenes }); return scenes; }
   // The game's picture to find is drawn in the corner; it is the one picture a reel loads for itself.
   const url = scenes.find((x) => x.inset)?.inset;
@@ -403,7 +429,7 @@ export async function recordReel(id: string): Promise<string | null> {
   const run = runOf(reel, scenes, inset);
   // Set the first scene before the recorder measures the frame, so the opening frame is already the reel's.
   run.tick(0);
-  await recordVideo({ seconds: reelSeconds(scenes), move: 'still', lapse: 'clock', cards: true, title: '', reel: run });
+  await recordVideo({ ...quality, seconds: Math.ceil(reelSeconds(scenes)), move: 'still', lapse: 'clock', cards: true, title: '', reel: run });
   // If the recorder refused to start, nothing will call the reel's end.
   const after = useCapture.getState();
   if (!after.recording && !after.busy) run.end();

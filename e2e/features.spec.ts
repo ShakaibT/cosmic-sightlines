@@ -311,6 +311,10 @@ test('a reel directs itself: the game reel plays the game, and stopping it puts 
   expect(titles.length).toBeGreaterThanOrEqual(6);
   expect(titles).toEqual(expect.arrayContaining(['One sky, many telescopes', 'Where in the sky?']));
   await menu.locator('.reel-picker select').selectOption('game');
+  // 4K at 60 frames a second is the default away from phones. Headless browsers draw in software, so this test uses the window's size.
+  const best = menu.locator('.reel-picker input[type=checkbox]');
+  if (!isPhone(page)) await expect(best).toBeChecked();
+  await best.uncheck();
   const record = menu.getByRole('button', { name: 'Make this reel' });
   test.skip(await page.evaluate(() => typeof MediaRecorder === 'undefined' && typeof VideoEncoder === 'undefined'), `${browserName}: no way to record here`);
   await record.click();
