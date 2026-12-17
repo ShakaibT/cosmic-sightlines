@@ -50,6 +50,10 @@ export const engine = {
   stopAt: null as number | null,
   /** Called every frame with the seconds since the last one while a tour step wants to move the camera; null otherwise. */
   tourTick: null as ((dt: number) => void) | null,
+  /** The same for the size line-up, which moves the camera along its row; null when it is closed. */
+  stageTick: null as ((dt: number) => void) | null,
+  /** How close the camera may come to the size line-up, km (set to suit the smallest thing in it). */
+  lineupMinKm: 0.005,
   cam: {
     focus: 'earth',
     /** Camera-to-focus distance, km (animated toward target). */
@@ -110,6 +114,7 @@ export const minDistanceFor = (focus: string): number => {
   const target = engine.system.targets.get(focus);
   if (target) return target.sizeKm * 0.4;
   if (focus === 'earth') return R_EARTH_EQ_KM + EARTH_MIN_ALTITUDE_KM;
+  if (focus === 'lineup') return engine.lineupMinKm;
   return b?.radiusKm ? b.radiusKm * 1.05 : b?.sizeKm ? b.sizeKm * 1.5 : 50;
 };
 /** How close the camera may come to Earth's surface, km: about where the deepest map imagery runs out of detail. */
@@ -427,6 +432,7 @@ export function stepEngine(dt: number): void {
     app.set({ playing: false });
   }
   engine.tourTick?.(step);
+  engine.stageTick?.(step);
   // Close to the ground the view is carried round with Earth's spin.
   if (cam.focus === 'earth' && cam.mode === 'orbit' && !cam.lookTarget && cam.dist - R_EARTH_EQ_KM < EARTH_FOLLOW_ALTITUDE_KM && app.frozen.rotation === undefined && engine.tt !== lastTt && Math.abs(engine.tt - lastTt) < 1)
     cam.az += (engine.tt - lastTt) * EARTH_SPIN_RAD_PER_DAY;

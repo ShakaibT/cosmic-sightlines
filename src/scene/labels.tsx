@@ -19,6 +19,8 @@ import { SOLAR_PLANETS, useSystems } from '../sky/systems';
 import { EXO, exoPlanetKm, exoPointKm, openSystem } from '../sky/visit';
 import { useMeasure } from '../sky/identify';
 import { useGame } from '../game/game';
+import { lined, nameKm, useLineup } from '../sky/lineup';
+import { sizeLine } from '../sky/sizes';
 import { markOf, MARKS, missWords } from '../game/daily';
 import { formatAngle } from '../sky/measure';
 import { fromAltAz } from '../sky/horizon';
@@ -44,6 +46,8 @@ export function useVisibleBodies() {
   const focus = useApp((s) => s.focus);
   const small = useApp((s) => s.layers.smallBodies);
   return useMemo(() => {
+    // The size line-up is a stage of its own: nothing of the real solar system is named or dotted there.
+    if (focus === 'lineup') return [];
     // Close to a planet or one of its moons the zoom level reads "near Earth", so the family in focus is kept by name:
     // the focused body, the body it circles, and the moons of either.
     const centre = BODY_BY_ID.get(focus)?.kind === 'moon' ? BODY_BY_ID.get(focus)!.parent : focus;
@@ -142,6 +146,7 @@ export function LabelLayer() {
   const images = useImages((s) => s.images);
   const measure = useMeasure();
   const game = useGame();
+  const lineup = useLineup();
   const pin = useApp((s) => s.pin);
   const night = useApp((s) => s.night);
   const localGroup = useGalaxies((s) => s.local);
@@ -149,7 +154,7 @@ export function LabelLayer() {
   const onlyTelescope = useImages((s) => s.only);
   // Constellation figures are only meaningful from near the Sun.
   // At another star the Sun's sky is not the sky there, so its names stay behind.
-  const nearSun = tier <= 3 && focus !== 'exo';
+  const nearSun = tier <= 3 && focus !== 'exo' && focus !== 'lineup';
   return (
     <div className="labels">
       {layers.labels && bodies.map((b) => (
@@ -205,6 +210,9 @@ export function LabelLayer() {
           ))}
         </>
       )}
+      {lineup.open && focus === 'lineup' && lined().things.map((t, i) => (
+        <Label key={`lineup:${t.id}`} id={`lineup:${t.id}`} where={() => nameKm(i)} className="label-sky label-lineup">{`${t.label}\n${sizeLine(t)}`}</Label>
+      ))}
       {measure.on && measure.mode === 'identify' && measure.at && <Label id="measure-at" where={fixed(measure.at)} className="label-pin label-measure">{measure.status === 'done' && measure.hits[0] ? measure.hits[0].name : measure.status === 'loading' ? '…' : 'here'}</Label>}
       {measure.on && measure.mode === 'ruler' && measure.a && <Label id="measure-a" where={fixed(measure.a)} className="label-pin label-measure">{measure.b ? `A · ${formatAngle(angleBetween(measure.a, measure.b))}` : 'A'}</Label>}
       {measure.on && measure.mode === 'ruler' && measure.b && <Label id="measure-b" where={fixed(measure.b)} className="label-pin label-measure">B</Label>}

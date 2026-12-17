@@ -230,7 +230,7 @@ function Footprints() {
   const on = useApp((s) => s.layers.compare);
   const tier = useApp((s) => s.tier);
   // At another star the Sun's sky, with its pictures, telescopes and pointing lines, is not the sky there.
-  const away = useApp((s) => s.focus === 'exo');
+  const away = useApp((s) => (s.focus === 'exo' || s.focus === 'lineup'));
   const group = useMemo(() => {
     const g = new THREE.Group();
     const moon: Vec3[] = [];
@@ -366,7 +366,7 @@ export function ImageSky() {
   const pair = useImages((s) => (s.compare ? `${s.compare.a} ${s.compare.b}` : null));
   const tier = useApp((s) => s.tier);
   // At another star the Sun's sky, with its pictures, telescopes and pointing lines, is not the sky there.
-  const away = useApp((s) => s.focus === 'exo');
+  const away = useApp((s) => (s.focus === 'exo' || s.focus === 'lineup'));
   const rank = useMemo(() => new Map([...images].sort((a, b) => b.sizeRad - a.sizeRad).map((im, i) => [im.id, i])), [images]);
   // The patches show the sky as seen from the Sun's neighbourhood, so they are hidden from far outside it.
   return (

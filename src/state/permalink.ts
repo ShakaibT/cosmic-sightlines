@@ -9,7 +9,10 @@
  *   eye=<x>,<y>,<z> (km from the focus; the camera was pinned there, looking out)
  *   img=<image id>  cmp=<image id compared with img>,<divider position 0-1>  sv=<survey id>  cv=1 (clear view)  ly=<layers that differ from the defaults>
  *   tour=<tour id>.<step>
+ *   lu=<size line-up: a preset's name, or ids with commas between>  lus=<step of the walk>
  */
+import { decodeLineup, encodeLineup } from '../sky/sizes';
+
 export const LINK_VERSION = 1;
 const MAX_LENGTH = 700;
 const ID = /^[A-Za-z0-9:_.-]{1,64}$/;
@@ -36,6 +39,8 @@ export interface ViewLink {
   /** Indices (into the layer list, in its declared order) of layers that differ from their defaults. */
   layersChanged?: number[];
   tour?: { id: string; step: number };
+  /** The size line-up: what stands in the row, and the step of the walk the view is on (none: the whole row). It stands in for `focus`. */
+  lineup?: { ids: string[]; step?: number };
 }
 
 const num = (x: number, digits = 7): string => String(Number(x.toPrecision(digits)));
@@ -61,7 +66,8 @@ export function encodeView(v: ViewLink): string {
   else if (v.ttDays !== undefined) p.push(['tt', num(v.ttDays, 12)]);
   if (v.paused) p.push(['p', '0']);
   if (v.tour) p.push(['tour', `${v.tour.id}.${v.tour.step}`]);
-  if (v.system) p.push(['sys', v.system]);
+  if (v.lineup) { p.push(['lu', encodeLineup(v.lineup.ids)]); if (v.lineup.step !== undefined) p.push(['lus', String(v.lineup.step)]); }
+  else if (v.system) p.push(['sys', v.system]);
   else if (v.focus) p.push(['f', v.focus]);
   if (v.mode === 'look') p.push(['m', 'look']);
   if (v.distKm !== undefined) p.push(['d', num(v.distKm)]);
@@ -112,6 +118,12 @@ export function decodeView(hash: string): ViewLink | null {
   v.focus = id(q.get('f'));
   const sys = q.get('sys');
   if (sys !== null && /^[A-Za-z0-9 .+'()*-]{1,40}$/.test(sys)) { v.system = sys; v.focus = undefined; }
+  const lu = q.get('lu'), row = lu === null ? null : decodeLineup(lu);
+  if (row) {
+    const step = q.get('lus');
+    v.lineup = { ids: row, ...(step !== null && /^\d{1,2}$/.test(step) ? { step: Number(step) } : {}) };
+    v.focus = undefined; v.system = undefined;
+  }
   if (q.get('m') === 'look') v.mode = 'look';
   v.distKm = finite(q.get('d'), 1e-6, 1e25);
   v.azDeg = finite(q.get('az'), -360, 360);

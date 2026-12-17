@@ -15,6 +15,7 @@ import { useApp } from '../state/store';
 import { Badge } from './Badge';
 import { FarBodyCard, hasFarBodyCard } from './FarBodyCard';
 import { TelescopeCard } from './TelescopeCard';
+import { CompareSizes } from './Lineup';
 import { ImageCard } from './ImageCard';
 import { telescopeInfo, useImages } from '../images/catalog';
 import { TELESCOPE_INFO } from '../telescopes/registry';
@@ -52,6 +53,7 @@ export function Readout() {
           {[...engine.system.targets.entries()].map(([id, t]) => <option key={id} value={id}>{t.label} (target)</option>)}
         </select>
       </label>
+      {!image && <CompareSizes id={focus} />}
       {TELESCOPE_INFO[focus] && !image && <TelescopeCard id={focus} />}
       {hasFarBodyCard(focus) && !image && <FarBodyCard id={focus} />}
       <dl>

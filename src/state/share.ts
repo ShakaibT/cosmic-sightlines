@@ -11,6 +11,7 @@ import { overlaps } from '../images/compare';
 import { DEFAULT_SURVEY, SURVEYS, type SurveyId } from '../sky/surveys';
 import { useSystems } from '../sky/systems';
 import { EXO, visitSystem } from '../sky/visit';
+import { layersBeforeLineup, LINEUP, openLineup, useLineup } from '../sky/lineup';
 import { allTours, showTourStep } from '../tours';
 import { LAYERS, useApp, type LayerKey } from './store';
 import { decodeView, encodeView, type ViewLink } from './permalink';
@@ -50,6 +51,11 @@ export function captureView(): ViewLink {
     v.focus = cam.focus;
     v.mode = 'look';
     v.fovDeg = cam.targetFov;
+  } else if (cam.focus === LINEUP && useLineup.getState().open) {
+    // The line-up is reopened by what is in it; the view of it starts from the standard one.
+    const { ids, step } = useLineup.getState();
+    v.lineup = { ids, ...(step === null ? {} : { step }) };
+    v.azDeg = v.elDeg = undefined;
   } else if (cam.focus === EXO && useSystems.getState().open) {
     // A planetary system is reopened by its star's name; the view of it starts from the standard one.
     v.system = useSystems.getState().open!;
@@ -67,7 +73,7 @@ export function captureView(): ViewLink {
   if (app.survey !== DEFAULT_SURVEY) v.survey = app.survey;
   if (app.clearView) v.clearView = true;
   // In clear view the guide lines are off only temporarily; share the switches the user actually chose.
-  const layers = app.tourSaved?.layers ?? app.savedLayers ?? app.layers;
+  const layers = app.tourSaved?.layers ?? layersBeforeLineup() ?? app.savedLayers ?? app.layers;
   const changed = LAYER_KEYS.flatMap((k, i) => (layers[k] !== DEFAULT_LAYERS[k] ? [i] : []));
   if (changed.length) v.layersChanged = changed;
   if (app.tour) v.tour = { id: app.tour.id, step: app.tour.step };
@@ -120,6 +126,11 @@ export function applyView(given: ViewLink): void {
     return;
   }
 
+  if (v.lineup) {
+    void openLineup(v.lineup.ids, v.lineup.step ?? null);
+    useApp.getState().setClearView(!!v.clearView);
+    return;
+  }
   if (v.system) {
     const dist = v.distKm;
     void visitSystem(v.system).then((ok) => { if (ok && dist !== undefined) cam.targetDist = clamp(dist, 50, 1e14); });

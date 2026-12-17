@@ -102,7 +102,7 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
     a year from above the pole, a month of the Moon); *Worlds next door* (twelve close passes from
     the Moon to Pluto); *Stars on the move* (the Plough, Cassiopeia, Orion and the Southern Cross
     over up to a million years); *Another sun's planets* (four planetary systems, each beside our
-    own). Nothing is drawn specially for the recording but the words. A reel is never made longer
+    own); *How big is big?* (the size ladder below, in one pull-back). Nothing is drawn specially for the recording but the words. A reel is never made longer
     by playing it slowly. *Stop and save*
     keeps what has been drawn.
   - *Size*: this window; tall 9:16, portrait 4:5 or square, each 1080 wide; or a fixed frame of
@@ -246,6 +246,35 @@ credit, at the bottom right (and in the credits of any picture or video you expo
 
 Not modelled: buildings and trees, land below sea level (drawn at sea level), live weather for the present hour,
 sub-metre imagery (none is openly licensed worldwide).
+
+## Size line-up
+
+*Sizes* in the top bar stands bodies side by side at one true scale, away from everything else. It
+opens on the ladder: Hubble, the space station, the asteroid Bennu, Halley's Comet, Ceres, the Moon,
+Earth, Jupiter, the Sun, then Pollux, Arcturus, Rigel, Betelgeuse and VY Canis Majoris. *Larger* and
+*Smaller* walk along the row, each newcomer shown beside the one before it while the view pulls back;
+*Play* does the whole walk; *All* stands back to show the row. A sentence says the comparison in
+figures ("The Sun is 109 times as wide as Earth, and 1.3 million times its volume"). Anything with a
+size can be added or taken out, there are ready-made rows (Earth and the Sun, the planets, moons and
+dwarf planets, the stars), and *Compare sizes* on a body's card opens it beside something familiar.
+In another star's planetary system, *Compare its star with the Sun* does the same for that star.
+*Copy link* gives an address that reopens the row.
+
+What is true and what is not: every width is true and all are at one scale. The gaps are not (the
+bodies are nowhere near each other). All stand upright and are lit from one side; Saturn alone is
+tipped, by its real 26.7 degrees, so its rings show. Spacecraft are the agencies' models; planets and
+moons carry their real maps; the Sun has its picture. Other stars are plain discs coloured by
+temperature and darkened toward the edge, because no pictures of their surfaces are used. Bennu,
+Halley's Comet, 67P, Eros and Vesta are drawn as balls of their mean width though none is round. A dot
+marks anything too small to see at the scale in view.
+
+Sizes of giant stars are not settled: they swell and shrink, have no sharp edge, and their width in
+kilometres rests on an uncertain distance. Rigel, Antares, Betelgeuse, VY Canis Majoris and UY Scuti
+are drawn at the published width with faint circles at the smallest and largest the published errors
+allow, and their figures are given as ranges. VY Canis Majoris ends the ladder because it is the
+largest star here whose width and distance were both measured directly; Stephenson 2-18 and WOH G64,
+often called larger, are left out because the first has no measured width and the second's present
+size is disputed. Sources are named beside each body in the panel and in `src/sky/sizes.data.ts`.
 
 ## Daily game: Where in the sky?
 

@@ -31,7 +31,7 @@ function HaloTrail({ id, stepDays }: { id: string; stepDays: number }) {
   const version = useApp((s) => s.dataVersion);
   const tier = useApp((s) => s.tier);
   // At another star the Sun's sky, with its pictures, telescopes and pointing lines, is not the sky there.
-  const away = useApp((s) => s.focus === 'exo');
+  const away = useApp((s) => (s.focus === 'exo' || s.focus === 'lineup'));
   const layers = useApp((s) => s.layers);
   const only = useApp((s) => s.trailOnly);
   const shown = useShown(id) && (!only || only.includes(id));
@@ -313,7 +313,7 @@ function PointingLine({ id }: { id: string }) {
   const on = useApp((st) => st.layers.lineOfSight);
   const available = useApp((st) => st.available[id]);
   const tier = useApp((st) => st.tier);
-  const away = useApp((st) => st.focus === 'exo');
+  const away = useApp((st) => (st.focus === 'exo' || st.focus === 'lineup'));
   const shown = useShown(id);
   const focused = useApp((st) => st.focus === id);
   useEffect(() => { if (focused || id === 'roman') ensurePointing(id); }, [focused, id]);
@@ -390,7 +390,7 @@ function FieldOfRegard({ id, limits, layer, tint }: { id: string; limits: SunAng
   const available = useApp((s) => s.available[id]);
   const tier = useApp((s) => s.tier);
   // At another star the Sun's sky, with its pictures, telescopes and pointing lines, is not the sky there.
-  const away = useApp((s) => s.focus === 'exo');
+  const away = useApp((s) => (s.focus === 'exo' || s.focus === 'lineup'));
   return (
     <SkyZone
       visible={!!(on && available && tier <= 3 && !away)}
@@ -409,7 +409,7 @@ function ContinuousViewingZones() {
   const on = useApp((s) => s.layers.forRoman);
   const tier = useApp((s) => s.tier);
   // At another star the Sun's sky, with its pictures, telescopes and pointing lines, is not the sky there.
-  const away = useApp((s) => s.focus === 'exo');
+  const away = useApp((s) => (s.focus === 'exo' || s.focus === 'lineup'));
   const obj = useMemo(() => {
     const g = new THREE.Group();
     const toIcrs = transpose(ICRS_TO_ECLIPTIC);

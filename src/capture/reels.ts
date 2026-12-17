@@ -8,6 +8,8 @@
  * seconds), and the camera is moving in every one of them: flying in or out, swinging round, panning to
  * the next thing. A reel is never padded by playing its scenes slowly.
  */
+import { closeLineup, openLineup, setWalk } from '../sky/lineup';
+import { compareWords, LADDER, ordered, sizeLine } from '../sky/sizes';
 import { JULIAN_YEAR_DAYS, R_EARTH_EQ_KM, SECONDS_PER_DAY } from '../core/constants';
 import { MAX_CAMERA_DISTANCE_KM, TIERS, ZOOM_LEVELS } from '../core/scale';
 import { cross, DEG, normalize, type Vec3 } from '../core/vec';
@@ -539,6 +541,19 @@ async function otherSuns(): Promise<Scene[] | string> {
   return scenes;
 }
 
+/** The size ladder: from Hubble to the largest star whose width was measured, at one true scale, in one pull-back. */
+function sizeLadder(): Scene[] {
+  const things = ordered(LADDER), last = things.length - 1;
+  const mapped = new Set(['ceres', 'moon', 'earth', 'jupiter', 'sun']);
+  const scenes: Scene[] = [
+    { seconds: 6, caption: `${things[0].label}: ${sizeLine(things[0])}. Everything that follows is at the same scale.`, enter: () => { void openLineup(LADDER, 0); }, during: both((u) => setWalk(0.12 * (1 - u)), turn(0.9, 0.12)), hold: 3500 },
+  ];
+  for (let k = 1; k <= last; k++)
+    scenes.push({ seconds: 4.6, caption: compareWords(things[k], things[k - 1]), during: both((u) => setWalk(k - 1 + Math.min(1, u / 0.8)), turn(k % 2 ? -0.4 : 0.4, k % 2 ? -0.05 : 0.05)), hold: mapped.has(things[k].id) ? 1500 : 0 });
+  scenes.push({ seconds: 7, caption: `Put ${things[last].label} where the Sun is and its edge would lie between the orbits of Jupiter and Saturn`, during: both(flyBy(0.72), turn(-0.7, 0.1)) });
+  return scenes;
+}
+
 export const REELS: Reel[] = [
   { id: 'compared', title: 'One sky, many telescopes', blurb: 'In to Earth, out again, across to a picture, and the telescopes side by side, twice over', build: telescopesCompared },
   { id: 'edge', title: 'From Earth to the edge', blurb: 'Out past the Moon, Jupiter and Saturn to the largest scale there is', build: earthToTheEdge },
@@ -551,6 +566,7 @@ export const REELS: Reel[] = [
   { id: 'worlds', title: 'Worlds next door', blurb: 'Twelve close passes, from the Moon to Pluto', build: worlds },
   { id: 'stars', title: 'Stars on the move', blurb: 'The Plough, Cassiopeia, Orion and the Southern Cross pulled apart over a million years', build: starsOnTheMove },
   { id: 'system', title: 'Another sun’s planets', blurb: 'Four planetary systems round other stars, each beside our own', build: otherSuns },
+  { id: 'sizes', title: 'How big is big?', blurb: 'One pull-back at one true scale, from Hubble to the largest star ever measured', build: sizeLadder },
 ];
 
 // ---- Running one ----
@@ -565,6 +581,7 @@ function clearStage(): void {
   if (useMeasure.getState().on) setMeasure(false);
   if (useGame.getState().on) leaveGame();
   if (app.focus === 'exo') leaveSystem();
+  closeLineup();
   const now = useApp.getState();
   saved = { layers: now.savedLayers ?? now.layers, survey: now.survey, playing: now.playing, tt: engine.tt, frozen: now.frozen, leftOpen: now.leftOpen, rightOpen: now.rightOpen };
   now.setClearView(false);
@@ -579,6 +596,7 @@ function restore(): void {
   const s = saved;
   if (useGame.getState().on) leaveGame();
   leaveSystem();
+  closeLineup();
   endCompare();
   useImages.setState({ selected: null });
   exitLook();

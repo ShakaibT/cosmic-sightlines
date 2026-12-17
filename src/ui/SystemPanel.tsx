@@ -8,6 +8,7 @@ import { EXO, leaveSystem, openSystem, setCompare } from '../sky/visit';
 import { useHosts } from '../sky/hosts';
 import { useApp } from '../state/store';
 import { Badge } from './Badge';
+import { CompareSizes } from './Lineup';
 
 const LY_PER_PC = 3.2616;
 const fig = (v: number, digits = 3): string => { const n = Number(v.toPrecision(digits)); return Math.abs(n) >= 1000 ? Math.round(n).toLocaleString('en-US') : String(n); };
@@ -57,6 +58,7 @@ export function SystemPanel() {
         {lum !== null && `, giving ${fig(lum, 2)} × the Sun’s light`}. {planets.length === 1 ? 'One known planet.' : `${planets.length} known planets.`}
       </p>
       <button className="clip-button" disabled={capturing} onClick={() => void clipOfSubject()} title="A 12-second tall video (9:16) that turns half-way round this system, with its name and credits.">Make a clip</button>
+      {star[1] !== null && <CompareSizes id={`host:${o.name}`} label="Compare its star with the Sun" />}
       <ol className="system-planets">
         {planets.map((p) => {
           const orbit = orbitAu(p, star), zone = orbit ? zoneOf(orbit.au, hz) : null;

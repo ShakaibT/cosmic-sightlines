@@ -225,6 +225,7 @@ export class SolarSystem {
     if (id === 'eye') return 'your viewpoint';
     if (id === 'observer') return 'your place on Earth';
     if (id === 'exo') return this.exoLabel;
+    if (id === 'lineup') return 'Size line-up';
     return BODY_BY_ID.get(id)?.label ?? this.targets.get(id)?.label ?? id;
   }
 

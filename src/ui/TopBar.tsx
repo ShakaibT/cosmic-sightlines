@@ -6,6 +6,8 @@ import { APP_NAME } from './credits';
 import { useImages } from '../images/catalog';
 import { setMeasure, useMeasure } from '../sky/identify';
 import { leaveGame, startGame, useGame } from '../game/game';
+import { closeLineup, openLineup, useLineup } from '../sky/lineup';
+import { LADDER } from '../sky/sizes';
 import { ReelPicker } from './Reels';
 import { useApp } from '../state/store';
 import { allTours, startTour } from '../tours';
@@ -186,10 +188,11 @@ function CaptureMenu() {
 export function TopBar() {
   const level = useApp((s) => s.level);
   const focus = useApp((s) => s.focus);
-  const here = focus === 'observer' ? 'Night sky' : level === 1 && focus !== 'earth' && focus !== 'eye' ? `Close-up: ${engine.system.labelOf(focus)}` : ZOOM_LEVELS[level - 1].name;
+  const here = focus === 'lineup' ? 'Size line-up' : focus === 'observer' ? 'Night sky' : level === 1 && focus !== 'earth' && focus !== 'eye' ? `Close-up: ${engine.system.labelOf(focus)}` : ZOOM_LEVELS[level - 1].name;
   const { skyMapOpen, aboutOpen, leftOpen, rightOpen, quality, set } = useApp();
   const measuring = useMeasure((s) => s.on);
   const gaming = useGame((s) => s.on);
+  const sizing = useLineup((s) => s.open);
   const music = useMusic();
   const night = useApp((s) => s.night);
   useImages((s) => s.images);
@@ -245,6 +248,7 @@ export function TopBar() {
         <button className={skyMapOpen ? 'active' : ''} onClick={() => set({ skyMapOpen: !skyMapOpen })} title="All-sky map (M)">Sky map</button>
         <button className={night ? 'active' : ''} onClick={() => (night ? exitNightSky() : set({ nightOpen: !useApp.getState().nightOpen }))} title="Stand on Earth where you are and see where these images are in your sky">Night sky</button>
         <button className={gaming ? 'active' : ''} aria-pressed={gaming} onClick={() => (gaming ? leaveGame() : startGame())} title="Where in the sky? One telescope picture a day: find where it sits on the sky in five guesses">Game</button>
+        <button className={sizing ? 'active' : ''} aria-pressed={sizing} onClick={() => (sizing ? closeLineup() : void openLineup(LADDER, 0))} title="Size line-up: bodies side by side at one true scale, from a spacecraft to the largest stars">Sizes</button>
         <button className={measuring ? 'active' : ''} aria-pressed={measuring} onClick={() => setMeasure(!measuring)} title="Name what is under a click, read sky coordinates, and measure angles and sizes">Measure</button>
         <button onClick={resetView} title="Back to the opening view of Earth (0)">Reset view</button>
         <CopyLink />

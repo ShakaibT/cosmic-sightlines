@@ -37,6 +37,8 @@ import { MeasurePanel } from './ui/Measure';
 import { GamePanel } from './ui/Game';
 import { isGameSearch, startGame, useGame } from './game/game';
 import { SystemPanel } from './ui/SystemPanel';
+import { LineupPanel } from './ui/Lineup';
+import { useLineup } from './sky/lineup';
 import { Readout } from './ui/Readout';
 import { EarthCredit, ScaleHud, TiltControl } from './ui/ScaleHud';
 import { Timeline } from './ui/Timeline';
@@ -177,6 +179,7 @@ export function App() {
   const touring = useApp((s) => s.tour !== null);
   const measuring = useMeasure((s) => s.on);
   const gaming = useGame((s) => s.on);
+  const sizing = useLineup((s) => s.open);
   useEffect(() => { if (GAME_LINK) startGame(); }, []);
   const keepClasses = useApp((s) => (Object.keys(CLEAR_PARTS) as (keyof typeof CLEAR_PARTS)[]).filter((k) => s.clearKeep[k]).map((k) => `keep-${k}`).join(' '));
   const welcome = useApp((s) => s.welcome);
@@ -188,13 +191,13 @@ export function App() {
     stage = 'welcome ' + UI_PARTS.map((p) => (!now.has(p) ? `hide-${p}` : !was.has(p) ? `new-${p}` : '')).join(' ');
   }
   return (
-    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? `clear ${keepClasses}` : ''} ${EMBED ? 'embed' : ''} ${KIOSK.on ? 'kiosk' : ''} ${touring ? 'touring' : ''} ${measuring ? 'measuring' : ''} ${gaming ? 'gaming' : ''} ${stage}`}>
+    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? `clear ${keepClasses}` : ''} ${EMBED ? 'embed' : ''} ${KIOSK.on ? 'kiosk' : ''} ${touring ? 'touring' : ''} ${measuring ? 'measuring' : ''} ${gaming ? 'gaming' : ''} ${sizing ? 'sizing' : ''} ${stage}`}>
       {sceneOn && <Scene />}
       <LabelLayer />
       <Compare />
       <TopBar />
       {/* During the daily game the picture strip is not on the page at all: it shows every picture beside its name. */}
-      {!gaming && <Gallery />}
+      {!gaming && !sizing && <Gallery />}
       <SkyMap />
       {/* The same two buttons in the same corner whether the panels are showing or not. */}
       {!EMBED && !KIOSK.on && !touring && (
@@ -212,6 +215,7 @@ export function App() {
       {!EMBED && !KIOSK.on && <MeasurePanel />}
       {!EMBED && !KIOSK.on && <GamePanel />}
       {!EMBED && <SystemPanel />}
+      {!EMBED && <LineupPanel />}
       <EarthCredit />
       {!EMBED && !KIOSK.on && <TiltControl />}
       <Welcome />

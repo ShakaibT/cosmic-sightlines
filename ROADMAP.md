@@ -75,7 +75,7 @@ them is from memory. First picks: 21, 22, 23, 24, 36.
 **Added 2026-12-15.** Phases 46 to 53 are eight features the owner chose to make the site more
 eye-catching, more hands-on and more shared. They have full write-ups near the end of this file, none
 researched yet. Where they run among phases 28 to 45 is not decided; Phase 20 still runs last of all.
-Phases 47 and 46 were built first, on 2026-12-15, in that order, at the owner's request.
+Phases 47 and 46 were built first, on 2026-12-15, in that order, at the owner's request; Phase 48 followed on 2026-12-16.
 
 Phases 9 and 10 come first because the site is already public: links get shared and most are opened on
 phones. After that the order follows what builds on what; 13, 14, 17, 18 and 20 are independent and can move.
@@ -762,6 +762,18 @@ readable, and it uploads to one of the three platforms without being re-encoded.
 **Needs from you.** The address or handle for the end card; whether music is in clips by default.
 
 ## Phase 48: Size line-up (S to M)
+
+**Status (2026-12-16).** Built and pushed the same day at the owner's word; not yet reviewed by eye on the live site. Rules and sizes in
+`src/sky/sizes.ts` and `src/sky/sizes.data.ts`, the stage in `src/sky/lineup.ts` and
+`src/scene/Lineup.tsx`, the panel in `src/ui/Lineup.tsx`. What differed from the plan below: the stage
+and the ladder are one thing (any row can be walked step by step, and the ladder is a ready-made row);
+"compare with Earth" became "Compare sizes", which picks the companion by kind (a spacecraft stands
+beside Hubble and the station, a star beside the Sun); the ladder's stars were chosen without the
+owner (Pollux, Arcturus, Rigel, Betelgeuse, VY Canis Majoris) and can be changed in one line; a twelfth
+reel, "How big is big?", records the ladder. Star radii were read in the papers on 2026-12-16 (list in
+`sizes.data.ts`); the low ends quoted for Betelgeuse and UY Scuti were read on Wikipedia's summaries
+only. Not done: shapes for bodies that are not round (they are balls, marked), the planets of other
+systems (only their stars), a link that keeps a turned view.
 
 **Goal.** Any two or more bodies side by side at one true scale, from Hubble to the largest known stars,
 with the numbers said plainly.
