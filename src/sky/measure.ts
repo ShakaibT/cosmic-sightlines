@@ -123,7 +123,7 @@ export function parseSimbad(json: unknown): SkyObject[] {
 /** Width across the line of sight that an angle spans at a distance, in parsecs. */
 export const sizeAtPc = (distancePc: number, angleRad: number): number => 2 * distancePc * Math.tan(angleRad / 2);
 
-/** A length in the unit that suits it: kilometres, astronomical units or light-years. */
+/** A length in the unit that suits it: kilometers, astronomical units or light-years. */
 export function formatLength(pc: number): string {
   const km = pc * KM_PER_PC, ly = pc * LY_PER_PC;
   // Three figures: more would claim a precision the distance does not have.

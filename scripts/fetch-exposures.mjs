@@ -3,11 +3,11 @@
  * Fetch the Roman exposures behind each released image from the MAST archive (CAOM observation
  * table, public, no login).
  *
- *   npm run fetch:exposures                 # every image in images.json that has a programme number
+ *   npm run fetch:exposures                 # every image in images.json that has a program number
  *   npm run fetch:exposures -- fornax-a     # one image
  *
  * Each archive row is one detector of one exposure, with its start and end time (MJD, UTC), filter
- * and sky outline (s_region). Rows are grouped into exposures. A programme can contain other fields,
+ * and sky outline (s_region). Rows are grouped into exposures. A program can contain other fields,
  * so only exposures whose detectors fall inside the released image's frame are kept.
  *
  * Writes public/data/images/exposures/<image id>.json (every kept exposure with its detector
@@ -94,12 +94,12 @@ async function run(image) {
   image.observation = list.length
     ? { mjdStart: list[0].mjdStart, mjdEnd: list.at(-1).mjdEnd, exposures: list.length, exposureSeconds: Math.round(list.reduce((s, e) => s + e.exptime, 0)), filters, programExposures: all.length, source: 'MAST archive (CAOM), level-2 exposures inside the image frame', fetchedUtc: new Date().toISOString() }
     : null;
-  console.log(`${image.id} (programme ${program}): ${rows.length} archive rows, ${all.length} exposures, ${list.length} inside the frame; MJD ${list[0]?.mjdStart.toFixed(4)} to ${list.at(-1)?.mjdEnd.toFixed(4)}; ${filters.join(', ')}`);
+  console.log(`${image.id} (program ${program}): ${rows.length} archive rows, ${all.length} exposures, ${list.length} inside the frame; MJD ${list[0]?.mjdStart.toFixed(4)} to ${list.at(-1)?.mjdEnd.toFixed(4)}; ${filters.join(', ')}`);
 }
 
 const MANIFEST = join(ROOT, 'public', 'data', 'images', 'images.json');
 const manifest = JSON.parse(await readFile(MANIFEST, 'utf8'));
 const only = process.argv.slice(2);
-// Roman pictures only: the query asks the Roman archive, so a Webb or Hubble programme number would come back empty.
+// Roman pictures only: the query asks the Roman archive, so a Webb or Hubble program number would come back empty.
 for (const image of manifest.images) if (image.telescope === 'Roman' && image.program && image.wcs && (!only.length || only.includes(image.id))) await run(image);
 await writeFile(MANIFEST, JSON.stringify(manifest, null, 2));

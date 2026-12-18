@@ -24,19 +24,19 @@ export const SUN_Z_AMPLITUDE_PC = Math.hypot(Z_SUN_PC, (SUN_W_KM_S * KM_S_TO_PC_
 const SUN_Z_PHASE = Math.atan2(Z_SUN_PC, (SUN_W_KM_S * KM_S_TO_PC_MYR) / OMEGA_Z);
 
 /**
- * Sun relative to the Galactic centre in galactic axes (pc): +x from the Sun's present position
- * toward the centre, +y toward galactic longitude 90 degrees (the direction of rotation), +z north.
+ * Sun relative to the Galactic center in galactic axes (pc): +x from the Sun's present position
+ * toward the center, +y toward galactic longitude 90 degrees (the direction of rotation), +z north.
  *
  * SIMPLIFIED: a circle of radius R0 at the circular speed (the Sun's real orbit is slightly
- * eccentric), plus a sinusoidal bob through the disc. Good as a picture, not as a prediction.
+ * eccentric), plus a sinusoidal bob through the disk. Good as a picture, not as a prediction.
  */
 export function sunGalactocentricPc(tMyr: number): Vec3 {
-  // The disc turns clockwise seen from the north galactic pole.
+  // The disk turns clockwise seen from the north galactic pole.
   const phi = Math.PI - (TAU * tMyr) / GALACTIC_YEAR_MYR;
   return [R0_PC * Math.cos(phi), R0_PC * Math.sin(phi), SUN_Z_AMPLITUDE_PC * Math.sin(OMEGA_Z * tMyr + SUN_Z_PHASE)];
 }
-/** The same in km with ICRS axes: the scene-graph offset of the solar system from the Galactic centre. */
-export function sunFromGalacticCentreKm(ttDays: number): Vec3 {
+/** The same in km with ICRS axes: the scene-graph offset of the solar system from the Galactic center. */
+export function sunFromGalacticCenterKm(ttDays: number): Vec3 {
   const p = sunGalactocentricPc(ttToMyr(ttDays));
   return apply(GAL_TO_ICRS, [p[0] * PC_KM, p[1] * PC_KM, p[2] * PC_KM]);
 }
@@ -52,7 +52,7 @@ export const AGE_GYR = ((2 / (3 * Math.sqrt(OMEGA_L))) * Math.asinh(Math.sqrt(OM
 
 /**
  * Scale factor of a flat matter + dark-energy universe at cosmic time t (Gyr since the Big Bang),
- * normalised to 1 today. Exact solution of the Friedmann equation without radiation, so it is
+ * normalized to 1 today. Exact solution of the Friedmann equation without radiation, so it is
  * wrong in the first few hundred thousand years, far below anything drawn here.
  */
 export function scaleFactor(tGyr: number): number {
@@ -82,7 +82,7 @@ export const M31_APPROACH_KM_S = 109.3;
 /**
  * How far (kpc) the Andromeda group has moved toward the Milky Way relative to today.
  * SCHEMATIC: a straight line at today's speed. Gravity speeds the real approach up, and the
- * sideways motion is not modelled; the display stops at `minSeparationKpc`.
+ * sideways motion is not modeled; the display stops at `minSeparationKpc`.
  */
 export function m31ApproachKpc(ttDays: number, separationKpc: number, minSeparationKpc = 60): number {
   const d = (M31_APPROACH_KM_S * KM_S_TO_PC_MYR * ttToMyr(ttDays)) / 1000;

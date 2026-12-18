@@ -41,7 +41,7 @@ export class NodeGraph {
     this.depth.set(def.id, def.parent === null ? 0 : this.depth.get(def.parent)! + 1);
   }
 
-  /** Move a node under a different parent. Its offset is left as it was; set it afterwards. */
+  /** Move a node under a different parent. Its offset is left as it was; set it afterward. */
   reparent(id: string, parent: string): void {
     if (!this.parent.has(id) || !this.parent.has(parent) || id === parent) throw new Error(`cannot move node ${id} under ${parent}`);
     this.parent.set(id, parent);

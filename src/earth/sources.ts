@@ -117,7 +117,7 @@ export function planImagery(level: number, clockDay: string, today: string, clou
     daily, ground, night, aerial,
     note: both ? `${dayNote}, over a ${groundNote}` : opacity > 0 ? groundNote : dayNote,
     source: both ? `${DAILY.label} and ${S2_CLOUDLESS.label}` : opacity > 0 ? S2_CLOUDLESS.label : DAILY.label,
-    // The ground map's licence asks for its credit whenever any of it is on screen.
+    // The ground map's license asks for its credit whenever any of it is on screen.
     credit: both ? `${DAILY.credit}. ${S2_CLOUDLESS.credit}` : opacity > 0 ? (nightOpacity > 0 ? `${S2_CLOUDLESS.credit}. Night lights: ${NIGHT.credit}` : S2_CLOUDLESS.credit) : DAILY.credit,
   };
   if (aerial && aerialOpacity > 0) {
@@ -128,7 +128,7 @@ export function planImagery(level: number, clockDay: string, today: string, clou
   return plan;
 }
 
-/** How strongly the close-up pictures are drawn for a globe this many pixels in radius: nothing while it is a dot, everything once it is a small disc. */
+/** How strongly the close-up pictures are drawn for a globe this many pixels in radius: nothing while it is a dot, everything once it is a small disk. */
 export function opacityForSize(radiusPx: number): number {
   const t = Math.max(0, Math.min(1, (radiusPx - 5) / 13));
   return t * t * (3 - 2 * t);

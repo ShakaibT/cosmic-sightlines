@@ -24,11 +24,11 @@ export const TIERS: Tier[] = [
   { index: 1, name: 'Earth and near-Earth', short: 'Earth', unit: 'km', maxDistanceKm: 7e5, homeDistanceKm: 4e4, focus: 'earth', rate: 600, fidelity: 'real' },
   { index: 2, name: 'Earth–Moon–L2 system', short: 'Earth–Moon–L2', unit: 'km', maxDistanceKm: 1.5e7, homeDistanceKm: 4.5e6, focus: 'earth', rate: 86_400, fidelity: 'real' },
   { index: 3, name: 'Solar system', short: 'Solar system', unit: 'AU', maxDistanceKm: 1.5e12, homeDistanceKm: 6 * AU_KM, focus: 'sun', rate: 2_592_000, fidelity: 'real' },
-  { index: 4, name: 'Solar neighbourhood', short: 'Neighbourhood', unit: 'pc', maxDistanceKm: 1.5e16, homeDistanceKm: 60 * PC_KM, focus: 'sun', rate: 1e3 * YEAR_S, fidelity: 'real' },
+  { index: 4, name: 'Solar neighborhood', short: 'Neighborhood', unit: 'pc', maxDistanceKm: 1.5e16, homeDistanceKm: 60 * PC_KM, focus: 'sun', rate: 1e3 * YEAR_S, fidelity: 'real' },
   { index: 5, name: 'Milky Way', short: 'Milky Way', unit: 'kpc', maxDistanceKm: 6e18, homeDistanceKm: 45 * KPC_KM, focus: 'galcenter', rate: 1e6 * YEAR_S, fidelity: 'simplified',
     note: 'The Galaxy picture is an illustration. The Sun’s distance, speed and Roman’s targets are at measured values; the Sun’s path is a simplified circle.' },
   { index: 6, name: 'Local Group to observable universe', short: 'Universe', unit: 'Mpc', maxDistanceKm: Infinity, homeDistanceKm: 3 * MPC_KM, focus: 'galcenter', rate: 1e7 * YEAR_S, fidelity: 'schematic',
-    note: 'Galaxy positions come from catalogues (redshift distances beyond the Local Group). Expansion scales the whole map by the standard history; nothing else evolves.' },
+    note: 'Galaxy positions come from catalogs (redshift distances beyond the Local Group). Expansion scales the whole map by the standard history; nothing else evolves.' },
 ];
 
 export const MAX_CAMERA_DISTANCE_KM = 60 * GPC_KM;
@@ -52,7 +52,7 @@ export const ZOOM_LEVELS: ZoomLevel[] = [
   { index: 1, name: 'Earth', blurb: 'Satellites, ground observatories, the day and night sides', tier: 1, distanceKm: 4e4, maxDistanceKm: 7e5 },
   { index: 2, name: 'Earth, Moon and L2', blurb: 'Where Roman, Webb, Euclid and Gaia fly', tier: 2, distanceKm: 4.5e6, maxDistanceKm: 1.5e7 },
   { index: 3, name: 'Solar system', blurb: 'The planets and their orbits', tier: 3, distanceKm: 6 * AU_KM, maxDistanceKm: 1.5e12 },
-  { index: 4, name: 'Solar neighbourhood', blurb: 'Nearby stars at measured distances', tier: 4, distanceKm: 60 * PC_KM, maxDistanceKm: 1.5e16 },
+  { index: 4, name: 'Solar neighborhood', blurb: 'Nearby stars at measured distances', tier: 4, distanceKm: 60 * PC_KM, maxDistanceKm: 1.5e16 },
   { index: 5, name: 'Milky Way', blurb: 'Our galaxy, the Sun’s orbit and Roman’s targets', tier: 5, distanceKm: 45 * KPC_KM, maxDistanceKm: 6e18 },
   { index: 6, name: 'Local Group', blurb: 'Andromeda, Triangulum and the dwarf galaxies', tier: 6, distanceKm: 3 * MPC_KM, maxDistanceKm: 20 * MPC_KM },
   { index: 7, name: 'Superclusters', blurb: 'Virgo, the Great Attractor region, Coma, Shapley', tier: 6, distanceKm: 450 * MPC_KM, maxDistanceKm: 4 * GPC_KM },

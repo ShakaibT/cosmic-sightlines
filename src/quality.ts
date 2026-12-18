@@ -54,6 +54,11 @@ export function saveQuality(q: Quality): void {
   try { window.localStorage.setItem(KEY, q); } catch { /* private browsing: the choice lasts for this visit only */ }
 }
 
+/** Hands the choice back to the device: the saved quality is dropped. */
+export function forgetQuality(): void {
+  try { window.localStorage.removeItem(KEY); } catch { /* nothing was kept */ }
+}
+
 export function thisDevice(): Device {
   const nav = navigator as Navigator & { deviceMemory?: number };
   return {

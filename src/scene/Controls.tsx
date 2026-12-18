@@ -9,7 +9,7 @@ import { useApp } from '../state/store';
 import { EMBED } from '../embed';
 import { canTilt, dragRate, engine, nightTurn, setTilt, FAR, NEAR, stepEngine, zoomBy } from '../engine';
 
-/** The share of the picture's height its centre is moved by now (see the tall export sizes). */
+/** The share of the picture's height its center is moved by now (see the tall export sizes). */
 let shifted = 0;
 
 /** Runs the engine each frame, then orients the camera. The camera never leaves the origin. */
@@ -155,7 +155,7 @@ export function EngineDriver() {
     camera.lookAt(-d[0], -d[1], -d[2]);
     const cam = camera as PerspectiveCamera;
     // A tall export puts the subject above the middle of the frame, clear of the video apps' captions: the
-    // picture's centre is moved, not the camera, so everything placed by the camera's projection follows.
+    // picture's center is moved, not the camera, so everything placed by the camera's projection follows.
     const shift = useCapture.getState().stage?.shift ?? 0;
     if (shift !== shifted) {
       shifted = shift;

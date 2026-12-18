@@ -2,7 +2,7 @@
  * Shadows between round bodies: how much of the Sun shows from a point, what kind of eclipse an instant is,
  * where the Moon's shadow meets the ground, phases, and a search for the next eclipse. No rendering here.
  *
- * SIMPLIFIED: the Sun is a disc of even brightness; bodies are spheres (Earth's flattening is used only to
+ * SIMPLIFIED: the Sun is a disk of even brightness; bodies are spheres (Earth's flattening is used only to
  * name the place under the shadow); positions are for one instant, with no light-travel delay or aberration,
  * so a time can differ from a published one by up to about a minute.
  */
@@ -11,12 +11,12 @@ import { apply, cross, dot, length, normalize, scale, sub, type Mat3, type Vec3 
 
 /**
  * Earth's radius as a shadow-caster on the Moon, km. The air makes the shadow larger than the solid globe's:
- * Danjon's rule as NASA's lunar eclipse catalogue applies it, "Ru = 1.01 * Pm - Ss + Ps", where the 1.01
+ * Danjon's rule as NASA's lunar eclipse catalog applies it, "Ru = 1.01 * Pm - Ss + Ps", where the 1.01
  * also allows for Earth's flattening (eclipse.gsfc.nasa.gov/LEcat5/shadow.html, read 2026-12-13).
  */
 export const EARTH_SHADOW_RADIUS_KM = 1.01 * R_EARTH_EQ_KM;
 
-/** Area shared by two discs of radius `a` and `b` whose centres are `d` apart. */
+/** Area shared by two disks of radius `a` and `b` whose centers are `d` apart. */
 export function discOverlap(a: number, b: number, d: number): number {
   if (d >= a + b) return 0;
   const small = Math.min(a, b);
@@ -28,7 +28,7 @@ export function discOverlap(a: number, b: number, d: number): number {
 
 export interface Ball { pos: Vec3; radiusKm: number }
 
-/** How the Sun and a body in front of it look from a point: angular radii and the angle between their centres, radians. */
+/** How the Sun and a body in front of it look from a point: angular radii and the angle between their centers, radians. */
 export function discsFrom(point: Vec3, sun: Ball, body: Ball): { sunRadius: number; bodyRadius: number; apart: number; inFront: boolean } {
   const s = sub(sun.pos, point), o = sub(body.pos, point);
   const ds = length(s), dO = length(o);
@@ -40,7 +40,7 @@ export function discsFrom(point: Vec3, sun: Ball, body: Ball): { sunRadius: numb
   };
 }
 
-/** Share of the Sun's disc left showing from a point when a round body may be in the way: 1 in full sunlight, 0 in the umbra. */
+/** Share of the Sun's disk left showing from a point when a round body may be in the way: 1 in full sunlight, 0 in the umbra. */
 export function sunShowing(point: Vec3, sun: Ball, body: Ball): number {
   const v = discsFrom(point, sun, body);
   if (!v.inFront || v.apart >= v.sunRadius + v.bodyRadius) return 1;
@@ -51,7 +51,7 @@ export function sunShowing(point: Vec3, sun: Ball, body: Ball): number {
 export const sunShowingPast = (point: Vec3, sun: Ball, bodies: Ball[]): number => Math.min(1, ...bodies.map((b) => sunShowing(point, sun, b)));
 
 /**
- * How near a body's shadow is to a ball, km: the distance of the ball's centre from the shadow's axis, less the
+ * How near a body's shadow is to a ball, km: the distance of the ball's center from the shadow's axis, less the
  * ball's radius and the penumbra's radius there. Negative when some of the ball is in shadow. Infinity when the
  * shadow-caster is not on the Sun's side.
  */
@@ -67,20 +67,20 @@ export function shadowClearance(target: Ball, sun: Ball, caster: Ball): number {
 export type SolarKind = 'none' | 'partial' | 'annular' | 'total';
 export interface SolarEclipse {
   kind: SolarKind;
-  /** Distance of the shadow's axis from Earth's centre, in Earth radii (the "gamma" of eclipse tables, unsigned). */
+  /** Distance of the shadow's axis from Earth's center, in Earth radii (the "gamma" of eclipse tables, unsigned). */
   gamma: number;
-  /** Where the axis meets the globe, km from Earth's centre in the axes given; null when it misses. */
+  /** Where the axis meets the globe, km from Earth's center in the axes given; null when it misses. */
   axisPoint: Vec3 | null;
-  /** Largest share of the Sun's disc hidden anywhere on the globe at this instant (at the point nearest the axis). */
+  /** Largest share of the Sun's disk hidden anywhere on the globe at this instant (at the point nearest the axis). */
   covered: number;
   /** Moon's width over the Sun's as seen from that point. */
   ratio: number;
 }
 
-/** What the Moon's shadow is doing to Earth at one instant. Positions are from Earth's centre, km. */
+/** What the Moon's shadow is doing to Earth at one instant. Positions are from Earth's center, km. */
 export function solarEclipseAt(sunFromEarth: Vec3, moonFromEarth: Vec3, earthRadiusKm = R_EARTH_EQ_KM): SolarEclipse {
   const u = normalize(sub(moonFromEarth, sunFromEarth)); // the way the shadow travels
-  const along = -dot(moonFromEarth, u); // from the Moon to the point of the axis nearest Earth's centre
+  const along = -dot(moonFromEarth, u); // from the Moon to the point of the axis nearest Earth's center
   const foot = sub(moonFromEarth, scale(u, -along));
   const miss = length(foot), gamma = miss / earthRadiusKm;
   const none: SolarEclipse = { kind: 'none', gamma, axisPoint: null, covered: 0, ratio: 0 };
@@ -105,7 +105,7 @@ export function groundPlace(fixed: Vec3): { lat: number; lon: number } {
 }
 
 /**
- * Where the centre line of the Moon's shadow meets the ground, on the flattened Earth, or null when it misses.
+ * Where the center line of the Moon's shadow meets the ground, on the flattened Earth, or null when it misses.
  * `toFixed` turns the axes the positions are given in (ICRS) into Earth-fixed axes.
  */
 export function shadowPlace(sunFromEarth: Vec3, moonFromEarth: Vec3, toFixed: Mat3): { lat: number; lon: number } | null {
@@ -126,11 +126,11 @@ export interface LunarEclipse {
   /** Share of the Moon's width inside the umbra and inside the penumbra, as eclipse tables give them; negative when outside. */
   umbral: number;
   penumbral: number;
-  /** Moon's centre from the shadow's axis, km. */
+  /** Moon's center from the shadow's axis, km. */
   offAxisKm: number;
 }
 
-/** What Earth's shadow is doing to the Moon at one instant. Positions are from Earth's centre, km. */
+/** What Earth's shadow is doing to the Moon at one instant. Positions are from Earth's center, km. */
 export function lunarEclipseAt(sunFromEarth: Vec3, moonFromEarth: Vec3): LunarEclipse {
   const D = length(sunFromEarth), u = scale(sunFromEarth, -1 / D);
   const z = dot(moonFromEarth, u), off = length(sub(moonFromEarth, scale(u, z)));
@@ -141,7 +141,7 @@ export function lunarEclipseAt(sunFromEarth: Vec3, moonFromEarth: Vec3): LunarEc
   return { kind: umbral >= 1 ? 'total' : umbral > 0 ? 'partial' : penumbral > 0 ? 'penumbral' : 'none', umbral, penumbral, offAxisKm: off };
 }
 
-/** Lit share of a body's disc as seen by an observer: (1 + cos phase angle) / 2. Positions in any one set of axes. */
+/** Lit share of a body's disk as seen by an observer: (1 + cos phase angle) / 2. Positions in any one set of axes. */
 export function litShare(body: Vec3, sun: Vec3, observer: Vec3): number {
   const toSun = normalize(sub(sun, body)), toObs = normalize(sub(observer, body));
   return (1 + dot(toSun, toObs)) / 2;
@@ -149,7 +149,7 @@ export function litShare(body: Vec3, sun: Vec3, observer: Vec3): number {
 
 export interface MoonPhase { lit: number; waxing: boolean; name: string }
 /**
- * The Moon's phase seen from Earth's centre. Waxing means the Moon is east of the Sun, judged about the pole of
+ * The Moon's phase seen from Earth's center. Waxing means the Moon is east of the Sun, judged about the pole of
  * Earth's orbit (`eclipticPole`, a unit vector in the same axes).
  */
 export function moonPhase(sunFromEarth: Vec3, moonFromEarth: Vec3, eclipticPole: Vec3): MoonPhase {
@@ -160,13 +160,13 @@ export function moonPhase(sunFromEarth: Vec3, moonFromEarth: Vec3, eclipticPole:
   return { lit, waxing, name };
 }
 
-/** Sun and Moon from Earth's centre at a time (TT days from J2000), km. */
+/** Sun and Moon from Earth's center at a time (TT days from J2000), km. */
 export type SunMoon = (ttDays: number) => { sun: Vec3; moon: Vec3 };
 export interface FoundEclipse { tt: number; solar: SolarEclipse | null; lunar: LunarEclipse | null }
 
 /**
  * The next (`direction` 1) or previous (-1) eclipse of one type after `fromTt`: the instant the shadow's axis is
- * nearest Earth's centre (solar) or the Moon nearest the shadow's axis (lunar), which is what tables call
+ * nearest Earth's center (solar) or the Moon nearest the shadow's axis (lunar), which is what tables call
  * greatest eclipse. Penumbral lunar eclipses count only when `penumbral` is set. Null if none within `spanDays`.
  */
 export function findEclipse(at: SunMoon, fromTt: number, type: 'solar' | 'lunar', direction: 1 | -1 = 1, penumbral = false, spanDays = 800): FoundEclipse | null {

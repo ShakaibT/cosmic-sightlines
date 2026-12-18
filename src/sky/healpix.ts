@@ -43,8 +43,8 @@ export function tilePoint(order: number, npix: number, u: number, v: number): Ve
   return faceToVec(face, (ix + u) / n, (iy + v) / n);
 }
 
-/** Centre of a tile and the angular radius (radians) of a cap that contains it. */
-export function tileCap(order: number, npix: number): { centre: Vec3; radius: number } {
+/** Center of a tile and the angular radius (radians) of a cap that contains it. */
+export function tileCap(order: number, npix: number): { center: Vec3; radius: number } {
   const c = tilePoint(order, npix, 0.5, 0.5);
   let min = 1;
   // Edges of the coarsest tiles bulge, so their midpoints are checked as well as the corners.
@@ -52,7 +52,7 @@ export function tileCap(order: number, npix: number): { centre: Vec3; radius: nu
     const p = tilePoint(order, npix, u, v);
     min = Math.min(min, c[0] * p[0] + c[1] * p[1] + c[2] * p[2]);
   }
-  return { centre: c, radius: Math.acos(Math.max(-1, min)) * 1.05 };
+  return { center: c, radius: Math.acos(Math.max(-1, min)) * 1.05 };
 }
 
 /** Tiles of one order whose caps touch a cone of the sky. */
@@ -61,7 +61,7 @@ export function tilesInCone(order: number, dir: Vec3, radius: number): number[] 
   for (let k = 0; ; k++) {
     list = list.filter((p) => {
       const cap = tileCap(k, p);
-      const cos = cap.centre[0] * dir[0] + cap.centre[1] * dir[1] + cap.centre[2] * dir[2];
+      const cos = cap.center[0] * dir[0] + cap.center[1] * dir[1] + cap.center[2] * dir[2];
       return Math.acos(Math.max(-1, Math.min(1, cos))) < radius + cap.radius;
     });
     if (k === order) return list;

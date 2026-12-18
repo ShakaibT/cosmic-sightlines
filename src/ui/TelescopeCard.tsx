@@ -87,7 +87,7 @@ export function TelescopeCard({ id }: { id: string }) {
       </dl>
       <h4>Right now</h4>
       <dl>
-        {craft && <div><dt>From Earth’s centre</dt><dd>{formatDistance(dEarth)}</dd></div>}
+        {craft && <div><dt>From Earth’s center</dt><dd>{formatDistance(dEarth)}</dd></div>}
         {craft && <div><dt>Signal to Earth</dt><dd>{formatDuration(lightSeconds(dEarth))} at the speed of light</dd></div>}
         {craft && dEarth < 1e5 && <div><dt>Altitude</dt><dd>{formatDistance(dEarth - R_EARTH_EQ_KM * (1 - (g.relative(id, 'earth')[2] / dEarth) ** 2 / 298.257))}</dd></div>}
         {craft && <div><dt>From the Sun</dt><dd>{formatDistance(sys.distance(id, 'sun'))}</dd></div>}
@@ -98,7 +98,7 @@ export function TelescopeCard({ id }: { id: string }) {
           <div><dt>Earth is</dt><dd>{sunAngleOfEarth.toFixed(1)}° from the Sun, {inFieldOfRegard(sunAngleOfEarth, ROMAN_FIELD_OF_REGARD) ? 'inside' : 'outside'} the pointing band</dd></div>
         )}
         {(id === 'hubble' || id === 'iss') && (
-          <div><dt>Sky hidden by Earth</dt><dd>disc of radius {earthBlockedRadiusDeg(dEarth).toFixed(1)}° ({((1 - Math.cos(earthBlockedRadiusDeg(dEarth) * DEG)) * 50).toFixed(0)}% of the sky)</dd></div>
+          <div><dt>Sky hidden by Earth</dt><dd>disk of radius {earthBlockedRadiusDeg(dEarth).toFixed(1)}° ({((1 - Math.cos(earthBlockedRadiusDeg(dEarth) * DEG)) * 50).toFixed(0)}% of the sky)</dd></div>
         )}
         {craft && body.parent === 'earth' && <Sunlight id={id} low={dEarth < 1e5} />}
         {id === 'roman' && <div><dt>Sunshade</dt><dd>{sunshadeWords(log, g.relative('sun', id))}</dd></div>}
@@ -112,7 +112,7 @@ export function TelescopeCard({ id }: { id: string }) {
         )}
         {craft && !hasPointingLog(id) && <Badge kind="simplified" note="The 3D model is a real NASA or ESA model at true size, lit by the Sun with its own shadows. Its attitude is not real: it simply faces the Sun." />}
         {craft && body.parent === 'earth' && dEarth < 1e5 && <Badge kind="simplified" note="In Earth’s shadow the model goes dark, with a faint fill left so it can still be made out. The shadow is that of a round Earth with no air, so the minute or so of reddened twilight at its edge is not shown, and the dot and label that mark the spacecraft do not dim. If several models are in view they share one level of sunlight." />}
-        {hasPointingLog(id) && <Badge kind="simplified" note={`The 3D model is a real NASA model at true size, lit by the Sun with its own shadows. During an exposure it faces the direction the archive records (MAST), and it holds that for up to six hours afterwards; the turn between targets is not shown, it jumps. Roll about the line of sight is not in the log, so the model keeps one side toward the Sun. With no recent exposure it simply faces the Sun.${log ? ` The log merges ${log.meta.archiveRows.toLocaleString()} archive rows into ${log.n.toLocaleString()} pointings; exposures within ${log.meta.mergeDeg}° count as one.` : ''}`} />}
+        {hasPointingLog(id) && <Badge kind="simplified" note={`The 3D model is a real NASA model at true size, lit by the Sun with its own shadows. During an exposure it faces the direction the archive records (MAST), and it holds that for up to six hours afterward; the turn between targets is not shown, it jumps. Roll about the line of sight is not in the log, so the model keeps one side toward the Sun. With no recent exposure it simply faces the Sun.${log ? ` The log merges ${log.meta.archiveRows.toLocaleString()} archive rows into ${log.n.toLocaleString()} pointings; exposures within ${log.meta.mergeDeg}° count as one.` : ''}`} />}
         {id === 'roman' && <Badge kind="simplified" note="Field of regard shows the Sun-angle limit only; no Earth or Moon avoidance angle is published for Roman." />}
         {id === 'hubble' && <Badge kind="simplified" note="Blocked sky uses a spherical Earth with no margin. Hubble also keeps clear of the bright limb; those angles are not in the current primer, so none is drawn." />}
       </div>

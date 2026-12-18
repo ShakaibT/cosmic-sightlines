@@ -42,7 +42,9 @@ import { useLineup } from './sky/lineup';
 import { Readout } from './ui/Readout';
 import { EarthCredit, ScaleHud, TiltControl } from './ui/ScaleHud';
 import { Timeline } from './ui/Timeline';
-import { TopBar } from './ui/TopBar';
+import { TopBar, ViewControls } from './ui/TopBar';
+import { UI2, useUi2 } from './ui2';
+import { Chapter, ScaleRail, useOpeningDrift } from './ui/Journey';
 import { Welcome } from './ui/Welcome';
 import { FrameStats } from './ui/FrameStats';
 import { endWelcome, revealedAt, shouldWelcome, startWelcome, UI_PARTS, welcomeStep } from './welcome';
@@ -63,7 +65,7 @@ if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).romanSky
 export function App() {
   useEffect(() => {
     void loadSkyData();
-    // The galaxy catalogue is not on screen at the start (search and the far zoom levels use it), so it lets the first view load first.
+    // The galaxy catalog is not on screen at the start (search and the far zoom levels use it), so it lets the first view load first.
     const later = window.setTimeout(() => { void loadGalaxies(); void loadHosts(); }, 1500);
     const loads: Promise<unknown>[] = [loadImages()];
     for (const key of HORIZONS_CRAFT)
@@ -180,10 +182,14 @@ export function App() {
   const measuring = useMeasure((s) => s.on);
   const gaming = useGame((s) => s.on);
   const sizing = useLineup((s) => s.open);
+  const pictures = useUi2((s) => s.pictures);
   useEffect(() => { if (GAME_LINK) startGame(); }, []);
   const keepClasses = useApp((s) => (Object.keys(CLEAR_PARTS) as (keyof typeof CLEAR_PARTS)[]).filter((k) => s.clearKeep[k]).map((k) => `keep-${k}`).join(' '));
   const welcome = useApp((s) => s.welcome);
   const viewerOpen = useApp((s) => s.viewer !== null);
+  const night = useApp((s) => s.night);
+  useOpeningDrift(UI2 && !EMBED && !KIOSK.on);
+  const journey = UI2 && !EMBED && !KIOSK.on && !touring && !clearView && !gaming && !sizing && !night && welcome === null;
   // While the welcome runs, parts of the interface stay hidden until their step, and the newest is marked.
   let stage = '';
   if (welcome !== null) {
@@ -191,13 +197,16 @@ export function App() {
     stage = 'welcome ' + UI_PARTS.map((p) => (!now.has(p) ? `hide-${p}` : !was.has(p) ? `new-${p}` : '')).join(' ');
   }
   return (
-    <div className={`app ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? `clear ${keepClasses}` : ''} ${EMBED ? 'embed' : ''} ${KIOSK.on ? 'kiosk' : ''} ${touring ? 'touring' : ''} ${measuring ? 'measuring' : ''} ${gaming ? 'gaming' : ''} ${sizing ? 'sizing' : ''} ${stage}`}>
+    <div className={`app ${UI2 ? 'ui2' : ''} ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? `clear ${keepClasses}` : ''} ${EMBED ? 'embed' : ''} ${KIOSK.on ? 'kiosk' : ''} ${touring ? 'touring' : ''} ${measuring ? 'measuring' : ''} ${gaming ? 'gaming' : ''} ${sizing ? 'sizing' : ''} ${stage}`}>
       {sceneOn && <Scene />}
       <LabelLayer />
       <Compare />
       <TopBar />
       {/* During the daily game the picture strip is not on the page at all: it shows every picture beside its name. */}
-      {!gaming && !sizing && <Gallery />}
+      {!gaming && !sizing && (!UI2 || pictures) && <Gallery />}
+      {UI2 && !EMBED && !KIOSK.on && !touring && !clearView && <ViewControls />}
+      {journey && <ScaleRail />}
+      {journey && !viewerOpen && <Chapter />}
       <SkyMap />
       {/* The same two buttons in the same corner whether the panels are showing or not. */}
       {!EMBED && !KIOSK.on && !touring && (

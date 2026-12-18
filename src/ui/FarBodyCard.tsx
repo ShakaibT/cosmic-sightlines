@@ -48,7 +48,7 @@ const INFO: Record<string, { what: string; facts: [string, string][]; note?: str
   eros: { what: 'Near-Earth asteroid (Amor class: it stays outside Earth’s orbit).', facts: [['Size', '34.4 × 11.2 × 11.2 km']] },
   bennu: { what: 'Near-Earth asteroid (Apollo class: its path crosses Earth’s orbit).', facts: [['Diameter', '484 m']] },
   ryugu: { what: 'Near-Earth asteroid (Apollo class: its path crosses Earth’s orbit).', facts: [['Diameter', '896 m']] },
-  apophis: { what: 'Near-Earth asteroid that passes close to Earth on 13 April 2029.', facts: [['Diameter', 'about 340 m'], ['2029 pass', '38,011 km from Earth’s centre']], note: 'JPL’s close-approach table gives the 13 April 2029 pass as 38,011 km from Earth’s centre at 21:46. Here the asteroid follows a Sun-only orbit that switches from the before-pass orbit to the after-pass orbit on that day, so for a few days either side of the pass its distance from Earth can be wrong by tens of thousands of km (about 61,000 km is shown at the moment of the real 38,011 km pass).' },
+  apophis: { what: 'Near-Earth asteroid that passes close to Earth on 13 April 2029.', facts: [['Diameter', 'about 340 m'], ['2029 pass', '38,011 km from Earth’s center']], note: 'JPL’s close-approach table gives the 13 April 2029 pass as 38,011 km from Earth’s center at 21:46. Here the asteroid follows a Sun-only orbit that switches from the before-pass orbit to the after-pass orbit on that day, so for a few days either side of the pass its distance from Earth can be wrong by tens of thousands of km (about 61,000 km is shown at the moment of the real 38,011 km pass).' },
 };
 export const hasFarBodyCard = (id: string): boolean => id in INFO;
 
@@ -58,14 +58,14 @@ const day = (tt: number): string => ttToDate(tt)?.toISOString().slice(0, 10) ?? 
 const LOCKED_NOTE = ' It is drawn with one face always to its partner and its pole square to its orbit; the real slight rocking is left out.';
 /** What each surface map is, and what it leaves out. */
 const MAP_NOTE: Record<string, string> = {
-  io: 'Surface: a real colour map from Galileo and Voyager pictures (USGS).' + LOCKED_NOTE,
-  europa: 'Surface: a real map from Galileo and Voyager pictures (USGS). It is black and white because no colour map of the whole moon exists; ground never photographed is black.' + LOCKED_NOTE,
-  ganymede: 'Surface: a real colour map from Galileo and Voyager pictures (USGS); ground never photographed is black.' + LOCKED_NOTE,
+  io: 'Surface: a real color map from Galileo and Voyager pictures (USGS).' + LOCKED_NOTE,
+  europa: 'Surface: a real map from Galileo and Voyager pictures (USGS). It is black and white because no color map of the whole moon exists; ground never photographed is black.' + LOCKED_NOTE,
+  ganymede: 'Surface: a real color map from Galileo and Voyager pictures (USGS); ground never photographed is black.' + LOCKED_NOTE,
   callisto: 'Surface: a real map from Galileo and Voyager pictures (USGS), black and white; ground never photographed is black.' + LOCKED_NOTE,
   titan: 'Surface: a real map made by Cassini in infrared light that passes through the haze, so it is black and white. To the eye Titan is a featureless orange ball of haze; the haze is not drawn.' + LOCKED_NOTE,
   iapetus: 'Surface: a real map from Cassini and Voyager pictures (USGS), black and white.' + LOCKED_NOTE,
-  triton: 'Surface: a real colour map from Voyager 2, the only spacecraft to visit. The northern part was in darkness then and has never been seen, so it is black.' + LOCKED_NOTE,
-  pluto: 'Surface: a real colour map from New Horizons. The far south was in darkness at the 2015 flyby and has never been seen, so it is black; the side that faced away is blurry.' + LOCKED_NOTE,
+  triton: 'Surface: a real color map from Voyager 2, the only spacecraft to visit. The northern part was in darkness then and has never been seen, so it is black.' + LOCKED_NOTE,
+  pluto: 'Surface: a real color map from New Horizons. The far south was in darkness at the 2015 flyby and has never been seen, so it is black; the side that faced away is blurry.' + LOCKED_NOTE,
   charon: 'Surface: a real map from New Horizons, black and white. The far south has never been seen, so it is black.' + LOCKED_NOTE,
   ceres: 'Surface: a real map from the Dawn spacecraft, black and white. Its spin follows the published rotation and matches JPL Horizons to about 1 degree.',
 };
@@ -87,7 +87,7 @@ export function FarBodyCard({ id }: { id: string }) {
       </dl>
       <h4>Right now</h4>
       <dl>
-        {parent && <div><dt>From {parent.label}’s centre</dt><dd>{formatDistance(sys.distance(id, parent.id))}</dd></div>}
+        {parent && <div><dt>From {parent.label}’s center</dt><dd>{formatDistance(sys.distance(id, parent.id))}</dd></div>}
         <div><dt>From the Sun</dt><dd>{formatDistance(sys.distance(id, 'sun'))}</dd></div>
         <div><dt>From Earth</dt><dd>{formatDistance(dEarth)}</dd></div>
         <div><dt>{body.kind === 'probe' ? 'Signal to Earth' : 'Light to Earth'}</dt><dd>{formatDuration(lightSeconds(dEarth))}</dd></div>

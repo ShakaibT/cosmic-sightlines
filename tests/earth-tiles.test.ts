@@ -118,7 +118,7 @@ describe('which pictures of Earth to show', () => {
     expect(night(13)).toEqual({ z: 8, opacity: 1 });
     expect(NIGHT.url({ z: 8, x: 75, y: 97 }, '')).toBe('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/8/97/75.png');
   });
-  it('fades the pictures in while Earth is still a small disc', () => {
+  it('fades the pictures in while Earth is still a small disk', () => {
     expect(opacityForSize(3)).toBe(0);
     expect(opacityForSize(5)).toBe(0);
     expect(opacityForSize(18)).toBe(1);

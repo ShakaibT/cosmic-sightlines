@@ -1,4 +1,5 @@
-/** Sky catalogues loaded at start-up: stars (Gaia DR3 and HYG v4.4) and constellations (d3-celestial). */
+/** Sky catalogs loaded at start-up: stars (Gaia DR3 and HYG v4.4) and constellations (d3-celestial). */
+import { DETAIL } from '../detail';
 import { create } from 'zustand';
 import { readStars, type StarTable } from './starMotion';
 
@@ -39,7 +40,7 @@ export async function loadSkyData(): Promise<void> {
     });
     // The fainter stars are too dim to show until the view is zoomed in, so they follow at low priority,
     // and not at all for a visitor who has asked their browser to save data.
-    const saveData = !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+    const saveData = !!DETAIL?.saver || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
     if (meta.faintCount && !saveData) {
       void fetch('/data/sky/stars-faint.bin', { priority: 'low' } as RequestInit)
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))

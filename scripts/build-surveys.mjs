@@ -7,8 +7,8 @@
  *
  *   npm run build:surveys
  *
- * Output public/data/sky/surveys.json: per survey, the centres of the 0.5-degree sky cells that
- * contain at least one planned pointing centre. A WFI pointing covers about 0.8 x 0.4 degrees, so
+ * Output public/data/sky/surveys.json: per survey, the centers of the 0.5-degree sky cells that
+ * contain at least one planned pointing center. A WFI pointing covers about 0.8 x 0.4 degrees, so
  * the cells trace the survey area to roughly half a degree; they are not exact footprints.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';

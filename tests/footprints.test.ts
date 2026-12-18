@@ -73,8 +73,8 @@ describe('instrument footprints', () => {
     const ex = (JSON.parse(readFileSync(join(dir, 'exposures', 'orion-nebula.json'), 'utf8')) as { exposures: Exposure[] }).exposures
       .find((e) => Object.keys(e.detectors).length === 18)!;
     const wfi = INSTRUMENT_BY_KEY.get('wfi')!;
-    const centre = (p: [number, number][]): [number, number] => [p.reduce((t, v) => t + v[0], 0) / p.length, p.reduce((t, v) => t + v[1], 0) / p.length];
-    // Archive detector centres as tangent-plane offsets (arcsec) about their common middle.
+    const center = (p: [number, number][]): [number, number] => [p.reduce((t, v) => t + v[0], 0) / p.length, p.reduce((t, v) => t + v[1], 0) / p.length];
+    // Archive detector centers as tangent-plane offsets (arcsec) about their common middle.
     const vecs: Vec3[] = [];
     for (let d = 1; d <= 18; d++) {
       const poly = ex.detectors[String(d).padStart(2, '0')];
@@ -93,8 +93,8 @@ describe('instrument footprints', () => {
     const sky = vecs.map((v): [number, number] => [dot(v, east) / dot(v, r) / ARCSEC, dot(v, north) / dot(v, r) / ARCSEC]);
 
     const fit = (mirror: boolean) => {
-      const lay = wfi.polygons.map(centre).map(([e, n]): [number, number] => [mirror ? -e : e, n]);
-      const mean = (p: [number, number][]) => centre(p);
+      const lay = wfi.polygons.map(center).map(([e, n]): [number, number] => [mirror ? -e : e, n]);
+      const mean = (p: [number, number][]) => center(p);
       const [ls, ss] = [mean(lay), mean(sky)];
       let sxx = 0, sxy = 0;
       lay.forEach((p, i) => {

@@ -168,7 +168,7 @@ function offFrom(dir: Vec3, deg: number, round = 0): Vec3 {
   const a = deg * DEG, side: Vec3 = [north[0] * Math.cos(round) + east[0] * Math.sin(round), north[1] * Math.cos(round) + east[1] * Math.sin(round), north[2] * Math.cos(round) + east[2] * Math.sin(round)];
   return normalize([dir[0] * Math.cos(a) + side[0] * Math.sin(a), dir[1] * Math.cos(a) + side[1] * Math.sin(a), dir[2] * Math.cos(a) + side[2] * Math.sin(a)]);
 }
-/** Cut to Earth from the outside, sunlit side, `km` from its centre. */
+/** Cut to Earth from the outside, sunlit side, `km` from its center. */
 function earthFrom(km: number, side: 'sunlit' | 'night' | 'above' = 'sunlit'): void {
   exitLook();
   goToTier(1);
@@ -194,7 +194,7 @@ function arriveCraft(id: string, lengths: number): void {
 }
 /** Step out of the view round a body and look out at the sky from where the camera is, facing `dir`. */
 function lookOut(dir: Vec3, fovDeg: number): void {
-  // From far enough off that Earth is a dot and not a disc drifting through every pan.
+  // From far enough off that Earth is a dot and not a disk drifting through every pan.
   cam().targetDist = 4e6;
   cut();
   stepEngine(0);
@@ -292,7 +292,7 @@ function earthToTheEdge(): Scene[] {
     if (there(id) && r) scenes.push({ seconds: 5, caption, enter: () => { layers(); arrive(id, 10); }, during: both(fly(r * 10, r * 4), turn(1.0)), hold: 1000 });
   }
   scenes.push({ seconds: 6, caption: 'All the planets, each where it is today', enter: () => { layers('orbits'); exitLook(); setFocus('sun'); cam().targetDist = 12 * AU; cut(); }, during: both(fly(12 * AU, 90 * AU), turn(0.9, 0.3)) });
-  scenes.push({ seconds: 7, caption: 'The Sun becomes one star among its neighbours', enter: () => layers(), during: both(flyTo(TIERS[3].homeDistanceKm * 1.4), turn(1.2, -0.2)), hold: 600 });
+  scenes.push({ seconds: 7, caption: 'The Sun becomes one star among its neighbors', enter: () => layers(), during: both(flyTo(TIERS[3].homeDistanceKm * 1.4), turn(1.2, -0.2)), hold: 600 });
   scenes.push({ seconds: 8, caption: 'The Milky Way, a hundred thousand light-years across', enter: () => { goToTier(5); cut(); cam().dist = cam().targetDist = TIERS[4].homeDistanceKm * 0.42; }, during: both(flyTo(TIERS[4].homeDistanceKm * 1.15), turn(1.4, 0.2)), hold: 600 });
   const last = ZOOM_LEVELS.length;
   const far: [number, string][] = [[6, 'The Local Group: Andromeda and the galaxies round us'], [7, 'Superclusters: galaxies by the thousand'], [last, 'The edge of what can be seen: the afterglow of the Big Bang']];
@@ -319,7 +319,7 @@ async function whereTheyAre(): Promise<Scene[] | string> {
     close('hubble', 7, 'Hubble, 500 km up, circling Earth every 95 minutes', 900),
     { seconds: 6, caption: 'Pull away: its whole orbit hugs the planet', enter: () => { setFocus('earth'); cam().blend = [0, 0, 0]; cam().dist = cam().targetDist = R_EARTH_EQ_KM + 900; }, during: both(fly(R_EARTH_EQ_KM + 900, KM_HOME * 0.7), turn(1.0, 0.3), lapse(2700)) },
   );
-  if (there('iss')) scenes.push(close('iss', 6, 'The International Space Station shares that neighbourhood, 400 km up', 600));
+  if (there('iss')) scenes.push(close('iss', 6, 'The International Space Station shares that neighborhood, 400 km up', 600));
   if (there('chandra')) scenes.push(
     close('chandra', 6, 'Chandra, the X-ray telescope, swings far out on a long ellipse'),
     { seconds: 6, caption: 'Its orbit reaches a third of the way to the Moon', enter: () => { layers('orbits', 'trails'); setFocus('earth'); cam().blend = [0, 0, 0]; cam().dist = cam().targetDist = KM_HOME; }, during: both(fly(KM_HOME, 420_000), turn(0.9, 0.25), lapse(1.5 * 86_400)) },
@@ -397,12 +397,12 @@ function eclipses(): Scene[] | string {
 /** Once round the whole Milky Way, changing the kind of light at every landmark. */
 function otherLight(): Scene[] {
   const order = (['haslam', 'planck', 'iris', 'wise', 'twomass', 'dss', 'halpha', 'fermi'] as string[]).filter((id): id is SurveyId => id in SURVEYS);
-  // Landmarks along the band of the Milky Way, in order round the sky, ending back at its centre.
-  const centre = sky(17.76, -29);
-  const stops: [Vec3, string][] = [[sky(19.4, 6), 'Aquila'], [sky(20.6, 42), 'Cygnus'], [sky(1.0, 60), 'Cassiopeia'], [sky(4.8, 38), 'Perseus and Auriga'], [sky(5.6, -3), 'Orion'], [sky(9.4, -48), 'Vela'], [sky(11.6, -62), 'Carina and the Southern Cross'], [centre, 'the centre of the Galaxy']];
+  // Landmarks along the band of the Milky Way, in order round the sky, ending back at its center.
+  const center = sky(17.76, -29);
+  const stops: [Vec3, string][] = [[sky(19.4, 6), 'Aquila'], [sky(20.6, 42), 'Cygnus'], [sky(1.0, 60), 'Cassiopeia'], [sky(4.8, 38), 'Perseus and Auriga'], [sky(5.6, -3), 'Orion'], [sky(9.4, -48), 'Vela'], [sky(11.6, -62), 'Carina and the Southern Cross'], [center, 'the center of the Galaxy']];
   const scenes: Scene[] = [
     ...launch('From Earth, the Milky Way is a band of light round the whole sky', 'Follow it once round, in eight kinds of light', KM_HOME * 1.6),
-    { seconds: 6, caption: 'Start at the centre of the Galaxy, in the light our eyes see', enter: () => { layers(); app().setSurvey('dss'); aim(negate(centre)); cut(); lookOut(offFrom(centre, 55, 1), 50); }, during: both(panTo(centre), zoomTo(80)), hold: 3000 },
+    { seconds: 6, caption: 'Start at the center of the Galaxy, in the light our eyes see', enter: () => { layers(); app().setSurvey('dss'); aim(negate(center)); cut(); lookOut(offFrom(center, 55, 1), 50); }, during: both(panTo(center), zoomTo(80)), hold: 3000 },
   ];
   order.forEach((id, i) => {
     const s = SURVEYS[id], [dir, name] = stops[i % stops.length];
@@ -460,7 +460,7 @@ function dayOnEarth(): Scene[] {
   return scenes;
 }
 
-/** Whether a moon is inside its planet's shadow at the time shown (it would be a black disc on a black sky). */
+/** Whether a moon is inside its planet's shadow at the time shown (it would be a black disk on a black sky). */
 function eclipsed(id: string): boolean {
   const b = BODY_BY_ID.get(id), parent = b?.kind === 'moon' && b.parent ? BODY_BY_ID.get(b.parent) : null;
   if (!parent?.radiusKm || !there(parent.id)) return false;

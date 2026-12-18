@@ -9,7 +9,7 @@ import { engine } from '../engine';
 import { BODY_BY_ID } from '../ephem/system';
 import { sunShowing, sunShowingPast } from '../sky/eclipses';
 
-/** Share of the Sun's disc showing from a spacecraft now, 0 to 1. Craft that do not circle Earth are always in sunlight here. */
+/** Share of the Sun's disk showing from a spacecraft now, 0 to 1. Craft that do not circle Earth are always in sunlight here. */
 export function craftSunlight(id: string): number {
   if (BODY_BY_ID.get(id)?.parent !== 'earth') return 1;
   const g = engine.system.graph;

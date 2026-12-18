@@ -12,8 +12,8 @@ describe('tour and credit text', () => {
     expect(lightYears(20.9e6 * PC_KM)).toBe('68 million light-years');
     expect(lightYears(46e9 * LY_KM)).toBe('46 billion light-years');
   });
-  it('gives every credit a source and a licence, and every caveat a note', () => {
-    for (const c of CREDITS) { expect(c.source.length).toBeGreaterThan(5); expect(c.licence.length).toBeGreaterThan(2); }
+  it('gives every credit a source and a license, and every caveat a note', () => {
+    for (const c of CREDITS) { expect(c.source.length).toBeGreaterThan(5); expect(c.license.length).toBeGreaterThan(2); }
     for (const c of CAVEATS) expect(c.note.length).toBeGreaterThan(20);
     expect(new Set(CREDITS.map((c) => c.what)).size).toBe(CREDITS.length);
     expect(new Set(SHORTCUTS.map((s) => s[0])).size).toBe(SHORTCUTS.length);

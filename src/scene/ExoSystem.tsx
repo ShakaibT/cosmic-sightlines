@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { AU_KM, R_SUN_KM } from '../core/constants';
 import { engine, relToCamera } from '../engine';
-import { habitableZone, orbitAu, orbitPoint, planetAt, shapeOf, SOLAR_PLANETS, starColour, useSystems, zoneOf } from '../sky/systems';
+import { habitableZone, orbitAu, orbitPoint, planetAt, shapeOf, SOLAR_PLANETS, starColor, useSystems, zoneOf } from '../sky/systems';
 import { EXO, openSystem } from '../sky/visit';
 import { useHosts } from '../sky/hosts';
 
@@ -35,14 +35,14 @@ void main() {
   gl_FragColor = vec4(vColor, 1.0 - smoothstep(0.7, 1.0, r));
 }`;
 
-const ZONE_COLOUR = { hot: '#ff9c7a', edge: '#d8e27a', inside: '#7dffa8', cold: '#8fc4ff' } as const;
-/** The colour a planet and its orbit are drawn in: by where it sits against the habitable zone. */
-export const planetColour = (zone: keyof typeof ZONE_COLOUR | null): string => (zone ? ZONE_COLOUR[zone] : '#c9d2e0');
+const ZONE_COLOR = { hot: '#ff9c7a', edge: '#d8e27a', inside: '#7dffa8', cold: '#8fc4ff' } as const;
+/** The color a planet and its orbit are drawn in: by where it sits against the habitable zone. */
+export const planetColor = (zone: keyof typeof ZONE_COLOR | null): string => (zone ? ZONE_COLOR[zone] : '#c9d2e0');
 
-const loop = (pts: number[], colour: string, opacity: number): THREE.LineLoop => {
+const loop = (pts: number[], color: string, opacity: number): THREE.LineLoop => {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3));
-  const l = new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: colour, transparent: true, opacity, depthWrite: false }));
+  const l = new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: color, transparent: true, opacity, depthWrite: false }));
   l.frustumCulled = false;
   return l;
 };
@@ -70,21 +70,21 @@ export function ExoSystem() {
       };
       things.push(ring(hz.innerWide, hz.outerWide, 0.07), ring(hz.inner, hz.outer, 0.13));
     }
-    const colours: string[] = [];
+    const colors: string[] = [];
     planets.forEach((p) => {
       const orbit = orbitAu(p, star);
-      colours.push(planetColour(orbit ? zoneOf(orbit.au, hz) : null));
+      colors.push(planetColor(orbit ? zoneOf(orbit.au, hz) : null));
       if (!orbit) return;
       const { e, omega } = shapeOf(p), pts: number[] = [];
       for (let k = 0; k < 256; k++) { const [x, y] = orbitPoint(orbit.au, e, omega, (k / 256) * 2 * Math.PI); pts.push(x, y, 0); }
-      things.push(loop(pts, colours[colours.length - 1], 0.75));
+      things.push(loop(pts, colors[colors.length - 1], 0.75));
     });
     const ours = SOLAR_PLANETS.map(([, au]) => { const pts: number[] = []; for (let k = 0; k < 256; k++) pts.push(au * Math.cos((k / 256) * 2 * Math.PI), au * Math.sin((k / 256) * 2 * Math.PI), 0); return loop(pts, '#9aa3b5', 0.45); });
-    // The planets are dots: at this scale their true discs are far smaller than a pixel.
+    // The planets are dots: at this scale their true disks are far smaller than a pixel.
     const n = planets.length, g = new THREE.BufferGeometry(), size = new Float32Array(n), col = new Float32Array(n * 3);
     planets.forEach((p, i) => {
       size[i] = 5 + 2.2 * Math.log2(1 + Math.min(p[6] ?? 1, 15));
-      const c = new THREE.Color(colours[i]);
+      const c = new THREE.Color(colors[i]);
       col.set([c.r, c.g, c.b], i * 3);
     });
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
@@ -94,15 +94,15 @@ export function ExoSystem() {
     const dots = new THREE.Points(g, mat);
     dots.frustumCulled = false;
     // The star: its true size (the Sun's where the size is not listed), and a dot so it shows from far off.
-    const colour = starColour(star[0]);
-    const disc = new THREE.Mesh(new THREE.SphereGeometry(((star[1] ?? 1) * R_SUN_KM) / AU_KM, 48, 24), new THREE.MeshBasicMaterial({ color: colour }));
-    const sg = new THREE.BufferGeometry(), sc = new THREE.Color(colour);
+    const color = starColor(star[0]);
+    const disk = new THREE.Mesh(new THREE.SphereGeometry(((star[1] ?? 1) * R_SUN_KM) / AU_KM, 48, 24), new THREE.MeshBasicMaterial({ color: color }));
+    const sg = new THREE.BufferGeometry(), sc = new THREE.Color(color);
     sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
     sg.setAttribute('size', new THREE.BufferAttribute(new Float32Array([14]), 1));
     sg.setAttribute('color', new THREE.BufferAttribute(new Float32Array([sc.r, sc.g, sc.b]), 3));
     const glow = new THREE.Points(sg, mat);
     glow.frustumCulled = false;
-    return { o, turn, things, ours, dots, mat, disc, glow };
+    return { o, turn, things, ours, dots, mat, disk, glow };
     // `hosts` and `systems` are what openSystem() reads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, systems, hosts]);
@@ -110,7 +110,7 @@ export function ExoSystem() {
   // Leaving a system, or opening another, gives its lines and dots back to the graphics card.
   useEffect(() => () => {
     if (!built) return;
-    for (const o of [...built.things, ...built.ours, built.dots, built.disc, built.glow]) {
+    for (const o of [...built.things, ...built.ours, built.dots, built.disk, built.glow]) {
       const m = o as THREE.Mesh;
       m.geometry.dispose();
       (m.material as THREE.Material).dispose();
@@ -141,7 +141,7 @@ export function ExoSystem() {
     <group ref={group}>
       {built.things.map((t, i) => <primitive key={i} object={t} />)}
       {compare && built.ours.map((t, i) => <primitive key={`ours${i}`} object={t} />)}
-      <primitive object={built.disc} />
+      <primitive object={built.disk} />
       <primitive object={built.glow} />
       <primitive object={built.dots} />
     </group>

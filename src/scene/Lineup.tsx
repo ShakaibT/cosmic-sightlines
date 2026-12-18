@@ -11,7 +11,7 @@ import { SATURN_RING_TEXTURE_KM } from '../ephem/system';
 import { useCapture } from '../capture/capture';
 import { lined, LINEUP, refit, settle, SIDE, stage, thingKm, TO_SUN, UP, useLineup } from '../sky/lineup';
 import { height, type Sized } from '../sky/sizes';
-import { starColour, useSystems } from '../sky/systems';
+import { starColor, useSystems } from '../sky/systems';
 import { loadCraftModel, prepareEnvironment } from './craftModels';
 import { latLonSphere, sharpen, textureUniform } from './geometry';
 import { BODY_FRAG, BODY_VERT, EARTH_FRAG, PLAIN_FRAG, RING_FRAG, RING_VERT } from './shaders';
@@ -20,8 +20,8 @@ const sphere = latLonSphere(128, 64);
 const SUN = new THREE.Vector3(...TO_SUN);
 const shade = () => ({ sunDir: { value: SUN.clone() }, sunAt: { value: new THREE.Vector4(SUN.x, SUN.y, SUN.z, R_SUN_KM) }, caster: { value: new THREE.Vector4(0, 0, 0, 0) } });
 
-/** A star other than the Sun: a disc of one colour, set by its temperature, darker toward the edge. No picture of its surface exists. */
-const DISC_FRAG = /* glsl */ `
+/** A star other than the Sun: a disk of one color, set by its temperature, darker toward the edge. No picture of its surface exists. */
+const DISK_FRAG = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_fragment>
 varying vec2 vUv;
@@ -35,7 +35,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-/** The Sun's own picture, kept below the brightness that the glow would wash out to white, so its surface can be compared with the discs beside it. */
+/** The Sun's own picture, kept below the brightness that the glow would wash out to white, so its surface can be compared with the disks beside it. */
 const SUN_PICTURE_FRAG = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_fragment>
@@ -58,7 +58,7 @@ const FACE: Record<string, number> = { earth: 2.2, moon: 2.6, jupiter: 0.6, mars
 
 interface Part {
   thing: Sized;
-  /** Placed each frame: position and scale carry kilometres into render units. */
+  /** Placed each frame: position and scale carry kilometers into render units. */
   root: THREE.Group;
   dot: THREE.Points;
   ring?: THREE.ShaderMaterial;
@@ -128,9 +128,9 @@ function build(thing: Sized): Part {
       dispose.push(() => { geom.dispose(); mat.dispose(); });
     }
   } else if (thing.draw === 'plain') {
-    ball(new THREE.ShaderMaterial({ vertexShader: BODY_VERT, fragmentShader: PLAIN_FRAG, uniforms: { ...shade(), bodyRadius: { value: r }, tint: { value: new THREE.Color(thing.colour) } } }));
-  } else if (thing.draw === 'disc') {
-    ball(new THREE.ShaderMaterial({ vertexShader: BODY_VERT, fragmentShader: DISC_FRAG, uniforms: { tint: { value: new THREE.Color(starColour(thing.teffK ?? null)) } } }));
+    ball(new THREE.ShaderMaterial({ vertexShader: BODY_VERT, fragmentShader: PLAIN_FRAG, uniforms: { ...shade(), bodyRadius: { value: r }, tint: { value: new THREE.Color(thing.color) } } }));
+  } else if (thing.draw === 'disk') {
+    ball(new THREE.ShaderMaterial({ vertexShader: BODY_VERT, fragmentShader: DISK_FRAG, uniforms: { tint: { value: new THREE.Color(starColor(thing.teffK ?? null)) } } }));
     // A star whose published sizes disagree: faint circles at the smallest and largest.
     if (thing.rangeKm) for (const w of thing.rangeKm) { const c = circle(w / 2, 0.4); root.add(c); dispose.push(() => { c.geometry.dispose(); (c.material as THREE.Material).dispose(); }); }
   } else {
@@ -150,7 +150,7 @@ function build(thing: Sized): Part {
   // A dot marks a thing too small to see at the scale in view.
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
-  const dotMat = new THREE.PointsMaterial({ color: thing.draw === 'disc' ? starColour(thing.teffK ?? null) : thing.draw === 'sun' ? '#ffe9a8' : thing.colour, size: 3, sizeAttenuation: false, depthTest: false, toneMapped: false });
+  const dotMat = new THREE.PointsMaterial({ color: thing.draw === 'disk' ? starColor(thing.teffK ?? null) : thing.draw === 'sun' ? '#ffe9a8' : thing.color, size: 3, sizeAttenuation: false, depthTest: false, toneMapped: false });
   part.dot = new THREE.Points(g, dotMat);
   part.dot.frustumCulled = false;
   root.add(part.dot);
@@ -223,7 +223,7 @@ export function Lineup() {
       // The full-size map is fetched once the body is large enough on screen to show the difference.
       if (p.texture && px > 90) sharpen(p.texture);
       // Where its name would sit, in pixels along and down the row as the view opens (near enough while the view is turned).
-      const x = lined().row.centre[i] - stage.centreKm;
+      const x = lined().row.center[i] - stage.centerKm;
       at.push({ x: (x / d) * pxPerRad, y: ((height(p.thing) * 0.56) / d) * pxPerRad, r: px });
     });
     // The largest on screen is named first; a name that would sit on one already placed is left out.

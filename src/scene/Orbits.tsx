@@ -23,7 +23,7 @@ const PLANETS: [BodyKey, Body][] = [
 ];
 
 /**
- * One revolution of a body's real path, centred on the current date and re-sampled as time moves.
+ * One revolution of a body's real path, centerd on the current date and re-sampled as time moves.
  * It is the osculating track from the ephemeris, not a fitted ellipse, so it shows the true orbital plane.
  */
 function OrbitLine({ id, center, periodDays, visible }: { id: BodyKey; center: 'sun' | 'earth'; periodDays: number; visible: boolean }) {
@@ -57,7 +57,7 @@ function OrbitLine({ id, center, periodDays, visible }: { id: BodyKey; center: '
 
 const MOON_SAMPLES = 240;
 /**
- * One trip of a moon round its planet, centred on the current date, from the same table or theory that
+ * One trip of a moon round its planet, centerd on the current date, from the same table or theory that
  * places the moon. Drawn only while that planet or one of its moons is in focus, so the solar system
  * view is not covered in small loops.
  */
@@ -152,7 +152,7 @@ export function Orbits() {
   const layers = useApp((s) => s.layers);
   const focus = useApp((s) => s.focus);
   // The planet whose family is in focus: the focused body itself, or the body the focused moon circles.
-  const centre = BODY_BY_ID.get(focus)?.kind === 'moon' ? BODY_BY_ID.get(focus)!.parent : focus;
+  const center = BODY_BY_ID.get(focus)?.kind === 'moon' ? BODY_BY_ID.get(focus)!.parent : focus;
   return (
     <>
       {PLANETS.map(([id, body]) => (
@@ -160,7 +160,7 @@ export function Orbits() {
       ))}
       <OrbitLine id="moon" center="earth" periodDays={SIDEREAL_MONTH_DAYS} visible={layers.orbits && tier <= 2} />
       {MOONS.map((m) => (
-        <MoonOrbit key={m.id} id={m.id} parent={m.parent!} visible={layers.orbits && tier <= 3 && m.parent === centre} />
+        <MoonOrbit key={m.id} id={m.id} parent={m.parent!} visible={layers.orbits && tier <= 3 && m.parent === center} />
       ))}
       {SMALL_BODIES.map((b) => (
         <SmallBodyOrbit key={b.id} id={b.id} visible={layers.orbits && tier <= 3 && focus === b.id} />

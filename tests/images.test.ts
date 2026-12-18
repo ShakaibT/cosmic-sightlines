@@ -74,7 +74,7 @@ describe('image astrometry', () => {
     }
   });
 
-  it('the release coordinates lie within a degree of each frame centre', () => {
+  it('the release coordinates lie within a degree of each frame center', () => {
     for (const im of mapped) {
       const r = raDecToVec(im.m.release.ra! * DEG, im.m.release.dec! * DEG);
       const sep = Math.acos(r[0] * im.dir[0] + r[1] * im.dir[1] + r[2] * im.dir[2]) / DEG;
@@ -162,7 +162,7 @@ describe('three telescopes', () => {
     expect(added.map((i) => i.id).sort()).toEqual(['chandra-carina', 'chandra-crab', 'chandra-tarantula', 'chandra-whirlpool', 'euclid-horsehead', 'rubin-seagull', 'spitzer-helix', 'spitzer-orion', 'spitzer-sombrero']);
     const policy: Record<string, RegExp> = { Chandra: /chandra\.harvard\.edu\/photo\/image_use|Creative Commons Attribution 4\.0/, Spitzer: /spitzer\.caltech\.edu\/page\/image-use-policy/, Euclid: /CC BY-SA 3\.0 IGO/, Rubin: /Creative Commons Attribution 4\.0/ };
     for (const im of added) {
-      expect(im.m.licence, im.id).toMatch(policy[im.telescope]);
+      expect(im.m.license, im.id).toMatch(policy[im.telescope]);
       expect(im.m.release.credit, im.id).toBeTruthy();
       expect((im.m.release as { sourcePage?: string }).sourcePage, im.id).toMatch(/^https?:\/\//);
       expect(im.m.wcs!.projection, im.id).toBe('TAN');
@@ -193,12 +193,12 @@ describe('three telescopes', () => {
     expect(parseAstropix(page('')).complete).toBe(false);
   });
 
-  it('pictures taken from ESA carry its licence, and their credit is kept word for word', () => {
+  it('pictures taken from ESA carry its license, and their credit is kept word for word', () => {
     const esa = others.filter((i) => /esahubble\.org/.test(i.m.pageUrl));
     expect(esa.length).toBe(17);
-    // Webb pictures taken from ESA/Webb's archive carry the same licence.
-    for (const im of others.filter((i) => /esawebb\.org/.test(i.m.pageUrl))) expect(im.m.licence, im.id).toBe('Creative Commons Attribution 4.0 International License');
-    for (const im of esa) expect(im.m.licence, im.id).toBe('Creative Commons Attribution 4.0 International License');
+    // Webb pictures taken from ESA/Webb's archive carry the same license.
+    for (const im of others.filter((i) => /esawebb\.org/.test(i.m.pageUrl))) expect(im.m.license, im.id).toBe('Creative Commons Attribution 4.0 International License');
+    for (const im of esa) expect(im.m.license, im.id).toBe('Creative Commons Attribution 4.0 International License');
     expect(by('hubble-pillars').m.release.credit).toBe('NASA, ESA/Hubble and the Hubble Heritage Team');
   });
 

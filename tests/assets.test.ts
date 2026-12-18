@@ -20,12 +20,12 @@ describe('outer-tier pictures and labels', () => {
     expect(d['Shapley Supercluster']).toBeGreaterThan(205); expect(d['Shapley Supercluster']).toBeLessThan(230);
     for (const s of STRUCTURES) expect(d[s.name]).toBeGreaterThan(10);
   });
-  it('has a catalogue entry and a picture for every galaxy card, and a file for every spacecraft model', () => {
+  it('has a catalog entry and a picture for every galaxy card, and a file for every spacecraft model', () => {
     const local = JSON.parse(readFileSync('public/data/sky/localgroup.json', 'utf8')).galaxies as { name: string; ra: number; dec: number }[];
     for (const c of GALAXY_CARDS) {
       const g = local.find((x) => x.name === c.name);
       expect(g, c.name).toBeTruthy();
-      // The picture is centred within a degree and a half of the catalogue position.
+      // The picture is centerd within a degree and a half of the catalog position.
       const a = raDecToVec(c.ra * DEG, c.dec * DEG), b = raDecToVec(g!.ra * DEG, g!.dec * DEG);
       expect(Math.acos(a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / DEG).toBeLessThan(1.5);
       expect(existsSync(`public/textures/${c.file}`)).toBe(true);

@@ -1,4 +1,5 @@
 /** What the interface can do with an image: select it, fly to it, change the viewpoint. */
+import { UI2 } from '../ui2';
 import { dateToTt } from '../core/time';
 import { cross, DEG, normalize, type Vec3 } from '../core/vec';
 import { BODY_BY_ID } from '../ephem/system';
@@ -8,7 +9,7 @@ import { isPhone } from '../quality';
 import { imageById, loadExposures, shown, telescopeInfo, useImages } from './catalog';
 import { overlaps } from './compare';
 
-/** Select an image and swing the view so it is centred. Passing null clears the selection. */
+/** Select an image and swing the view so it is centerd. Passing null clears the selection. */
 export function selectImage(id: string | null): void {
   const im = imageById(id);
   // Selecting an image the filter hides (from search, a link or a tour) shows every telescope again.
@@ -19,6 +20,7 @@ export function selectImage(id: string | null): void {
   // On a phone the details are a sheet that starts closed: picking an image is asking to see them.
   const app = useApp.getState();
   if (isPhone() && !app.tour && app.welcome === null) app.set({ rightOpen: true, leftOpen: false });
+  else if (UI2 && !app.tour && app.welcome === null) app.set({ rightOpen: true });
   void loadExposures(im.id);
   lookToward(clearOfFocus(im.dir));
 }

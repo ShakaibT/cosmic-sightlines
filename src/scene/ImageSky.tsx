@@ -4,9 +4,10 @@
  * Each image is a set of Deep Zoom tiles. A tile becomes a small grid mesh whose vertices are placed
  * on the sky through the image's own astrometry (gnomonic projection), so the patch has its true
  * position, size, orientation and shape. Tiles are chosen by how many screen pixels the image covers
- * and only around the centre of the view, so zooming from the whole sky down to single pixels loads
+ * and only around the center of the view, so zooming from the whole sky down to single pixels loads
  * a bounded number of tiles.
  */
+import { parallelOr } from '../detail';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -31,7 +32,7 @@ const FLOOR_LEVEL = 7; // at most 128 px: always loaded, one small tile per imag
 const BASE_FROM_PX = 96;
 const GRID = 8;
 const MAX_TILES_IN_VIEW = 96;
-const MAX_LOADING = 8;
+const MAX_LOADING = parallelOr(8);
 
 interface Tile { mesh: THREE.Mesh; level: number; lastUsed: number; ready: boolean; /** Thrown away (perhaps before its picture arrived). */ gone?: boolean }
 const loader = new THREE.TextureLoader();
@@ -90,7 +91,7 @@ class TileSet {
         const x = Math.min(t.width, (rect.x0 + ((rect.x1 - rect.x0) * i) / GRID) * scale);
         const y = Math.min(t.height, (rect.y0 + ((rect.y1 - rect.y0) * j) / GRID) * scale);
         const v = wcs.pixelToVec(x, y);
-        // Stored relative to the image centre so float32 keeps sub-pixel precision at full zoom.
+        // Stored relative to the image center so float32 keeps sub-pixel precision at full zoom.
         pos[k * 3] = (v[0] - c[0]) * R; pos[k * 3 + 1] = (v[1] - c[1]) * R; pos[k * 3 + 2] = (v[2] - c[2]) * R;
         uv[k * 2] = i / GRID; uv[k * 2 + 1] = 1 - j / GRID;
       }
@@ -132,9 +133,9 @@ class TileSet {
   }
 
   /**
-   * @param look unit vector at the centre of the screen
+   * @param look unit vector at the center of the screen
    * @param pxPerRad screen pixels per radian
-   * @param viewRadius angular radius of the screen's corner from its centre, radians
+   * @param viewRadius angular radius of the screen's corner from its center, radians
    */
   update(look: Vec3, pxPerRad: number, viewRadius: number): void {
     const now = performance.now();
@@ -152,13 +153,13 @@ class TileSet {
 
     // Finest useful level: one image pixel per screen pixel.
     let level = Math.min(this.deepest, Math.ceil(this.top - Math.log2(1 / (pxPerRad * wcs.pixelScale))));
-    const centre = wcs.vecToPixel(look);
+    const center = wcs.vecToPixel(look);
     const sep = Math.acos(Math.max(-1, Math.min(1, look[0] * this.im.dir[0] + look[1] * this.im.dir[1] + look[2] * this.im.dir[2])));
     // The 512-pixel copy, once the image is in or near the view and big enough on screen for it to matter.
     if (sep < viewRadius + this.im.sizeRad && this.im.sizeRad * pxPerRad > BASE_FROM_PX) want(Math.min(BASE_LEVEL, this.deepest), 0, 0, t.width, t.height);
-    if (centre && level > BASE_LEVEL && sep < viewRadius + this.im.sizeRad && viewRadius < 1.2) {
+    if (center && level > BASE_LEVEL && sep < viewRadius + this.im.sizeRad && viewRadius < 1.2) {
       const r = Math.tan(viewRadius) / wcs.pixelScale; // screen-corner distance in full-resolution pixels
-      const x0 = Math.max(0, centre[0] - r), x1 = Math.min(t.width, centre[0] + r), y0 = Math.max(0, centre[1] - r), y1 = Math.min(t.height, centre[1] + r);
+      const x0 = Math.max(0, center[0] - r), x1 = Math.min(t.width, center[0] + r), y0 = Math.max(0, center[1] - r), y1 = Math.min(t.height, center[1] + r);
       if (x1 > x0 && y1 > y0) {
         while (level > BASE_LEVEL && !want(level, x0, y0, x1, y1)) level--;
         // The level two steps coarser fills in quickly while the fine tiles arrive.
@@ -206,10 +207,10 @@ class TileSet {
   }
 }
 
-/** A closed or open line on the sky, stored relative to `centre` for precision. */
-function skyLine(points: Vec3[], centre: Vec3, color: string, opacity: number, loop: boolean): THREE.Line {
+/** A closed or open line on the sky, stored relative to `center` for precision. */
+function skyLine(points: Vec3[], center: Vec3, color: string, opacity: number, loop: boolean): THREE.Line {
   const pos = new Float32Array(points.length * 3);
-  points.forEach((v, i) => { pos[i * 3] = (v[0] - centre[0]) * R; pos[i * 3 + 1] = (v[1] - centre[1]) * R; pos[i * 3 + 2] = (v[2] - centre[2]) * R; });
+  points.forEach((v, i) => { pos[i * 3] = (v[0] - center[0]) * R; pos[i * 3 + 1] = (v[1] - center[1]) * R; pos[i * 3 + 2] = (v[2] - center[2]) * R; });
   const geom = new THREE.BufferGeometry();
   geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false });
@@ -221,8 +222,8 @@ function skyLine(points: Vec3[], centre: Vec3, color: string, opacity: number, l
 const disposeTree = (o: THREE.Object3D) => o.traverse((c) => { const l = c as THREE.Line; l.geometry?.dispose(); (l.material as THREE.Material | undefined)?.dispose(); });
 
 /**
- * Camera fields of view and the full Moon's disc, for scale: every instrument's detector layout drawn
- * around one point. That point is the selected image's centre, or the middle of the view when no image
+ * Camera fields of view and the full Moon's disk, for scale: every instrument's detector layout drawn
+ * around one point. That point is the selected image's center, or the middle of the view when no image
  * is selected. Built once around a fixed direction and turned to wherever it is needed.
  */
 const FOOTPRINT_HOME: Vec3 = [1, 0, 0];
@@ -250,7 +251,7 @@ function Footprints() {
     const im = selected ? images.find((i) => i.id === selected) : undefined;
     const d = engine.camDir;
     const c: Vec3 = im ? im.dir : [-d[0], -d[1], -d[2]];
-    // Carry the home direction's (out, east, north) onto those of the wanted centre.
+    // Carry the home direction's (out, east, north) onto those of the wanted center.
     const ra = Math.atan2(c[1], c[0]), dec = Math.asin(Math.max(-1, Math.min(1, c[2])));
     group.matrix.set(
       c[0], -Math.sin(ra), -Math.sin(dec) * Math.cos(ra), c[0] * R,
@@ -325,7 +326,7 @@ function ImagePatch({ im, rank }: { im: SkyImage; rank: number }) {
   );
 }
 
-/** Straight line from the telescope that took the selected image (Roman or Webb) to the target at its catalogued distance. */
+/** Straight line from the telescope that took the selected image (Roman or Webb) to the target at its catalogd distance. */
 function LineOfSight() {
   const im = useImages((s) => s.images.find((i) => i.id === s.selected));
   const on = useApp((s) => s.layers.lineOfSight);
@@ -368,7 +369,7 @@ export function ImageSky() {
   // At another star the Sun's sky, with its pictures, telescopes and pointing lines, is not the sky there.
   const away = useApp((s) => (s.focus === 'exo' || s.focus === 'lineup'));
   const rank = useMemo(() => new Map([...images].sort((a, b) => b.sizeRad - a.sizeRad).map((im, i) => [im.id, i])), [images]);
-  // The patches show the sky as seen from the Sun's neighbourhood, so they are hidden from far outside it.
+  // The patches show the sky as seen from the Sun's neighborhood, so they are hidden from far outside it.
   return (
     <>
       <group visible={tier <= 3 && !away}>

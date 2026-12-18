@@ -21,15 +21,15 @@ import { toSkyImage, type ManifestImage } from '../src/images/catalog';
 
 const root = join(__dirname, '..', 'public');
 const N = 256;
-const SURVEYS = [['DSS2 colour (visible light)', 'CDS/P/DSS2/color'], ['2MASS colour (near-infrared)', 'CDS/P/2MASS/color']] as const;
-/** The eight ways to lay a rectangle down, as maps of normalised picture coordinates. */
+const SURVEYS = [['DSS2 color (visible light)', 'CDS/P/DSS2/color'], ['2MASS color (near-infrared)', 'CDS/P/2MASS/color']] as const;
+/** The eight ways to lay a rectangle down, as maps of normalized picture coordinates. */
 const WAYS: [string, (u: number, v: number) => [number, number]][] = [
   ['as placed', (u, v) => [u, v]], ['mirrored left-right', (u, v) => [1 - u, v]], ['mirrored top-bottom', (u, v) => [u, 1 - v]], ['turned 180°', (u, v) => [1 - u, 1 - v]],
   ['transposed', (u, v) => [v, u]], ['turned 90°', (u, v) => [v, 1 - u]], ['turned 270°', (u, v) => [1 - v, u]], ['anti-transposed', (u, v) => [1 - v, 1 - u]],
 ];
 
 async function gray(buf: Buffer, size?: number): Promise<{ data: Float32Array; w: number; h: number }> {
-  let im = sharp(buf, { limitInputPixels: false }).flatten({ background: '#000' }).greyscale();
+  let im = sharp(buf, { limitInputPixels: false }).flatten({ background: '#000' }).grayscale();
   if (size) im = im.resize(size, size, { fit: 'fill' });
   const { data, info } = await im.raw().toBuffer({ resolveWithObject: true });
   return { data: Float32Array.from(data), w: info.width, h: info.height };
@@ -59,21 +59,21 @@ function correlate(a: Float32Array, b: Float32Array, mask: Uint8Array, dx = 0, d
 
 /**
  * Pictures checked by eye against a landmark, for when the survey comparison cannot decide. Each was laid on
- * the sky by the site's placement code with a crosshair at the landmark's catalogue position (10 December 2026).
+ * the sky by the site's placement code with a crosshair at the landmark's catalog position (10 December 2026).
  */
 const BY_LANDMARK: Record<string, string> = {
   // Added 12 December 2026: each picture turned north-up beside a survey cut-out of the same sky.
   'jwst-orion-bar': 'The Bar runs north-east to south-west, with the Trapezium side to its north-west and the bright star θ² Orionis A to its south-east, as on the sky',
   'hubble-bubble': 'The bubble, the bright star inside its north-west edge and the cloud north of it match the Digitized Sky Survey',
   'hubble-lagoon': 'The bright core around Herschel 36, with dark clouds to its west and north-west, matches Pan-STARRS',
-  // Added 12 December 2026, with the landmark's catalogue position marked on the picture as stored. X-ray pictures
+  // Added 12 December 2026, with the landmark's catalog position marked on the picture as stored. X-ray pictures
   // show little that a visible-light survey shows, so the survey comparison cannot decide them.
   'chandra-carina': 'The star cluster Trumpler 14 (RA 160.950, Dec −59.553) falls on the cluster of X-ray stars; mirrored east–west it falls on empty sky',
-  'chandra-tarantula': 'The supernova remnant N157B (RA 84.446, Dec −69.172) falls on the bright X-ray knot south-west of the centre; mirrored east–west it falls on empty sky',
+  'chandra-tarantula': 'The supernova remnant N157B (RA 84.446, Dec −69.172) falls on the bright X-ray knot south-west of the center; mirrored east–west it falls on empty sky',
   'chandra-crab': 'The pulsar (RA 83.6331, Dec 22.0145) falls on the central point within about 3″, and its jet points south-east, as measured (position angle about 124°, Ng & Romani 2004)',
   'spitzer-sombrero': 'The bright star south-west of the galaxy and the stars north of it match the 2MASS survey',
   'hubble-carina': 'Eta Carinae (RA 161.2648, Dec −59.6844) falls on the Homunculus, within about 1″',
-  'jwst-sagittarius-c': 'The brightest star at the frame centre and its neighbours match 2MASS K-band stars, within about 1″',
+  'jwst-sagittarius-c': 'The brightest star at the frame center and its neighbors match 2MASS K-band stars, within about 1″',
   'hubble-udf': 'Field stars match the DESI Legacy Survey DR10 and Pan-STARRS, within about 1″',
   'jwst-tarantula': 'The cluster R136 (RA 84.6767, Dec −69.1009) falls on the cluster core, as it does in Hubble’s picture',
   'hubble-orion': 'The Trapezium (RA 83.8186, Dec −5.3897) falls on the Trapezium stars, within about 3″',
@@ -95,7 +95,7 @@ describe.skipIf(!process.env.SKY_CHECK)('every image against a sky survey', () =
       const pic = await gray(readFileSync(join(root, im.m.preview!.file.split('?')[0])));
       const fovDeg = (Math.max(...wcs.fieldSize) / DEG) * 1.25;
       const cell = (fovDeg * DEG) / N;
-      // North-up grid around the frame centre: east to the left, as the survey cut-out is drawn.
+      // North-up grid around the frame center: east to the left, as the survey cut-out is drawn.
       const c = im.dir, ra = Math.atan2(c[1], c[0]), dec = Math.asin(c[2]);
       const e: Vec3 = [-Math.sin(ra), Math.cos(ra), 0], n: Vec3 = [-Math.sin(dec) * Math.cos(ra), -Math.sin(dec) * Math.sin(ra), Math.cos(dec)];
       const laid = WAYS.map(() => new Float32Array(N * N)), mask = new Uint8Array(N * N);
@@ -132,7 +132,7 @@ describe.skipIf(!process.env.SKY_CHECK)('every image against a sky survey', () =
     writeFileSync(join(root, 'data', 'images', 'sky-check.json'), JSON.stringify({ checkedUtc: new Date().toISOString().slice(0, 10), method: 'Each picture laid on a north-up grid by the site’s placement code and correlated with a CDS hips2fits cut-out of the same sky, against the seven flipped or turned alternatives.', images: report.map((row) => ({ ...row, confirmed: (row.match as number) - (row.bestOtherWayMatch as number) > 0.08 ? 'survey' : 'landmark', landmark: BY_LANDMARK[row.id as string] ?? null })) }, null, 1));
     // A picture the right way up must beat every flipped or turned version of itself. Where the survey shows
     // too little of what the picture shows for that to be decided (a deep field, a field of saturated nebula),
-    // the picture was instead checked against a landmark with a catalogue position, listed in BY_LANDMARK.
+    // the picture was instead checked against a landmark with a catalog position, listed in BY_LANDMARK.
     const undecided = report.filter((row) => (row.match as number) - (row.bestOtherWayMatch as number) <= 0.08).map((row) => row.id as string);
     expect(undecided.filter((id) => !(id in BY_LANDMARK)), 'pictures the survey could not confirm and no landmark check covers').toEqual([]);
     expect(report.length).toBe(images.length);

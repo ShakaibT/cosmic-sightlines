@@ -1,12 +1,12 @@
 /**
- * Star motions: the arithmetic for turning catalogue rows (position, parallax, proper motion,
+ * Star motions: the arithmetic for turning catalog rows (position, parallax, proper motion,
  * radial velocity) into a place and a straight-line velocity in space. No files, no network.
  * Positions are ICRS in parsecs from the Sun; velocities are parsecs per Julian year.
  */
 
 /** Radians per year for one milliarcsecond per year. */
 export const MAS_YR = Math.PI / 180 / 3600 / 1000;
-/** Parsecs per year for one kilometre per second. */
+/** Parsecs per year for one kilometer per second. */
 export const KMS_PC_YR = (86400 * 365.25) / 3.0856775814913673e13;
 /** A star with no usable parallax is drawn far away, in the right direction. */
 export const FAR_PC = 100000;

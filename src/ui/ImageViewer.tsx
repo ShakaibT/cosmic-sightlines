@@ -2,6 +2,7 @@
  * Full-screen deep-zoom viewer for a released image: the same tile pyramid the 3D sky uses, shown flat
  * with nothing in the way. Pan by dragging, zoom with the wheel, pinch or the buttons.
  */
+import { parallelOr } from '../detail';
 import OpenSeadragon from 'openseadragon';
 import { useEffect, useRef, useState } from 'react';
 import { vecToRaDec } from '../core/frames';
@@ -34,7 +35,7 @@ function Viewer({ im }: { im: SkyImage }) {
       showNavigator: true, navigatorPosition: 'BOTTOM_RIGHT', navigatorSizeRatio: 0.16, navigatorBackground: '#04060a', navigatorBorderColor: 'rgba(140,160,200,0.4)',
       maxZoomPixelRatio: 4, minZoomImageRatio: 0.7, visibilityRatio: 0.4,
       animationTime: 0.5, springStiffness: 9, zoomPerScroll: 1.35, zoomPerClick: 1.8,
-      imageLoaderLimit: 8, maxImageCacheCount: MEMORY.viewerTiles, immediateRender: false, blendTime: 0.15,
+      imageLoaderLimit: parallelOr(8), maxImageCacheCount: MEMORY.viewerTiles, immediateRender: false, blendTime: 0.15,
       gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: true },
     });
     osd.current = viewer;

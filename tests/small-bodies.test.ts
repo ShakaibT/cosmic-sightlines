@@ -32,7 +32,7 @@ describe('comets and asteroids in the system', () => {
     Object.assign(sys.orbits, file.bodies);
     sys.update(days(1986, 2, 9));
     expect(sys.distance('halley', 'sun') / AU_KM).toBeCloseTo(0.587, 2);
-    // The real pass is 38,011 km from Earth's centre (JPL). A Sun-only orbit cannot bend round Earth, so only the rough distance is asked for.
+    // The real pass is 38,011 km from Earth's center (JPL). A Sun-only orbit cannot bend round Earth, so only the rough distance is asked for.
     let nearest = Infinity;
     for (let h = 0; h < 48; h++) {
       sys.update(days(2029, 4, 13) + h / 24);
@@ -62,7 +62,7 @@ describe('stars with planets', () => {
     expect(hosts.hosts.reduce((n, h) => n + h[4], 0)).toBeLessThanOrEqual(hosts.planets);
     for (let i = 1; i < hosts.hosts.length; i++) expect(Math.hypot(...(hosts.hosts[i].slice(1, 4) as number[]))).toBeGreaterThanOrEqual(Math.hypot(...(hosts.hosts[i - 1].slice(1, 4) as number[])) - 1e-6);
   });
-  it('puts a host that is in the star catalogue on its catalogue position', () => {
+  it('puts a host that is in the star catalog on its catalog position', () => {
     // Tau Ceti: RA 26.017 deg, Dec -15.937 deg, 3.65 pc (HYG).
     const tau = hosts.hosts.find((h) => h[0] === 'tau Cet')!;
     expect(tau[5]).toBe(1);

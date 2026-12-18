@@ -2,7 +2,7 @@
 import { clipOfSubject } from '../capture/clips';
 import { useCapture } from '../capture/capture';
 import { useEffect } from 'react';
-import { planetColour } from '../scene/ExoSystem';
+import { planetColor } from '../scene/ExoSystem';
 import { habitableZone, luminosity, orbitAu, sizeClass, useSystems, zoneOf, type SystemPlanet, type SystemStar } from '../sky/systems';
 import { EXO, leaveSystem, openSystem, setCompare } from '../sky/visit';
 import { useHosts } from '../sky/hosts';
@@ -64,14 +64,14 @@ export function SystemPanel() {
           const orbit = orbitAu(p, star), zone = orbit ? zoneOf(orbit.au, hz) : null;
           return (
             <li key={p[0]}>
-              <b style={{ color: planetColour(zone) }}>{o.name} {p[0]}</b> <small>{sizeClass(p[6])}{zone ? ` · ${ZONE_WORDS[zone]}` : ''}</small>
+              <b style={{ color: planetColor(zone) }}>{o.name} {p[0]}</b> <small>{sizeClass(p[6])}{zone ? ` · ${ZONE_WORDS[zone]}` : ''}</small>
               <span>{planetFacts(p, star).join(' · ')}</span>
               <small>Found {p[12] ?? 'in an unlisted year'} by {(methods[p[13]] ?? 'an unlisted method').toLowerCase()}</small>
             </li>
           );
         })}
       </ol>
-      <label className="check"><input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} /> Compare with our solar system (grey rings: our planets’ orbits at the same scale)</label>
+      <label className="check"><input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} /> Compare with our solar system (gray rings: our planets’ orbits at the same scale)</label>
       {hz
         ? <p><b style={{ color: '#7dffa8' }}>Green band:</b> the habitable zone, {fig(hz.inner)} to {fig(hz.outer)} au, where a planet like Earth could keep liquid water on its surface. The paler band ({fig(hz.innerWide)} to {fig(hz.outerWide)} au) is the generous version.</p>
         : <p>No habitable zone is drawn: the star’s temperature or brightness is not listed.</p>}

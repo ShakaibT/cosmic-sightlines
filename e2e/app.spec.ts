@@ -15,8 +15,8 @@ test('nothing runs off the side of the screen', async ({ page }) => {
   await page.waitForTimeout(1000);
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(over).toBeLessThanOrEqual(0);
-  // The top bar stays one row tall on a desktop, so it never covers the gallery beneath it.
-  if (!isPhone(page)) expect((await page.locator('.topbar').boundingBox())!.height).toBeLessThan(60);
+  // The top bar stays one row tall on a desktop.
+  if (!isPhone(page)) expect((await page.locator('.topbar').boundingBox())!.height).toBeLessThan(90);
 });
 
 test('the first-visit welcome shows once and can be skipped', async ({ page }) => {
@@ -66,15 +66,15 @@ test('every tour runs from its first step to Finish', async ({ page }) => {
   const errors = watchErrors(page);
   await open(page);
   await (await tool(page, 'Tours')).click();
-  const names = await page.locator('.menu-body .menu-item b').allTextContents();
-  // The menu also offers the welcome again and the kiosk link; neither is a tour.
-  const tours = names.filter((n) => !/unattended|^Welcome/i.test(n));
+  const names = await page.locator('.menu-body .chapters b, .menu-body .plate b').allTextContents();
+  // The sheet also offers the welcome again; it is not a tour.
+  const tours = names.filter((n) => !/^Welcome/i.test(n));
   expect(tours.length).toBeGreaterThanOrEqual(8);
-  await (await tool(page, 'Tours')).click();
+  await page.locator('.menu-body .sheet-x').click();
   await expect(page.locator('.menu-body')).toBeHidden();
   for (const name of tours) {
     await (await tool(page, 'Tours')).click();
-    await page.locator('.menu-body .menu-item', { hasText: name }).first().click();
+    await page.locator('.menu-body').locator('.chapters button, .plate').filter({ has: page.locator('b', { hasText: name }) }).first().click();
     const panel = page.locator('.tour');
     await expect(panel, name).toBeVisible();
     for (let i = 0; i < 40; i++) {

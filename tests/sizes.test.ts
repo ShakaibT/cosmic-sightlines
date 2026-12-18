@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { R_SUN_KM } from '../src/core/constants';
 import { decodeView, encodeView } from '../src/state/permalink';
 import {
-  between, CATALOGUE, companionsOf, compareWords, count, decodeLineup, encodeLineup, fitDistance, footprint, GAP, HOST, LADDER, MAX_LINEUP,
+  between, CATALOG, companionsOf, compareWords, count, decodeLineup, encodeLineup, fitDistance, footprint, GAP, HOST, LADDER, MAX_LINEUP,
   ordered, PRESETS, rowOf, sized, sizeLine, spanAlong, spanOf, widthWords, type HostLookup,
 } from '../src/sky/sizes';
 import { SMALL, STARS } from '../src/sky/sizes.data';
@@ -12,8 +12,8 @@ const FOV = (45 * Math.PI) / 180;
 
 describe('what can be lined up', () => {
   it('gives every thing one id, a name, a positive width and a source', () => {
-    expect(new Set(CATALOGUE.map((c) => c.id)).size).toBe(CATALOGUE.length);
-    for (const c of CATALOGUE) {
+    expect(new Set(CATALOG.map((c) => c.id)).size).toBe(CATALOG.length);
+    for (const c of CATALOG) {
       expect(c.widthKm, c.id).toBeGreaterThan(0);
       expect(c.label.length, c.id).toBeGreaterThan(0);
       expect(c.source.length, c.id).toBeGreaterThan(5);
@@ -31,21 +31,21 @@ describe('what can be lined up', () => {
     expect(get('vycma').rangeKm![1]).toBeCloseTo(2 * 1540 * R_SUN_KM, 0);
   });
   it('adds no small body the site already has a radius for', () => {
-    const builtIn = new Set(CATALOGUE.filter((c) => c.draw !== 'plain' || !c.source.includes('Small-Body')).map((c) => c.id));
-    for (const s of SMALL) expect(CATALOGUE.filter((c) => c.id === s.id).length, s.id).toBe(1);
+    const builtIn = new Set(CATALOG.filter((c) => c.draw !== 'plain' || !c.source.includes('Small-Body')).map((c) => c.id));
+    for (const s of SMALL) expect(CATALOG.filter((c) => c.id === s.id).length, s.id).toBe(1);
     expect(builtIn.has('ceres')).toBe(true);
   });
   it('sizes the star of another planetary system from the archive’s radius', () => {
     const hosts: HostLookup = (name) => (name === 'TRAPPIST-1' ? [2566, 0.1192] : name === 'Nowhere' ? [5000, null] : null);
     const t = sized(`${HOST}TRAPPIST-1`, hosts)!;
     expect(t.widthKm).toBeCloseTo(2 * 0.1192 * R_SUN_KM, 3);
-    expect(t.draw).toBe('disc');
+    expect(t.draw).toBe('disk');
     expect(sized(`${HOST}Nowhere`, hosts)).toBeNull();
     expect(sized(`${HOST}TRAPPIST-1`)).toBeNull();
   });
   it('orders a row smallest first, each thing once, and drops what has no size', () => {
     expect(ordered(['sun', 'earth', 'nothing', 'earth', 'hubble']).map((t) => t.id)).toEqual(['hubble', 'earth', 'sun']);
-    expect(ordered(CATALOGUE.map((c) => c.id)).length).toBe(MAX_LINEUP);
+    expect(ordered(CATALOG.map((c) => c.id)).length).toBe(MAX_LINEUP);
   });
   it('has a ladder and presets made only of real things, the ladder climbing all the way', () => {
     for (const p of PRESETS) for (const id of p.ids) expect(sized(id), `${p.id}: ${id}`).not.toBeNull();
@@ -59,16 +59,16 @@ describe('what can be lined up', () => {
     expect(companionsOf('roman')).toEqual(['roman', 'hubble', 'iss']);
     expect(companionsOf('host:TRAPPIST-1')).toEqual(['sun', 'host:TRAPPIST-1']);
     expect(companionsOf('sel2')).toEqual([]);
-    for (const c of CATALOGUE) expect(companionsOf(c.id).length, c.id).toBeGreaterThan(1);
+    for (const c of CATALOG) expect(companionsOf(c.id).length, c.id).toBeGreaterThan(1);
   });
 });
 
 describe('where each thing stands', () => {
   const widths = LADDER.map((id) => footprint(get(id))), row = rowOf(widths);
-  it('never lets neighbours touch, and sets the gap by both their sizes', () => {
+  it('never lets neighbors touch, and sets the gap by both their sizes', () => {
     for (let i = 1; i < widths.length; i++) {
       expect(row.left[i] - row.right[i - 1]).toBeCloseTo(GAP * Math.sqrt(widths[i] * widths[i - 1]), 6);
-      expect(row.centre[i]).toBeCloseTo((row.left[i] + row.right[i]) / 2, 6);
+      expect(row.center[i]).toBeCloseTo((row.left[i] + row.right[i]) / 2, 6);
     }
     expect(row.left[0]).toBe(0);
   });
@@ -118,7 +118,7 @@ describe('where each thing stands', () => {
           const span = spanOf(r, w, step), d = fitDistance(span, aspect, FOV, wide, high);
           // The free part of the view, at the row's distance.
           expect(span.right - span.left, `${name} ${p.id} ${step}`).toBeLessThanOrEqual(2 * d * t * aspect * wide);
-          // A ball is nearer than its centre, so it looks a little larger than its width at the row's distance.
+          // A ball is nearer than its center, so it looks a little larger than its width at the row's distance.
           const radius = span.tall / 2;
           expect(Math.asin(radius / d), `${name} ${p.id} ${step}`).toBeLessThan(Math.atan(t * high));
         }
@@ -151,7 +151,7 @@ describe('the comparison in words', () => {
     expect(compareWords(get('vycma'), get('sun'))).toBe('VY Canis Majoris is between 1,300 and 1,540 times as wide as the Sun, and between 2.2 billion and 3.7 billion times its volume.');
     expect(compareWords(get('voyager1'), get('voyager2'))).toMatch(/same width/);
   });
-  it('gives a star in Suns, with its range, and anything else in metres or kilometres', () => {
+  it('gives a star in Suns, with its range, and anything else in meters or kilometers', () => {
     expect(sizeLine(get('betelgeuse'))).toBe('702 to 880 × the Sun’s width');
     expect(sizeLine(get('sirius'))).toBe('1.7 × the Sun’s width');
     expect(sizeLine(get('hubble'))).toBe('13.2 m long');

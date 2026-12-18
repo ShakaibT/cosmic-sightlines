@@ -36,7 +36,7 @@ export function riseSet(dir: Vec3, latDeg: number, lonDeg: number, ttDays: numbe
   return { rise, set, maxAlt };
 }
 
-/** Vector from a spacecraft (Earth-centred Horizons track) to the Sun at a time, km; null outside the track. */
+/** Vector from a spacecraft (Earth-centerd Horizons track) to the Sun at a time, km; null outside the track. */
 export function craftToSun(track: HorizonsTrack, ttDays: number): Vec3 | null {
   const p = track.positionAt(ttDays);
   if (!p) return null;

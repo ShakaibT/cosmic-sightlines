@@ -1,6 +1,6 @@
 /**
  * All-sky map: every image, the planned survey regions and the reference planes on one flat chart,
- * in equirectangular or Aitoff projection (ICRS; RA increases to the left; centred on RA 12h).
+ * in equirectangular or Aitoff projection (ICRS; RA increases to the left; centerd on RA 12h).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ICRS_TO_ECLIPTIC, ICRS_TO_GALACTIC, vecToRaDec } from '../core/frames';
@@ -14,7 +14,7 @@ import { ROMAN_FIELD_OF_REGARD } from '../telescopes/pointing';
 import { Badge } from './Badge';
 
 const W = 960, H = 480;
-/** A survey cell counts as reached when a real Roman pointing lies within this of its centre: half the camera's long side plus half a cell. */
+/** A survey cell counts as reached when a real Roman pointing lies within this of its center: half the camera's long side plus half a cell. */
 const REACHED_DEG = 0.45;
 type Projection = 'equirectangular' | 'aitoff';
 
@@ -216,7 +216,7 @@ export function SkyMap() {
       </ul>
       <div className="badges">
         <Badge kind="approximate" note="Survey regions are simulated plans from STScI’s roman_notebooks, binned to half-degree cells; they are not executed observations or exact footprints. Image outlines are to scale and tiny at this size, so each also gets a ring. Click a ring to select the image." />
-        {showDone && log && <Badge kind="approximate" note={`White dots are real: every Roman pointing in the public archive (MAST) up to the clock’s date, log fetched ${log.meta.fetchedUtc.slice(0, 10)}. A planned survey cell brightens once any real pointing lies within ${REACHED_DEG}° of its centre. That exposure may belong to another programme (so far the programme titles in Roman’s log are checkout, calibration and early demonstration work), may be in a different filter, and one exposure is far less than the survey plans for that spot. Run the clock to watch the dots accumulate.`} />}
+        {showDone && log && <Badge kind="approximate" note={`White dots are real: every Roman pointing in the public archive (MAST) up to the clock’s date, log fetched ${log.meta.fetchedUtc.slice(0, 10)}. A planned survey cell brightens once any real pointing lies within ${REACHED_DEG}° of its center. That exposure may belong to another program (so far the program titles in Roman’s log are checkout, calibration and early demonstration work), may be in a different filter, and one exposure is far less than the survey plans for that spot. Run the clock to watch the dots accumulate.`} />}
       </div>
     </div>
   );

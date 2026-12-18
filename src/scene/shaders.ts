@@ -31,12 +31,12 @@ uniform vec3 sunDir;
 
 /**
  * Shadow of one round body on another, worked out per pixel from a few numbers (no shadow map): the share of the
- * Sun's disc still showing from a point, as two overlapping discs. Same maths as `sunShowing` in src/sky/eclipses.ts.
- * SIMPLIFIED: the Sun is a disc of even brightness and both bodies are spheres.
+ * Sun's disk still showing from a point, as two overlapping disks. Same maths as `sunShowing` in src/sky/eclipses.ts.
+ * SIMPLIFIED: the Sun is a disk of even brightness and both bodies are spheres.
  */
 export const SHADOW_GLSL = /* glsl */ `
-uniform vec4 sunAt;   // the Sun from this body's centre, km; w is its radius
-uniform vec4 caster;  // the body whose shadow may fall here, from this body's centre, km; w is its radius, 0 for none
+uniform vec4 sunAt;   // the Sun from this body's center, km; w is its radius
+uniform vec4 caster;  // the body whose shadow may fall here, from this body's center, km; w is its radius, 0 for none
 float discOverlap(float a, float b, float d) {
   if (d >= a + b) return 0.0;
   float m = min(a, b);
@@ -46,7 +46,7 @@ float discOverlap(float a, float b, float d) {
   return a * a * acos(clamp(x / a, -1.0, 1.0)) + b * b * acos(clamp(y / b, -1.0, 1.0))
     - 0.5 * sqrt(max(0.0, (-d + a + b) * (d + a - b) * (d - a + b) * (d + a + b)));
 }
-/** p: a point from this body's centre, km. 1 in full sunlight, 0 in the umbra. */
+/** p: a point from this body's center, km. 1 in full sunlight, 0 in the umbra. */
 float sunShowing(vec3 p) {
   if (caster.w <= 0.0) return 1.0;
   vec3 s = sunAt.xyz - p;
@@ -79,7 +79,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-/** A body with no surface map: one colour, lit by the Sun. */
+/** A body with no surface map: one color, lit by the Sun. */
 export const PLAIN_FRAG = FRAG_HEAD + SHADOW_GLSL + /* glsl */ `
 uniform vec3 tint;
 uniform float bodyRadius; // km
@@ -284,9 +284,9 @@ void main() {
 }`;
 
 /**
- * Catalogue stars at their true 3D positions (parsecs). Apparent magnitude is recomputed from the
+ * Catalog stars at their true 3D positions (parsecs). Apparent magnitude is recomputed from the
  * absolute magnitude and the distance to the camera, so brightness changes correctly as the camera
- * leaves the Sun. Stars without a measured distance keep their catalogue apparent magnitude.
+ * leaves the Sun. Stars without a measured distance keep their catalog apparent magnitude.
  */
 export const STAR_VERT = /* glsl */ `
 #include <common>
@@ -307,7 +307,7 @@ void main() {
   vec4 mv = modelViewMatrix * vec4(moved, 1.0);
   float d = length(mv.xyz);
   float dPc = max(d * pcPerUnit, 1.0e-6);
-  // A star with no measured distance keeps its catalogue brightness; the others brighten and fade as they near and recede.
+  // A star with no measured distance keeps its catalog brightness; the others brighten and fade as they near and recede.
   float m = mags.z > 0.5 ? mags.y + 5.0 * log(dPc / 10.0) / log(10.0) : mags.x;
   if (d > maxDistance) mv.xyz *= maxDistance / d;
   gl_Position = projectionMatrix * mv;
@@ -333,7 +333,7 @@ void main() {
 }`;
 
 /**
- * Sky zones: tints the celestial sphere by angular distance from an axis (the Sun, or the centre
+ * Sky zones: tints the celestial sphere by angular distance from an axis (the Sun, or the center
  * of the Earth), with crisp lines at the two limit angles. Drawn on a sphere around the camera.
  */
 export const ZONE_VERT = /* glsl */ `
@@ -360,7 +360,7 @@ void main() {
   float a = acos(clamp(dot(normalize(vDir), axis), -1.0, 1.0));
   float w = max(fwidth(a), 1.0e-5);
   vec4 c = a < limits.x ? colInner : (a > limits.y ? colOuter : colBand);
-  // Diagonal hatching marks the keep-out regions so they read as "not allowed" rather than as a colour.
+  // Diagonal hatching marks the keep-out regions so they read as "not allowed" rather than as a color.
   if (a < limits.x || a > limits.y) {
     float h = abs(fract((gl_FragCoord.x + gl_FragCoord.y) / 14.0) - 0.5);
     c.a *= 0.55 + 0.45 * step(0.25, h);

@@ -2,6 +2,7 @@ import { selectImage, zoomFromHere } from '../images/actions';
 import { shown, TELESCOPES, telescopeInfo, useImages, type SkyImage, type Telescope } from '../images/catalog';
 import { formatInstant } from '../core/time';
 import { useApp } from '../state/store';
+import { UI2, useUi2 } from '../ui2';
 
 /** What goes under a thumbnail: the day for this year's Roman frames, the year for older pictures. */
 function when(im: SkyImage): string {
@@ -20,6 +21,7 @@ export function Gallery() {
   const list = images.filter((im) => shown(im, only));
   return (
     <nav className="gallery" aria-label="Telescope images">
+      {UI2 && <button className="tray-close" onClick={() => useUi2.setState({ pictures: false })} aria-label="Close the pictures" title="Close the pictures">×</button>}
       <div className="gallery-filter" role="group" aria-label="Show images from">
         <button className={only === null ? 'on' : ''} aria-pressed={only === null} onClick={() => useImages.setState({ only: null })} title="Images from every telescope">All <small>{images.length}</small></button>
         {TELESCOPES.map((t) => {

@@ -5,6 +5,7 @@ import { imageById, useImages } from '../images/catalog';
 import { cameraAltitudeKm, canTilt, engine, focusRadiusKm, MAX_TILT_RAD, setTilt } from '../engine';
 import { DEFAULT_SURVEY, SURVEYS, type Survey } from '../sky/surveys';
 import { useApp } from '../state/store';
+import { UI2 } from '../ui2';
 import { Badge } from './Badge';
 import { useTick } from './hooks';
 
@@ -12,6 +13,7 @@ import { useTick } from './hooks';
 export function ScaleHud() {
   useTick(10);
   const tier = useApp((s) => s.tier);
+  const rightOpen = useApp((s) => s.rightOpen);
   const focus = useApp((s) => s.focus);
   const t = TIERS[tier - 1];
   // Round a globe the bar measures the ground under the camera, so it goes by height above the surface.
@@ -39,6 +41,7 @@ export function ScaleHud() {
           </span>
         ))}
       </div>
+      {UI2 && !rightOpen && <button className="hud-info" onClick={() => useApp.getState().set({ rightOpen: true })} title="Open the details of what is in view">{engine.system.labelOf(focus)} · details ›</button>}
       <div className="scalebar">
         <div className="bar" style={{ width: `${look ? ang[0] * pxPerDeg : bar.km / kmPerPx}px` }} />
         <span>{look ? ang[1] : bar.label}</span>
@@ -59,7 +62,7 @@ export function ScaleHud() {
   );
 }
 
-/** What the close view of Earth is showing and whose pictures they are. Stays on screen whenever those pictures do, as their licence asks. */
+/** What the close view of Earth is showing and whose pictures they are. Stays on screen whenever those pictures do, as their license asks. */
 export function EarthCredit() {
   useTick(2);
   const v = engine.earthView;
@@ -67,7 +70,7 @@ export function EarthCredit() {
   return <EarthCreditButton source={v.source} note={v.note} credit={v.credit} />;
 }
 
-/** A small button in the corner; the full credit and licence text for the pictures on screen opens from it. */
+/** A small button in the corner; the full credit and license text for the pictures on screen opens from it. */
 function EarthCreditButton({ source, note, credit }: { source: string; note: string; credit: string }) {
   const [open, setOpen] = useState(false);
   // Sit just above the timeline, whatever height it has at this window size; with no timeline, above the corner buttons.
@@ -80,10 +83,10 @@ function EarthCreditButton({ source, note, credit }: { source: string; note: str
           <b>Earth close-up now on screen</b>
           <p>{source}: {note}.</p>
           <ul>{credit.split(/\. (?!Geological)/).filter(Boolean).map((c) => <li key={c}>{c.replace(/\.$/, '')}</li>)}</ul>
-          <small>Licences and the full list are under About.</small>
+          <small>Licenses and the full list are under About.</small>
         </div>
       )}
-      <button onClick={() => setOpen(!open)} aria-expanded={open} title="Who made the pictures of Earth now on screen, and their licences">Imagery credits</button>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} title="Who made the pictures of Earth now on screen, and their licenses">Imagery credits</button>
     </div>
   );
 }

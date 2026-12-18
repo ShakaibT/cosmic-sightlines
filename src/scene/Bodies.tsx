@@ -36,7 +36,7 @@ const SHADOW_CASTERS: Record<string, string[]> = (() => {
   }
   return out;
 })();
-/** Sunlight bent through Earth's air into its shadow: the copper colour of a totally eclipsed Moon. SIMPLIFIED: fixed by hand, and far brighter beside the full Moon than the real thing (which is some ten thousand times dimmer and changes from one eclipse to the next). */
+/** Sunlight bent through Earth's air into its shadow: the copper color of a totally eclipsed Moon. SIMPLIFIED: fixed by hand, and far brighter beside the full Moon than the real thing (which is some ten thousand times dimmer and changes from one eclipse to the next). */
 const EARTH_UMBRA_GLOW = new THREE.Vector3(0.085, 0.026, 0.012);
 const shadeUniforms = () => ({ sunAt: { value: new THREE.Vector4(1, 0, 0, R_SUN_KM) }, caster: { value: new THREE.Vector4(0, 0, 0, 0) } });
 
@@ -148,7 +148,7 @@ function Earth() {
   );
 }
 
-/** A one-pixel stand-in of a body's own colour, shown until its map is wanted. */
+/** A one-pixel stand-in of a body's own color, shown until its map is wanted. */
 function swatch(color: string): THREE.Texture {
   const c = new THREE.Color(color);
   const t = new THREE.DataTexture(new Uint8Array([c.r * 255, c.g * 255, c.b * 255, 255]), 1, 1);
@@ -159,7 +159,7 @@ function swatch(color: string): THREE.Texture {
 function TexturedBody({ body }: { body: BodyInfo }) {
   const rot = useRef<THREE.Group>(null);
   const available = useApp((s) => s.available[body.id] !== false);
-  // Every body but the Sun fetches its map only once it is more than a dot on screen; until then it is a dot of its own colour.
+  // Every body but the Sun fetches its map only once it is more than a dot on screen; until then it is a dot of its own color.
   const lazy = body.id !== 'sun';
   const loaded = useRef(!lazy);
   const mat = useMemo(
@@ -192,7 +192,7 @@ function TexturedBody({ body }: { body: BodyInfo }) {
   );
 }
 
-/** A moon or dwarf planet with no surface map: a sphere of its true size in one colour, lit by the Sun. */
+/** A moon or dwarf planet with no surface map: a sphere of its true size in one color, lit by the Sun. */
 function PlainBody({ body }: { body: BodyInfo }) {
   const available = useApp((s) => s.available[body.id] !== false);
   const mat = useMemo(() => new THREE.ShaderMaterial({ vertexShader: BODY_VERT, fragmentShader: PLAIN_FRAG, uniforms: { sunDir: { value: new THREE.Vector3(1, 0, 0) }, ...shadeUniforms(), bodyRadius: { value: body.radiusKm }, tint: { value: new THREE.Color(body.color) } } }), [body]);
@@ -253,7 +253,7 @@ function Marker({ body }: { body: BodyInfo }) {
     else if (body.sizeKm) ref.current.visible = apparentRadiusPx(body.id, body.sizeKm / 2) < 6;
     else ref.current.visible = (!body.radiusKm || apparentRadiusPx(body.id, body.radiusKm) < 2.5) && clearOfParent(body);
   });
-  // The Sun's dot is drawn above 1.0 so it still blooms when the disc is sub-pixel.
+  // The Sun's dot is drawn above 1.0 so it still blooms when the disk is sub-pixel.
   const color = useMemo(() => (body.id === 'sun' ? new THREE.Color(4, 3.4, 2.4) : new THREE.Color(body.color)), [body]);
   return (
     <Anchored id={body.id}>

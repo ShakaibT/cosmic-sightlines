@@ -6,6 +6,7 @@
  * panorama). Every other wavelength replaces the whole background at any field of view. Surveys laid
  * out in galactic coordinates are turned into place as a whole.
  */
+import { parallelOr } from '../detail';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
@@ -22,7 +23,7 @@ import { useApp } from '../state/store';
 
 const R = 4.4e8;
 const MAX_TILES = MEMORY.surveyTiles;
-const MAX_LOADING = 10;
+const MAX_LOADING = parallelOr(10);
 /** Turns tile positions given in galactic axes into the scene's ICRS axes. */
 const GALACTIC_TURN = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(
   GAL_TO_ICRS[0], GAL_TO_ICRS[1], GAL_TO_ICRS[2], 0,
@@ -99,7 +100,7 @@ export function SurveySky() {
     // Only near the Sun, where this is the sky we see; visible light only through a narrowed field of view.
     const fade = (survey.wholeSky ? 1 : smooth(32, 16, cam.fov)) * (1 - smooth(300 * PC_KM, 3 * KPC_KM, fromSun));
     group.visible = on && fade > 0.002;
-    // A survey that shows starlight carries its own stars; over the others the catalogue's dots stay as landmarks.
+    // A survey that shows starlight carries its own stars; over the others the catalog's dots stay as landmarks.
     engine.view.surveyFade = group.visible && survey.stars ? fade : 0;
     engine.view.surveyShown = group.visible;
     // A survey that has been off screen for a while gives its tiles back.

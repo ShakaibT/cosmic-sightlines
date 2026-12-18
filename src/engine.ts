@@ -32,7 +32,7 @@ export const engine = {
   tt: dateToTt(new Date()),
   /** What the close view of Earth is showing, for the on-screen note and credit; null when it shows only the built-in globe map. */
   earthView: null as { note: string; credit: string; source: string } | null,
-  /** How strongly those pictures are drawn, 0 to 1: they fade in while Earth is still a small disc. */
+  /** How strongly those pictures are drawn, 0 to 1: they fade in while Earth is still a small disk. */
   earthTileOpacity: 0,
   /**
    * Night-sky mode: the camera stands on the ground at a place (latitude and longitude in radians) and looks
@@ -190,7 +190,7 @@ export function goToTier(index: number): void {
   exitLook();
   setFocus(tier.focus);
   engine.cam.targetDist = tier.homeDistanceKm;
-  // The outer tiers open looking down on the Galaxy's disc from its north side, with the Sun toward the viewer.
+  // The outer tiers open looking down on the Galaxy's disk from its north side, with the Sun toward the viewer.
   if (index >= 5) {
     const d = apply(GAL_TO_ICRS, [-0.45, -0.25, 0.86]);
     lookToward([-d[0], -d[1], -d[2]]);
@@ -247,7 +247,7 @@ const LOOK_DISTANCE_KM = 0.001;
 // 0.01 degrees over a 900-pixel-high view is about three screen pixels per Roman detector pixel (0.11 arcsec).
 export const MIN_FOV = 0.01, MAX_FOV = 100;
 
-/** Swing the view so that a sky direction is at the centre of the screen. */
+/** Swing the view so that a sky direction is at the center of the screen. */
 export function lookToward(dir: Vec3): void {
   engine.cam.lookTarget = normalize(dir);
 }
@@ -290,7 +290,7 @@ export function enterLook(eye: string, dir: Vec3, fovDeg: number): void {
 
 /**
  * The spot the camera was at when the user asked to look at something without moving: a node pinned
- * to the body that was in focus, so the viewpoint keeps travelling with that body.
+ * to the body that was in focus, so the viewpoint keeps traveling with that body.
  */
 export const EYE = 'eye';
 let eyeReturn: { focus: string; dist: number; tier: number } | null = null;
@@ -472,7 +472,7 @@ export function stepEngine(dt: number): void {
   cam.fov = Math.exp(Math.log(cam.fov) + (Math.log(cam.targetFov) - Math.log(cam.fov)) * k);
   engine.view.fovRad = (cam.fov * Math.PI) / 180;
   if (cam.lookTarget) {
-    // The screen centre looks along -camDir. Ease that direction toward the target.
+    // The screen center looks along -camDir. Ease that direction toward the target.
     const ce0 = Math.cos(cam.el);
     const look: Vec3 = [-ce0 * Math.cos(cam.az), -ce0 * Math.sin(cam.az), -Math.sin(cam.el)];
     const t = cam.lookTarget;
@@ -546,7 +546,7 @@ export function stepEngine(dt: number): void {
   }
 }
 
-/** How far the Milky Way's core sits from the centre of the opening view, radians. */
+/** How far the Milky Way's core sits from the center of the opening view, radians. */
 const CORE_OFFSET = 16 * (Math.PI / 180);
 
 /**

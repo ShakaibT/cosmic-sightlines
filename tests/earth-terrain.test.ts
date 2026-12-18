@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { decodeTerrarium, mercatorXY, RELIEF_MIN_Z, reliefSource, sampleHeight, TERRAIN_MAX_Z, terrainUrl, terrariumMetres } from '../src/earth/terrain';
+import { decodeTerrarium, mercatorXY, RELIEF_MIN_Z, reliefSource, sampleHeight, TERRAIN_MAX_Z, terrainUrl, terrariumMeters } from '../src/earth/terrain';
 import { tileAt, tileLat, tileLon } from '../src/earth/tiles';
 import { canTilt, engine, MAX_TILT_RAD, setTilt, tiltAllowed, EARTH_TILT_ALTITUDE_KM } from '../src/engine';
 
 describe('terrain heights', () => {
   it('reads a height from a pixel the way the tile set defines it', () => {
-    expect(terrariumMetres(128, 0, 0)).toBe(0);
-    expect(terrariumMetres(138, 87, 128)).toBeCloseTo(2647.5, 9); // about Rubin's height
-    expect(terrariumMetres(127, 255, 0)).toBe(-1);
+    expect(terrariumMeters(128, 0, 0)).toBe(0);
+    expect(terrariumMeters(138, 87, 128)).toBeCloseTo(2647.5, 9); // about Rubin's height
+    expect(terrariumMeters(127, 255, 0)).toBe(-1);
   });
   it('draws the sea floor and land below sea level at sea level', () => {
     expect([...decodeTerrarium([128, 10, 0, 255, 126, 0, 0, 255, 162, 144, 0, 255])]).toEqual([10, 0, 8848]);
@@ -21,7 +21,7 @@ describe('terrain heights', () => {
     expect(deep.tile).toEqual({ z: 12, x: 39790 >> 4, y: 38570 >> 4 });
     expect(terrainUrl(deep.tile)).toBe(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/${39790 >> 4}/${38570 >> 4}.png`);
   });
-  it('smooths between pixels and holds the edge value beyond the last pixel centre', () => {
+  it('smooths between pixels and holds the edge value beyond the last pixel center', () => {
     const m = new Float32Array([0, 100, 200, 300]); // 2 x 2
     expect(sampleHeight(m, 0.25, 0.25, 2)).toBe(0);
     expect(sampleHeight(m, 0.5, 0.25, 2)).toBe(50);

@@ -75,10 +75,10 @@ describe('sky surveys', () => {
 });
 
 describe('galactic-frame surveys', () => {
-  // Sagittarius A*, the centre of the Galaxy: RA 17h45m40.04s, Dec -29°00'28.1" (Reid & Brunthaler 2004).
+  // Sagittarius A*, the center of the Galaxy: RA 17h45m40.04s, Dec -29°00'28.1" (Reid & Brunthaler 2004).
   const sgrA = raDecToVec((17 + 45 / 60 + 40.04 / 3600) * 15 * DEG, -(29 + 0 / 60 + 28.1 / 3600) * DEG);
 
-  it('the turn applied to galactic tiles puts longitude 0, latitude 0 at the catalogue position of the galactic centre', () => {
+  it('the turn applied to galactic tiles puts longitude 0, latitude 0 at the catalog position of the galactic center', () => {
     const c = vecToRaDec(apply(GAL_TO_ICRS, gal(0, 0)));
     // The frame's origin as defined (Hipparcos, ESA 1997): RA 266.40499, Dec -28.93617.
     expect(c.ra / DEG).toBeCloseTo(266.40499, 4);
@@ -88,7 +88,7 @@ describe('galactic-frame surveys', () => {
     expect(angleBetween(apply(GAL_TO_ICRS, gal(0, 0)), sgrA) / ARCSEC).toBeGreaterThan(3 * 60);
   });
 
-  it('the north galactic pole and the anticentre land where the catalogues put them', () => {
+  it('the north galactic pole and the anticenter land where the catalogs put them', () => {
     const pole = vecToRaDec(apply(GAL_TO_ICRS, gal(0, 90)));
     expect(pole.ra / DEG).toBeCloseTo(192.85948, 4);
     expect(pole.dec / DEG).toBeCloseTo(27.12825, 4);
@@ -101,7 +101,7 @@ describe('galactic-frame surveys', () => {
     for (const v of [sgrA, raDecToVec(1, 0.5), raDecToVec(4, -1.2)]) expect(angleBetween(apply(GAL_TO_ICRS, apply(ICRS_TO_GALACTIC, v)), v)).toBeLessThan(1e-12);
   });
 
-  it('the tile chosen for the galactic centre in a galactic survey is the one that contains longitude 0, latitude 0', () => {
+  it('the tile chosen for the galactic center in a galactic survey is the one that contains longitude 0, latitude 0', () => {
     const look = apply(ICRS_TO_GALACTIC, sgrA);
     for (const order of [0, 1, 2, 3]) {
       const tiles = tilesInCone(order, look, 0.2 * DEG);
@@ -110,7 +110,7 @@ describe('galactic-frame surveys', () => {
       expect(tiles.length).toBeGreaterThan(0);
       const covers = tiles.some((n) => {
         const cap = tileCap(order, n);
-        return angleBetween(apply(GAL_TO_ICRS, cap.centre), sgrA) < cap.radius;
+        return angleBetween(apply(GAL_TO_ICRS, cap.center), sgrA) < cap.radius;
       });
       expect(covers, `order ${order}`).toBe(true);
     }

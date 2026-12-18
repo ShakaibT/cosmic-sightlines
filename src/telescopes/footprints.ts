@@ -2,7 +2,7 @@
  * How much sky each camera takes in at once: detector layouts as polygons on the sky.
  *
  * The shapes come from STScI's Science Instrument Aperture Files (scripts/build-footprints.mjs), so each
- * detector has its true size, skew and place relative to its neighbours. The published field of view
+ * detector has its true size, skew and place relative to its neighbors. The published field of view
  * beside each one was read from the instrument's documentation on 2026-12-10 and is what the tests
  * compare the polygon areas with.
  *
@@ -17,7 +17,7 @@ export interface Instrument {
   telescope: 'Roman' | 'JWST' | 'Hubble';
   label: string;
   color: string;
-  /** Detector polygons, [east, north] offsets from the layout centre in arcseconds. */
+  /** Detector polygons, [east, north] offsets from the layout center in arcseconds. */
   polygons: [number, number][][];
   /** Field of view as the documentation states it, and the same as an area in square arcseconds. */
   published: { text: string; areaArcsec2: number; source: string };
@@ -76,7 +76,7 @@ export function polygonArea(p: [number, number][]): number {
 }
 /** Sky covered by an instrument's detectors, square arcseconds. */
 export const footprintArea = (i: Instrument): number => i.polygons.reduce((t, p) => t + polygonArea(p), 0);
-/** Largest distance of any detector corner from the layout centre, arcseconds. */
+/** Largest distance of any detector corner from the layout center, arcseconds. */
 export const footprintRadius = (i: Instrument): number => Math.max(...i.polygons.flat().map(([e, n]) => Math.hypot(e, n)));
 
 /** Turn offsets by a roll: positive carries north toward east, as a position angle does. */
@@ -94,6 +94,6 @@ export function offsetOnSky(c: Vec3, east: number, north: number): Vec3 {
   return [v[0] / l, v[1] / l, v[2] / l];
 }
 
-/** An instrument's detectors as unit vectors on the sky, centred on `centre`. */
-export const footprintOnSky = (i: Instrument, centre: Vec3, rollDeg = 0): Vec3[][] =>
-  i.polygons.map((p) => rolled(p, rollDeg).map(([e, n]) => offsetOnSky(centre, e * ARCSEC, n * ARCSEC)));
+/** An instrument's detectors as unit vectors on the sky, centerd on `center`. */
+export const footprintOnSky = (i: Instrument, center: Vec3, rollDeg = 0): Vec3[][] =>
+  i.polygons.map((p) => rolled(p, rollDeg).map(([e, n]) => offsetOnSky(center, e * ARCSEC, n * ARCSEC)));

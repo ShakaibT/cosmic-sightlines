@@ -48,7 +48,7 @@ export const apply = (m: Mat3, v: Vec3): Vec3 => [
 
 /**
  * Frame rotations in the SOFA/ERFA convention: the returned matrix expresses a vector in a
- * frame that has been rotated by +angle (anticlockwise seen from the positive axis).
+ * frame that has been rotated by +angle (counterclockwise seen from the positive axis).
  */
 export const rotX = (a: number): Mat3 => {
   const c = Math.cos(a), s = Math.sin(a);

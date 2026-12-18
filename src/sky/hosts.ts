@@ -1,9 +1,9 @@
 /** Stars known to have planets (NASA Exoplanet Archive), loaded after start-up. See scripts/fetch-exoplanets.mjs. */
 import { create } from 'zustand';
 
-/** [name, x, y, z in parsecs (ICRS axes, from the Sun), confirmed planets, 1 if placed on a star of the catalogue]. */
+/** [name, x, y, z in parsecs (ICRS axes, from the Sun), confirmed planets, 1 if placed on a star of the catalog]. */
 export type PlanetHost = [string, number, number, number, number, number];
-export interface HostMeta { fetchedUtc: string; planets: number; count: number; onCatalogueStars: number; withoutDistance: number }
+export interface HostMeta { fetchedUtc: string; planets: number; count: number; onCatalogStars: number; withoutDistance: number }
 
 interface HostData { hosts: PlanetHost[]; meta: HostMeta | null }
 export const useHosts = create<HostData>(() => ({ hosts: [], meta: null }));

@@ -184,7 +184,7 @@ export const TELESCOPE_INFO: Record<string, TelescopeInfo> = {
       ['Site', 'Chajnantor plateau, Chile, about 5000 m'],
       ['Run by', 'ESO, NSF and NINS (Japan), with Chile'],
     ],
-    position: 'Fixed to Earth at a surveyed point on the site (not the array centre).',
+    position: 'Fixed to Earth at a surveyed point on the site (not the array center).',
     sources: ['https://www.eso.org/public/teles-instr/alma/'],
   },
 };

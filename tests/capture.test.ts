@@ -75,7 +75,7 @@ describe('credits for what is on screen', () => {
     const universe = sceneCredits(scene({ tier: 6, level: 8, layers: all }));
     expect(has(universe, /2MASS Redshift Survey/) && has(universe, /Planck Collaboration/) && has(universe, /McConnachie/)).toBe(true);
     expect(has(sceneCredits(scene({ tier: 6, level: 7, layers: all })), /Microwave background/)).toBe(false);
-    // Licences that require naming the licence carry it.
+    // Licenses that require naming the license carry it.
     expect(has(earth, /HYG v4\.4, David Nash \(CC BY-SA 4\.0\)/)).toBe(true);
   });
 

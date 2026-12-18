@@ -51,7 +51,7 @@ export const MOTIONS: Motion[] = [
     // Look out at the Plough, whose two end stars are leaving the other five.
     go: () => enterLook('earth', raDecToVec(186 * DEG, 56 * DEG), 55) },
   { key: 'galactic', name: 'Sun’s orbit of the Galaxy', period: `about ${Math.round(GALACTIC_YEAR_MYR)} million years`, rate: '10 Myr/s', kind: 'simplified',
-    explain: () => `The Sun and everything round it circle the centre of the Milky Way, ${(R0_PC / 1000).toFixed(1)} kpc away, at about ${V_CIRC_KM_S} km/s. One circuit takes roughly ${Math.round(GALACTIC_YEAR_MYR)} million years. On the way the Sun bobs up and down through the disc about every ${SUN_VERTICAL_PERIOD_MYR} million years, reaching roughly ${Math.round(SUN_Z_AMPLITUDE_PC / 10) * 10} pc either side.`,
+    explain: () => `The Sun and everything round it circle the center of the Milky Way, ${(R0_PC / 1000).toFixed(1)} kpc away, at about ${V_CIRC_KM_S} km/s. One circuit takes roughly ${Math.round(GALACTIC_YEAR_MYR)} million years. On the way the Sun bobs up and down through the disk about every ${SUN_VERTICAL_PERIOD_MYR} million years, reaching roughly ${Math.round(SUN_Z_AMPLITUDE_PC / 10) * 10} pc either side.`,
     note: 'A circle at constant speed plus a sine-wave bob. The Galaxy picture is an illustration and does not turn; nearby stars are carried along with the Sun, though each really follows its own orbit.',
     go: () => goToTier(5) },
   { key: 'expansion', name: 'Beyond the Galaxy', period: 'billions of years', rate: '100 Myr/s', kind: 'schematic',

@@ -11,9 +11,9 @@ const SKY = join(__dirname, '..', 'public', 'data', 'sky');
 const file = (name: string): ArrayBuffer => { const b = readFileSync(join(SKY, name)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
 const at = (raDeg: number, decDeg: number): Vec3 => raDecToVec(raDeg * DEG, decDeg * DEG);
 
-describe('turning a catalogue row into a velocity', () => {
+describe('turning a catalog row into a velocity', () => {
   it('uses the units it says', () => {
-    // One kilometre a second is close to one parsec in a million years (0.978 Myr).
+    // One kilometer a second is close to one parsec in a million years (0.978 Myr).
     expect(1 / KMS_PC_YR).toBeCloseTo(977_792, -1);
     // One arcsecond a year at one parsec is 4.74 km/s, the constant every textbook quotes.
     expect((1000 * MAS_YR) / KMS_PC_YR).toBeCloseTo(4.7405, 3);

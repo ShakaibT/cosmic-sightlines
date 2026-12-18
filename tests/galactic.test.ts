@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { JULIAN_YEAR_DAYS, KPC_KM, MPC_KM, PC_KM, R0_PC, V_CIRC_KM_S, Z_SUN_PC } from '../src/core/constants';
-import { AGE_GYR, comovingDistanceMpc, expansionFactor, GALACTIC_YEAR_MYR, m31ApproachKpc, scaleFactor, SUN_W_KM_S, SUN_Z_AMPLITUDE_PC, sunFromGalacticCentreKm, sunGalactocentricPc } from '../src/core/galactic';
+import { AGE_GYR, comovingDistanceMpc, expansionFactor, GALACTIC_YEAR_MYR, m31ApproachKpc, scaleFactor, SUN_W_KM_S, SUN_Z_AMPLITUDE_PC, sunFromGalacticCenterKm, sunGalactocentricPc } from '../src/core/galactic';
 import { ICRS_TO_GALACTIC, raDecToVec } from '../src/core/frames';
 import { NodeGraph } from '../src/core/nodes';
 import { apply, DEG, length, sub } from '../src/core/vec';
@@ -15,7 +15,7 @@ const sky = join(__dirname, '..', 'public', 'data', 'sky');
 
 describe("Sun's galactic orbit", () => {
   it('starts where the static value was and matches today’s height', () => {
-    const p = sunFromGalacticCentreKm(0);
+    const p = sunFromGalacticCenterKm(0);
     expect(length(sub(p, SUN_FROM_GALCENTER_KM)) / PC_KM).toBeLessThan(1e-6);
     expect(sunGalactocentricPc(0)[2]).toBeCloseTo(Z_SUN_PC, 9);
   });
@@ -34,17 +34,17 @@ describe("Sun's galactic orbit", () => {
     expect(Math.hypot(p[0] + R0_PC, p[1])).toBeLessThan(1e-6);
     expect(Math.hypot(...sunGalactocentricPc(57).slice(0, 2))).toBeCloseTo(R0_PC, 6);
   });
-  it('bobs through the disc with an amplitude of order 100 pc', () => {
+  it('bobs through the disk with an amplitude of order 100 pc', () => {
     expect(SUN_Z_AMPLITUDE_PC).toBeGreaterThan(60);
     expect(SUN_Z_AMPLITUDE_PC).toBeLessThan(160);
     let max = 0;
     for (let t = 0; t < 200; t += 0.5) max = Math.max(max, Math.abs(sunGalactocentricPc(t)[2]));
     expect(max).toBeCloseTo(SUN_Z_AMPLITUDE_PC, 0);
   });
-  it('the Galactic centre is seen from the Sun at l = 0, b just below 0', () => {
-    const toCentre = apply(ICRS_TO_GALACTIC, [-SUN_FROM_GALCENTER_KM[0], -SUN_FROM_GALCENTER_KM[1], -SUN_FROM_GALCENTER_KM[2]]);
-    expect(Math.atan2(toCentre[1], toCentre[0]) / DEG).toBeCloseTo(0, 9);
-    expect(Math.asin(toCentre[2] / length(toCentre)) / DEG).toBeCloseTo(-0.144, 2);
+  it('the Galactic center is seen from the Sun at l = 0, b just below 0', () => {
+    const toCenter = apply(ICRS_TO_GALACTIC, [-SUN_FROM_GALCENTER_KM[0], -SUN_FROM_GALCENTER_KM[1], -SUN_FROM_GALCENTER_KM[2]]);
+    expect(Math.atan2(toCenter[1], toCenter[0]) / DEG).toBeCloseTo(0, 9);
+    expect(Math.asin(toCenter[2] / length(toCenter)) / DEG).toBeCloseTo(-0.144, 2);
   });
 });
 
@@ -87,12 +87,12 @@ describe('Local Group and galaxy map data', () => {
     expect(by('LMC').distKpc).toBeLessThan(52);
     expect(by('Andromeda').distKpc).toBeCloseTo(783, -1);
     expect(by('Triangulum').distKpc).toBeGreaterThan(750);
-    // Andromeda and Triangulum are neighbours: about 200 kpc apart.
+    // Andromeda and Triangulum are neighbors: about 200 kpc apart.
     const p = (g: { ra: number; dec: number; distKpc: number }) => raDecToVec(g.ra * DEG, g.dec * DEG).map((x) => x * g.distKpc) as [number, number, number];
     const sep = length(sub(p(by('Andromeda')), p(by('Triangulum'))));
     expect(sep).toBeGreaterThan(150);
     expect(sep).toBeLessThan(260);
-    // The LMC catalogue position lies inside Roman's LMC frame region (within 1 degree of the image centre).
+    // The LMC catalog position lies inside Roman's LMC frame region (within 1 degree of the image center).
     expect(Math.abs(by('LMC').dec + 69.5)).toBeLessThan(1);
   });
   it('names are made readable', () => {
@@ -108,7 +108,7 @@ describe('Local Group and galaxy map data', () => {
     expect(m31ApproachKpc(1000 * MYR_DAYS, 780)).toBeCloseTo(111.8, 0);
     expect(m31ApproachKpc(50_000 * MYR_DAYS, 780)).toBe(720);
   });
-  it('the 2MRS map has the catalogue size and the Virgo cluster shows up where it should', () => {
+  it('the 2MRS map has the catalog size and the Virgo cluster shows up where it should', () => {
     const buf = readFileSync(join(sky, 'galaxies.bin'));
     const map = new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
     expect(map.length / 4).toBeGreaterThan(43_000);

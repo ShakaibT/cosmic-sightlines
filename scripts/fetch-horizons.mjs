@@ -10,7 +10,7 @@
  * and a prediction after it, and the files are replaced as tracking comes in.
  *
  * Output per object: <key>.json (header) and <key>.bin (Float64 rows x,y,z,vx,vy,vz in km, km/s,
- * ICRF axes, relative to the listed centre, uniform step per segment, times in TDB).
+ * ICRF axes, relative to the listed center, uniform step per segment, times in TDB).
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { AstroTime, BaryState, Body } from 'astronomy-engine';
@@ -44,15 +44,15 @@ const OBJECTS = [
   { key: 'triton', id: '801', name: 'Triton', center: 'neptune', segments: [['2020-01-01', '2035-01-01', '6 h']] },
   { key: 'charon', id: '901', name: 'Charon', center: 'pluto', segments: [['2015-01-01', '2035-01-01', '6 h']] },
   // Dwarf planets, relative to the Sun.
-  // Pluto swings round the centre of mass it shares with Charon every 6.4 days (about 2,100 km), so its slow path
-  // round the Sun is stored for that centre of mass and Pluto's own swing separately, at a step fine enough to follow it.
-  { key: 'plutobary', id: '9', name: 'Pluto system barycentre', center: 'sun', segments: [['1950-01-01', '2100-01-01', '30 d']] },
+  // Pluto swings round the center of mass it shares with Charon every 6.4 days (about 2,100 km), so its slow path
+  // round the Sun is stored for that center of mass and Pluto's own swing separately, at a step fine enough to follow it.
+  { key: 'plutobary', id: '9', name: 'Pluto system barycenter', center: 'sun', segments: [['1950-01-01', '2100-01-01', '30 d']] },
   { key: 'pluto', id: '999', name: 'Pluto', center: 'plutobary', segments: [['2015-01-01', '2035-01-01', '6 h']] },
   { key: 'ceres', id: '1;', name: 'Ceres', center: 'sun', segments: [['1950-01-01', '2100-01-01', '10 d']] },
   { key: 'eris', id: '136199;', name: 'Eris', center: 'sun', segments: [['1950-01-01', '2100-01-01', '30 d']] },
   { key: 'makemake', id: '136472;', name: 'Makemake', center: 'sun', segments: [['1950-01-01', '2100-01-01', '30 d']] },
   { key: 'haumea', id: '136108;', name: 'Haumea', center: 'sun', segments: [['1950-01-01', '2100-01-01', '30 d']] },
-  // Deep-space probes, relative to the Sun: six-hourly while they were among the planets, coarse afterwards.
+  // Deep-space probes, relative to the Sun: six-hourly while they were among the planets, coarse afterward.
   // `flybys` lists the day of each closest approach to a giant planet. Round each one the table is refined
   // (see withFlybys) and the probe is moved by the difference between the site's planet and JPL's (see flybyShift).
   { key: 'voyager1', id: '-31', name: 'Voyager 1', center: 'sun', segments: [['1977-09-06', '1981-01-01', '6 h'], ['1981-01-01', '2100-01-01', '20 d']],
@@ -99,8 +99,8 @@ function weight(dt) {
  * The site places the giant planets with astronomy-engine, which differs from JPL's ephemeris by 20,000 km (Jupiter)
  * to 110,000 km (Neptune), while the probes come from JPL. Left alone, a probe would pass the site's planet at the
  * wrong distance and on the wrong side. Near a flyby the probe is therefore put at (site's planet + JPL's
- * planet-centred position of the probe), so that it passes the planet drawn here exactly as it passed the real
- * one; the shift from JPL's Sun-centred position fades out over 40 days.
+ * planet-centerd position of the probe), so that it passes the planet drawn here exactly as it passed the real
+ * one; the shift from JPL's Sun-centerd position fades out over 40 days.
  */
 async function flybyShift(obj, rows, jd0, stepDays, step) {
   for (const [d, planet] of obj.flybys ?? []) {
@@ -195,7 +195,7 @@ async function run(obj) {
     key: obj.key, horizonsId: obj.id, name: obj.name, center: obj.center,
     fetchedUtc: new Date().toISOString(), trajectoryNote: await objectInfo(obj),
     source: `${API} (COMMAND='${obj.id}', CENTER='${CENTERS[obj.center]}', ICRF, km and km/s, TDB)`,
-    ...(obj.flybys ? { flybys: obj.flybys, flybyNote: 'Within 40 days of each flyby the probe is placed at (astronomy-engine planet + JPL planet-centred probe position), fully within 5 days, so it passes the planet as drawn on this site the way it passed the real one.' } : {}),
+    ...(obj.flybys ? { flybys: obj.flybys, flybyNote: 'Within 40 days of each flyby the probe is placed at (astronomy-engine planet + JPL planet-centerd probe position), fully within 5 days, so it passes the planet as drawn on this site the way it passed the real one.' } : {}),
     segments,
   };
   await writeFile(join(OUT, `${obj.key}.json`), JSON.stringify(meta, null, 2));

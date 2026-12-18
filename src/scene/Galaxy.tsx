@@ -80,7 +80,7 @@ function pointGeometry(pos: Float32Array, col: Float32Array, size: Float32Array)
   g.setAttribute('size', new THREE.BufferAttribute(size, 1));
   return g;
 }
-/** Place a group at the Galactic centre with children authored in `unitKm`; returns the model scale. */
+/** Place a group at the Galactic center with children authored in `unitKm`; returns the model scale. */
 function useGalacticGroup(unitKm: number, visible: () => boolean, each?: (scale: number, g: THREE.Group) => number | void) {
   const ref = useRef<THREE.Group>(null);
   const size = useThree((s) => s.size);
@@ -109,8 +109,8 @@ const sunDistanceKm = () => Math.hypot(...relToCamera('ssb'));
 // ---------- Milky Way ----------
 
 /**
- * ILLUSTRATIVE particle model in galactic axes centred on the Galactic centre (kpc). An exponential
- * disc, a central bar tilted to the Sun-centre line, and four logarithmic spiral arms. The shape
+ * ILLUSTRATIVE particle model in galactic axes centerd on the Galactic center (kpc). An exponential
+ * disk, a central bar tilted to the Sun-center line, and four logarithmic spiral arms. The shape
  * parameters are a sketch chosen to look like published face-on impressions; they are not a fit to
  * data and the arm positions should not be read as measurements.
  */
@@ -118,11 +118,11 @@ function buildMilkyWay(): THREE.BufferGeometry {
   let seed = 20261210;
   const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
-  const N_DISC = 52_000, N_BAR = 14_000, n = N_DISC + N_BAR;
+  const N_DISK = 52_000, N_BAR = 14_000, n = N_DISK + N_BAR;
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n);
   const PITCH = 12.5 * DEG, ARMS = 4, R_ARM0 = 3.2, R_MAX = 17, SCALE_LENGTH = 3.0;
   let i = 0;
-  for (; i < N_DISC; i++) {
+  for (; i < N_DISK; i++) {
     let r = 0;
     do r = -SCALE_LENGTH * Math.log(rnd() * rnd() + 1e-12); while (r > R_MAX || r < 0.3);
     const inArm = rnd() < 0.68 && r > R_ARM0;
@@ -142,7 +142,7 @@ function buildMilkyWay(): THREE.BufferGeometry {
   const BAR = 27 * DEG; // the near end of the bar lies at positive galactic longitude
   for (; i < n; i++) {
     const a = gauss() * 1.5, b = gauss() * 0.55, z = gauss() * 0.4;
-    // Major axis along (-cos, +sin): from the centre toward the Sun's side, rotated toward +y.
+    // Major axis along (-cos, +sin): from the center toward the Sun's side, rotated toward +y.
     pos[i * 3] = -a * Math.cos(BAR) - b * Math.sin(BAR); pos[i * 3 + 1] = a * Math.sin(BAR) - b * Math.cos(BAR); pos[i * 3 + 2] = z;
     const w = 0.22 + rnd() * 0.2;
     col[i * 3] = 1.0 * w; col[i * 3 + 1] = 0.82 * w; col[i * 3 + 2] = 0.58 * w;
@@ -200,7 +200,7 @@ function pictureMaterial(file: string, blackLevel: number, vignette: number): TH
 
 /**
  * Face-on artist's concept of the Milky Way (R. Hurt), laid in the galactic plane. In the picture
- * the Galactic centre is at the middle and the Sun 1072 pixels below it (of 5600), with galactic
+ * the Galactic center is at the middle and the Sun 1072 pixels below it (of 5600), with galactic
  * longitude 0 pointing up and 90 degrees to the left. It is scaled so the Sun sits at the measured
  * distance R0, which stretches the drawing (made for 26,000 light-years) by about 4 percent.
  */
@@ -234,9 +234,9 @@ function MilkyWayModel() {
     return { frame, stars, rings, orbit, picture };
   }, []);
   const ref = useGalacticGroup(KPC_KM, () => tier >= 4 && (layers.galaxyModel || layers.sunOrbit), () => {
-    // From inside the disc near the Sun the real sky (panorama and catalogue stars) is shown instead.
+    // From inside the disk near the Sun the real sky (panorama and catalog stars) is shown instead.
     const fade = smooth(0.25 * KPC_KM, 2.5 * KPC_KM, sunDistanceKm());
-    // The particles only give the disc some thickness when it is seen edge-on. From far outside the whole
+    // The particles only give the disk some thickness when it is seen edge-on. From far outside the whole
     // galaxy covers a few pixels, and drawing every particle onto those same pixels cost 14 ms a frame
     // (measured at the two farthest zoom levels), so they fade out and are skipped there.
     const near = 1 - smooth(0.6 * MPC_KM, 1.5 * MPC_KM, Math.hypot(...relToCamera('galcenter')));
@@ -247,7 +247,7 @@ function MilkyWayModel() {
     (model.picture.material as THREE.ShaderMaterial).uniforms.opacity.value = 0.95 * fade;
     model.orbit.visible = layers.sunOrbit;
     if (layers.sunOrbit) {
-      // One circuit centred on the present: half a galactic year behind and ahead of the Sun.
+      // One circuit centerd on the present: half a galactic year behind and ahead of the Sun.
       const t0 = ttToMyr(motionTime('galactic'));
       const attr = model.orbit.geometry.getAttribute('position') as THREE.BufferAttribute;
       for (let i = 0; i <= ORBIT_SEGMENTS; i++) {
@@ -289,7 +289,7 @@ function LocalGroup() {
     const n = local.length, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n);
     local.forEach((g, i) => {
       pos.set(g.pos, i * 3);
-      // Marker radius grows with luminosity; Andromeda has no catalogue magnitude and gets a disc-sized marker.
+      // Marker radius grows with luminosity; Andromeda has no catalog magnitude and gets a disk-sized marker.
       size[i] = cardNames.has(g.name) ? 0.01 : g.absMagV === null ? 25 : Math.max(0.3, 3 * Math.pow(10, -0.12 * (g.absMagV + 18)));
       const bright = g.absMagV === null || g.absMagV < -14;
       col.set(bright ? [0.85, 0.9, 1.0] : [0.75, 0.7, 0.6], i * 3);
@@ -339,7 +339,7 @@ function GalaxyMap() {
     return obj;
   }, []);
   // The microwave background, painted on the inside and outside of the horizon sphere. ESA's map is
-  // equirectangular in galactic coordinates with the Galactic centre in the middle and longitude
+  // equirectangular in galactic coordinates with the Galactic center in the middle and longitude
   // increasing to the left.
   const cmb = useMemo(() => {
     const map = loadTexture('cmb.jpg');
@@ -425,7 +425,7 @@ function TargetCard({ im }: { im: SkyImage }) {
 
 export function Galaxy() {
   const images = useImages((s) => s.images);
-  // Full-size pictures of the Galaxy, its neighbours and the microwave background wait until the view is far enough out to show them.
+  // Full-size pictures of the Galaxy, its neighbors and the microwave background wait until the view is far enough out to show them.
   const tier = useApp((s) => s.tier);
   // Asked for every frame they are wanted: a full-size picture nobody asks for is let go after a while (see sharpen).
   useFrame(() => {

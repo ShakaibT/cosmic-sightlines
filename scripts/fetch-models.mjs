@@ -17,7 +17,7 @@
  * Three kinds of source:
  *   glb  - a single .glb (NASA 3D Resources, science.nasa.gov/3d-resources)
  *   gltf - a .gltf plus its .bin and textures (NASA's Eyes static assets); packed to GLB here
- *   obj  - ESA Scifleet: Wavefront OBJ + base-colour PNGs from the "cosmographia" zip; converted here
+ *   obj  - ESA Scifleet: Wavefront OBJ + base-color PNGs from the "cosmographia" zip; converted here
  *
  * Downloaded files are treated as data only: nothing from them is executed, and URIs inside a
  * .gltf are restricted to plain sibling file names.
@@ -48,7 +48,7 @@ const SCIFLEET = 'https://scifleet.esa.int/downloads';
 const NASA_TERMS = 'NASA media usage guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/): generally not copyrighted; free for educational/informational use, credit NASA, no implied endorsement.';
 const ESA_TERMS = 'ESA Scifleet: "free to download and use" under ESA terms and conditions (https://www.esa.int/Services/Terms_and_conditions): credit ESA; educational/informational, non-commercial use.';
 
-/** Units differ per source: everything is in metres except Gaia (about 19.3 units per metre). */
+/** Units differ per source: everything is in meters except Gaia (about 19.3 units per meter). */
 const MODELS = [
   {
     id: 'roman',
@@ -116,7 +116,7 @@ const MODELS = [
     kind: 'obj',
     url: `${SCIFLEET}/gaia/gaia.obj`,
     textureZip: `${SCIFLEET}/gaia/gaia_cosmographia.zip`,
-    // OBJ object name -> base-colour texture inside the zip, plus plain PBR factors (the full
+    // OBJ object name -> base-color texture inside the zip, plus plain PBR factors (the full
     // metal/roughness/normal set only ships in a 43 MB 4K zip, which is not worth the download).
     materials: {
       SM_Gaia_low: { texture: 'gaia_cosmographia/gaia1_D.png', metallic: 0.35, roughness: 0.55 },

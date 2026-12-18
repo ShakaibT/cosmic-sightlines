@@ -3,7 +3,7 @@
  * Pure TypeScript (no rendering), so it is unit-testable.
  */
 import { GM_EARTH, GM_SUN, EARTH_MOON_MASS_RATIO, MPC_KM, PC_KM, R0_PC, Z_SUN_PC, R_EARTH_EQ_KM, R_MOON_KM, R_SUN_KM } from '../core/constants';
-import { expansionFactor, sunFromGalacticCentreKm } from '../core/galactic';
+import { expansionFactor, sunFromGalacticCenterKm } from '../core/galactic';
 import { geodeticToEarthFixed, icrsToEarthFixed, ICRS_TO_ECLIPTIC, ICRS_TO_GALACTIC } from '../core/frames';
 import { NodeGraph } from '../core/nodes';
 import { ttToUt } from '../core/time';
@@ -37,7 +37,7 @@ export interface BodyInfo {
  * NASA NSSDC Planetary Fact Sheet (equatorial diameter / 2). Only Earth is drawn flattened.
  */
 export const BODIES: BodyInfo[] = [
-  { id: 'galcenter', parent: null, label: 'Galactic centre', kind: 'galactic', color: '#ffcf8a', tiers: [5, 6] },
+  { id: 'galcenter', parent: null, label: 'Galactic center', kind: 'galactic', color: '#ffcf8a', tiers: [5, 6] },
   { id: 'ssb', parent: 'galcenter', label: 'Solar system', kind: 'point', color: '#ffe9a8', tiers: [4, 5] },
   { id: 'sun', parent: 'ssb', label: 'Sun', kind: 'star', radiusKm: R_SUN_KM, color: '#ffe9a8', tiers: [1, 3], texture: 'sun.jpg' },
   { id: 'mercury', parent: 'ssb', label: 'Mercury', kind: 'planet', radiusKm: 2439.5, color: '#a9a39b', tiers: [3, 3], texture: 'mercury.jpg' },
@@ -67,7 +67,7 @@ export const BODIES: BodyInfo[] = [
   { id: 'titan', parent: 'saturn', label: 'Titan', kind: 'moon', radiusKm: 2575.5, color: '#e0a94f', tiers: [3, 3], source: 'horizons', texture: 'titan.jpg' },
   { id: 'iapetus', parent: 'saturn', label: 'Iapetus', kind: 'moon', radiusKm: 734.5, color: '#b5ada0', tiers: [3, 3], source: 'horizons', texture: 'iapetus.jpg' },
   { id: 'triton', parent: 'neptune', label: 'Triton', kind: 'moon', radiusKm: 1352.6, color: '#d8c8c0', tiers: [3, 3], source: 'horizons', texture: 'triton.jpg' },
-  // The centre of mass of Pluto and Charon: a hidden node that carries both round the Sun.
+  // The center of mass of Pluto and Charon: a hidden node that carries both round the Sun.
   { id: 'plutobary', parent: 'sun', label: 'Pluto system', kind: 'point', color: '#d9b99b', tiers: [9, 9], source: 'horizons' },
   { id: 'pluto', parent: 'plutobary', label: 'Pluto', kind: 'dwarf', radiusKm: 1188.3, color: '#d9b99b', tiers: [3, 3], source: 'horizons', texture: 'pluto.jpg' },
   { id: 'charon', parent: 'pluto', label: 'Charon', kind: 'moon', radiusKm: 606, color: '#a8a39e', tiers: [3, 3], source: 'horizons', texture: 'charon.jpg' },
@@ -117,7 +117,7 @@ export const SMALL_BODIES = BODIES.filter((b) => b.source === 'elements');
  */
 export const MOON_PERIOD_DAYS: Record<string, number> = { io: 1.769138, europa: 3.551181, ganymede: 7.154553, callisto: 16.689018, titan: 15.945421, iapetus: 79.33, triton: 5.876854, charon: 6.3872 };
 
-/** Saturn's main rings, km from the planet's centre. NASA NSSDC Saturnian Rings Fact Sheet. */
+/** Saturn's main rings, km from the planet's center. NASA NSSDC Saturnian Rings Fact Sheet. */
 export const SATURN_RINGS = { cInner: 74_658, bInner: 91_975, bOuter: 117_507, aInner: 122_340, aOuter: 136_780 };
 /**
  * Radial extent assumed for the Solar System Scope ring texture. APPROXIMATE: the texture carries no
@@ -129,7 +129,7 @@ export const BODY_BY_ID = new Map(BODIES.map((b) => [b.id, b]));
 const PLANET_KEYS: BodyKey[] = ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
 
 const GAL_TO_ICRS = transpose(ICRS_TO_GALACTIC);
-/** Sun relative to the Galactic centre at J2000 (km, ICRS axes). It moves: see core/galactic.ts. */
+/** Sun relative to the Galactic center at J2000 (km, ICRS axes). It moves: see core/galactic.ts. */
 export const SUN_FROM_GALCENTER_KM: Vec3 = apply(GAL_TO_ICRS, [-R0_PC * PC_KM, 0, Z_SUN_PC * PC_KM]);
 
 /**
@@ -209,7 +209,7 @@ export class SolarSystem {
   readonly targets = new Map<string, Target & { base: Vec3; expands: boolean }>();
   /** Factor by which distances to unbound galaxies differ from today's (1 at the present). */
   expansion = 1;
-  /** Register image targets as nodes (`target:<id>`), fixed relative to the Galactic centre at their present position. */
+  /** Register image targets as nodes (`target:<id>`), fixed relative to the Galactic center at their present position. */
   setTargets(list: Target[]): void {
     for (const t of list) {
       const node = `target:${t.id}`;
@@ -245,14 +245,14 @@ export class SolarSystem {
   /** @param at the time each layer of motion is evaluated at; defaults to `ttDays` for all of them. */
   update(ttDays: number, at: MotionClock = () => ttDays): void {
     const g = this.graph;
-    g.set('ssb', sunFromGalacticCentreKm(at('galactic')));
+    g.set('ssb', sunFromGalacticCenterKm(at('galactic')));
     this.expansion = expansionFactor(at('expansion'));
     for (const t of this.targets.values()) if (t.expands) g.set(`target:${t.id}`, scale(t.base, this.expansion));
     for (const key of PLANET_KEYS) g.set(key, bodyPosition(key, at('helio')).pos);
     g.set('moon', bodyPosition('moon', at('orbiters')).pos);
 
     // L2 on the Sun-to-Earth line. Approximation: circular three-body value scaled by the
-    // instantaneous Sun-Earth distance, measured from Earth rather than the Earth-Moon barycentre.
+    // instantaneous Sun-Earth distance, measured from Earth rather than the Earth-Moon barycenter.
     const sunToEarth = sub(g.local('earth'), g.local('sun'));
     g.set('sel2', scale(sunToEarth, SUN_EARTH_L2_FRACTION));
 
@@ -272,7 +272,7 @@ export class SolarSystem {
     for (const id of JUPITER_MOONS) g.set(id, moons[id]);
     for (const b of TABLED) {
       let pos = this.tracks[b.id]?.positionAt(at('helio')) ?? null;
-      // Outside the years its own swing is tabled for, Pluto is put at the centre of mass (up to about 2,100 km off).
+      // Outside the years its own swing is tabled for, Pluto is put at the center of mass (up to about 2,100 km off).
       if (!pos && b.id === 'pluto' && available.plutobary) pos = [0, 0, 0];
       if (pos) g.set(b.id, pos);
       available[b.id] = pos !== null;
@@ -286,7 +286,7 @@ export class SolarSystem {
     }
     // A moon is only as available as the body it circles.
     if (!available.pluto) available.charon = false;
-    // The centre of mass is never offered as a place to go.
+    // The center of mass is never offered as a place to go.
     available.plutobary = false;
     // Ground sites ride on the rotating Earth.
     const toIcrs = transpose(icrsToEarthFixed(at('precession'), ttToUt(at('rotation'))).matrix);

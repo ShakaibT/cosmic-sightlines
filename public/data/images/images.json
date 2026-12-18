@@ -61,7 +61,7 @@
           "F146",
           "F213"
         ],
-        "colours": "Blue= F062, Green= F106, Red= F213, Luminosity= F146",
+        "colors": "Blue= F062, Green= F106, Red= F213, Luminosity= F146",
         "credit": "NASA, STScI, Caltech/IPAC",
         "imageProcessing": "Joseph DePasquale (STScI), Robert L. Hurt (Caltech/IPAC), Alyssa Pagan (STScI), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)"
       },
@@ -153,7 +153,7 @@
           "F184",
           "F213"
         ],
-        "colours": "Blue= F062+F106, Green= F158, Red= F184+F213",
+        "colors": "Blue= F062+F106, Green= F158, Red= F184+F213",
         "credit": "NASA, STScI, Caltech/IPAC",
         "imageProcessing": "Alyssa Pagan (STScI), Joseph DePasquale (STScI), Robert L. Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)"
       },
@@ -161,9 +161,9 @@
       "instrument": "WFI",
       "curated": {
         "title": "Milky Way Core",
-        "summary": "A 3.4-degree mosaic toward the centre of our galaxy, where infrared light gets through dust that hides the region in visible light.",
+        "summary": "A 3.4-degree mosaic toward the center of our galaxy, where infrared light gets through dust that hides the region in visible light.",
         "distancePc": 8275,
-        "distanceSource": "GRAVITY Collaboration 2021 (8275 pc to the Galactic centre)",
+        "distanceSource": "GRAVITY Collaboration 2021 (8275 pc to the Galactic center)",
         "tier": 5,
         "order": 2
       },
@@ -249,7 +249,7 @@
           "F184",
           "F213"
         ],
-        "colours": "Blue= F062 + F087, Green= F106 +F129, Red= F158 + F184 + F213",
+        "colors": "Blue= F062 + F087, Green= F106 +F129, Red= F158 + F184 + F213",
         "credit": "NASA, STScI, Caltech/IPAC",
         "imageProcessing": "Joseph DePasquale (STScI), Alyssa Pagan (STScI), Robert L. Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)"
       },
@@ -345,7 +345,7 @@
           "F213",
           "G150"
         ],
-        "colours": "Blue= F062, Green= F106, Red= F158+F213, Luminosity= F146",
+        "colors": "Blue= F062, Green= F106, Red= F158+F213, Luminosity= F146",
         "credit": "NASA, Caltech/IPAC, STScI",
         "imageProcessing": "Robert L. Hurt (Caltech/IPAC), Alyssa Pagan (STScI), Joseph DePasquale (STScI), Dario Fadda (STScI), Vihang Mehta (Caltech/IPAC), Maxime Rizzo (NASA-GSFC)"
       },
@@ -435,7 +435,7 @@
           "F184",
           "F213"
         ],
-        "colours": "Blue= F062, Cyan= F087+F106, Green= F146+F158, Orange= F184, Red= F213",
+        "colors": "Blue= F062, Cyan= F087+F106, Green= F146+F158, Orange= F184, Red= F213",
         "credit": "NASA, STScI, Caltech/IPAC",
         "imageProcessing": "Alyssa Pagan (STScI), Joseph DePasquale (STScI), Robert L. Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC), Rachel Akeson (Caltech/IPAC), Andrea Bellini (STScI)"
       },
@@ -530,7 +530,7 @@
           "F158",
           "F213"
         ],
-        "colours": "Blue= F062, Green= F158, Red= F213, Luminosity= F146",
+        "colors": "Blue= F062, Green= F158, Red= F213, Luminosity= F146",
         "credit": "NASA, STScI, Caltech/IPAC",
         "imageProcessing": "Alyssa Pagan (STScI), Joseph DePasquale (STScI), Robert L. Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)"
       },
@@ -569,7 +569,7 @@
       "position": {
         "ra": 138.300615,
         "dec": -69.717208,
-        "source": "HYG v4.4 catalogue position of Miaplacidus (Beta Carinae)"
+        "source": "HYG v4.4 catalog position of Miaplacidus (Beta Carinae)"
       },
       "fieldArcsec": 7.2,
       "instrument": "Coronagraph Instrument",
@@ -583,7 +583,7 @@
       "program": null,
       "observation": null,
       "curated": {
-        "summary": "A test of Roman’s coronagraph, which blocks a star’s glare to look for faint companions. Released as a video with no astrometry, filter or date, so it is marked at the star’s catalogue position only.",
+        "summary": "A test of Roman’s coronagraph, which blocks a star’s glare to look for faint companions. Released as a video with no astrometry, filter or date, so it is marked at the star’s catalog position only.",
         "distancePc": 34.6981,
         "distanceSource": "HYG v4.4 (Hipparcos parallax), 34.7 pc",
         "tier": 4,
@@ -598,7 +598,7 @@
       "telescope": "JWST",
       "pageUrl": "https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/",
       "releaseDate": "2022-07-12T11:22:00-04:00",
-      "licence": null,
+      "license": null,
       "preview": {
         "file": "/images/jwst-cosmic-cliffs.jpg",
         "thumb": "/images/jwst-cosmic-cliffs_thumb.jpg",
@@ -676,7 +676,7 @@
           "F444W",
           "F470N"
         ],
-        "colours": "Red: F444W, Orange: F335M, Yellow: F470N, Green: F200W, Cyan: F187N, Blue: F090W",
+        "colors": "Red: F444W, Orange: F335M, Yellow: F470N, Green: F200W, Cyan: F187N, Blue: F090W",
         "credit": "NASA, ESA, CSA, STScI",
         "imageProcessing": null
       },
@@ -700,7 +700,7 @@
       "telescope": "JWST",
       "pageUrl": "https://science.nasa.gov/asset/webb/sagittarius-c-nircam-image/",
       "releaseDate": "2023-11-20T10:00:00-05:00",
-      "licence": null,
+      "license": null,
       "preview": {
         "file": "/images/jwst-sagittarius-c.jpg",
         "thumb": "/images/jwst-sagittarius-c_thumb.jpg",
@@ -776,7 +776,7 @@
           "F405N",
           "F470N"
         ],
-        "colours": "Blue: F162M, Cyan: F405N, Orange: F360M, Red: F470N",
+        "colors": "Blue: F162M, Cyan: F405N, Orange: F360M, Red: F470N",
         "credit": "NASA, ESA, CSA, STScI, Samuel Crowe (UVA)",
         "imageProcessing": null
       },
@@ -790,7 +790,7 @@
       },
       "curated": {
         "title": "Sagittarius C",
-        "summary": "A star-forming region close to the centre of the Milky Way. NASA estimates that 500,000 stars shine in this one frame."
+        "summary": "A star-forming region close to the center of the Milky Way. NASA estimates that 500,000 stars shine in this one frame."
       }
     },
     {
@@ -800,7 +800,7 @@
       "telescope": "JWST",
       "pageUrl": "https://science.nasa.gov/asset/webb/tarantula-nebula-nircam-image/",
       "releaseDate": "2022-09-06T10:00:00-04:00",
-      "licence": null,
+      "license": null,
       "preview": {
         "file": "/images/jwst-tarantula.jpg",
         "thumb": "/images/jwst-tarantula_thumb.jpg",
@@ -876,7 +876,7 @@
           "F335M",
           "F444W"
         ],
-        "colours": "Red: F444W Orange: F335M Green: F200W Blue: F090W",
+        "colors": "Red: F444W Orange: F335M Green: F200W Blue: F090W",
         "credit": "NASA, ESA, CSA, STScI, Webb ERO Production Team",
         "imageProcessing": null
       },
@@ -890,7 +890,7 @@
       },
       "curated": {
         "title": "Tarantula Nebula",
-        "summary": "The largest and brightest star-forming region in our neighbourhood of galaxies, in the Large Magellanic Cloud."
+        "summary": "The largest and brightest star-forming region in our neighborhood of galaxies, in the Large Magellanic Cloud."
       }
     },
     {
@@ -900,7 +900,7 @@
       "telescope": "JWST",
       "pageUrl": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-image/",
       "releaseDate": "2022-10-19T10:00:00-04:00",
-      "licence": null,
+      "license": null,
       "preview": {
         "file": "/images/jwst-pillars.jpg",
         "thumb": "/images/jwst-pillars_thumb.jpg",
@@ -978,7 +978,7 @@
           "F444W",
           "F470N"
         ],
-        "colours": "Purple: F090W, Blue: F187N, Cyan: F200W, Yellow: F335M, Orange: F444W, Red: F470N",
+        "colors": "Purple: F090W, Blue: F187N, Cyan: F200W, Yellow: F335M, Orange: F444W, Red: F470N",
         "credit": "NASA, ESA, CSA, STScI",
         "imageProcessing": "Joseph DePasquale (STScI), Anton Koekemoer (STScI), Alyssa Pagan (STScI)"
       },
@@ -1002,7 +1002,7 @@
       "telescope": "JWST",
       "pageUrl": "https://science.nasa.gov/asset/webb/southern-ring-nebula-nircam-image/",
       "releaseDate": "2022-07-12T11:01:00-04:00",
-      "licence": null,
+      "license": null,
       "preview": {
         "file": "/images/jwst-southern-ring.jpg",
         "thumb": "/images/jwst-southern-ring_thumb.jpg",
@@ -1081,7 +1081,7 @@
           "F405N",
           "F470N"
         ],
-        "colours": "Red: F470N, Red: F405N, Yellow: F356W, Green: F212N, Cyan: F187N, Blue: F090W",
+        "colors": "Red: F470N, Red: F405N, Yellow: F356W, Green: F212N, Cyan: F187N, Blue: F090W",
         "credit": "NASA, ESA, CSA, STScI",
         "imageProcessing": null
       },
@@ -1095,7 +1095,7 @@
       },
       "curated": {
         "title": "Southern Ring Nebula",
-        "summary": "Shells of gas thrown off by a dying star, with the star and its companion visible at the centre."
+        "summary": "Shells of gas thrown off by a dying star, with the star and its companion visible at the center."
       }
     },
     {
@@ -1105,7 +1105,7 @@
       "telescope": "JWST",
       "pageUrl": "https://science.nasa.gov/asset/webb/stephans-quintet-nircam-and-miri-composite-image/",
       "releaseDate": "2022-07-12T11:13:00-04:00",
-      "licence": null,
+      "license": null,
       "preview": {
         "file": "/images/jwst-stephans-quintet.jpg",
         "thumb": "/images/jwst-stephans-quintet_thumb.jpg",
@@ -1188,7 +1188,7 @@
           "F770W",
           "F1000W"
         ],
-        "colours": "Red: F356W+ F444W Orange: F1000W Yellow: F277W + F770W Green: F200W Blue: F090W + F150W",
+        "colors": "Red: F356W+ F444W Orange: F1000W Yellow: F277W + F770W Green: F200W Blue: F090W + F150W",
         "credit": "NASA, ESA, CSA, STScI",
         "imageProcessing": null
       },
@@ -1213,7 +1213,7 @@
       "telescope": "JWST",
       "pageUrl": "https://science.nasa.gov/asset/webb/webbs-first-deep-field-unveiled-nircam-image/",
       "releaseDate": "2022-07-11T18:21:00-04:00",
-      "licence": null,
+      "license": null,
       "preview": {
         "file": "/images/jwst-deep-field.jpg",
         "thumb": "/images/jwst-deep-field_thumb.jpg",
@@ -1291,7 +1291,7 @@
           "F356W",
           "F444W"
         ],
-        "colours": "Red: F444W Orange: F356W Green: F200W + F277W Blue: F090W + F150W",
+        "colors": "Red: F444W Orange: F356W Green: F200W + F277W Blue: F090W + F150W",
         "credit": "NASA, ESA, CSA, STScI",
         "imageProcessing": null
       },
@@ -1315,7 +1315,7 @@
       "telescope": "JWST",
       "pageUrl": "https://science.nasa.gov/asset/webb/cartwheel-galaxy-nircam-and-miri-composite-image/",
       "releaseDate": "2022-08-02T10:00:00-04:00",
-      "licence": null,
+      "license": null,
       "preview": {
         "file": "/images/jwst-cartwheel.jpg",
         "thumb": "/images/jwst-cartwheel_thumb.jpg",
@@ -1398,7 +1398,7 @@
           "F1280W",
           "F1800W"
         ],
-        "colours": "Red: F444W + F356W Orange: F770W + F1000W + F1280W + F1800W Yellow: F277W Green: F200W Blue: F150W + F090W",
+        "colors": "Red: F444W + F356W Orange: F770W + F1000W + F1280W + F1800W Yellow: F277W Green: F200W Blue: F150W + F090W",
         "credit": "NASA, ESA, CSA, STScI, Webb ERO Production Team",
         "imageProcessing": null
       },
@@ -1422,7 +1422,7 @@
       "telescope": "JWST",
       "pageUrl": "https://science.nasa.gov/asset/webb/crab-nebula-nircam-and-miri-image/",
       "releaseDate": "2023-10-30T10:00:00-04:00",
-      "licence": null,
+      "license": null,
       "preview": {
         "file": "/images/jwst-crab.jpg",
         "thumb": "/images/jwst-crab_thumb.jpg",
@@ -1500,7 +1500,7 @@
           "F1800W",
           "F2100W"
         ],
-        "colours": "Blue: F162M, Light Blue: F480M, Cyan: F560W, Green: F1130W, Orange: F1800W, Red: F2100W",
+        "colors": "Blue: F162M, Light Blue: F480M, Cyan: F560W, Green: F1130W, Orange: F1800W, Red: F2100W",
         "credit": "NASA, ESA, CSA, STScI, Tea Temim (Princeton University)",
         "imageProcessing": "Joseph DePasquale (STScI)"
       },
@@ -1514,7 +1514,7 @@
       },
       "curated": {
         "title": "Crab Nebula",
-        "summary": "The expanding remains of an exploded star, with a rapidly spinning neutron star at the centre."
+        "summary": "The expanding remains of an exploded star, with a rapidly spinning neutron star at the center."
       }
     },
     {
@@ -1524,7 +1524,7 @@
       "telescope": "JWST",
       "pageUrl": "https://science.nasa.gov/asset/webb/ring-nebula-nircam-image/",
       "releaseDate": "2023-08-21T10:00:00-04:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/jwst-ring.jpg",
         "thumb": "/images/jwst-ring_thumb.jpg",
@@ -1600,7 +1600,7 @@
           "F300M",
           "F335M"
         ],
-        "colours": "Blue: F162M, Cyan: F212N, Green: F300M, Red: F335M",
+        "colors": "Blue: F162M, Cyan: F212N, Green: F300M, Red: F335M",
         "credit": "ESA/Webb, NASA, CSA, M. Barlow (UCL), N. Cox (ACRI-ST), R. Wesson (Cardiff University)",
         "imageProcessing": null
       },
@@ -1624,7 +1624,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic0601a/",
       "releaseDate": "2006-01-11T16:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-orion.jpg",
         "thumb": "/images/hubble-orion_thumb.jpg",
@@ -1701,7 +1701,7 @@
           "I",
           "Z"
         ],
-        "colours": "Blue: B (435 nm), Green: V (555 nm), Orange: H-alpha (658 nm), Red: I (775 nm), Red: Z (850 nm)",
+        "colors": "Blue: B (435 nm), Green: V (555 nm), Orange: H-alpha (658 nm), Red: I (775 nm), Red: Z (850 nm)",
         "credit": "NASA, ESA, M. Robberto ( Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team",
         "imageProcessing": null
       },
@@ -1721,7 +1721,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic0707a/",
       "releaseDate": "2007-04-24T15:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-carina.jpg",
         "thumb": "/images/hubble-carina_thumb.jpg",
@@ -1796,7 +1796,7 @@
           "H-alpha + Nii",
           "Sii"
         ],
-        "colours": "Blue: Oiii (501 nm), Green: H-alpha + Nii (658 nm), Red: Sii (672 nm), Luminosity: H-alpha + Nii (658 nm)",
+        "colors": "Blue: Oiii (501 nm), Green: H-alpha + Nii (658 nm), Red: Sii (672 nm), Luminosity: H-alpha + Nii (658 nm)",
         "credit": "NASA, ESA, N. Smith (University of California, Berkeley), and The Hubble Heritage Team (STScI/AURA)",
         "imageProcessing": null
       },
@@ -1816,7 +1816,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic1501a/",
       "releaseDate": "2015-01-05T23:15:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-pillars.jpg",
         "thumb": "/images/hubble-pillars_thumb.jpg",
@@ -1891,7 +1891,7 @@
           "H-alpha",
           "Sii"
         ],
-        "colours": "Blue: Oiii (502 nm), Green: H-alpha (657 nm), Red: Sii (673 nm)",
+        "colors": "Blue: Oiii (502 nm), Green: H-alpha (657 nm), Red: Sii (673 nm)",
         "credit": "NASA, ESA/Hubble and the Hubble Heritage Team",
         "imageProcessing": null
       },
@@ -1911,7 +1911,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic1206a/",
       "releaseDate": "2012-04-17T15:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-tarantula.jpg",
         "thumb": "/images/hubble-tarantula_thumb.jpg",
@@ -1986,7 +1986,7 @@
           "OIII",
           "H-alpha"
         ],
-        "colours": "Luminosity: I (775 nm), Luminosity: I (775 nm), Blue: OIII (501 nm), Red: H-alpha (656 nm)",
+        "colors": "Luminosity: I (775 nm), Luminosity: I (775 nm), Blue: OIII (501 nm), Red: H-alpha (656 nm)",
         "credit": "NASA, ESA, ESO, D. Lennon and E. Sabbi (ESA/STScI), J. Anderson, S. E. de Mink, R. van der Marel, T. Sohn, and N. Walborn (STScI), N. Bastian (Excellence Cluster, Munich), L. Bedin (INAF, Padua), E. Bressert (ESO), P. Crowther (Sheffield), A. de Koter (Amsterdam), C. Evans (UKATC/STFC, Edinburgh), A. Herrero (IAC, Tenerife), N. Langer (AifA, Bonn), I. Platais (JHU) and H. Sana (Amsterdam)",
         "imageProcessing": null
       },
@@ -2006,7 +2006,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic0506a/",
       "releaseDate": "2005-04-25T06:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-whirlpool.jpg",
         "thumb": "/images/hubble-whirlpool_thumb.jpg",
@@ -2082,7 +2082,7 @@
           "H-alpha + Nii",
           "I"
         ],
-        "colours": "Blue: B (435 nm), Green: V (555 nm), ?: H-alpha + Nii (658 nm), ?: I (814 nm)",
+        "colors": "Blue: B (435 nm), Green: V (555 nm), ?: H-alpha + Nii (658 nm), ?: I (814 nm)",
         "credit": "NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA)",
         "imageProcessing": null
       },
@@ -2102,7 +2102,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/opo0328a/",
       "releaseDate": "2004-10-02T06:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-sombrero.jpg",
         "thumb": "/images/hubble-sombrero_thumb.jpg",
@@ -2177,7 +2177,7 @@
           "V",
           "R"
         ],
-        "colours": "Blue: B (435 nm), Green: V (555 nm), Red: R (850 nm)",
+        "colors": "Blue: B (435 nm), Green: V (555 nm), Red: R (850 nm)",
         "credit": "NASA/ESA and The Hubble Heritage Team (STScI/AURA)",
         "imageProcessing": null
       },
@@ -2197,7 +2197,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/opo0432d/",
       "releaseDate": "2004-12-16T16:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-helix.jpg",
         "thumb": "/images/hubble-helix_thumb.jpg",
@@ -2271,7 +2271,7 @@
           "Oiii",
           "H-alpha"
         ],
-        "colours": "?: Oiii (502 nm), ?: H-alpha (658 nm)",
+        "colors": "?: Oiii (502 nm), ?: H-alpha (658 nm)",
         "credit": "NASA, ESA, C.R. O'Dell (Vanderbilt University), and M. Meixner, P. McCullough, and G. Bacon ( Space Telescope Science Institute)",
         "imageProcessing": null
       },
@@ -2291,7 +2291,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic0515a/",
       "releaseDate": "2005-12-01T10:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-crab.jpg",
         "thumb": "/images/hubble-crab_thumb.jpg",
@@ -2366,7 +2366,7 @@
           "SII",
           "OI"
         ],
-        "colours": "Red: OIII (502 nm), Green: SII (673 nm), Blue: OI (631 nm)",
+        "colors": "Red: OIII (502 nm), Green: SII (673 nm), Blue: OI (631 nm)",
         "credit": "NASA, ESA and Allison Loll/Jeff Hester (Arizona State University). Acknowledgement: Davide De Martin (ESA/Hubble)",
         "imageProcessing": null
       },
@@ -2386,7 +2386,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic1307a/",
       "releaseDate": "2013-04-19T15:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-horsehead.jpg",
         "thumb": "/images/hubble-horsehead_thumb.jpg",
@@ -2460,7 +2460,7 @@
           "J",
           "H"
         ],
-        "colours": "Cyan: J (1100 nm), Red: H (1600 nm)",
+        "colors": "Cyan: J (1100 nm), Red: H (1600 nm)",
         "credit": "NASA, ESA, and the Hubble Heritage Team (AURA/STScI)",
         "imageProcessing": null
       },
@@ -2475,12 +2475,12 @@
     },
     {
       "id": "hubble-udf",
-      "title": "Hubble’s colourful view of the Universe",
+      "title": "Hubble’s colorful view of the Universe",
       "kind": "image",
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic1411a/",
       "releaseDate": "2014-06-03T20:15:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-udf.jpg",
         "thumb": "/images/hubble-udf_thumb.jpg",
@@ -2559,7 +2559,7 @@
           "Y",
           "J"
         ],
-        "colours": "Blue: U (150 nm), Blue: U (225 nm), Blue: U (275 nm), Blue: U (336 nm), Green: B (435 nm), Green: V (606 nm), Green: I (775 nm), Green: I (814 nm), Green: z (850 nm), Red: Y (1050 nm), Red: J (1250 nm)",
+        "colors": "Blue: U (150 nm), Blue: U (225 nm), Blue: U (275 nm), Blue: U (336 nm), Green: B (435 nm), Green: V (606 nm), Green: I (775 nm), Green: I (814 nm), Green: z (850 nm), Red: Y (1050 nm), Red: J (1250 nm)",
         "credit": "NASA, ESA, H. Teplitz and M. Rafelski (IPAC/Caltech), A. Koekemoer (STScI), R. Windhorst (Arizona State University), and Z. Levay (STScI)",
         "imageProcessing": null
       },
@@ -2579,7 +2579,7 @@
       "telescope": "Chandra",
       "pageUrl": "https://www.astropix.org/image/chandra/483",
       "releaseDate": "2011-05-24",
-      "licence": "No copyright claimed; used under NASA guidelines with credit (chandra.harvard.edu/photo/image_use.html)",
+      "license": "No copyright claimed; used under NASA guidelines with credit (chandra.harvard.edu/photo/image_use.html)",
       "preview": {
         "file": "/images/chandra-carina.jpg",
         "thumb": "/images/chandra-carina_thumb.jpg",
@@ -2624,7 +2624,7 @@
           "from": "AstroPix record https://www.astropix.org/image/chandra/483"
         },
         "approximate": null,
-        "corrected": "The source record gives the east–west pixel scale without its minus sign, which would lay the picture on the sky mirrored. With the sign restored, the star cluster Trumpler 14 falls on its catalogue position (checked by eye, 12 December 2026)."
+        "corrected": "The source record gives the east–west pixel scale without its minus sign, which would lay the picture on the sky mirrored. With the sign restored, the star cluster Trumpler 14 falls on its catalog position (checked by eye, 12 December 2026)."
       },
       "tiles": {
         "local": true,
@@ -2653,7 +2653,7 @@
         "filters": [
           "X-ray"
         ],
-        "colours": "Red: X-ray (0.74 nm), Green: X-ray (0.97 nm), Blue: X-ray (1.13 nm)",
+        "colors": "Red: X-ray (0.74 nm), Green: X-ray (0.97 nm), Blue: X-ray (1.13 nm)",
         "credit": "NASA/CXC/PSU/L.Townsley et al.",
         "imageProcessing": null,
         "sourcePage": "http://chandra.harvard.edu/photo/2011/carina/"
@@ -2674,7 +2674,7 @@
       "telescope": "Chandra",
       "pageUrl": "https://www.astropix.org/image/chandra/411",
       "releaseDate": "2008-12-11",
-      "licence": "No copyright claimed; used under NASA guidelines with credit (chandra.harvard.edu/photo/image_use.html)",
+      "license": "No copyright claimed; used under NASA guidelines with credit (chandra.harvard.edu/photo/image_use.html)",
       "preview": {
         "file": "/images/chandra-tarantula.jpg",
         "thumb": "/images/chandra-tarantula_thumb.jpg",
@@ -2719,7 +2719,7 @@
           "from": "AstroPix record https://www.astropix.org/image/chandra/411"
         },
         "approximate": null,
-        "corrected": "The source record gives the east–west pixel scale without its minus sign, which would lay the picture on the sky mirrored. With the sign restored, the supernova remnant N157B falls on its catalogue position (checked by eye, 12 December 2026)."
+        "corrected": "The source record gives the east–west pixel scale without its minus sign, which would lay the picture on the sky mirrored. With the sign restored, the supernova remnant N157B falls on its catalog position (checked by eye, 12 December 2026)."
       },
       "tiles": {
         "local": true,
@@ -2748,7 +2748,7 @@
         "filters": [
           "X-ray"
         ],
-        "colours": "Blue: X-ray (0.8 nm), Green: X-ray (1.38 nm), Red: X-ray (2.06 nm)",
+        "colors": "Blue: X-ray (0.8 nm), Green: X-ray (1.38 nm), Red: X-ray (2.06 nm)",
         "credit": "NASA/CXC/Penn State/L.Townsley, et al.",
         "imageProcessing": null,
         "sourcePage": "http://chandra.harvard.edu/photo/2008/30dor/"
@@ -2769,7 +2769,7 @@
       "telescope": "Chandra",
       "pageUrl": "https://www.astropix.org/image/chandra/570a",
       "releaseDate": "2014-06-03",
-      "licence": "No copyright claimed; used under NASA guidelines with credit (chandra.harvard.edu/photo/image_use.html)",
+      "license": "No copyright claimed; used under NASA guidelines with credit (chandra.harvard.edu/photo/image_use.html)",
       "preview": {
         "file": "/images/chandra-whirlpool.jpg",
         "thumb": "/images/chandra-whirlpool_thumb.jpg",
@@ -2814,7 +2814,7 @@
           "from": "AstroPix record https://www.astropix.org/image/chandra/570a"
         },
         "approximate": null,
-        "corrected": "The source record gives the east–west pixel scale without its minus sign, which would lay the picture on the sky mirrored. With the sign restored, the companion galaxy NGC 5195 falls on its catalogue position (checked by eye, 12 December 2026)."
+        "corrected": "The source record gives the east–west pixel scale without its minus sign, which would lay the picture on the sky mirrored. With the sign restored, the companion galaxy NGC 5195 falls on its catalog position (checked by eye, 12 December 2026)."
       },
       "tiles": {
         "local": true,
@@ -2843,7 +2843,7 @@
         "filters": [
           "X-ray"
         ],
-        "colours": "Purple: X-ray (0.8267 nm)",
+        "colors": "Purple: X-ray (0.8267 nm)",
         "credit": "X-ray: NASA/CXC/Wesleyan Univ./R.Kilgard, et al; Optical: NASA/STScI",
         "imageProcessing": null,
         "sourcePage": "http://chandra.harvard.edu/photo/2014/m51/"
@@ -2864,7 +2864,7 @@
       "telescope": "Chandra",
       "pageUrl": "https://www.astropix.org/image/esahubble/potw1720f",
       "releaseDate": "2017-05-15T06:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/chandra-crab.jpg",
         "thumb": "/images/chandra-crab_thumb.jpg",
@@ -2937,7 +2937,7 @@
         "filters": [
           "X-ray"
         ],
-        "colours": "Magenta: X-ray",
+        "colors": "Magenta: X-ray",
         "credit": "CXC",
         "imageProcessing": null,
         "sourcePage": "https://www.spacetelescope.org/images/potw1720f/"
@@ -2948,7 +2948,7 @@
       "dates": null,
       "curated": {
         "title": "Crab Nebula in X-rays",
-        "summary": "The Crab Nebula in X-rays: rings and jets of fast particles thrown out by the spinning neutron star at its centre."
+        "summary": "The Crab Nebula in X-rays: rings and jets of fast particles thrown out by the spinning neutron star at its center."
       }
     },
     {
@@ -2958,7 +2958,7 @@
       "telescope": "Spitzer",
       "pageUrl": "https://www.astropix.org/image/spitzer/ssc2007-03a1",
       "releaseDate": "2007-02-12",
-      "licence": "Any purpose without prior permission, with credit (spitzer.caltech.edu/page/image-use-policy)",
+      "license": "Any purpose without prior permission, with credit (spitzer.caltech.edu/page/image-use-policy)",
       "preview": {
         "file": "/images/spitzer-helix.jpg",
         "thumb": "/images/spitzer-helix_thumb.jpg",
@@ -3031,7 +3031,7 @@
         "filters": [
           "Infrared"
         ],
-        "colours": "Blue: Infrared (3600 nm), Green: Infrared (5800 nm), Red: Infrared (24000 nm)",
+        "colors": "Blue: Infrared (3600 nm), Green: Infrared (5800 nm), Red: Infrared (24000 nm)",
         "credit": "NASA/JPL-Caltech/K. Su (Univ. of Arizona)",
         "imageProcessing": null,
         "sourcePage": "http://www.spitzer.caltech.edu/images/1746-ssc2007-03a1-Dusty-Helix-Nebula"
@@ -3042,7 +3042,7 @@
       "dates": null,
       "curated": {
         "title": "Helix Nebula in infrared",
-        "summary": "The Helix Nebula in infrared light. The glow at the centre is dust around the dead star, probably from comets that survived the star’s death."
+        "summary": "The Helix Nebula in infrared light. The glow at the center is dust around the dead star, probably from comets that survived the star’s death."
       }
     },
     {
@@ -3052,7 +3052,7 @@
       "telescope": "Spitzer",
       "pageUrl": "https://www.astropix.org/image/spitzer/ssc2005-11a3",
       "releaseDate": "2005-05-04",
-      "licence": "Any purpose without prior permission, with credit (spitzer.caltech.edu/page/image-use-policy)",
+      "license": "Any purpose without prior permission, with credit (spitzer.caltech.edu/page/image-use-policy)",
       "preview": {
         "file": "/images/spitzer-sombrero.jpg",
         "thumb": "/images/spitzer-sombrero_thumb.jpg",
@@ -3125,7 +3125,7 @@
         "filters": [
           "Infrared"
         ],
-        "colours": "Blue: Infrared (3600 nm), Green: Infrared (4500 nm), Red: Infrared (5800 nm), Red: Infrared (8000 nm)",
+        "colors": "Blue: Infrared (3600 nm), Green: Infrared (4500 nm), Red: Infrared (5800 nm), Red: Infrared (8000 nm)",
         "credit": "NASA/JPL-Caltech/R. Kennicutt (University of Arizona) and the SINGS Team",
         "imageProcessing": null,
         "sourcePage": "http://www.spitzer.caltech.edu/images/1425-ssc2005-11a3-Spitzer-Spies-Spectacular-Sombrero"
@@ -3146,7 +3146,7 @@
       "telescope": "Spitzer",
       "pageUrl": "https://www.astropix.org/image/spitzer/ssc2006-16b1",
       "releaseDate": "2006-08-14",
-      "licence": "Any purpose without prior permission, with credit (spitzer.caltech.edu/page/image-use-policy)",
+      "license": "Any purpose without prior permission, with credit (spitzer.caltech.edu/page/image-use-policy)",
       "preview": {
         "file": "/images/spitzer-orion.jpg",
         "thumb": "/images/spitzer-orion_thumb.jpg",
@@ -3219,7 +3219,7 @@
         "filters": [
           "Infrared"
         ],
-        "colours": "Blue: Infrared (3600 nm), Green: Infrared (4500 nm), Orange: Infrared (5800 nm), Red: Infrared (8000 nm)",
+        "colors": "Blue: Infrared (3600 nm), Green: Infrared (4500 nm), Orange: Infrared (5800 nm), Red: Infrared (8000 nm)",
         "credit": "NASA/JPL-Caltech/T. Megeath (University of Toledo, Ohio)",
         "imageProcessing": null,
         "sourcePage": "http://www.spitzer.caltech.edu/images/1647-ssc2006-16b1-The-Sword-of-Orion-in-the-Infrared"
@@ -3240,7 +3240,7 @@
       "telescope": "Euclid",
       "pageUrl": "https://www.astropix.org/image/ensci/euclid20231107c",
       "releaseDate": "2023-11-07",
-      "licence": "CC BY-SA 3.0 IGO (esa.int/terms-and-conditions/terms-and-conditions-for-images-and-videos)",
+      "license": "CC BY-SA 3.0 IGO (esa.int/terms-and-conditions/terms-and-conditions-for-images-and-videos)",
       "preview": {
         "file": "/images/euclid-horsehead.jpg",
         "thumb": "/images/euclid-horsehead_thumb.jpg",
@@ -3314,7 +3314,7 @@
           "Optical",
           "Infrared"
         ],
-        "colours": "Blue: Optical (700 nm), Green: Infrared (1100 nm), Red: Infrared (1700 nm)",
+        "colors": "Blue: Optical (700 nm), Green: Infrared (1100 nm), Red: Infrared (1700 nm)",
         "credit": "ESA/Euclid/Euclid Consortium/NASA",
         "imageProcessing": "J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi",
         "sourcePage": "https://euclid.caltech.edu/image/euclid20231107c-euclid-s-view-of-the-horsehead-nebula"
@@ -3335,7 +3335,7 @@
       "telescope": "Rubin",
       "pageUrl": "https://www.astropix.org/image/noirlab/noirlab2625a",
       "releaseDate": "2026-10-22",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/rubin-seagull.jpg",
         "thumb": "/images/rubin-seagull_thumb.jpg",
@@ -3408,7 +3408,7 @@
         "filters": [
           "Optical"
         ],
-        "colours": "Red: Optical (868 nm), Red: Optical (622 nm), Green: Optical (480 nm), Blue: Optical (372 nm)",
+        "colors": "Red: Optical (868 nm), Red: Optical (622 nm), Green: Optical (480 nm), Blue: Optical (372 nm)",
         "credit": "NSF–DOE Vera C. Rubin Observatory/NOIRLab/SLAC/AURA Image Processing: T.A. Rector (University of Alaska Anchorage/NSF NOIRLab), D. de Martin & M. Zamani (NSF NOIRLab)",
         "imageProcessing": null,
         "sourcePage": "https://noirlab.edu/public/images/noirlab2625a/"
@@ -3429,7 +3429,7 @@
       "telescope": "JWST",
       "pageUrl": "https://esawebb.org/images/weic2316a/",
       "releaseDate": "2023-07-12T12:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/jwst-rho-ophiuchi.jpg",
         "thumb": "/images/jwst-rho-ophiuchi_thumb.jpg",
@@ -3504,7 +3504,7 @@
           "PAH",
           "molecular hydrogen"
         ],
-        "colours": "Blue: P-alpha (1870 nm), Cyan: PAH (3350 nm), Red: molecular hydrogen (4700 nm)",
+        "colors": "Blue: P-alpha (1870 nm), Cyan: PAH (3350 nm), Red: molecular hydrogen (4700 nm)",
         "credit": "NASA, ESA, CSA, STScI, K. Pontoppidan (STScI), A. Pagan (STScI)",
         "imageProcessing": null
       },
@@ -3524,7 +3524,7 @@
       "telescope": "JWST",
       "pageUrl": "https://esawebb.org/images/weic2330a/",
       "releaseDate": "2023-12-11T02:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/jwst-cassiopeia-a.jpg",
         "thumb": "/images/jwst-cassiopeia-a_thumb.jpg",
@@ -3595,7 +3595,7 @@
         "dimensions": null,
         "exposureDates": null,
         "filters": [],
-        "colours": null,
+        "colors": null,
         "credit": "NASA, ESA, CSA, STScI, D. Milisavljevic (Purdue University), T. Temim (Princeton University), I. De Looze (University of Gent)",
         "imageProcessing": null
       },
@@ -3615,7 +3615,7 @@
       "telescope": "JWST",
       "pageUrl": "https://esawebb.org/images/weic2601a/",
       "releaseDate": "2026-01-20T16:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/jwst-helix.jpg",
         "thumb": "/images/jwst-helix_thumb.jpg",
@@ -3689,7 +3689,7 @@
           "P-alpha",
           "molecular hydrogen"
         ],
-        "colours": "Blue: P-alpha (1870 nm), Green: molecular hydrogen (2120 nm), Red: molecular hydrogen (4700 nm)",
+        "colors": "Blue: P-alpha (1870 nm), Green: molecular hydrogen (2120 nm), Red: molecular hydrogen (4700 nm)",
         "credit": "NASA, ESA, CSA, STScI, A. Pagan (STScI)",
         "imageProcessing": null
       },
@@ -3709,7 +3709,7 @@
       "telescope": "JWST",
       "pageUrl": "https://esawebb.org/images/weic2411a/",
       "releaseDate": "2024-04-29T11:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/jwst-horsehead.jpg",
         "thumb": "/images/jwst-horsehead_thumb.jpg",
@@ -3787,7 +3787,7 @@
           "carbon dioxide",
           "Br-alpha"
         ],
-        "colours": "Blue: methane (2500 nm), Cyan: water ice (3000 nm), Cyan: molecular hydrogen (3230 nm), Green: PAH (3350 nm), Orange: carbon dioxide (4300 nm), Red: Br-alpha (4050 nm), Red: molecular hydrogen (4700 nm)",
+        "colors": "Blue: methane (2500 nm), Cyan: water ice (3000 nm), Cyan: molecular hydrogen (3230 nm), Green: PAH (3350 nm), Orange: carbon dioxide (4300 nm), Red: Br-alpha (4050 nm), Red: molecular hydrogen (4700 nm)",
         "credit": "ESA/Webb, NASA, CSA, K. Misselt (University of Arizona) and A. Abergel (IAS/University Paris-Saclay, CNRS)",
         "imageProcessing": null
       },
@@ -3807,7 +3807,7 @@
       "telescope": "JWST",
       "pageUrl": "https://esawebb.org/images/weic2307a/",
       "releaseDate": "2023-03-14T19:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/jwst-wolf-rayet-124.jpg",
         "thumb": "/images/jwst-wolf-rayet-124_thumb.jpg",
@@ -3883,7 +3883,7 @@
           "molecular hydrogen",
           "Silicate"
         ],
-        "colours": "Green: methane (2100 nm), Green: PAH (3350 nm), Red: molecular hydrogen (4700 nm), Blue: PAH (7700 nm), Green: PAH (11300 nm), Red: Silicate (18000 nm)",
+        "colors": "Green: methane (2100 nm), Green: PAH (3350 nm), Red: molecular hydrogen (4700 nm), Blue: PAH (7700 nm), Green: PAH (11300 nm), Red: Silicate (18000 nm)",
         "credit": "NASA, ESA, CSA, STScI, Webb ERO Production Team",
         "imageProcessing": null
       },
@@ -3903,7 +3903,7 @@
       "telescope": "JWST",
       "pageUrl": "https://esawebb.org/images/weic2315b/",
       "releaseDate": "2023-06-26T17:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/jwst-orion-bar.jpg",
         "thumb": "/images/jwst-orion-bar_thumb.jpg",
@@ -3980,7 +3980,7 @@
           "water ice",
           "PAH"
         ],
-        "colours": "Cyan: P-alpha (1870 nm), Cyan: methane (2100 nm), Green: molecular hydrogen (2120 nm), Yellow: water ice (3000 nm), Orange: PAH (3350 nm), Orange: molecular hydrogen (3230 nm), Red: molecular hydrogen (4700 nm)",
+        "colors": "Cyan: P-alpha (1870 nm), Cyan: methane (2100 nm), Green: molecular hydrogen (2120 nm), Yellow: water ice (3000 nm), Orange: PAH (3350 nm), Orange: molecular hydrogen (3230 nm), Red: molecular hydrogen (4700 nm)",
         "credit": "ESA/Webb, NASA, CSA, M. Zamani (ESA/Webb), the PDRs4All ERS Team",
         "imageProcessing": null
       },
@@ -4000,7 +4000,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic1509a/",
       "releaseDate": "2015-04-23T15:15:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-westerlund-2.jpg",
         "thumb": "/images/hubble-westerlund-2_thumb.jpg",
@@ -4075,7 +4075,7 @@
           "I",
           "J"
         ],
-        "colours": "Blue: V (555 nm), Green: I (814 nm), Red: J (1250 nm)",
+        "colors": "Blue: V (555 nm), Green: I (814 nm), Red: J (1250 nm)",
         "credit": "NASA, ESA, the Hubble Heritage Team (STScI/AURA), A. Nota (ESA/STScI), and the Westerlund 2 Science Team The original observations of Westerlund 2 were obtained by the science team: Antonella Nota (ESA/STScI), Elena Sabbi (STScI), Eva Grebel and Peter Zeidler (Astronomisches Rechen-Institut Heidelberg), Monica Tosi (INAF, Osservatorio Astronomico di Bologna), Alceste Bonanos (National Observatory of Athens, Astronomical Institute), Carol Christian (STScI/AURA) and Selma de Mink (University of Amsterdam). Follow-up observations were made by the Hubble Heritage team: Zoltan Levay (STScI), Max Mutchler, Jennifer Mack, Lisa Frattare, Shelly Meyett, Mario Livio, Carol Christian (STScI/AURA), and Keith Noll (NASA/GSFC).",
         "imageProcessing": null
       },
@@ -4095,7 +4095,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic0910h/",
       "releaseDate": "2009-09-09T17:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-butterfly.jpg",
         "thumb": "/images/hubble-butterfly_thumb.jpg",
@@ -4173,7 +4173,7 @@
           "NII",
           "SII"
         ],
-        "colours": "Purple: U (373 nm), Blue: HeII (469 nm), Cyan: OIII (502 nm), Orange: H-alpha (656 nm), Orange: NII (658 nm), Grayscale: SII (673 nm)",
+        "colors": "Purple: U (373 nm), Blue: HeII (469 nm), Cyan: OIII (502 nm), Orange: H-alpha (656 nm), Orange: NII (658 nm), Grayscale: SII (673 nm)",
         "credit": "NASA, ESA and the Hubble SM4 ERO Team",
         "imageProcessing": null
       },
@@ -4183,7 +4183,7 @@
       "dates": null,
       "curated": {
         "title": "Butterfly Nebula",
-        "summary": "NGC 6302: two wings of gas thrown off by a dying star, which is hidden behind a dark belt of dust at the centre."
+        "summary": "NGC 6302: two wings of gas thrown off by a dying star, which is hidden behind a dark belt of dust at the center."
       }
     },
     {
@@ -4193,7 +4193,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic1608a/",
       "releaseDate": "2016-04-21T17:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-bubble.jpg",
         "thumb": "/images/hubble-bubble_thumb.jpg",
@@ -4268,7 +4268,7 @@
           "H-alpha",
           "O III"
         ],
-        "colours": "Red: N II (658 nm), Green: H-alpha (657 nm), Blue: O III (502 nm)",
+        "colors": "Red: N II (658 nm), Green: H-alpha (657 nm), Blue: O III (502 nm)",
         "credit": "NASA, ESA, Hubble Heritage Team",
         "imageProcessing": null
       },
@@ -4278,7 +4278,7 @@
       "dates": null,
       "curated": {
         "title": "Bubble Nebula",
-        "summary": "A shell of gas blown by the wind of one massive star, which sits off-centre inside it. Hubble’s 26th-anniversary picture."
+        "summary": "A shell of gas blown by the wind of one massive star, which sits off-center inside it. Hubble’s 26th-anniversary picture."
       }
     },
     {
@@ -4288,7 +4288,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic1808a/",
       "releaseDate": "2018-04-19T16:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-lagoon.jpg",
         "thumb": "/images/hubble-lagoon_thumb.jpg",
@@ -4364,7 +4364,7 @@
           "H-alpha",
           "NII"
         ],
-        "colours": "Luminosity: y (547 nm), Blue: OIII (502 nm), Green: H-alpha (656 nm), Red: NII (658 nm)",
+        "colors": "Luminosity: y (547 nm), Blue: OIII (502 nm), Green: H-alpha (656 nm), Red: NII (658 nm)",
         "credit": "NASA, ESA, STScI",
         "imageProcessing": null
       },
@@ -4384,7 +4384,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic1520a/",
       "releaseDate": "2015-09-24T16:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-veil.jpg",
         "thumb": "/images/hubble-veil_thumb.jpg",
@@ -4461,7 +4461,7 @@
           "V",
           "I"
         ],
-        "colours": "Blue: OIII (502 nm), Red: H-alpha (657 nm), Green: SII (673 nm), Cyan: V (555 nm), Orange: I (814 nm)",
+        "colors": "Blue: OIII (502 nm), Red: H-alpha (657 nm), Green: SII (673 nm), Cyan: V (555 nm), Orange: I (814 nm)",
         "credit": "NASA, ESA, Hubble Heritage Team",
         "imageProcessing": null
       },
@@ -4481,7 +4481,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic0615a/",
       "releaseDate": "2006-10-17T15:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-antennae.jpg",
         "thumb": "/images/hubble-antennae_thumb.jpg",
@@ -4557,7 +4557,7 @@
           "I",
           "H-alpha + Nii"
         ],
-        "colours": "Blue: B (435 nm), Green: V (550 nm), Red: I (814 nm), Magenta: H-alpha + Nii (658 nm)",
+        "colors": "Blue: B (435 nm), Green: V (550 nm), Red: I (814 nm), Magenta: H-alpha + Nii (658 nm)",
         "credit": "Credit: NASA, ESA, and the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgement: B. Whitmore ( Space Telescope Science Institute) and James Long (ESA/Hubble).",
         "imageProcessing": null
       },
@@ -4577,7 +4577,7 @@
       "telescope": "Hubble",
       "pageUrl": "https://esahubble.org/images/heic0414a/",
       "releaseDate": "2004-09-09T15:00:00",
-      "licence": "Creative Commons Attribution 4.0 International License",
+      "license": "Creative Commons Attribution 4.0 International License",
       "preview": {
         "file": "/images/hubble-cats-eye.jpg",
         "thumb": "/images/hubble-cats-eye_thumb.jpg",
@@ -4651,7 +4651,7 @@
           "Oiii",
           "H-alpha + Nii"
         ],
-        "colours": "?: Oiii (502 nm), ?: Oiii (505 nm), ?: H-alpha + Nii (658 nm)",
+        "colors": "?: Oiii (502 nm), ?: Oiii (505 nm), ?: H-alpha + Nii (658 nm)",
         "credit": "ESA, NASA, HEIC and The Hubble Heritage Team (STScI/AURA)",
         "imageProcessing": null
       },

@@ -13,8 +13,8 @@
  * and Hubble the archive's table lists single exposures for only part of the time, so combined products
  * (level 3) are used too when they span half a day or less; a longer one mixes separate visits.
  *
- * Roman's rows give each detector's centre, not the camera's. Detectors 02 and 10 sit opposite each
- * other about the centre of the array (their midpoint is 61 arcseconds from it, from the aperture
+ * Roman's rows give each detector's center, not the camera's. Detectors 02 and 10 sit opposite each
+ * other about the center of the array (their midpoint is 61 arcseconds from it, from the aperture
  * file used for the camera outlines), so each exposure's pointing is the midpoint of those two.
  *
  * Writes public/data/pointing/<telescope>.bin and <telescope>.json. The binary is one 20-byte record
@@ -44,7 +44,7 @@ const CRAFT = {
   // launched; `--from=48000` fetches all of it (hours). The site knows Hubble's orbit only near the present anyway.
   hubble: { collection: 'HST', fromMjd: 61253, windowDays: 30, mergeDeg: 0.2, combined: true },
 };
-/** Target names that say nothing about where the telescope looked; a programme title is used instead when there is one. */
+/** Target names that say nothing about where the telescope looked; a program title is used instead when there is one. */
 const GENERIC = new Set(['FIELD', 'ANY', 'NONE', 'UNKNOWN', 'N/A', '']);
 
 async function mast(request, tries = 4) {

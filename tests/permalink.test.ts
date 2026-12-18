@@ -17,7 +17,7 @@ describe('view links', () => {
     expect(v.utcMs).toBeUndefined();
   });
 
-  it('keeps distances from a metre to tens of gigaparsecs to 7 figures', () => {
+  it('keeps distances from a meter to tens of gigaparsecs to 7 figures', () => {
     for (const d of [0.001, 6371.5, 1.4959787e8, 1.8514e24]) expect(decodeView(encodeView({ distKm: d }))!.distKm).toBeCloseTo(d, -Math.floor(Math.log10(d)) + 5);
   });
 

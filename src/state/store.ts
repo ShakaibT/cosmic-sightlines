@@ -1,3 +1,4 @@
+import { UI2 } from '../ui2';
 import { chooseQuality, savedQuality, thisDevice, type Quality } from '../quality';
 import type { MotionKey } from '../ephem/system';
 import { create } from 'zustand';
@@ -46,7 +47,7 @@ export const LAYERS = {
   earthDetail: 'Earth close-up imagery',
 } as const;
 export type LayerKey = keyof typeof LAYERS;
-/** Guide lines, grids, zones and annotations that clear view switches off (and puts back afterwards). */
+/** Guide lines, grids, zones and annotations that clear view switches off (and puts back afterward). */
 export const CLEAR_VIEW_OFF: LayerKey[] = ['equator', 'ecliptic', 'galactic', 'grid', 'earthGrid', 'eclipticPlane', 'orbits', 'trails', 'haloFrame', 'constellations', 'constellationNames', 'starNames', 'forRoman', 'forJwst', 'hubbleSky', 'footprints', 'detectors', 'compare', 'lineOfSight', 'sunOrbit', 'lightTime', 'planetHosts'];
 
 /** Parts of the interface that clear view hides unless the visitor chooses to keep them. */
@@ -214,8 +215,8 @@ export const useApp = create<AppState>((set, get) => ({
   viewer: null,
   pin: null,
   // On a wide screen the left menu stays as the visitor left it last time.
-  leftOpen: typeof window === 'undefined' || (window.innerWidth >= 1150 && stored(LEFT_KEY, true)),
-  rightOpen: typeof window === 'undefined' || window.innerWidth >= 1150,
+  leftOpen: typeof window === 'undefined' || (!UI2 && window.innerWidth >= 1150 && stored(LEFT_KEY, true)),
+  rightOpen: typeof window === 'undefined' || (!UI2 && window.innerWidth >= 1150),
   frozen: {},
   toggleMotion: (k, ttDays) => {
     const frozen = { ...get().frozen };
@@ -247,4 +248,4 @@ export const useApp = create<AppState>((set, get) => ({
   },
 }));
 
-if (typeof window !== 'undefined') useApp.subscribe((s, was) => { if (s.leftOpen !== was.leftOpen && window.innerWidth >= 1150 && s.welcome === null) store(LEFT_KEY, s.leftOpen); });
+if (typeof window !== 'undefined') useApp.subscribe((s, was) => { if (!UI2 && s.leftOpen !== was.leftOpen && window.innerWidth >= 1150 && s.welcome === null) store(LEFT_KEY, s.leftOpen); });

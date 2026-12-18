@@ -75,7 +75,7 @@ function HaloTrail({ id, stepDays }: { id: string; stepDays: number }) {
 }
 
 const SAMPLES = 240;
-/** One revolution of a closed orbit, centred on the current time and re-sampled as time moves. */
+/** One revolution of a closed orbit, centerd on the current time and re-sampled as time moves. */
 function PeriodTrail({ id, periodDays, maxTier }: { id: string; periodDays: () => number | null; maxTier: number }) {
   const body = BODY_BY_ID.get(id)!;
   const tier = useApp((s) => s.tier);
@@ -119,7 +119,7 @@ function PeriodTrail({ id, periodDays, maxTier }: { id: string; periodDays: () =
 
 // ---------- sketch models (shown until the real model has loaded) ----------
 
-const M = 0.001; // metres to km
+const M = 0.001; // meters to km
 const std = (color: string, emissive = '#000000') => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.3, emissive, side: THREE.DoubleSide });
 const GOLD = std('#c9a227'), SILVER = std('#c8ccd4'), DARK = std('#20242c'), PANEL = std('#16264f'), WHITE = std('#f2f2f2'), FOIL = std('#b9a0c8');
 const box = (w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0) => {
@@ -134,10 +134,10 @@ const tube = (r: number, len: number, m: THREE.Material, z = 0, open = false) =>
   o.position.z = z * M;
   return o;
 };
-const disc = (r: number, m: THREE.Material, sides = 48) => new THREE.Mesh(new THREE.CircleGeometry(r * M, sides), m);
+const disk = (r: number, m: THREE.Material, sides = 48) => new THREE.Mesh(new THREE.CircleGeometry(r * M, sides), m);
 
 /**
- * Model axes: +z is the boresight, +x faces the Sun. Dimensions in metres are the published overall
+ * Model axes: +z is the boresight, +x faces the Sun. Dimensions in meters are the published overall
  * sizes; everything else about the shapes is a sketch.
  */
 function buildModel(id: string): THREE.Group {
@@ -151,7 +151,7 @@ function buildModel(id: string): THREE.Group {
     const shield = new THREE.Mesh(new THREE.CircleGeometry(1, 4), FOIL);
     shield.scale.set(10.6 * M, 7.1 * M, 1);
     shield.rotation.y = Math.PI / 2;
-    const mirror = disc(3.25, GOLD, 6);
+    const mirror = disk(3.25, GOLD, 6);
     mirror.position.set(-2.2 * M, 0, 1.5 * M);
     g.add(shield, mirror, box(1.2, 1.2, 1.2, SILVER, -6.5, 0, 1.5), box(0.2, 0.2, 7.5, DARK, -4.3, 0, 1.5), box(2, 2.5, 2.5, GOLD, 1.3, 0, 0));
     for (const o of [shield]) o.rotation.z = Math.PI / 2;
@@ -164,7 +164,7 @@ function buildModel(id: string): THREE.Group {
     if (id === 'chandra') g.add(box(2.6, 2.6, 2.8, GOLD, 0, 0, -4.5), box(1.6, 1.6, 1.8, WHITE, 0, 0, -6.2));
   } else if (id === 'gaia') {
     // 10 m circular sunshield with the payload cylinder on its shaded side.
-    const s = disc(5.1, PANEL);
+    const s = disk(5.1, PANEL);
     s.rotation.y = Math.PI / 2;
     const body = tube(1.7, 3.0, GOLD, 0);
     body.rotation.set(0, 0, Math.PI / 2);
@@ -424,7 +424,7 @@ function ContinuousViewingZones() {
   return <primitive object={obj} visible={on && tier <= 3 && !away} scale={ZONE_RADIUS * 0.99} />;
 }
 
-/** The disc of sky hidden behind Earth as seen from Hubble right now. */
+/** The disk of sky hidden behind Earth as seen from Hubble right now. */
 function HubbleBlockedSky() {
   const on = useApp((s) => s.layers.hubbleSky);
   const available = useApp((s) => s.available.hubble);

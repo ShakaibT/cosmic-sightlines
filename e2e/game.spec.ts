@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { watchErrors } from './helpers';
+import { pictures, tool, watchErrors } from './helpers';
 
 /** Today's answer, worked out the way the app does: the day number from the UTC date, and that day's entry in the schedule. */
 function answer(): { id: string; title: string; day: number } {
@@ -55,7 +55,7 @@ test('the daily game: five marks on the sky, then the picture in its place, with
   expect(await pageSays(page)).not.toContain(a.title.toLowerCase());
 
   for (let i = 0; i < 4 && !(await box.locator('.game-end').isVisible()); i++) {
-    await box.getByRole('button', { name: 'Mark the centre' }).click();
+    await box.getByRole('button', { name: 'Mark the center' }).click();
     await box.getByRole('button', { name: /^Guess here/ }).click();
   }
   const end = box.locator('.game-end');
@@ -79,14 +79,13 @@ test('the daily game: five marks on the sky, then the picture in its place, with
   expect(errors).toEqual([]);
 });
 
-test('the game opens from the top bar and can be left part-way', async ({ page }) => {
+test('the game opens from the Views sheet and can be left part-way', async ({ page }) => {
   const errors = watchErrors(page);
   await page.addInitScript(() => { try { window.localStorage.setItem('cosmic-sightlines:welcomed', '1'); } catch { /* ignore */ } });
   await page.goto('/');
   await expect(page.locator('canvas').first()).toBeVisible();
-  const button = page.locator('.topbar').getByRole('button', { name: 'Game', exact: true });
-  if (!(await button.isVisible())) await page.locator('.tools-toggle').click();
-  await button.click();
+  await pictures(page);
+  await (await tool(page, 'Game')).click();
   const box = page.locator('.gamebox');
   await expect(box).toBeVisible();
   await box.getByRole('checkbox').check();

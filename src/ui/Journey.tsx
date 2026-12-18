@@ -1,0 +1,77 @@
+/**
+ * The redesign's sense of a journey: a rail of the eight zoom levels down the edge of the view, a title
+ * that fades over the view on arriving at each, and a slow turn of the opening view until it is touched.
+ */
+import { useEffect } from 'react';
+import { ZOOM_LEVELS } from '../core/scale';
+import { engine, goToLevel } from '../engine';
+import { useApp } from '../state/store';
+
+/** One line for each level, shown under its title. */
+const LINES = [
+  'Home. Hubble and the space station circle a few hundred kilometers up.',
+  'A million and a half kilometers out, where Webb, Roman and Euclid keep station.',
+  'Eight planets around one star. Light takes hours to cross it.',
+  'The nearest stars, each at its measured distance.',
+  'Our galaxy: hundreds of billions of suns, and ours is one of them.',
+  'Andromeda, Triangulum and dozens of dwarf galaxies, bound together by gravity.',
+  'Galaxies gathered into walls and threads, hundreds of millions of light-years long.',
+  'As far as light has had time to reach us.',
+];
+
+/** The eight levels, farthest at the top; the next one out is a single click away. */
+export function ScaleRail() {
+  const level = useApp((s) => s.level);
+  const next = level < ZOOM_LEVELS.length ? ZOOM_LEVELS[level] : null;
+  return (
+    <nav className="rail" aria-label="Zoom levels, from Earth to the observable universe">
+      <ol>
+        {[...ZOOM_LEVELS].reverse().map((l) => (
+          <li key={l.index}>
+            <button className={l.index === level ? 'here' : ''} aria-current={l.index === level ? 'step' : undefined} onClick={() => goToLevel(l.index)} title={`${l.name}: ${l.blurb} (${l.index})`}>
+              <i aria-hidden="true" /><span>{l.name}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <button className="rail-next" onClick={() => goToLevel(next ? next.index : 1)}>
+        {next ? <><b>↑</b> Keep going<em>{next.name}</em></> : <><b>↓</b> Back home<em>Earth</em></>}
+      </button>
+    </nav>
+  );
+}
+
+/** The title of the place just arrived at, large over the view, fading by itself. */
+export function Chapter() {
+  const level = useApp((s) => s.level);
+  const focus = useApp((s) => s.focus);
+  const closeUp = level === 1 && focus !== 'earth' && focus !== 'eye';
+  const l = ZOOM_LEVELS[level - 1];
+  return (
+    <div className="chapter" key={closeUp ? focus : level} aria-hidden="true">
+      <small>{closeUp ? 'Close-up' : `Step ${level} of ${ZOOM_LEVELS.length}`}</small>
+      <h1>{closeUp ? engine.system.labelOf(focus) : l.name}</h1>
+      {!closeUp && <p>{LINES[level - 1]}</p>}
+    </div>
+  );
+}
+
+/** Turns the opening view of Earth very slowly until the visitor first touches anything. */
+export function useOpeningDrift(on: boolean): void {
+  useEffect(() => {
+    if (!on || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0, last = performance.now(), live = true;
+    const stop = () => { live = false; cancelAnimationFrame(raf); for (const e of EVENTS) window.removeEventListener(e, stop, true); };
+    const EVENTS = ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const;
+    for (const e of EVENTS) window.addEventListener(e, stop, { capture: true, passive: true });
+    const tick = (now: number) => {
+      if (!live) return;
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      const app = useApp.getState();
+      if (app.focus === 'earth' && app.level === 1 && app.viewMode !== 'look' && !app.tour && app.welcome === null) engine.cam.az += 0.014 * dt;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return stop;
+  }, [on]);
+}

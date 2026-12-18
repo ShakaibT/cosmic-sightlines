@@ -24,11 +24,11 @@ export function eclipseNow(): { solar: string | null; lunar: string | null } {
   const sun = g.relative('sun', 'earth'), moon = g.relative('moon', 'earth');
   const s = solarEclipseAt(sun, moon), l = lunarEclipseAt(sun, moon);
   let solar: string | null = null, lunar: string | null = null;
-  if (s.kind === 'partial') solar = `Partial solar eclipse: the edge of the Moon’s shadow is on Earth. Where it is deepest, ${percent(s.covered)} of the Sun’s disc is hidden.`;
+  if (s.kind === 'partial') solar = `Partial solar eclipse: the edge of the Moon’s shadow is on Earth. Where it is deepest, ${percent(s.covered)} of the Sun’s disk is hidden.`;
   else if (s.kind !== 'none') {
     const at = shadowPlace(sun, moon, engine.earthFixed);
-    solar = `${s.kind === 'total' ? 'Total' : 'Annular'} solar eclipse: the centre of the Moon’s shadow is on the ground${at ? ` at ${place(at)}` : ''}. ` +
-      (s.kind === 'total' ? 'The Sun is wholly hidden there.' : `The Moon is too far to cover the Sun: a ring is left, with ${percent(s.covered)} of the disc hidden.`);
+    solar = `${s.kind === 'total' ? 'Total' : 'Annular'} solar eclipse: the center of the Moon’s shadow is on the ground${at ? ` at ${place(at)}` : ''}. ` +
+      (s.kind === 'total' ? 'The Sun is wholly hidden there.' : `The Moon is too far to cover the Sun: a ring is left, with ${percent(s.covered)} of the disk hidden.`);
   }
   if (l.kind === 'total') lunar = 'Total lunar eclipse: the whole Moon is inside Earth’s umbra.';
   else if (l.kind === 'partial') lunar = `Partial lunar eclipse: ${percent(l.umbral)} of the Moon’s width is inside Earth’s umbra.`;
@@ -43,7 +43,7 @@ export function phaseWords(id: string): string | null {
     const p = moonPhase(g.relative('sun', 'earth'), g.relative('moon', 'earth'), ECLIPTIC_POLE);
     return `${p.name}, ${percent(p.lit)} lit`;
   }
-  return `${percent(litShare(g.relative(id, 'earth'), g.relative('sun', 'earth'), [0, 0, 0]))} of its disc lit`;
+  return `${percent(litShare(g.relative(id, 'earth'), g.relative('sun', 'earth'), [0, 0, 0]))} of its disk lit`;
 }
 
 /** Set the clock to the greatest moment of the next or previous eclipse and turn the view to it. Returns false when none was found. */

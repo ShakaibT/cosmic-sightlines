@@ -4,9 +4,9 @@
  *   npm run build:galaxies
  *
  * 1. Local Group and nearby dwarfs: McConnachie 2012 (AJ 144, 4), January 2021 public update,
- *    from the Canadian Astronomy Data Centre. Position, distance modulus, heliocentric velocity,
+ *    from the Canadian Astronomy Data Center. Position, distance modulus, heliocentric velocity,
  *    V magnitude. -> public/data/sky/localgroup.json
- * 2. Large-scale structure: 2MASS Redshift Survey (Huchra et al. 2012, ApJS 199, 26), catalogue
+ * 2. Large-scale structure: 2MASS Redshift Survey (Huchra et al. 2012, ApJS 199, 26), catalog
  *    v2.4. Heliocentric velocities are moved to the CMB frame with the Planck 2018 solar dipole
  *    and turned into distances with Hubble's law (H0 = 67.4 km/s/Mpc, Planck 2018).
  *    -> public/data/sky/galaxies.bin (Float32 x, y, z in Mpc, ICRS axes, Sun at the origin; then
@@ -100,18 +100,18 @@ for (const r of rows) {
     absMagV: good(r.Vmag) && r.Vmag < 90 ? +(r.Vmag - dmod).toFixed(2) : null,
   });
 }
-// The public catalogue file leaves out the Andromeda galaxy itself. Its row comes from the published
+// The public catalog file leaves out the Andromeda galaxy itself. Its row comes from the published
 // paper (McConnachie 2012, Table 2: distance modulus 24.47 ± 0.07, heliocentric velocity -300.0 km/s) and its
-// position from the 2MRS catalogue entry 00424433+4116074. No V magnitude is given there, so none is stored.
+// position from the 2MRS catalog entry 00424433+4116074. No V magnitude is given there, so none is stored.
 if (!local.some((g) => g.name === 'Andromeda'))
   local.push({ name: 'Andromeda', ra: 10.68471, dec: 41.26875, distKpc: +(10 ** (24.47 / 5 + 1) / 1000).toFixed(1), vHelio: -300.0, absMagV: null, addedFromPaper: true });
 await mkdir(OUT, { recursive: true });
 await writeFile(join(OUT, 'localgroup.json'), JSON.stringify({
   source: 'McConnachie 2012, AJ 144, 4; January 2021 public update (CADC)', url: LG_URL, builtUtc: new Date().toISOString(),
-  note: 'Distance from the catalogue distance modulus. absMagV = apparent V minus distance modulus (no extinction correction).',
+  note: 'Distance from the catalog distance modulus. absMagV = apparent V minus distance modulus (no extinction correction).',
   galaxies: local,
 }));
-console.log(`Local Group: ${local.length} of ${rows.length} catalogue rows have a distance`);
+console.log(`Local Group: ${local.length} of ${rows.length} catalog rows have a distance`);
 
 // ---- 2MRS ----
 const tgz = await cached(TMRS_URL, '2mrs_v240.tgz');
@@ -151,8 +151,8 @@ for (const line of text.split('\n')) {
 }
 await writeFile(join(OUT, 'galaxies.bin'), Buffer.from(new Float32Array(pts).buffer));
 await writeFile(join(OUT, 'galaxies.json'), JSON.stringify({
-  source: '2MASS Redshift Survey, Huchra et al. 2012, ApJS 199, 26; catalogue v2.4', url: TMRS_URL, builtUtc: new Date().toISOString(),
-  count: pts.length / 4, catalogueRows: total, droppedBelow200KmS: tooNear, frames: { localGroup: { kmS: LG.v, lDeg: 93, bDeg: -4, belowKmS: NEAR_KMS }, cmbAboveKmS: FAR_KMS }, h0: H0, dipole: { kmS: DIPOLE.v, lDeg: 264.021, bDeg: 48.253 },
+  source: '2MASS Redshift Survey, Huchra et al. 2012, ApJS 199, 26; catalog v2.4', url: TMRS_URL, builtUtc: new Date().toISOString(),
+  count: pts.length / 4, catalogRows: total, droppedBelow200KmS: tooNear, frames: { localGroup: { kmS: LG.v, lDeg: 93, bDeg: -4, belowKmS: NEAR_KMS }, cmbAboveKmS: FAR_KMS }, h0: H0, dipole: { kmS: DIPOLE.v, lDeg: 264.021, bDeg: 48.253 },
   layout: 'Float32 little-endian: x, y, z (Mpc, ICRS axes, Sun at origin), absolute K magnitude',
   note: 'Distances are comoving distances at the redshift of the flow velocity (flat matter + dark energy, Om 0.315): Local Group frame below 3,000 km/s, CMB frame above 6,000 km/s, a linear mix between. Peculiar velocities are not corrected, so clusters are stretched along the line of sight.',
 }));

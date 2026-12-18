@@ -5,11 +5,11 @@ const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2
 
 describe('HEALPix tiles', () => {
   it('puts the twelve base tiles where the standard does', () => {
-    // Faces 0-3 are centred at z = 2/3, faces 4-7 on the equator, faces 8-11 at z = -2/3.
+    // Faces 0-3 are centerd at z = 2/3, faces 4-7 on the equator, faces 8-11 at z = -2/3.
     expect(tilePoint(0, 0, 0.5, 0.5)[2]).toBeCloseTo(2 / 3, 12);
     const c4 = tilePoint(0, 4, 0.5, 0.5);
     expect(c4[2]).toBeCloseTo(0, 12);
-    expect(c4[0]).toBeCloseTo(1, 12); // face 4 is centred on longitude 0
+    expect(c4[0]).toBeCloseTo(1, 12); // face 4 is centerd on longitude 0
     expect(tilePoint(0, 9, 0.5, 0.5)[2]).toBeCloseTo(-2 / 3, 12);
     // The far corner of a north face is the pole.
     expect(tilePoint(0, 1, 1, 1)[2]).toBeCloseTo(1, 12);
@@ -19,7 +19,7 @@ describe('HEALPix tiles', () => {
     for (const npix of [0, 5, 11]) {
       const parent = tilePoint(0, npix, 0.25, 0.75);
       expect(dot(parent, parent)).toBeCloseTo(1, 12);
-      // Child 2 of a nested pixel has ix = 0, iy = 1: its centre is the parent's (0.25, 0.75).
+      // Child 2 of a nested pixel has ix = 0, iy = 1: its center is the parent's (0.25, 0.75).
       const child = tilePoint(1, npix * 4 + 2, 0.5, 0.5);
       expect(dot(parent, child)).toBeCloseTo(1, 12);
     }

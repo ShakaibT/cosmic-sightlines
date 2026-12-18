@@ -93,7 +93,7 @@ describe('merging exposures into pointings (the fetch script)', () => {
     expect(out[0].ra).toBeCloseTo(10.003, 2);
     for (let i = 0; i + 1 < out.length; i++) expect(out[i].end).toBeLessThanOrEqual(out[i + 1].start);
   });
-  it('uses the programme title when the target name says nothing, and marks calibration by majority', () => {
+  it('uses the program title when the target name says nothing, and marks calibration by majority', () => {
     const out = merge([[61000, 61000.002, 10, 10, 'FIELD', 'CAR-168: Backgrounds', 1, ''], [61000.003, 61000.005, 10, 10, 'FIELD', 'CAR-168: Backgrounds', 1, ''], [61000.006, 61000.008, 10, 10, 'FIELD', 'CAR-168: Backgrounds', 0, '']], 0.1);
     expect(out).toHaveLength(1);
     expect(out[0]).toMatchObject({ name: 'CAR-168: Backgrounds', cal: true });

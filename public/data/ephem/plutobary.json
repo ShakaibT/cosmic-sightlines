@@ -1,7 +1,7 @@
 {
   "key": "plutobary",
   "horizonsId": "9",
-  "name": "Pluto system barycentre",
+  "name": "Pluto system barycenter",
   "center": "sun",
   "fetchedUtc": "2026-12-11T03:58:20.648Z",
   "trajectoryNote": "",

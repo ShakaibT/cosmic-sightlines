@@ -32,13 +32,13 @@ export function openSystem(): OpenSystem | null {
   return { name: open, system, posPc: [h[1], h[2], h[3]], distPc, axes: orbitAxes([h[1] / distPc, h[2] / distPc, h[3] / distPc]), maxAu };
 }
 
-/** A point of the orbit plane, given in au, as kilometres from the camera. */
+/** A point of the orbit plane, given in au, as kilometers from the camera. */
 export function exoPointKm(o: OpenSystem, xy: [number, number]): Vec3 {
   const { side, toSun } = o.axes;
   return add(relToCamera(EXO), [(side[0] * xy[0] + toSun[0] * xy[1]) * AU_KM, (side[1] * xy[0] + toSun[1] * xy[1]) * AU_KM, (side[2] * xy[0] + toSun[2] * xy[1]) * AU_KM]);
 }
 
-/** Where planet `i` of the open system is now, kilometres from the camera; null if it has no orbit to draw. */
+/** Where planet `i` of the open system is now, kilometers from the camera; null if it has no orbit to draw. */
 export function exoPlanetKm(o: OpenSystem, i: number): Vec3 | null {
   const at = planetAt(o.system[1][i], o.system[0], engine.tt);
   return at ? exoPointKm(o, at.xy) : null;

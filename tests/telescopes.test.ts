@@ -142,7 +142,7 @@ describe('field of regard', () => {
 });
 
 describe('Earth occultation', () => {
-  it('blocks a 68-degree-radius disc from Hubble\'s altitude and almost nothing from L2', () => {
+  it('blocks a 68-degree-radius disk from Hubble\'s altitude and almost nothing from L2', () => {
     expect(earthBlockedRadiusDeg(R_EARTH_EQ_KM + 500)).toBeCloseTo(68.0, 0);
     expect(earthBlockedRadiusDeg(1.5e6)).toBeLessThan(0.25);
   });

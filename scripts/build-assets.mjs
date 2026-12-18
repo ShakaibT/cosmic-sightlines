@@ -7,7 +7,7 @@
  *   npm run build:assets -- stars     # one group: textures | moons | sky | stars | constellations
  *
  * Originals are cached in .cache/ (git-ignored); outputs go to public/textures and public/data/sky.
- * Sources and licences are listed in PLAN.md section 4.4 and shown in the app's credits.
+ * Sources and licenses are listed in PLAN.md section 4.4 and shown in the app's credits.
  */
 import { createWriteStream, existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -42,13 +42,13 @@ async function download(url, name) {
   return path;
 }
 
-async function texture(out, url, cacheName, { width, grey = false, quality = 88 } = {}) {
+async function texture(out, url, cacheName, { width, gray = false, quality = 88 } = {}) {
   const dest = join(TEX, out);
   if (existsSync(dest) && !FORCE) return;
   const src = await download(url, cacheName);
   let img = sharp(src, { limitInputPixels: false });
   if (width) img = img.resize({ width, height: width / 2, fit: 'fill' });
-  if (grey) img = img.greyscale();
+  if (gray) img = img.grayscale();
   await img.jpeg({ quality, mozjpeg: true }).toFile(dest);
   console.log(`  wrote textures/${out}`);
 }
@@ -58,9 +58,9 @@ async function textures() {
   // Earth: NASA Blue Marble Next Generation (December), Black Marble 2016, Blue Marble clouds, GEBCO bathymetry.
   await texture('earth_day.jpg', `${EO}/images/bmng/bmng-topography-bathymetry/december/world.topo.bathy.200412.3x21600x10800.jpg`, 'bmng_dec_21600.jpg', { width: 8192 });
   await texture('earth_night.jpg', `${EO}/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg`, 'blackmarble_2016_3km.jpg', { width: 8192 });
-  await texture('earth_clouds.jpg', `${EO}/content-feature/bluemarble/images/cloud_combined_2048.jpg`, 'cloud_combined_2048.jpg', { grey: true });
-  await texture('earth_bathymetry.jpg', `${EO}/images/bmng/bathymetry/gebco_08_rev_bath_5400x2700.jpg`, 'gebco_bath_5400.jpg', { width: 4096, grey: true });
-  // Moon: NASA SVS CGI Moon Kit (LROC WAC colour), 8k.
+  await texture('earth_clouds.jpg', `${EO}/content-feature/bluemarble/images/cloud_combined_2048.jpg`, 'cloud_combined_2048.jpg', { gray: true });
+  await texture('earth_bathymetry.jpg', `${EO}/images/bmng/bathymetry/gebco_08_rev_bath_5400x2700.jpg`, 'gebco_bath_5400.jpg', { width: 4096, gray: true });
+  // Moon: NASA SVS CGI Moon Kit (LROC WAC color), 8k.
   await texture('moon.jpg', `${SVS}/a004700/a004720/lroc_color_poles_8k.tif`, 'lroc_color_poles_8k.tif', { width: 8192 });
   // Sun and planets: Solar System Scope (CC BY 4.0), the largest file the site offers for each.
   // Its "8k" Sun, Jupiter and Saturn files are really 4096 wide; Uranus and Neptune exist only at 2k.
@@ -79,7 +79,7 @@ async function textures() {
 /**
  * Moons and dwarf planets a spacecraft has mapped: real mosaics from USGS Astrogeology and NASA's
  * Photojournal (all public domain). Each is written 4096 pixels wide with longitude 0 in the middle
- * and east to the right, the layout every body map here uses; `centre` is the longitude at the
+ * and east to the right, the layout every body map here uses; `center` is the longitude at the
  * middle of the source file (from its GeoTIFF header), so a 180 means the picture is rolled half way.
  * Unmapped ground is left black, as in the sources. Eris, Makemake and Haumea have never been
  * visited, so no map of them exists.
@@ -102,13 +102,13 @@ const MOON_MAPS = [
 async function moons() {
   console.log('moons and dwarf planets');
   const W = 4096, H = 2048;
-  for (const [id, url, centre] of MOON_MAPS) {
+  for (const [id, url, center] of MOON_MAPS) {
     const dest = join(TEX, `${id}.jpg`);
     if (existsSync(dest) && !FORCE) continue;
     const src = await download(url, `moonmap_${id}.tif`);
     const { data, info } = await sharp(src, { limitInputPixels: false }).resize({ width: W, height: H, fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     const c = info.channels, out = Buffer.alloc(data.length);
-    const shift = centre === 180 ? W / 2 : 0;
+    const shift = center === 180 ? W / 2 : 0;
     for (let y = 0; y < H; y++) {
       const row = y * W * c;
       for (let x = 0; x < W; x++) data.copy(out, row + ((x + shift) % W) * c, row + x * c, row + x * c + c);
@@ -151,8 +151,8 @@ async function sky() {
   console.log('sky');
   const dest = join(TEX, 'milkyway.jpg');
   if (existsSync(dest) && !FORCE) return;
-  // NASA SVS Deep Star Maps 2020 (id 4851): Milky Way background with the bright catalogue stars removed,
-  // so the app's own star points sit on top. Celestial (ICRS) plate carree, centred on RA 0h, RA increasing
+  // NASA SVS Deep Star Maps 2020 (id 4851): Milky Way background with the bright catalog stars removed,
+  // so the app's own star points sit on top. Celestial (ICRS) plate carree, centerd on RA 0h, RA increasing
   // to the left. The source is linear HDR OpenEXR; it is tone-mapped here to an 8-bit sRGB JPEG.
   const src = await download(`${SVS}/a004800/a004851/milkyway_2020_8k.exr`, 'milkyway_2020_8k.exr');
   const { EXRLoader } = await import('three/examples/jsm/loaders/EXRLoader.js');
@@ -177,8 +177,8 @@ async function sky() {
   console.log(`  wrote textures/milkyway.jpg (${width}x${height})`);
 }
 
-/** B-V colour index to linear-ish RGB via effective temperature (Ballesteros 2012) and a blackbody fit. */
-function colourFromBV(bv) {
+/** B-V color index to linear-ish RGB via effective temperature (Ballesteros 2012) and a blackbody fit. */
+function colorFromBV(bv) {
   const ci = Number.isFinite(bv) ? Math.max(-0.4, Math.min(2.0, bv)) : 0.6;
   const t = 4600 * (1 / (0.92 * ci + 1.7) + 1 / (0.92 * ci + 0.62));
   // Tanner Helland's blackbody approximation, valid 1000-40000 K.
@@ -210,7 +210,7 @@ async function gaiaBright() {
     if (!existsSync(path)) {
       process.stdout.write(`  fetching ${name} … `);
       const q = `SELECT g.source_id, g.ra, g.dec, g.parallax, g.parallax_over_error, g.pmra, g.pmdec, g.radial_velocity, g.phot_g_mean_mag, g.bp_rp, h.original_ext_source_id AS hip `
-        + `FROM gaiadr3.gaia_source AS g LEFT JOIN gaiadr3.hipparcos2_best_neighbour AS h ON h.source_id = g.source_id `
+        + `FROM gaiadr3.gaia_source AS g LEFT JOIN gaiadr3.hipparcos2_best_neighbor AS h ON h.source_id = g.source_id `
         + `WHERE g.phot_g_mean_mag < 9 AND g.ra >= ${(360 / SLICES) * k} AND g.ra < ${(360 / SLICES) * (k + 1)}`;
       const TAP = 'https://gea.esac.esa.int/tap-server/tap/async';
       const start = await fetch(TAP, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ REQUEST: 'doQuery', LANG: 'ADQL', FORMAT: 'csv', PHASE: 'run', QUERY: q }) });
@@ -277,8 +277,8 @@ async function stars() {
   }
 
   const gaia = await gaiaBright();
-  // Gaia measures brightness in its own wide band. Stars that are in both catalogues give the
-  // conversion to the V magnitudes and B-V colours the rest of the app uses.
+  // Gaia measures brightness in its own wide band. Stars that are in both catalogs give the
+  // conversion to the V magnitudes and B-V colors the rest of the app uses.
   const fx = [], fv = [], fc = [];
   for (const g of gaia) {
     const h = g.hip ? byHip.get(g.hip) : null;
@@ -287,7 +287,7 @@ async function stars() {
   const gMinusV = fitPoly(fx, fv, 3), bMinusV = fitPoly(fx, fc, 3);
   const rms = (c, ys) => Math.sqrt(fx.reduce((s, x, k) => s + (poly(c, x) - ys[k]) ** 2, 0) / fx.length);
   const fit = { pairs: fx.length, gMinusV, gMinusVRms: rms(gMinusV, fv), bMinusV, bMinusVRms: rms(bMinusV, fc) };
-  console.log(`  ${fit.pairs} stars in both catalogues; G-V fitted to ${fit.gMinusVRms.toFixed(3)} mag rms, B-V to ${fit.bMinusVRms.toFixed(3)}`);
+  console.log(`  ${fit.pairs} stars in both catalogs; G-V fitted to ${fit.gMinusVRms.toFixed(3)} mag rms, B-V to ${fit.bMinusVRms.toFixed(3)}`);
 
   const rows = [], stills = [];
   let fromGaiaOnly = 0, fromBoth = 0, noMotion = 0;
@@ -303,12 +303,12 @@ async function stars() {
       s = { pos: dir.map((v) => v * FAR_PC), vel: [0, 0, 0], known: false, hasRv: false, dist: FAR_PC, still: true };
     }
     const x = Number.isFinite(g.bpRp) ? Math.max(-0.5, Math.min(3, g.bpRp)) : NaN;
-    // A star in both keeps HYG's magnitude and colour and takes Gaia's place and motion.
+    // A star in both keeps HYG's magnitude and color and takes Gaia's place and motion.
     const mag = h ? h.mag : Number.isFinite(x) ? g.g - poly(gMinusV, x) : g.g;
     const ci = h && Number.isFinite(h.ci) ? h.ci : Number.isFinite(x) ? poly(bMinusV, x) : NaN;
     if (h) { if (h.used) continue; h.used = true; fromBoth++; } else if (!s.still) fromGaiaOnly++;
     // A position-only star waits: if HYG has the same star with a motion (several of the brightest), HYG's is the one to keep.
-    (s.still ? stills : rows).push({ ...s, hasPm: !s.still, mag, abs: absMag(mag, s.known ? s.dist : FAR_PC), rgb: colourFromBV(ci), from: h ? 'both' : 'gaia' });
+    (s.still ? stills : rows).push({ ...s, hasPm: !s.still, mag, abs: absMag(mag, s.known ? s.dist : FAR_PC), rgb: colorFromBV(ci), from: h ? 'both' : 'gaia' });
   }
   // What Gaia does not have (it misses most of the brightest stars) comes from HYG. A HYG star with a
   // Gaia star within 5 arcseconds of it and of similar brightness is the same star and is left out.
@@ -322,7 +322,7 @@ async function stars() {
     const twin = (grid.get(cell(h.pos)) ?? []).some((r) => { const rd = Math.hypot(...r.pos); return Math.acos(Math.min(1, (u[0] * r.pos[0] + u[1] * r.pos[1] + u[2] * r.pos[2]) / rd)) < (5 / 3600) * (Math.PI / 180) && Math.abs(r.mag - h.mag) < 1.5; });
     if (twin) { twins++; continue; }
     fromHyg++;
-    rows.push({ pos: h.pos, vel: h.vel, known: h.known, hasRv: h.hasRv, hasPm: h.hasPm, mag: h.mag, abs: h.abs, rgb: colourFromBV(h.ci), from: 'hyg' });
+    rows.push({ pos: h.pos, vel: h.vel, known: h.known, hasRv: h.hasRv, hasPm: h.hasPm, mag: h.mag, abs: h.abs, rgb: colorFromBV(h.ci), from: 'hyg' });
   }
   let stillKept = 0;
   for (const g of stills) {
@@ -337,7 +337,7 @@ async function stars() {
   await writeFile(join(SKY, 'stars-faint.bin'), packStars(faint));
   const count = (f) => kept.filter(f).length;
   await writeFile(join(SKY, 'stars.json'), JSON.stringify({
-    source: 'Gaia DR3 (ESA/Gaia/DPAC) for positions, distances and motions where it has the star; HYG Database v4.4, https://codeberg.org/astronexus/hyg (CC BY-SA 4.0) for the rest and for V magnitudes and colours',
+    source: 'Gaia DR3 (ESA/Gaia/DPAC) for positions, distances and motions where it has the star; HYG Database v4.4, https://codeberg.org/astronexus/hyg (CC BY-SA 4.0) for the rest and for V magnitudes and colors',
     epoch: 'J2000.0', magLimit: MAG_LIMIT, brightLimit: BRIGHT_LIMIT, count: bright.length, faintCount: faint.length,
     withoutDistance: count((r) => !r.known), withRadialVelocity: count((r) => r.hasRv), withoutMotion: count((r) => !r.hasPm),
     fromGaia: count((r) => r.from !== 'hyg'), fromHygOnly: count((r) => r.from === 'hyg'), gaiaToJohnson: fit,

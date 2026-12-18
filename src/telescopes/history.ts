@@ -99,7 +99,7 @@ export function targetFrame(dir: Vec3, toSun: Vec3): Mat3 {
   return [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]];
 }
 
-/** Archive target names are upper case with dashes ("NGC-253"); programme titles are left as written. */
+/** Archive target names are upper case with dashes ("NGC-253"); program titles are left as written. */
 export function prettyTarget(name: string): string {
   if (!name) return 'an unnamed field';
   if (/[a-z]/.test(name)) return name;
@@ -107,8 +107,8 @@ export function prettyTarget(name: string): string {
 }
 
 /**
- * For each sky cell (centre RA, Dec in degrees), the time (seconds since the epoch) of the first
- * pointing within `radiusDeg` of its centre, or 0 if none. Cells and pointings are matched through
+ * For each sky cell (center RA, Dec in degrees), the time (seconds since the epoch) of the first
+ * pointing within `radiusDeg` of its center, or 0 if none. Cells and pointings are matched through
  * half-degree declination bands, so the cost stays near the number of pointings.
  */
 export function firstCovered(log: PointingLog, cells: [number, number][], radiusDeg: number): Uint32Array {

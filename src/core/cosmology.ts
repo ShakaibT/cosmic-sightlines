@@ -1,8 +1,8 @@
 /**
- * Looking far is looking back: how long light has been travelling.
+ * Looking far is looking back: how long light has been traveling.
  *
  * Nearby (inside the Local Group) that is simply distance over the speed of light. Farther out, space has
- * expanded while the light travelled, so the time comes from the expansion history: the same flat
+ * expanded while the light traveled, so the time comes from the expansion history: the same flat
  * matter + dark-energy model the galaxy map already uses (Planck 2018 VI: H0 = 67.4 km/s/Mpc,
  * Omega_m = 0.315, radiation neglected).
  */

@@ -26,14 +26,14 @@ export function About() {
       <h3>Images</h3>
       <ul className="credits">
         {images.map((im) => (
-          <li key={im.id}><b>{im.title}</b> <span className="dim">({telescopeInfo(im.telescope).label})</span> — {im.m.release.credit ?? 'NASA'}{im.m.release.imageProcessing ? `; image processing: ${im.m.release.imageProcessing}` : ''}. <a href={im.m.pageUrl} target="_blank" rel="noreferrer">Source page</a>{im.m.licence ? <span className="dim"> · {im.m.licence.replace('Creative Commons Attribution 4.0 International License', 'CC BY 4.0')}{im.m.tiles?.local ? '; resized and cut into tiles for this site' : ''}</span> : im.m.tiles?.local ? <span className="dim"> · resized and cut into tiles for this site</span> : null}</li>
+          <li key={im.id}><b>{im.title}</b> <span className="dim">({telescopeInfo(im.telescope).label})</span> — {im.m.release.credit ?? 'NASA'}{im.m.release.imageProcessing ? `; image processing: ${im.m.release.imageProcessing}` : ''}. <a href={im.m.pageUrl} target="_blank" rel="noreferrer">Source page</a>{im.m.license ? <span className="dim"> · {im.m.license.replace('Creative Commons Attribution 4.0 International License', 'CC BY 4.0')}{im.m.tiles?.local ? '; resized and cut into tiles for this site' : ''}</span> : im.m.tiles?.local ? <span className="dim"> · resized and cut into tiles for this site</span> : null}</li>
         ))}
       </ul>
 
       <h3>Data and software</h3>
       <ul className="credits">
         {CREDITS.map((c) => (
-          <li key={c.what}><b>{c.what}</b> — {c.url ? <a href={c.url} target="_blank" rel="noreferrer">{c.source}</a> : c.source}. <span className="dim">{c.licence}.</span></li>
+          <li key={c.what}><b>{c.what}</b> — {c.url ? <a href={c.url} target="_blank" rel="noreferrer">{c.source}</a> : c.source}. <span className="dim">{c.license}.</span></li>
         ))}
         <li><b>Built with</b> — React, Three.js, React Three Fiber, postprocessing, Zustand, Vite, Vitest. <span className="dim">MIT.</span></li>
       </ul>

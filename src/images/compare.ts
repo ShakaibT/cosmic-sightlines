@@ -10,7 +10,7 @@ import type { SkyImage } from './catalog';
  */
 export interface Comparison { a: string; b: string; split: number; show: 'split' | 'a' | 'b'; blink: boolean }
 
-/** Whether two mapped images share any sky: a corner, edge point or the centre of one lies inside the other. */
+/** Whether two mapped images share any sky: a corner, edge point or the center of one lies inside the other. */
 export function overlaps(a: SkyImage, b: SkyImage): boolean {
   if (a.id === b.id || !a.wcs || !b.wcs || !a.m.tiles || !b.m.tiles) return false;
   const inside = (x: SkyImage, y: SkyImage) => y.wcs!.contains(x.dir) || x.wcs!.outline(12).some((v) => y.wcs!.contains(v));

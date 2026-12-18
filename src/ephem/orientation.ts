@@ -43,7 +43,7 @@ const ECLIPTIC_NORTH: Vec3 = [0, -Math.sin(23.4392911 * DEG), Math.cos(23.439291
  *
  * Which of the two poles is "north" follows the IAU: for a planet's moon it is the one on the north
  * side of the solar system's plane (so backwards-orbiting Triton still has north up); for the dwarf
- * planet Pluto and its moon Charon it is the one the spin is anticlockwise about.
+ * planet Pluto and its moon Charon it is the one the spin is counterclockwise about.
  */
 export function lockedFrame(r: Vec3, rLater: Vec3, spinPole: boolean): Mat3 {
   let z = normalize(cross(r, rLater));

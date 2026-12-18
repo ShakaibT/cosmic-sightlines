@@ -24,13 +24,13 @@ export function retarded(observer: Vec3, posAt: (ttDays: number) => Vec3, ttDays
   return { seconds, pos };
 }
 
-/** Position relative to the solar-system barycentre, km (the Moon's is Earth's plus its own). */
+/** Position relative to the solar-system barycenter, km (the Moon's is Earth's plus its own). */
 export function barycentric(key: BodyKey, ttDays: number): Vec3 {
   return key === 'moon' ? add(bodyPosition('earth', ttDays).pos, bodyPosition('moon', ttDays).pos) : bodyPosition(key, ttDays).pos;
 }
 
 export interface Seen {
-  /** How long ago the light now reaching Earth's centre left the body, seconds. */
+  /** How long ago the light now reaching Earth's center left the body, seconds. */
   seconds: number;
   /** From where the body is now to where Earth sees it, km. */
   offset: Vec3;

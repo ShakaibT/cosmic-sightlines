@@ -4,12 +4,13 @@
  * of Earth still cover it.
  *
  * Nothing switches abruptly:
- *  - the whole layer fades in while Earth is still a small disc, long before its surface can be made out;
+ *  - the whole layer fades in while Earth is still a small disk, long before its surface can be made out;
  *  - a coarse copy of the day's view of the whole globe is always underneath, so there is never a gap;
  *  - tiles fade in when they arrive, and the ones they replace stay until every replacement is on screen,
  *    then fade out;
  *  - tiles one level coarser, and those for the height the zoom is heading to, are fetched ahead of need.
  */
+import { parallelOr } from '../detail';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -71,7 +72,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-const SEG = 12, MAX_LOADING = 10, KEEP = MEMORY.earthTiles, RETRY_MS = 60_000, FADE_PER_SEC = 2.5, PER_VIEW = 40;
+const SEG = 12, MAX_LOADING = parallelOr(10), KEEP = MEMORY.earthTiles, RETRY_MS = 60_000, FADE_PER_SEC = 2.5, PER_VIEW = 40;
 /** How long the tiles are kept after Earth's close view is left, in case the camera comes straight back. */
 const OFF_KEEP_MS = 30_000;
 /** The whole globe at this level of the day's view is kept underneath everything else. */
@@ -79,7 +80,7 @@ const UNDERLAY_Z = 2;
 
 /**
  * A tile's patch of the globe. Given heights, the patch is raised to the terrain (true scale) and gets a
- * skirt hanging from its edges, which hides the hairline gaps between neighbours of different detail.
+ * skirt hanging from its edges, which hides the hairline gaps between neighbors of different detail.
  */
 function tileGeometry(t: Tile, heightKm?: (u: number, v: number) => number): THREE.BufferGeometry {
   const seg = heightKm ? RELIEF_SEG : SEG, grid = (seg + 1) ** 2, count = grid + (heightKm ? 4 * (seg + 1) : 0);
@@ -121,8 +122,8 @@ function tileGeometry(t: Tile, heightKm?: (u: number, v: number) => number): THR
 }
 
 interface Entry { tile: Tile; mesh: THREE.Mesh | null; state: 'loading' | 'ready' | 'failed'; used: number; failedAt: number; fade: { value: number }; target: 0 | 1; /** Raised to the terrain. */ raised?: boolean }
-/** One height tile: metres for each pixel once it has arrived. */
-interface Heights { state: 'loading' | 'ready' | 'failed'; metres: Float32Array | null; used: number }
+/** One height tile: meters for each pixel once it has arrived. */
+interface Heights { state: 'loading' | 'ready' | 'failed'; meters: Float32Array | null; used: number }
 /** One kind of picture (the day's view, or the ground map) and the tiles of it now on screen. */
 interface Stack { source: TileSource; order: number; opacity: { value: number }; gain: { value: number }; /** How strongly ground pictures show on the night side. */ dark: { value: number }; shown: Set<Entry>; night?: boolean; /** Ground pictures, shown faintly at night too. */ land?: boolean }
 
@@ -176,7 +177,7 @@ export function EarthTiles({ sunDir, shade }: { sunDir: THREE.Vector3; shade: { 
         vertexShader: BODY_VERT, fragmentShader: TILE_FRAG,
         uniforms: { sunDir: { value: sunDir }, sunAt: shade.sunAt, caster: shade.caster, map: { value: tex }, fade: e.fade, opacity: stack.opacity, nightSide: { value: stack.night ? 1 : 0 }, nightGround: stack.dark, gain: stack.gain, lift: { value: 0 } },
         depthTest: false, depthWrite: false,
-        // Colours arrive already multiplied by their strength, so one tile can both cover (by day) and add light (by night).
+        // Colors arrive already multiplied by their strength, so one tile can both cover (by day) and add light (by night).
         blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
       });
       e.mesh = new THREE.Mesh(tileGeometry(tile), mat);
@@ -200,7 +201,7 @@ export function EarthTiles({ sunDir, shade }: { sunDir: THREE.Vector3; shade: { 
     const key = tileKey(t), had = heights.get(key);
     if (had) { had.used = now; return had; }
     if (!pixels || st.current.heightsLoading >= 4) return null;
-    const h: Heights = { state: 'loading', metres: null, used: now };
+    const h: Heights = { state: 'loading', meters: null, used: now };
     heights.set(key, h);
     st.current.heightsLoading++;
     const img = new Image();
@@ -210,7 +211,7 @@ export function EarthTiles({ sunDir, shade }: { sunDir: THREE.Vector3; shade: { 
       try {
         pixels.clearRect(0, 0, TILE_PX, TILE_PX);
         pixels.drawImage(img, 0, 0, TILE_PX, TILE_PX);
-        h.metres = decodeTerrarium(pixels.getImageData(0, 0, TILE_PX, TILE_PX).data);
+        h.meters = decodeTerrarium(pixels.getImageData(0, 0, TILE_PX, TILE_PX).data);
         h.state = 'ready';
       } catch { h.state = 'failed'; }
     };
@@ -224,10 +225,10 @@ export function EarthTiles({ sunDir, shade }: { sunDir: THREE.Vector3; shade: { 
     const src = reliefSource(e.tile);
     if (!src) return;
     const h = heightsFor(src.tile, now);
-    if (h?.state !== 'ready' || !h.metres) return;
-    const metres = h.metres;
+    if (h?.state !== 'ready' || !h.meters) return;
+    const meters = h.meters;
     e.mesh.geometry.dispose();
-    e.mesh.geometry = tileGeometry(e.tile, (u, v) => sampleHeight(metres, src.u0 + u * src.span, src.v0 + v * src.span) / 1000);
+    e.mesh.geometry = tileGeometry(e.tile, (u, v) => sampleHeight(meters, src.u0 + u * src.span, src.v0 + v * src.span) / 1000);
     const m = e.mesh.material as THREE.ShaderMaterial;
     m.depthTest = true;
     m.depthWrite = true;
@@ -240,7 +241,7 @@ export function EarthTiles({ sunDir, shade }: { sunDir: THREE.Vector3; shade: { 
   const heightAt = (lon: number, lat: number): number => {
     for (let z = TERRAIN_MAX_Z; z >= RELIEF_MIN_Z - 2; z--) {
       const { x, y } = mercatorXY(lon, lat, z), h = heights.get(tileKey({ z, x: Math.floor(x), y: Math.floor(y) }));
-      if (h?.metres) return sampleHeight(h.metres, x - Math.floor(x), y - Math.floor(y)) / 1000;
+      if (h?.meters) return sampleHeight(h.meters, x - Math.floor(x), y - Math.floor(y)) / 1000;
     }
     return 0;
   };

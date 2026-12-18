@@ -30,7 +30,7 @@ export function captureView(): ViewLink {
   const v: ViewLink = date ? { utcMs: date.getTime() } : { ttDays: engine.tt };
   if (!app.playing) v.paused = true;
 
-  // Where the screen centre points: straight at the swing target if one is pending, else the current angles.
+  // Where the screen center points: straight at the swing target if one is pending, else the current angles.
   const t = cam.lookTarget;
   // Kept within one turn: the camera's own angle grows without limit as the view is dragged round.
   const azDeg = (t ? Math.atan2(-t[1], -t[0]) : cam.az) / DEG;
@@ -94,7 +94,7 @@ const lookDir = (azDeg: number, elDeg: number): Vec3 => {
 /**
  * Put the simulation into the view a link describes, at once (no fly-in). Time and camera fields the
  * link leaves out keep their current values; ids that name nothing are ignored. Call once the spacecraft paths and
- * the image list have loaded, or a link that points at them cannot be honoured.
+ * the image list have loaded, or a link that points at them cannot be honored.
  */
 export function applyView(given: ViewLink): void {
   let v = given;

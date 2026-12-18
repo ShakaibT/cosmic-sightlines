@@ -137,8 +137,8 @@ export function orbitAxes(dir: Vec3): { toSun: Vec3; side: Vec3; up: Vec3 } {
   return { toSun, side, up };
 }
 
-/** A star's colour from its temperature, for the drawn disc (a plain blackbody-like ramp, not measured). */
-export function starColour(teff: number | null): string {
+/** A star's color from its temperature, for the drawn disk (a plain blackbody-like ramp, not measured). */
+export function starColor(teff: number | null): string {
   const t = teff ?? T_SUN;
   if (t < 3000) return '#ff9a5c';
   if (t < 4000) return '#ffb67a';

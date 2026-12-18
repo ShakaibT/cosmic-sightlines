@@ -166,7 +166,7 @@ export function gameClick(dir: Vec3): void {
   if (guessing()) useGame.setState({ pending: dir });
 }
 /** Mark the middle of the view (for keyboards and for screens too small to tap precisely). */
-export function markCentre(): void {
+export function markCenter(): void {
   const d = engine.camDir;
   gameClick([-d[0], -d[1], -d[2]]);
 }

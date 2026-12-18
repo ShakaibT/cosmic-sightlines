@@ -4,7 +4,7 @@ import { shareUrl } from '../state/share';
 import { APP_NAME, AUTHOR } from './credits';
 import { useTick } from './hooks';
 
-/** While recording: elapsed time and a stop button. Afterwards, briefly, what was saved. Neither is in the video. */
+/** While recording: elapsed time and a stop button. Afterward, briefly, what was saved. Neither is in the video. */
 export function CaptureStatus() {
   const recording = useCapture((s) => s.recording);
   const note = useCapture((s) => s.note);

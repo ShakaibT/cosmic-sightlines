@@ -58,7 +58,7 @@ describe('a reel’s scenes over the length of the clip', () => {
     // Every one of them fits in memory for the length of a reel at 60 frames a second.
     for (const k of Object.keys(EXPORT_SIZES) as ExportSize[]) { const d = exportDims(k, true); expect(maxVideoSeconds(d.w, d.h, 60), k).toBeGreaterThanOrEqual(MIN_REEL_SECONDS); }
   });
-  it('zooms evenly in ratio, not in kilometres', () => {
+  it('zooms evenly in ratio, not in kilometers', () => {
     expect(logBetween(10, 1000, 0)).toBeCloseTo(10, 9);
     expect(logBetween(10, 1000, 0.5)).toBeCloseTo(100, 9);
     expect(logBetween(10, 1000, 1)).toBeCloseTo(1000, 9);

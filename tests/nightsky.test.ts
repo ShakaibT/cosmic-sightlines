@@ -29,7 +29,7 @@ describe('the sky from a place on the ground', () => {
       const [lat, lon, h, iso] = places[where], { tt, frame } = frameAt(iso, lat, lon);
       const sys = new SolarSystem();
       sys.update(tt);
-      // From the observer's own spot on the surface, not Earth's centre: the Moon shifts by up to a degree.
+      // From the observer's own spot on the surface, not Earth's center: the Moon shifts by up to a degree.
       const up = frame.up;
       const earth = sys.graph.relative(body, 'earth');
       const r = 6378.137 + h; // near enough for a direction: the flattening moves the spot by under 22 km
@@ -108,7 +108,7 @@ describe('pointing a phone at the sky', () => {
   it('reads where the back of the phone points', () => {
     expect(deg(deviceLook(0, 0, 0))[0]).toBe(-90);          // flat on a table, screen up: its back faces the ground
     expect(deg(deviceLook(0, 90, 0))).toEqual([0, 0]);      // held upright, top to the sky, facing north
-    expect(deg(deviceLook(90, 90, 0))).toEqual([0, 270]);   // turned a quarter turn anticlockwise: west
+    expect(deg(deviceLook(90, 90, 0))).toEqual([0, 270]);   // turned a quarter turn counterclockwise: west
     expect(deg(deviceLook(270, 90, 0))).toEqual([0, 90]);   // east
     expect(deg(deviceLook(0, 135, 0))).toEqual([45, 0]);    // tipped back to look half way up, north
     expect(deg(deviceLook(0, 180, 0))[0]).toBe(90);         // screen down overhead: straight up

@@ -148,13 +148,18 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
   only the simulation. C or Esc brings them back. Under **Clear view** in the left menu you choose
   what it keeps: the timeline, scale bar, image strip or details panel, and any of the guide layers
   or the body labels. The choices are remembered on your device; they are not part of a copied link.
-- **Left menu**: Go to, Motions, Layers, Clear view and Notes each fold away, and the menu remembers
-  which are open. "Hide" tucks the whole menu into a small tab at the left edge; the Layers button
-  in the top bar does the same. On a wide screen it reopens as you left it.
+- **Layout** (since 2026-12-17): the page opens on the view with a title over it and the side panels shut.
+  The top bar reads Explore (places to go), Pictures (the tray of telescope pictures), Tours, Views (sky
+  map, night sky, size line-up, measure, daily game) and Capture, then icons for Layers, Copy link,
+  Details, Settings and About. A rail down the left edge marks the eight zoom levels, with "Keep going"
+  for the next one out, and a title fades over the view on arriving at each. Zoom in, zoom out, reset and
+  clear view sit at the bottom right. The layout before this one is still at `?ui=1`.
+- **Explore and Layers** (left sheet): each section folds away. Explore lists places; Layers holds the
+  motions, what is drawn, the clear view and notes.
 - **Compare two telescopes.** When two pictures cover the same sky (Orion from Roman and Hubble; the Pillars of Creation, the Crab and the Tarantula from Hubble and Webb; Webb's Cosmic Cliffs and Sagittarius C inside Roman's frames), the image panel offers "Compare with ...". A divider appears over the sky: one telescope's picture on its left, the other's on its right. Drag it, or focus it and use the arrow keys. "Blink" shows the two in turn, "Swap" changes sides, Esc or "Done" ends it. It works at every zoom, and "Copy link" keeps the pair and the divider's place.
 - **Camera fields of view** (Layers → Telescope images, or Overlays on an image panel): the detector layout of Roman's Wide Field Instrument, Hubble's ACS and WFC3 and Webb's NIRCam and MIRI, drawn to scale with the full Moon's disc, around the selected image or the middle of the view. Shapes and sizes are from STScI's aperture files; the roll is illustrative.
 - **Telescope filter** (left of the image strip): All, Roman, Webb or Hubble. Choosing one telescope limits both the strip and what is drawn on the sky, so overlapping pictures (Hubble's Orion inside Roman's, for example) can be seen one at a time.
-- **Images** (strip under the top bar): click one to select it. The panel on the right then
+- **Images** (Pictures in the top bar opens the tray): click one to select it. The panel on the right then
   offers three viewpoints: **From Roman** (at the observation time; drag to pan, scroll to zoom to
   single detector pixels), **From Earth** (a ground observatory, with altitude and rise/set), and
   **God view** (outside, with the line of sight). **Show its distance in 3D** steps back until the
@@ -249,7 +254,7 @@ sub-metre imagery (none is openly licensed worldwide).
 
 ## Size line-up
 
-*Sizes* in the top bar stands bodies side by side at one true scale, away from everything else. It
+*Views → Size line-up* stands bodies side by side at one true scale, away from everything else. It
 opens on the ladder: Hubble, the space station, the asteroid Bennu, Halley's Comet, Ceres, the Moon,
 Earth, Jupiter, the Sun, then Pollux, Arcturus, Rigel, Betelgeuse and VY Canis Majoris. *Larger* and
 *Smaller* walk along the row, each newcomer shown beside the one before it while the view pulls back;
@@ -278,7 +283,7 @@ size is disputed. Sources are named beside each body in the panel and in `src/sk
 
 ## Daily game: Where in the sky?
 
-*Game* in the top bar (or the address with `?game=1`) shows one telescope picture a day with its
+*Views → Daily game* (or the address with `?game=1`) shows one telescope picture a day with its
 name hidden. Turn the sky, click where you think the picture sits, and press *Guess here*; you have
 five guesses. A click inside the picture's own outline is a hit; a miss is measured from your mark to
 the middle of the picture, and you are told how far off you were and which way to go. At the end the
@@ -307,7 +312,7 @@ https://…/?game=1
 
 ## Night sky
 
-*Night sky* in the top bar stands the camera on the ground at a place of your choosing and shows where the
+*Views → Night sky* stands the camera on the ground at a place of your choosing and shows where the
 images, and the telescopes that took them, are in that sky.
 
 - **Place**: *Use my location* (the browser asks first), a city from a list of about 1,250 kept inside the app,
@@ -332,6 +337,15 @@ space). It is generated in the browser as it plays, so nothing is downloaded. It
 and starts with your first click or key press (browsers do not let a page make sound before that). The choice
 is remembered on your device, it rests while the tab is hidden, it never plays in an embedded view, and a kiosk
 screen stays silent unless `music=1` is added to its address.
+
+## Detail and data
+
+*Settings → Detail and data* sets how much the site downloads and keeps. Automatic judges by the device.
+Data saver, Balanced, High detail and Everything are presets; "Fine tune" sets the memory for pictures,
+how many downloads run at once, whether full-size maps are fetched ahead, and whether extras are skipped.
+Memory and download changes take effect after a reload. Phones and tablets are held to Medium memory
+whatever is chosen. There is no cap in megabits a second: the number of downloads at once is the nearest
+control. The choice is kept on your device.
 
 ## Kiosk mode (classroom or museum screen)
 

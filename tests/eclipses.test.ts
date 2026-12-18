@@ -13,14 +13,14 @@ const SECOND = 1 / 86_400;
 const POLE: Vec3 = apply(transpose(ICRS_TO_ECLIPTIC), [0, 0, 1]);
 const SUN: Ball = { pos: [AU_KM, 0, 0], radiusKm: R_SUN_KM };
 
-describe('two discs', () => {
+describe('two disks', () => {
   it('share nothing apart, the smaller one when nested, and half of each lens in between', () => {
     expect(discOverlap(1, 1, 2)).toBe(0);
     expect(discOverlap(2, 1, 0.5)).toBeCloseTo(Math.PI, 12);
     expect(discOverlap(1, 2, 0)).toBeCloseTo(Math.PI, 12);
-    // Two unit discs one radius apart: 2pi/3 - sqrt(3)/2.
+    // Two unit disks one radius apart: 2pi/3 - sqrt(3)/2.
     expect(discOverlap(1, 1, 1)).toBeCloseTo((2 * Math.PI) / 3 - Math.sqrt(3) / 2, 12);
-    // Grows steadily as the discs close.
+    // Grows steadily as the disks close.
     let last = 0;
     for (let d = 3; d >= 0; d -= 0.05) { const a = discOverlap(1.3, 1, d); expect(a).toBeGreaterThanOrEqual(last - 1e-9); last = a; }
   });
@@ -36,7 +36,7 @@ describe('sunlight at a point', () => {
     expect(sunlightWords(1)).toBe('In full sunlight');
     expect(sunlightWords(0)).toMatch(/Sun is hidden/);
   });
-  it('fades across a penumbra a few kilometres wide at that height', () => {
+  it('fades across a penumbra a few kilometers wide at that height', () => {
     // Behind Earth the shadow's edge is where the height above the axis equals Earth's radius, give or take the Sun's width.
     const x = -Math.sqrt((R_EARTH_EQ_KM + 540) ** 2 - R_EARTH_EQ_KM ** 2);
     const at = (dy: number) => sunShowing([x, R_EARTH_EQ_KM + dy, 0], SUN, earth);
@@ -73,7 +73,7 @@ describe('published solar eclipses (NASA eclipse pages, Espenak; rows read 2026-
       const found = findEclipse(sunMoonAt, tt - 20, 'solar')!;
       expect(Math.abs(found.tt - tt)).toBeLessThan(90 * SECOND);
       expect(found.solar!.kind).toBe(kind);
-      // NASA's gamma is in equatorial radii, with a slightly different Moon centre: a few thousandths apart.
+      // NASA's gamma is in equatorial radii, with a slightly different Moon center: a few thousandths apart.
       expect(found.solar!.gamma).toBeCloseTo(gamma, 2);
       const { sun, moon } = sunMoonAt(tt);
       const place = shadowPlace(sun, moon, icrsToEarthFixed(tt, ttToUt(tt)).matrix)!;
@@ -82,7 +82,7 @@ describe('published solar eclipses (NASA eclipse pages, Espenak; rows read 2026-
       expect(Math.abs(place.lon / DEG - lon)).toBeLessThan(1.5);
     });
   }
-  it('the two partial eclipses of 2025 are partial, and the shadow’s centre line misses the ground', () => {
+  it('the two partial eclipses of 2025 are partial, and the shadow’s center line misses the ground', () => {
     for (const tt of [td(2025, 3, 29, 10, 48, 36), td(2025, 9, 21, 19, 43, 4)]) {
       const found = findEclipse(sunMoonAt, tt - 10, 'solar')!;
       expect(Math.abs(found.tt - tt)).toBeLessThan(90 * SECOND);

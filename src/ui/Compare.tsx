@@ -30,7 +30,7 @@ export function Compare() {
   }, [blinking]);
 
   if (!c || !a || !b || hidden) return null;
-  // The pictures are only drawn out to the scale of the Sun's neighbourhood.
+  // The pictures are only drawn out to the scale of the Sun's neighborhood.
   if (tier > 3) return <div className="compare"><div className="compare-bar"><span className="dim">Zoom back in to compare the two images</span><button onClick={endCompare}>Done</button></div></div>;
 
   const drag = (e: React.PointerEvent) => {

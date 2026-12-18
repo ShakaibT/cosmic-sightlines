@@ -113,7 +113,7 @@ async function scaffold(url, manifest) {
       ra: sexagesimal(fact('R.A. Position', 'Dec. Position'), true), dec: sexagesimal(fact('Dec. Position', 'Constellation'), false),
       constellation: fact('Constellation', 'Distance'), distance: fact('Distance', 'Dimensions'), dimensions: fact('Dimensions', 'About The Data'),
       exposureDates: fact('Exposure Dates', 'Filters'), filters: fact('Filters', 'About The Image')?.split(/,\s*/) ?? null,
-      colours: between(facts, 'the assigned colors are:', null),
+      colors: between(facts, 'the assigned colors are:', null),
       credit: between(body, 'Credits Image', 'Image Processing'), imageProcessing: between(body, 'Image Processing', 'Writer'),
     },
     program: /proposal:\s*(\d+)/.exec(facts)?.[1] ?? null,

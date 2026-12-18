@@ -23,7 +23,7 @@ const distanceFromSunKm = () => {
 };
 
 /**
- * NASA SVS Deep Star Maps 2020 Milky Way background (catalogue stars removed), ICRS plate carree.
+ * NASA SVS Deep Star Maps 2020 Milky Way background (catalog stars removed), ICRS plate carree.
  * It is the sky as seen from the Sun, so it fades out once the camera is far from the Sun.
  */
 export function MilkyWay() {
@@ -50,7 +50,7 @@ export function MilkyWay() {
   return <mesh ref={ref} geometry={geom} material={mat} scale={SKY_RADIUS} renderOrder={-10} frustumCulled={false} />;
 }
 
-/** Catalogue stars (Gaia DR3 and HYG v4.4) at their 3D positions around the Sun, each moved along its own straight line to the date on the stars' clock. */
+/** Catalog stars (Gaia DR3 and HYG v4.4) at their 3D positions around the Sun, each moved along its own straight line to the date on the stars' clock. */
 export function Stars() {
   const on = useApp((s) => s.layers.stars);
   const table = useSky((s) => s.stars);
@@ -86,7 +86,7 @@ export function Stars() {
   useFrame(() => {
     const g = group.current;
     if (!g) return;
-    // Catalogue stars are drawn as fixed-size dots; when looking out through a narrow field they would sit as blobs on top of the images.
+    // Catalog stars are drawn as fixed-size dots; when looking out through a narrow field they would sit as blobs on top of the images.
     const fade = (1 - smooth(2 * KPC_KM, 10 * KPC_KM, distanceFromSunKm())) * (engine.cam.mode === 'look' ? smooth(0.3, 3, engine.cam.fov) : 1) * (1 - 0.85 * engine.view.surveyFade);
     g.visible = on && fade > 0.001;
     if (!g.visible) return;

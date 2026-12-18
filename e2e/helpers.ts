@@ -24,14 +24,32 @@ export async function open(page: Page, path = '/'): Promise<void> {
 
 export const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1000) < 760;
 
-/** A top-bar tool: on a phone the tools are folded into one menu, opened first. */
+/** The other ways to look sit in the Views sheet; the tests keep the short names they had as top-bar buttons. */
+const VIEWS: Record<string, string> = { 'Sky map': 'Sky map', 'Night sky': 'Night sky', Measure: 'Measure', Sizes: 'Size line-up', Game: 'Daily game' };
+
+/** A top-bar tool, or an entry of the Views sheet: on a phone the tools are folded into one menu, opened first. */
 export async function tool(page: Page, name: string | RegExp) {
+  if (typeof name === 'string' && VIEWS[name]) {
+    const fold = page.locator('.tools-toggle');
+    if ((await fold.isVisible()) && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+    const menu = page.locator('.tools .menu.sheet').nth(1);
+    if (!(await menu.locator('.menu-body').isVisible())) await menu.locator('> button').click();
+    return menu.locator('.chapters button').filter({ has: page.locator('b', { hasText: new RegExp(`^${VIEWS[name]}`) }) }).first();
+  }
   const button = page.locator('.topbar').getByRole('button', { name, exact: typeof name === 'string' });
   if (!(await button.first().isVisible())) await page.locator('.tools-toggle').click();
   return button.first();
 }
 
-/** Whether the picture on the canvas is more than a blank frame: counts distinct colours in a screenshot of it. */
+/** The tray of telescope pictures, opened from the top bar if it is shut. */
+export async function pictures(page: Page): Promise<Locator> {
+  const tray = page.locator('.gallery');
+  if (!(await tray.isVisible())) await (await tool(page, /^Pictures/)).click();
+  await expect(tray).toBeVisible();
+  return tray;
+}
+
+/** Whether the picture on the canvas is more than a blank frame: counts distinct colors in a screenshot of it. */
 export async function canvasHasPicture(page: Page): Promise<boolean> {
   const shot = await page.locator('canvas').first().screenshot();
   const seen = new Set<number>();

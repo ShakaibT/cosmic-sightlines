@@ -8,8 +8,8 @@ import { R_SUN_KM } from '../core/constants';
 import { BODIES, SATURN_RINGS } from '../ephem/system';
 import { STARS, SMALL, type StarSize } from './sizes.data';
 
-/** How a thing is drawn: a spacecraft model, a surface map, Earth's own maps, the Sun's picture, a plain ball, a star's disc. */
-export type Draw = 'model' | 'map' | 'earth' | 'sun' | 'plain' | 'disc';
+/** How a thing is drawn: a spacecraft model, a surface map, Earth's own maps, the Sun's picture, a plain ball, a star's disk. */
+export type Draw = 'model' | 'map' | 'earth' | 'sun' | 'plain' | 'disk';
 export type SizeGroup = 'craft' | 'small' | 'moon' | 'planet' | 'star';
 export const GROUP_NAMES: Record<SizeGroup, string> = { craft: 'Spacecraft', small: 'Asteroids, comets and dwarf planets', moon: 'Moons', planet: 'Planets', star: 'Stars' };
 
@@ -17,15 +17,15 @@ export interface Sized {
   id: string;
   label: string;
   group: SizeGroup;
-  /** Kilometres across: the diameter of a round body, the longest side of anything else. */
+  /** Kilometers across: the diameter of a round body, the longest side of anything else. */
   widthKm: number;
   /** The room it takes in the row where that is more than its width: Saturn's rings, km. */
   roomKm?: number;
   /** For a star whose published sizes disagree: the smallest and largest published width, km. */
   rangeKm?: [number, number];
   draw: Draw;
-  colour: string;
-  /** Surface temperature, K, for a star's colour. */
+  color: string;
+  /** Surface temperature, K, for a star's color. */
   teffK?: number;
   texture?: string;
   /** Not round, but drawn as a ball because no model of its shape is in the site. */
@@ -40,25 +40,25 @@ const SOURCE: Record<string, string> = { sun: 'IAU 2015 nominal solar radius', e
 /** Everything built into the site that has a size: spacecraft with a model, and round bodies with a radius. */
 const BUILT_IN: Sized[] = BODIES.flatMap((b): Sized[] => {
   if ((b.kind === 'spacecraft' || b.kind === 'probe') && b.sizeKm)
-    return [{ id: b.id, label: b.label, group: 'craft', widthKm: b.sizeKm, draw: 'model', colour: b.color, source: 'longest side of the agency’s 3D model' }];
+    return [{ id: b.id, label: b.label, group: 'craft', widthKm: b.sizeKm, draw: 'model', color: b.color, source: 'longest side of the agency’s 3D model' }];
   if (!b.radiusKm) return [];
   const group: SizeGroup = b.kind === 'star' ? 'star' : b.kind === 'planet' ? 'planet' : b.kind === 'moon' ? 'moon' : 'small';
   const draw: Draw = b.id === 'sun' ? 'sun' : b.id === 'earth' ? 'earth' : b.texture ? 'map' : 'plain';
-  return [{ id: b.id, label: b.label, group, widthKm: 2 * b.radiusKm, draw, colour: b.color, texture: b.texture, roomKm: b.id === 'saturn' ? 2 * SATURN_RINGS.aOuter : undefined, teffK: b.id === 'sun' ? 5772 : undefined, source: SOURCE[b.id] ?? (b.kind === 'planet' ? 'IAU equatorial radius' : HORIZONS) }];
+  return [{ id: b.id, label: b.label, group, widthKm: 2 * b.radiusKm, draw, color: b.color, texture: b.texture, roomKm: b.id === 'saturn' ? 2 * SATURN_RINGS.aOuter : undefined, teffK: b.id === 'sun' ? 5772 : undefined, source: SOURCE[b.id] ?? (b.kind === 'planet' ? 'IAU equatorial radius' : HORIZONS) }];
 });
 
 const starSized = (s: StarSize): Sized => ({
   id: s.id, label: s.label, group: 'star', widthKm: 2 * s.radiusSuns * R_SUN_KM,
   rangeKm: s.rangeSuns ? [2 * s.rangeSuns[0] * R_SUN_KM, 2 * s.rangeSuns[1] * R_SUN_KM] : undefined,
-  draw: 'disc', colour: '#ffffff', teffK: s.teffK, source: s.source,
+  draw: 'disk', color: '#ffffff', teffK: s.teffK, source: s.source,
 });
 
-export const CATALOGUE: Sized[] = [
+export const CATALOG: Sized[] = [
   ...BUILT_IN,
-  ...SMALL.map((s): Sized => ({ id: s.id, label: s.label, group: 'small', widthKm: s.widthKm, draw: 'plain', colour: s.colour, rough: s.rough, source: s.source })),
+  ...SMALL.map((s): Sized => ({ id: s.id, label: s.label, group: 'small', widthKm: s.widthKm, draw: 'plain', color: s.color, rough: s.rough, source: s.source })),
   ...STARS.map(starSized),
 ];
-const BY_ID = new Map(CATALOGUE.map((s) => [s.id, s]));
+const BY_ID = new Map(CATALOG.map((s) => [s.id, s]));
 
 /** The stars of other planetary systems are named "host:" and the star's name in the Exoplanet Archive. */
 export const HOST = 'host:';
@@ -70,7 +70,7 @@ export function sized(id: string, hosts?: HostLookup): Sized | null {
   if (!id.startsWith(HOST)) return BY_ID.get(id) ?? null;
   const name = id.slice(HOST.length), star = hosts?.(name);
   if (!star || star[1] === null) return null;
-  return { id, label: name, group: 'star', widthKm: 2 * star[1] * R_SUN_KM, draw: 'disc', colour: '#ffffff', teffK: star[0] ?? undefined, source: 'NASA Exoplanet Archive' };
+  return { id, label: name, group: 'star', widthKm: 2 * star[1] * R_SUN_KM, draw: 'disk', color: '#ffffff', teffK: star[0] ?? undefined, source: 'NASA Exoplanet Archive' };
 }
 
 /** The most that can stand in one row. */
@@ -111,24 +111,24 @@ export function companionsOf(id: string): string[] {
 
 // --- Where each thing stands -------------------------------------------------------------------------
 
-/** The gap between neighbours, as a share of the geometric mean of their widths: wide enough to tell them apart, narrow enough to keep both in view. */
+/** The gap between neighbors, as a share of the geometric mean of their widths: wide enough to tell them apart, narrow enough to keep both in view. */
 export const GAP = 0.5;
 /** The room a thing takes in the row: its width, or the largest published width for a star with a range. */
 export const footprint = (s: Sized): number => s.roomKm ?? s.rangeKm?.[1] ?? s.widthKm;
 /** How tall a thing stands: its width, or the largest published width for a star with a range. */
 export const height = (s: Sized): number => s.rangeKm?.[1] ?? s.widthKm;
 
-export interface Row { centre: number[]; left: number[]; right: number[] }
+export interface Row { center: number[]; left: number[]; right: number[] }
 /** Places for a row of things, km along the row from the left edge of the first. `widths` are footprints, smallest first. */
 export function rowOf(widths: readonly number[]): Row {
-  const centre: number[] = [], left: number[] = [], right: number[] = [];
+  const center: number[] = [], left: number[] = [], right: number[] = [];
   let x = 0;
   widths.forEach((w, i) => {
     if (i > 0) x += GAP * Math.sqrt(w * widths[i - 1]);
-    left.push(x); centre.push(x + w / 2); right.push(x + w);
+    left.push(x); center.push(x + w / 2); right.push(x + w);
     x += w;
   });
-  return { centre, left, right };
+  return { center, left, right };
 }
 
 /** A stretch of the row that the view is fitted to: left edge, right edge, and the tallest thing in it, km. */

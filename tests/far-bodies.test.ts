@@ -51,8 +51,8 @@ describe('moons, dwarf planets and probes from Horizons tables', () => {
     expect(err).toBeLessThan(Math.max(12, r * 1e-6));
   });
 
-  it('each probe passes the planet drawn here as it passed the real one (JPL planet-centred vectors at closest approach)', () => {
-    // [probe, planet, JD (TDB), JPL Horizons position relative to the planet's centre, km]
+  it('each probe passes the planet drawn here as it passed the real one (JPL planet-centerd vectors at closest approach)', () => {
+    // [probe, planet, JD (TDB), JPL Horizons position relative to the planet's center, km]
     const cases: [string, 'jupiter' | 'saturn' | 'neptune', number, Vec3][] = [
       ['voyager1', 'jupiter', 2443938.0035, [184103.9209336495, 279199.3517452176, 97779.66723148963]],
       ['pioneer11', 'saturn', 2444118.188, [-42089.54772581354, 68220.95598524297, -10621.64291895635]],
@@ -69,7 +69,7 @@ describe('moons, dwarf planets and probes from Horizons tables', () => {
     expect(length(sub(n, [1197216759.082418, -4443935324.105186, -1747672522.502629]))).toBeLessThan(500);
   });
 
-  it('every tabled body has a table, centred on its parent in the scene', () => {
+  it('every tabled body has a table, centerd on its parent in the scene', () => {
     for (const key of TABLED_KEYS) expect(load(key).meta.center).toBe(BODY_BY_ID.get(key)!.parent);
     expect(TABLED_KEYS).toHaveLength(15);
   });
@@ -108,7 +108,7 @@ describe('in the scene', () => {
     expect(sys.distance('charon', 'pluto')).toBeLessThan(19_800);
     expect(sys.distance('io', 'jupiter')).toBeGreaterThan(4.1e5);
     expect(sys.distance('io', 'jupiter')).toBeLessThan(4.3e5);
-    // Pluto rides on the centre of mass it shares with Charon; the sum must land where Horizons puts Pluto itself.
+    // Pluto rides on the center of mass it shares with Charon; the sum must land where Horizons puts Pluto itself.
     expect(length(sub(sys.graph.relative('pluto', 'sun'), PLUTO_FROM_SUN))).toBeLessThan(length(PLUTO_FROM_SUN) * 1e-6);
     expect(sys.status.available.plutobary).toBe(false);
     expect(sys.status.available.voyager1).toBe(true);
@@ -122,7 +122,7 @@ describe('in the scene', () => {
     sys.update(JD - JD_J2000);
     expect(sys.status.available.charon).toBe(false);
   });
-  it('keeps Pluto, at its centre of mass, in years its own wobble is not tabled for', () => {
+  it('keeps Pluto, at its center of mass, in years its own wobble is not tabled for', () => {
     const sys = new SolarSystem();
     for (const key of TABLED_KEYS) sys.tracks[key] = load(key);
     sys.update(-3650); // 1990
@@ -163,7 +163,7 @@ describe('which way the mapped moons and dwarf planets face', () => {
     expect(m[2] * h[0] + m[5] * h[1] + m[8] * h[2]).toBeLessThan(0);
     expect(-Math.sin(23.44 * RAD) * m[5] + Math.cos(23.44 * RAD) * m[8]).toBeGreaterThan(0);
   });
-  // JPL Horizons, asked 2026-12-11: from Earth's centre at JD 2461400.5 TT the middle of Ceres's disc is longitude 283.22 E, latitude -6.33.
+  // JPL Horizons, asked 2026-12-11: from Earth's center at JD 2461400.5 TT the middle of Ceres's disk is longitude 283.22 E, latitude -6.33.
   it('Ceres turns the face to Earth that JPL Horizons reports, within 1.5 degrees', () => {
     const r: Vec3 = [-8.309515287606931e7, 2.009967747340178e8, 1.188698771238722e8];
     const d = length(r), m = ceresToIcrs(2461400.5 - JD_J2000 - d / 299792.458 / 86400);

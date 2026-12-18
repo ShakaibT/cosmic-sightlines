@@ -40,7 +40,7 @@ export function visibilityWindows(targetDir: Vec3, toSunAt: (tt: number) => Vec3
 }
 
 /**
- * Angular radius in degrees of the disc that Earth (plus a margin above the surface, km) blocks,
+ * Angular radius in degrees of the disk that Earth (plus a margin above the surface, km) blocks,
  * for an observer at geocentric distance `rKm`. Earth is taken as a sphere of equatorial radius.
  */
 export const earthBlockedRadiusDeg = (rKm: number, marginKm = 0): number => Math.asin(Math.min(1, (R_EARTH_EQ_KM + marginKm) / rKm)) / DEG;

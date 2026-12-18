@@ -15,7 +15,7 @@ export interface ManifestImage {
   /** `local`: the pyramid was cut by this app from the full-resolution picture and is served from /pyramids; `original` is the source's size. */
   tiles: (DziInfo & { stsciId: string; format: string; mirroredMaxLevel: number | null; local?: boolean; rev?: string }) | null;
   original?: { width: number; height: number };
-  licence?: string | null;
+  license?: string | null;
   /** Whole-day observing dates read from a release page, for images with no archive exposure list. */
   dates?: { mjdStart: number; mjdEnd: number; source: string } | null;
   position?: { ra: number; dec: number; source: string };
@@ -23,7 +23,7 @@ export interface ManifestImage {
   instrument?: string;
   /** Which telescope took it; absent means Roman. */
   telescope?: Telescope;
-  release: Partial<Record<'objectName' | 'objectDescription' | 'constellation' | 'distance' | 'dimensions' | 'exposureDates' | 'colours' | 'credit' | 'imageProcessing', string | null>> & { filters?: string[] | null; ra?: number | null; dec?: number | null };
+  release: Partial<Record<'objectName' | 'objectDescription' | 'constellation' | 'distance' | 'dimensions' | 'exposureDates' | 'colors' | 'credit' | 'imageProcessing', string | null>> & { filters?: string[] | null; ra?: number | null; dec?: number | null };
   program: string | null;
   observation: { mjdStart: number; mjdEnd: number; exposures: number; exposureSeconds: number; filters: string[]; programExposures: number; source: string } | null;
   curated: { title?: string; summary?: string; distancePc?: number; distanceSource?: string; tier?: number; order?: number };
@@ -52,7 +52,7 @@ export interface SkyImage {
   id: string; title: string; m: ManifestImage;
   telescope: Telescope;
   wcs: ImageWcs | null;
-  /** Unit vector to the centre of the frame (or the marker position). */
+  /** Unit vector to the center of the frame (or the marker position). */
   dir: Vec3;
   /** Largest extent of the frame on the sky, radians. */
   sizeRad: number;

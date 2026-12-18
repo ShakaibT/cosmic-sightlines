@@ -96,8 +96,8 @@ function readAvm(buf) {
   return ok ? avm : null;
 }
 
-/** Sky position (degrees) of the centre of an AVM grid: gnomonic projection, same arithmetic as src/images/wcs.ts. */
-function avmCentre(a) {
+/** Sky position (degrees) of the center of an AVM grid: gnomonic projection, same arithmetic as src/images/wcs.ts. */
+function avmCenter(a) {
   const D = Math.PI / 180;
   const [W, H] = a.referenceDimension;
   const dx = W / 2 + 0.5 - a.referencePixel[0], dy = H - H / 2 + 0.5 - a.referencePixel[1];
@@ -128,7 +128,7 @@ async function fromNasa(id, url) {
   const body = text(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ''));
   const creditAll = /Image Credit\s+(.*?)\s+Related Terms/.exec(body)?.[1] ?? /Credit\s+(?:Image:\s*)?(.*?)\s+Downloads/.exec(body)?.[1] ?? null;
   const [credit, imageProcessing = null] = creditAll ? creditAll.split(/;?\s*Image Processing(?: Credit)?:?\s*/) : [null];
-  const colours = /assigned colors are:\s*(.*)$/.exec(text(/Color Info<\/span>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? ''))?.[1] ?? null;
+  const colors = /assigned colors are:\s*(.*)$/.exec(text(/Color Info<\/span>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? ''))?.[1] ?? null;
 
   // Astrometry: smallest rendition first (a few megabytes); the huge originals are not downloaded for this.
   const full = [...downloads].sort((a, b) => b.width - a.width)[0];
@@ -145,14 +145,14 @@ async function fromNasa(id, url) {
   return {
     title, avm, avmFrom: avmFrom.label, full, approximate: null,
     // Pictures credited first to ESA/Webb or ESA/Hubble are ESA's, released under CC BY 4.0 (esawebb.org/copyright, esahubble.org/copyright).
-    licence: /^ESA\/(Webb|Hubble)/.test(credit ?? '') ? 'Creative Commons Attribution 4.0 International License' : null,
+    license: /^ESA\/(Webb|Hubble)/.test(credit ?? '') ? 'Creative Commons Attribution 4.0 International License' : null,
     // The full-resolution file itself (lossless where NASA offers a TIFF or PNG), then NASA's image service as a fallback.
     pixels: [full.url, full.url.replace('/content/dam/science/', '/dynamicimage/assets/science/').split('/jcr:content')[0] + `?w=${side}&h=${side}&fit=clip&fm=jpg&q=95`, avmFrom.url],
     released: /"datePublished":"([^"]+)"/.exec(html)?.[1] ?? null,
     release: {
       objectName: facts['Object Name'] ?? null, objectDescription: facts['Object Description'] ?? null,
       ra: sexagesimal(facts['R.A. Position'], true), dec: sexagesimal(facts['Dec. Position'], false), constellation: facts['Constellation'] ?? null, distance: facts['Distance'] ?? null, dimensions: facts['Dimensions'] ?? null,
-      exposureDates: facts['Exposure Dates'] ?? null, filters: facts['Filters']?.split(/,\s*|;\s*/) ?? null, colours, credit, imageProcessing,
+      exposureDates: facts['Exposure Dates'] ?? null, filters: facts['Filters']?.split(/,\s*|;\s*/) ?? null, colors, credit, imageProcessing,
     },
     program: avm.proposal?.join(', ') || null, instrument: facts['Instrument'] ?? null,
   };
@@ -191,7 +191,7 @@ async function fromEsa(id, url) {
   const uniq = (a) => [...new Set((a ?? []).filter(Boolean))];
   const bands = (j['Spectral.Bandpass'] ?? []).map((b, i) => b ? `${j['Spectral.ColorAssignment']?.[i] ?? '?'}: ${b}${j['Spectral.CentralWavelength']?.[i] ? ` (${j['Spectral.CentralWavelength'][i]} nm)` : ''}` : null).filter(Boolean);
   return {
-    title: esaText(j.Title), avm, avmFrom: 'ESA archive record', full: { width: W, height: H, url: formats.large ?? formats.original }, licence: esaText(j.Rights),
+    title: esaText(j.Title), avm, avmFrom: 'ESA archive record', full: { width: W, height: H, url: formats.large ?? formats.original }, license: esaText(j.Rights),
     approximate: /simbad|expected|approx/i.test(notes ?? '') ? notes : null,
     // 'large' is the full picture as a JPG; 'publicationjpg' is a 4000-pixel copy that only exists for bigger originals.
     // 'large' is the full picture as a JPG.
@@ -200,7 +200,7 @@ async function fromEsa(id, url) {
     release: {
       objectName: uniq(j['Subject.Name']).join(', ') || null, objectDescription: null, ra: null, dec: null, constellation: null,
       distance: j.Distance?.[0] ? `${Number(j.Distance[0]).toLocaleString('en-US')} light-years${esaText(j['Distance.Notes']) && !/https?:/.test(esaText(j['Distance.Notes'])) ? ` (${esaText(j['Distance.Notes'])})` : ''}` : null, dimensions: null,
-      exposureDates: null, filters: uniq(j['Spectral.Bandpass']), colours: bands.join(', ') || null, credit: esaText(j.Credit), imageProcessing: null,
+      exposureDates: null, filters: uniq(j['Spectral.Bandpass']), colors: bands.join(', ') || null, credit: esaText(j.Credit), imageProcessing: null,
     },
     program: null, instrument: uniq(j.Instrument).join(', ') || null,
   };
@@ -209,7 +209,7 @@ async function fromEsa(id, url) {
 /**
  * What an AstroPix page says: `https://www.astropix.org/image/<provider>/<id>`. AstroPix (IPAC, with
  * Chandra, STScI, ESA and NOIRLab) republishes observatories' press pictures with their sky position,
- * colour assignment, credit and use policy as labelled fields, the same for every observatory.
+ * color assignment, credit and use policy as labeled fields, the same for every observatory.
  */
 export function parseAstropix(html) {
   const all = (prop) => [...html.matchAll(new RegExp(`<dd property='${prop.replace('.', '\\.')}'>([\\s\\S]*?)</dd>`, 'g'))].map((m) => text(m[1]));
@@ -225,7 +225,7 @@ export function parseAstropix(html) {
   const original = /<li class='original'>[\s\S]*?\((\d+)\s*x\s*(\d+)\)[\s\S]*?<\/li>/.exec(html);
   const files = original ? [...original[0].matchAll(/<a href="([^"]+)"/g)].map((m) => decode(m[1])) : [];
   const policy = /Image Use Policy:\s*(?:<a href='([^']+)'[^>]*>)?\s*([^<]*)/.exec(html);
-  const bands = list('avm:Spectral.Band'), colours = list('avm:Spectral.ColorAssignment'), facilities = list('avm:Facility'), instruments = list('avm:Instrument'), wavelengths = list('avm:Spectral.CentralWavelength');
+  const bands = list('avm:Spectral.Band'), colors = list('avm:Spectral.ColorAssignment'), facilities = list('avm:Facility'), instruments = list('avm:Instrument'), wavelengths = list('avm:Spectral.CentralWavelength');
   const uniq = (a) => [...new Set(a.filter(Boolean))];
   return {
     title: text(/<h1>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? '') || null,
@@ -235,13 +235,13 @@ export function parseAstropix(html) {
     credit: one('photoshop:Credit'), released: /<dt>Release Date<\/dt>\s*<dd>\s*([^<\s]+)/.exec(html)?.[1] ?? null,
     objectName: one('dc:subject'), lightYears: one('avm:Distance'), sourcePage: /<dd property='avm:ReferenceURL'>\s*<a href="([^"]+)"/.exec(html)?.[1] ?? null,
     facilities: uniq(facilities), instruments: uniq(instruments), bands: uniq(bands),
-    // One entry per colour layer: "Red: X-ray (0.74 nm)". The wavelength unit is AstroPix's (nanometres).
-    layers: bands.map((b, i) => `${colours[i] ?? '?'}: ${facilities[i] && uniq(facilities).length > 1 ? `${facilities[i]} ` : ''}${b}${wavelengths[i] ? ` (${wavelengths[i]} nm)` : ''}`),
+    // One entry per color layer: "Red: X-ray (0.74 nm)". The wavelength unit is AstroPix's (nanometres).
+    layers: bands.map((b, i) => `${colors[i] ?? '?'}: ${facilities[i] && uniq(facilities).length > 1 ? `${facilities[i]} ` : ''}${b}${wavelengths[i] ? ` (${wavelengths[i]} nm)` : ''}`),
     startTime: one('avm:Temporal.StartTime'),
   };
 }
 
-/** Licence names for the use policies AstroPix pages point to; each was read on the date given in NOTICE.md. */
+/** License names for the use policies AstroPix pages point to; each was read on the date given in NOTICE.md. */
 const POLICIES = [
   [/chandra\.harvard\.edu\/photo\/image_use/, 'No copyright claimed; used under NASA guidelines with credit (chandra.harvard.edu/photo/image_use.html)'],
   [/spitzer\.caltech\.edu|Public Domain/i, 'Any purpose without prior permission, with credit (spitzer.caltech.edu/page/image-use-policy)'],
@@ -262,7 +262,7 @@ const RELEASED = { 'rubin-seagull': '2026-10-22' };
 /**
  * Records whose east-west pixel scale is written without its minus sign (east is to the left on a sky
  * picture, so the first scale value is negative). Taken as written, the picture lands mirrored. Each was
- * checked by marking a landmark's catalogue position on the picture both ways (12 December 2026): only
+ * checked by marking a landmark's catalog position on the picture both ways (12 December 2026): only
  * with the sign restored does the landmark named here fall on it.
  */
 const SIGN_RESTORED = {'chandra-carina': 'the star cluster Trumpler 14', 'chandra-tarantula': 'the supernova remnant N157B', 'chandra-whirlpool': 'the companion galaxy NGC 5195'};
@@ -271,17 +271,17 @@ async function fromAstropix(id, url) {
   const p = parseAstropix((await get(url)).toString('utf8'));
   if (!p.complete) { console.log(`SKIP ${id}: AstroPix has no complete sky position for this picture`); return null; }
   if (!p.files.length || !p.width) throw new Error('no full-size download listed on the page');
-  const licence = POLICIES.find(([re]) => re.test(p.policy ?? ''))?.[1] ?? null;
-  if (!licence) { console.log(`SKIP ${id}: use policy "${p.policy}" is not one that has been read and accepted`); return null; }
+  const license = POLICIES.find(([re]) => re.test(p.policy ?? ''))?.[1] ?? null;
+  if (!license) { console.log(`SKIP ${id}: use policy "${p.policy}" is not one that has been read and accepted`); return null; }
   if (!p.credit) { console.log(`SKIP ${id}: no credit line on the page`); return null; }
   const ly = p.lightYears && /^[\d,.]+$/.test(p.lightYears) ? `${p.lightYears} light-years` : null;
   return {
-    title: p.title, avm: p.avm, avmFrom: `AstroPix record ${url}`, full: { width: p.width, height: p.height, url: p.files[0] }, licence, approximate: null,
+    title: p.title, avm: p.avm, avmFrom: `AstroPix record ${url}`, full: { width: p.width, height: p.height, url: p.files[0] }, license, approximate: null,
     // NOIRLab's originals are TIFFs of a gigabyte or more; its full-size JPG of the same picture is tried first.
     pixels: [...p.files.map((f) => /noirlab\.edu\/public\/resources\/image\/original\/([^/.]+)\.tif$/.exec(f)).filter(Boolean).map((m) => `https://noirlab.edu/public/media/archives/images/large/${m[1]}.jpg`), ...p.files], released: RELEASED[id] ?? p.released,
     release: {
       objectName: p.objectName, objectDescription: null, ra: null, dec: null, constellation: null, distance: ly, dimensions: null,
-      exposureDates: p.startTime || null, filters: p.bands, colours: p.layers.join(', ') || null, credit: p.credit, imageProcessing: PROCESSING[id] ?? null, sourcePage: p.sourcePage,
+      exposureDates: p.startTime || null, filters: p.bands, colors: p.layers.join(', ') || null, credit: p.credit, imageProcessing: PROCESSING[id] ?? null, sourcePage: p.sourcePage,
     },
     // The camera only; the telescope is named beside it. A facility is kept when it is not just the telescope's name (Rubin's Simonyi Survey Telescope).
     program: null, instrument: [p.facilities.filter((f) => !/^(Chandra|Spitzer|Euclid)\b/.test(f)).join(', '), p.instruments.filter((i) => i !== 'None').join(', ')].filter(Boolean).join(' · ') || null,
@@ -302,16 +302,16 @@ async function scaffold(telescope, id, url, manifest, probe) {
   }
   if (SIGN_RESTORED[id] && src.avm.scale[0] > 0) {
     src.avm = { ...src.avm, scale: [-src.avm.scale[0], src.avm.scale[1]] };
-    src.corrected = `The source record gives the east–west pixel scale without its minus sign, which would lay the picture on the sky mirrored. With the sign restored, ${SIGN_RESTORED[id]} falls on its catalogue position (checked by eye, 12 December 2026).`;
+    src.corrected = `The source record gives the east–west pixel scale without its minus sign, which would lay the picture on the sky mirrored. With the sign restored, ${SIGN_RESTORED[id]} falls on its catalog position (checked by eye, 12 December 2026).`;
   }
   const { avm, full } = src;
   if (avm.projection !== 'TAN') { console.log(`SKIP ${id}: projection ${avm.projection}`); return false; }
-  const centre = avmCentre(avm);
+  const center = avmCenter(avm);
   const fieldDeg = Math.hypot(avm.referenceDimension[0], avm.referenceDimension[1]) * Math.abs(avm.scale[1]);
-  const sep = src.release.ra !== null && src.release.dec !== null ? separationDeg(centre, src.release) : null;
+  const sep = src.release.ra !== null && src.release.dec !== null ? separationDeg(center, src.release) : null;
   const dates = parseExposureDates(src.release.exposureDates);
-  console.log(`${id}: "${src.title}" ${full.width}x${full.height}, field ${(fieldDeg * 60).toFixed(1)}′ diag, centre RA ${centre.ra.toFixed(4)} Dec ${centre.dec.toFixed(4)}, rot ${avm.rotation.toFixed(1)}, ${sep === null ? 'no separate position to check against' : `${(sep * 60).toFixed(2)}′ from the page's position`}, quality ${avm.quality}${src.approximate ? ' (APPROXIMATE)' : ''}, dates "${src.release.exposureDates ?? '—'}" -> ${dates ? `${dates.mjdStart}..${dates.mjdEnd}` : 'none'}, credit "${src.release.credit}"`);
-  if (sep !== null && sep > Math.max(fieldDeg, 0.05)) { console.log(`SKIP ${id}: astrometry centre is ${sep.toFixed(3)}° from the page's stated position, more than the image is wide`); return false; }
+  console.log(`${id}: "${src.title}" ${full.width}x${full.height}, field ${(fieldDeg * 60).toFixed(1)}′ diag, center RA ${center.ra.toFixed(4)} Dec ${center.dec.toFixed(4)}, rot ${avm.rotation.toFixed(1)}, ${sep === null ? 'no separate position to check against' : `${(sep * 60).toFixed(2)}′ from the page's position`}, quality ${avm.quality}${src.approximate ? ' (APPROXIMATE)' : ''}, dates "${src.release.exposureDates ?? '—'}" -> ${dates ? `${dates.mjdStart}..${dates.mjdEnd}` : 'none'}, credit "${src.release.credit}"`);
+  if (sep !== null && sep > Math.max(fieldDeg, 0.05)) { console.log(`SKIP ${id}: astrometry center is ${sep.toFixed(3)}° from the page's stated position, more than the image is wide`); return false; }
   if (probe) return true;
 
   // The picture itself, at full size. It is streamed to disk: the largest are several hundred megabytes.
@@ -331,7 +331,7 @@ async function scaffold(telescope, id, url, manifest, probe) {
   }
   if (!fetched) throw new Error('no full-size picture could be fetched');
   const open = () => {
-    const im = sharp(file, { limitInputPixels: false }).flatten({ background: '#000' }).toColourspace('srgb');
+    const im = sharp(file, { limitInputPixels: false }).flatten({ background: '#000' }).toColorspace('srgb');
     return Number.isFinite(MAX_SIDE) ? im.resize(MAX_SIDE, MAX_SIDE, { fit: 'inside', withoutEnlargement: true }) : im;
   };
   const sm = await sharp(file, { limitInputPixels: false }).metadata();
@@ -368,7 +368,7 @@ async function scaffold(telescope, id, url, manifest, probe) {
   };
   const prev = manifest.images.find((i) => i.id === id);
   const entry = {
-    id, title: src.title, kind: 'image', telescope, pageUrl: url, releaseDate: src.released, licence: src.licence,
+    id, title: src.title, kind: 'image', telescope, pageUrl: url, releaseDate: src.released, license: src.license,
     preview: { file: `/images/${id}.jpg`, thumb: `/images/${id}_thumb.jpg`, width: pv.width, height: pv.height, sourceUrl: full.url },
     wcs,
     tiles: { local: true, rev: new Date().toISOString().slice(0, 16).replace(/\D/g, ''), stsciId: '', format: 'jpeg', tileSize: TILE, overlap: OVERLAP, width: W, height: H, mirroredMaxLevel: Math.ceil(Math.log2(Math.max(W, H))) },

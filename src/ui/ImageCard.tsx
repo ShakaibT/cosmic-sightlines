@@ -1,3 +1,4 @@
+import { UI2 } from '../ui2';
 import { clipOfImage } from '../capture/clips';
 import { useCapture } from '../capture/capture';
 import { useMemo, useState } from 'react';
@@ -32,8 +33,8 @@ function VisibilityStrip({ im }: { im: SkyImage }) {
   const data = useMemo(() => {
     const track = engine.system.roman;
     if (!track) return null;
-    const centre = im.obs?.mid ?? engine.tt;
-    const start = Math.max(track.start, centre - 182.6), end = Math.min(track.end, start + 365.25);
+    const center = im.obs?.mid ?? engine.tt;
+    const start = Math.max(track.start, center - 182.6), end = Math.min(track.end, start + 365.25);
     const v = visibilityWindows(im.dir, (t) => craftToSun(track, t)!, ROMAN_FIELD_OF_REGARD, start, end - 0.01, 1);
     return { start, end, ...v };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -113,7 +114,12 @@ export function ImageCard({ im }: { im: SkyImage }) {
   return (
     <section className="card imagecard">
       <button className="close" onClick={() => selectImage(null)} aria-label="Close image details">×</button>
-      <h3 style={{ color: im.color }}>{im.title}</h3>
+      {UI2 && m.preview && (
+        <button className="card-picture" disabled={!(m.tiles && im.wcs)} onClick={() => useApp.getState().set({ viewer: im.id })} title="Open the whole image and zoom in (V)" aria-label={`Open ${im.title} full size`}>
+          <img src={m.preview.file} alt="" loading="lazy" />
+        </button>
+      )}
+      <h3 style={UI2 ? undefined : { color: im.color }}>{im.title}</h3>
       <p className="dim imagecard-from">{tel.full}{tel.light ? ` · ${tel.light}` : ''}{m.instrument ? ` · ${m.instrument}` : ''}{!isRoman && released ? ` · released ${released}` : ''}</p>
       <p>{m.curated.summary}</p>
 
@@ -143,7 +149,7 @@ export function ImageCard({ im }: { im: SkyImage }) {
 
       <h4>On the sky</h4>
       <dl>
-        <div><dt>Centre</dt><dd>RA {hms(c.ra / DEG)}, Dec {dms(c.dec / DEG)}</dd></div>
+        <div><dt>Center</dt><dd>RA {hms(c.ra / DEG)}, Dec {dms(c.dec / DEG)}</dd></div>
         <div><dt>Constellation</dt><dd>{m.release.constellation ?? '—'}</dd></div>
         {im.wcs && <div><dt>Field</dt><dd>{arcmin(im.wcs.fieldSize[0])}′ × {arcmin(im.wcs.fieldSize[1])}′; image “up” is {((im.wcs.upPositionAngle + 360) % 360).toFixed(1)}° east of north</dd></div>}
         {!im.wcs && <div><dt>Field</dt><dd>{m.fieldArcsec}″ across ({m.instrument})</dd></div>}
@@ -208,17 +214,17 @@ export function ImageCard({ im }: { im: SkyImage }) {
       <dl>
         {m.release.objectName && <div><dt>Object</dt><dd>{m.release.objectName}{m.release.objectDescription ? ` — ${m.release.objectDescription}` : ''}</dd></div>}
         {m.release.filters && <div><dt>Filters listed</dt><dd>{m.release.filters.join(', ')}</dd></div>}
-        {m.release.colours && <div><dt>Colours</dt><dd>{m.release.colours}</dd></div>}
-        {m.program && <div><dt>Programme</dt><dd>{m.program}</dd></div>}
+        {m.release.colors && <div><dt>Colors</dt><dd>{m.release.colors}</dd></div>}
+        {m.program && <div><dt>Program</dt><dd>{m.program}</dd></div>}
         {m.release.credit && <div><dt>Credit</dt><dd>{m.release.credit}{m.release.imageProcessing ? `. Image processing: ${m.release.imageProcessing}` : ''}</dd></div>}
-        {m.licence && <div><dt>Licence</dt><dd>{m.licence}</dd></div>}
+        {m.license && <div><dt>License</dt><dd>{m.license}</dd></div>}
         {m.original && <div><dt>Original</dt><dd>{m.original.width.toLocaleString('en-US')} × {m.original.height.toLocaleString('en-US')} pixels, on the source page</dd></div>}
         <div><dt>Source</dt><dd><a href={m.pageUrl} target="_blank" rel="noreferrer">{/astropix\.org/.test(m.pageUrl) ? 'AstroPix record' : /esawebb\.org/.test(m.pageUrl) ? 'ESA/Webb image page' : /esahubble\.org/.test(m.pageUrl) ? 'ESA/Hubble image page' : /science\.nasa\.gov/.test(m.pageUrl) ? 'NASA Science image page' : m.kind === 'image' ? 'STScI image page' : 'NASA first-images page'}</a>{sourcePage && <>, <a href={sourcePage} target="_blank" rel="noreferrer">release page</a></>}</dd></div>
       </dl>
 
       <div className="badges">
-        {m.kind === 'marker' && <Badge kind="approximate" note="Released as a video with no astrometry, filter or date. Only the star’s catalogue position and the coronagraph’s 7.2″ field are drawn; the video is not mapped." />}
-        {m.kind === 'image' && m.tiles?.local && <Badge kind="simplified" note={`Placed with the astrometry published ${/astropix\.org/.test(m.pageUrl) ? 'in the picture’s AstroPix record' : m.licence ? 'in ESA’s archive record' : 'in the image file'} (gnomonic projection). ${m.original && m.tiles.width < m.original.width ? `Shown at ${m.tiles.width.toLocaleString('en-US')} × ${m.tiles.height.toLocaleString('en-US')} pixels, reduced from the ${m.original.width.toLocaleString('en-US')} × ${m.original.height.toLocaleString('en-US')} original; the full-resolution file is on the source page.` : `Shown at full resolution, ${m.tiles.width.toLocaleString('en-US')} × ${m.tiles.height.toLocaleString('en-US')} pixels, re-encoded as JPEG tiles for this site.`}`} />}
+        {m.kind === 'marker' && <Badge kind="approximate" note="Released as a video with no astrometry, filter or date. Only the star’s catalog position and the coronagraph’s 7.2″ field are drawn; the video is not mapped." />}
+        {m.kind === 'image' && m.tiles?.local && <Badge kind="simplified" note={`Placed with the astrometry published ${/astropix\.org/.test(m.pageUrl) ? 'in the picture’s AstroPix record' : m.license ? 'in ESA’s archive record' : 'in the image file'} (gnomonic projection). ${m.original && m.tiles.width < m.original.width ? `Shown at ${m.tiles.width.toLocaleString('en-US')} × ${m.tiles.height.toLocaleString('en-US')} pixels, reduced from the ${m.original.width.toLocaleString('en-US')} × ${m.original.height.toLocaleString('en-US')} original; the full-resolution file is on the source page.` : `Shown at full resolution, ${m.tiles.width.toLocaleString('en-US')} × ${m.tiles.height.toLocaleString('en-US')} pixels, re-encoded as JPEG tiles for this site.`}`} />}
         {check && <Badge kind="checked" note={check.confirmed === 'survey'
           ? `Checked independently: laid on the sky as placed here, this picture matches the ${check.survey} survey, and matches it far better than any flipped or turned version of itself.`
           : `Checked independently against a landmark: ${check.landmark}.`} />}
@@ -231,8 +237,8 @@ export function ImageCard({ im }: { im: SkyImage }) {
         {m.observation && m.release.filters && m.observation.filters.join() !== [...m.release.filters].sort().join() && <Badge kind="approximate" note="The archive’s filters for this frame differ from the release’s list; both are shown as published." />}
         {m.observation && m.observation.exposures < 10 && <Badge kind="approximate" note={`Only ${m.observation.exposures} exposures of this field are public in the archive, so the times shown may cover just part of the observation.`} />}
         <Badge kind="simplified" note={`${im.telescope === 'Hubble' || !tel.craft || fromShownTime ? '“From the ground”' : `Line of sight and Sun angle use ${tel.label}’s position; “from the ground”`} ignores refraction, weather and daylight.`} />
-        {layers.compare && <Badge kind="simplified" note="Camera fields of view: detector shapes, sizes and gaps are from STScI’s aperture files, but the roll is illustrative (each camera is drawn upright, not at the angle a telescope actually held), and the cameras of one telescope are drawn around one centre although they look at slightly different patches of sky." />}
-        {comparing && <Badge kind="simplified" note="Comparing: each picture is placed by its own published astrometry, so the two can be offset by a few arcseconds. Their colours stand for different filters and are not comparable." />}
+        {layers.compare && <Badge kind="simplified" note="Camera fields of view: detector shapes, sizes and gaps are from STScI’s aperture files, but the roll is illustrative (each camera is drawn upright, not at the angle a telescope actually held), and the cameras of one telescope are drawn around one center although they look at slightly different patches of sky." />}
+        {comparing && <Badge kind="simplified" note="Comparing: each picture is placed by its own published astrometry, so the two can be offset by a few arcseconds. Their colors stand for different filters and are not comparable." />}
       </div>
     </section>
   );

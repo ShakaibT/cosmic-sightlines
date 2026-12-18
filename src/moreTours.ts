@@ -1,6 +1,6 @@
 /**
  * More guided tours. Every number in the step text is worked out from the same data the view is drawn from
- * (trajectories, pointing logs, catalogues) at the moment the step is shown, so nothing here can drift from
+ * (trajectories, pointing logs, catalogs) at the moment the step is shown, so nothing here can drift from
  * what is on screen; where the data has not loaded the sentence that needs it is left out.
  */
 import { GPC_KM, KPC_KM, OBSERVABLE_RADIUS_GPC, PC_KM, R0_PC } from './core/constants';
@@ -76,7 +76,7 @@ const journey: Tour = {
   steps: [
     { title: 'Leaving Earth', show: ['trails'], trails: ['roman'], seconds: 24,
       run: () => { flyRoman(0.02, 1, 3600); engine.cam.dist = engine.cam.targetDist = 6e4; animate(keepInView('roman', 2.6, 6e4, 2e6)); },
-      text: () => { const t = engine.system.roman; return `Roman’s published path begins on ${t ? date(t.start) : 'launch day'}, and the clock is running at an hour a second. ${romanNow() ? `${sinceStart()} in, Roman is ${romanNow()} from Earth’s centre.` : ''} It does not go into orbit round Earth at all: it is thrown straight out toward a point far beyond the Moon.`; } },
+      text: () => { const t = engine.system.roman; return `Roman’s published path begins on ${t ? date(t.start) : 'launch day'}, and the clock is running at an hour a second. ${romanNow() ? `${sinceStart()} in, Roman is ${romanNow()} from Earth’s center.` : ''} It does not go into orbit round Earth at all: it is thrown straight out toward a point far beyond the Moon.`; } },
     { title: 'Past the Moon’s distance', show: ['trails', 'orbits'], trails: ['roman'], seconds: 14,
       run: () => { flyRoman(1, 4, 21_600); animate(keepInView('roman', 2.6, 6e5, 2.2e6)); },
       text: () => { const d = daysToReach(384_400); return `${romanNow() ? `Now ${sinceStart()} in and ${romanNow()} out.` : ''} The ring is the Moon’s orbit, 384,400 km from Earth${d !== null ? `; Roman crosses that distance after ${d.toFixed(1)} days` : ''}. It is coasting: the rocket has done its work and Earth’s pull slows it all the way out.`; } },
@@ -97,10 +97,10 @@ const whyL2: Tour = {
   steps: [
     { title: 'Hubble’s problem', show: ['hubbleSky', 'trails'], trails: ['hubble'],
       run: () => { exitLook(); setFocus('earth'); engine.cam.targetDist = 3.2e4; clock(600); animate(drift(0.02)); },
-      text: () => { const r = engine.system.status.available.hubble ? dist('hubble', 'earth') : null; return `Ten minutes are passing each second. Hubble flies so low that Earth is a wall across its sky${r ? `: from ${formatDistance(r)} from Earth’s centre, the planet covers a disc ${Math.round(2 * earthBlockedRadiusDeg(r))}° wide` : ''}. The shaded zone is the sky Earth hides, and it swings right round with Hubble every orbit, about an hour and a half.`; } },
+      text: () => { const r = engine.system.status.available.hubble ? dist('hubble', 'earth') : null; return `Ten minutes are passing each second. Hubble flies so low that Earth is a wall across its sky${r ? `: from ${formatDistance(r)} from Earth’s center, the planet covers a disk ${Math.round(2 * earthBlockedRadiusDeg(r))}° wide` : ''}. The shaded zone is the sky Earth hides, and it swings right round with Hubble every orbit, about an hour and a half.`; } },
     { title: 'Step out to L2', show: ['trails', 'haloFrame'], trails: ['roman', 'jwst', 'euclid'],
       run: () => { exitLook(); goToTier(2); clock(86_400); animate(drift(0.03)); },
-      text: () => `Roman, Webb and Euclid fly round L2 instead, ${formatDistance(dist('sel2', 'earth'))} from Earth on the side away from the Sun. Out there Earth is a small disc, and nothing blocks the view for long.` },
+      text: () => `Roman, Webb and Euclid fly round L2 instead, ${formatDistance(dist('sel2', 'earth'))} from Earth on the side away from the Sun. Out there Earth is a small disk, and nothing blocks the view for long.` },
     { title: 'Sun, Earth and Moon all on one side', show: ['trails'], trails: ['roman'],
       run: () => { exitLook(); clock(21_600); if (engine.system.status.available.roman) { setFocus('roman'); engine.cam.targetDist = 4e6; } animate(drift(0.05)); },
       text: () => { const sys = engine.system; if (!sys.status.available.roman) return 'From L2 the Sun, Earth and Moon all sit in the same part of the sky, so one sunshield can block the heat and light of all three.'; const a = angleBetween(sys.graph.relative('sun', 'roman'), sys.graph.relative('earth', 'roman')) / DEG; return `From Roman right now the Sun and Earth are ${a.toFixed(0)}° apart in the sky, and the Moon is never far from Earth. One sunshield can keep the heat and glare of all three off the telescope, which is what lets it stay cold and steady.`; } },
@@ -186,11 +186,11 @@ const scale: Tour = {
     { title: 'The nearest stars: years', show: ['planetHosts'], run: () => { exitLook(); clock(null); goToLevel(4); engine.cam.targetDist = 9 * PC_KM; animate(drift(0.05)); },
       text: () => { const h = useHosts.getState().hosts[0]; return `${h ? `The nearest star with known planets, ${h[0]}, is ${(hostDistancePc(h) * 3.2616).toFixed(1)} light-years away.` : 'The nearest stars are a little over four light-years away.'} The ringed stars are ones known to have planets. Even the nearest is about ${h ? (Math.round((hostDistancePc(h) * PC_KM) / dist('neptune', 'sun') / 100) * 100).toLocaleString('en-US') : '9,000'} times farther than Neptune is from the Sun.`; } },
     { title: 'The Galaxy: tens of thousands of years', run: () => { exitLook(); clock(null); goToLevel(5); animate(drift(0.04)); }, show: ['sunOrbit'],
-      text: () => `Light from the centre of the Milky Way takes about ${Math.round((R0_PC * 3.2616) / 1000)},000 years to reach us. What we see there now happened before farming began.` },
+      text: () => `Light from the center of the Milky Way takes about ${Math.round((R0_PC * 3.2616) / 1000)},000 years to reach us. What we see there now happened before farming began.` },
     { title: 'Other galaxies: millions of years', run: () => { exitLook(); clock(null); goToLevel(6); animate(drift(0.04)); },
       text: () => { const m31 = useGalaxies.getState().local.find((g) => g.name === 'Andromeda'); return `${m31 ? `The Andromeda galaxy, the nearest large one, is ${((m31.distKpc * KPC_KM) / PC_KM * 3.2616 / 1e6).toFixed(1)} million light-years away.` : 'The Andromeda galaxy, the nearest large one, is a few million light-years away.'} Its light set out long before there were people to see it.`; } },
     { title: 'The edge of what can be seen', run: () => { exitLook(); clock(null); goToLevel(8); animate(drift(0.04)); },
-      text: () => `The oldest light there is, the microwave background, has been travelling for nearly the whole age of the universe. Space has stretched while it travelled, so the place it came from is now about ${Math.round(OBSERVABLE_RADIUS_GPC * GPC_KM / PC_KM * 3.2616 / 1e9)} billion light-years away. Beyond that sphere, light has not had time to reach us.` },
+      text: () => `The oldest light there is, the microwave background, has been traveling for nearly the whole age of the universe. Space has stretched while it traveled, so the place it came from is now about ${Math.round(OBSERVABLE_RADIUS_GPC * GPC_KM / PC_KM * 3.2616 / 1e9)} billion light-years away. Beyond that sphere, light has not had time to reach us.` },
   ],
 };
 
@@ -213,7 +213,7 @@ const wavelengths: Tour = {
       title: `${name}: ${SURVEYS[id].label}`, run: () => lookAtOrion(id),
       text: () => `You are looking from Earth toward Orion in ${SURVEYS[id].range}. ${SURVEYS[id].caption}`,
     })),
-    { title: 'Why telescopes specialise', run: () => lookAtOrion('twomass'),
+    { title: 'Why telescopes specialize', run: () => lookAtOrion('twomass'),
       text: () => 'No one telescope sees all of this. Hubble works mostly in visible light, Webb and Roman in infrared, which passes through dust far better and is where the light of the most distant galaxies ends up after space has stretched it. Use the Survey sky control to try the other six kinds of light.' },
   ],
 };

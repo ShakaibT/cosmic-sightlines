@@ -2,7 +2,7 @@
  * Sizes for the line-up that the rest of the site does not already hold. Every figure was read in the
  * paper or page named beside it on 2026-12-16 (the abstract or the paper's text), unless the note says
  * otherwise. Radii of giant stars are not settled numbers: the stars swell and shrink, their edges are
- * not sharp, and the size in kilometres depends on a distance that is itself uncertain. So the largest
+ * not sharp, and the size in kilometers depends on a distance that is itself uncertain. So the largest
  * carry a range.
  */
 export interface StarSize {
@@ -48,11 +48,11 @@ export const STARS: StarSize[] = [
  * Small bodies the site shows as points. Widths are mean diameters from JPL's Small-Body Database (read
  * 2026-12-16), which names the paper each came from. `rough` marks a body that is far from round.
  */
-export const SMALL: { id: string; label: string; widthKm: number; colour: string; rough?: boolean; source: string }[] = [
-  { id: 'bennu', label: 'Bennu', widthKm: 0.48444, colour: '#8d8a84', rough: true, source: 'JPL Small-Body Database (Daly and others 2020): mean diameter' },
-  { id: 'chury', label: 'Comet 67P', widthKm: 3.4, colour: '#8a8580', rough: true, source: 'JPL Small-Body Database (Sierks and others 2015): mean diameter; it is 4.3 km at its longest' },
-  { id: 'halley', label: 'Halley’s Comet', widthKm: 11, colour: '#8a8580', rough: true, source: 'JPL Small-Body Database (Lamy and others 2004): mean diameter of the nucleus; it is about 15 by 8 km' },
-  { id: 'eros', label: 'Eros', widthKm: 16.84, colour: '#b0a48f', rough: true, source: 'JPL Small-Body Database (Yeomans and others 2000): diameter of a ball of the same volume; it is 34 km long' },
-  { id: 'vesta', label: 'Vesta', widthKm: 522.77, colour: '#c2b8a3', rough: true, source: 'JPL Small-Body Database (Park and others 2025): mean diameter; it is 569 by 554 by 453 km' },
-  { id: 'makemake', label: 'Makemake', widthKm: 1430, colour: '#d6a38a', source: 'Brown 2013 (ApJ 767, L7): 1,434 by 1,420 km, from a star passing behind it' },
+export const SMALL: { id: string; label: string; widthKm: number; color: string; rough?: boolean; source: string }[] = [
+  { id: 'bennu', label: 'Bennu', widthKm: 0.48444, color: '#8d8a84', rough: true, source: 'JPL Small-Body Database (Daly and others 2020): mean diameter' },
+  { id: 'chury', label: 'Comet 67P', widthKm: 3.4, color: '#8a8580', rough: true, source: 'JPL Small-Body Database (Sierks and others 2015): mean diameter; it is 4.3 km at its longest' },
+  { id: 'halley', label: 'Halley’s Comet', widthKm: 11, color: '#8a8580', rough: true, source: 'JPL Small-Body Database (Lamy and others 2004): mean diameter of the nucleus; it is about 15 by 8 km' },
+  { id: 'eros', label: 'Eros', widthKm: 16.84, color: '#b0a48f', rough: true, source: 'JPL Small-Body Database (Yeomans and others 2000): diameter of a ball of the same volume; it is 34 km long' },
+  { id: 'vesta', label: 'Vesta', widthKm: 522.77, color: '#c2b8a3', rough: true, source: 'JPL Small-Body Database (Park and others 2025): mean diameter; it is 569 by 554 by 453 km' },
+  { id: 'makemake', label: 'Makemake', widthKm: 1430, color: '#d6a38a', source: 'Brown 2013 (ApJ 767, L7): 1,434 by 1,420 km, from a star passing behind it' },
 ];

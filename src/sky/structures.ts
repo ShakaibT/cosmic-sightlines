@@ -38,7 +38,7 @@ export function structurePosMpc(s: Structure): Vec3 {
 
 /**
  * Pictures of the four largest Local Group galaxies, drawn as flat cards facing the Sun.
- * `name` matches the catalogue; the centre, field and orientation are those stated on each image's
+ * `name` matches the catalog; the center, field and orientation are those stated on each image's
  * source page. `upPa` is the position angle (degrees east of north) of the picture's "up".
  */
 export interface GalaxyCard { name: string; file: string; ra: number; dec: number; fieldArcmin: [number, number]; upPa: number; credit: string; band: string }

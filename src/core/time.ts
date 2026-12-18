@@ -10,7 +10,7 @@ import { DeltaT_EspenakMeeus } from 'astronomy-engine';
 import { JD_J2000, JULIAN_YEAR_DAYS, SECONDS_PER_DAY, TT_MINUS_TAI_S } from './constants';
 
 const MS_PER_DAY = 86_400_000;
-/** Unix ms of 2000-01-01T12:00:00Z (the UTC-labelled instant, not J2000 TT). */
+/** Unix ms of 2000-01-01T12:00:00Z (the UTC-labeled instant, not J2000 TT). */
 const J2000_UTC_MS = Date.UTC(2000, 0, 1, 12, 0, 0);
 
 /** [UTC date the value takes effect, TAI-UTC seconds]. Source: IERS Leap_Second.dat. */

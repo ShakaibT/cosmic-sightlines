@@ -16,7 +16,7 @@
       "saturn"
     ]
   ],
-  "flybyNote": "Within 40 days of each flyby the probe is placed at (astronomy-engine planet + JPL planet-centred probe position), fully within 5 days, so it passes the planet as drawn on this site the way it passed the real one.",
+  "flybyNote": "Within 40 days of each flyby the probe is placed at (astronomy-engine planet + JPL planet-centerd probe position), fully within 5 days, so it passes the planet as drawn on this site the way it passed the real one.",
   "segments": [
     {
       "t0": -9765.5,

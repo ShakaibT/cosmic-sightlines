@@ -6,11 +6,11 @@
  *
  * Source table: Planetary Systems Composite Parameters (pscomppars), one row per confirmed planet, read
  * through the archive's TAP service. Rows are gathered per host star. A host that is in the app's star
- * catalogue (HYG v4.4, brighter than magnitude 8, with a measured distance) is joined to it by Hipparcos
+ * catalog (HYG v4.4, brighter than magnitude 8, with a measured distance) is joined to it by Hipparcos
  * number and placed exactly on that star; any other host is placed from the archive's own right ascension,
  * declination and distance. Hosts with no distance in the archive are counted and left out.
  *
- * Record: [name, x, y, z (parsecs, ICRS axes, from the Sun), planets, 1 if on a catalogue star].
+ * Record: [name, x, y, z (parsecs, ICRS axes, from the Sun), planets, 1 if on a catalog star].
  *
  * The same rows also give public/data/sky/systems.json: each placed star's planets with their orbits and
  * sizes, for the close-up view of a planetary system.
@@ -46,7 +46,7 @@ await mkdir(CACHE, { recursive: true });
 const hygPath = join(CACHE, 'hyg_v44.csv.gz');
 if (!existsSync(hygPath)) {
   const res = await fetch(HYG, { headers: { 'User-Agent': 'sky-asset-builder' } });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for the star catalogue`);
+  if (!res.ok) throw new Error(`HTTP ${res.status} for the star catalog`);
   await pipeline(Readable.fromWeb(res.body), createWriteStream(hygPath));
 }
 const lines = gunzipSync(await readFile(hygPath)).toString('utf8').split('\n');
@@ -99,8 +99,8 @@ for (const h of hosts.values()) {
 out.sort((a, b) => Math.hypot(a[1], a[2], a[3]) - Math.hypot(b[1], b[2], b[3]));
 await writeFile(join(ROOT, 'public', 'data', 'sky', 'planethosts.json'), JSON.stringify({
   source: 'NASA Exoplanet Archive, Planetary Systems Composite Parameters table (pscomppars)',
-  fetchedUtc: new Date().toISOString(), planets: rows.length, count: out.length, onCatalogueStars: joined, withoutDistance,
-  layout: 'name, x, y, z (pc, ICRS, from the Sun), confirmed planets, 1 if placed on a star of the HYG catalogue',
+  fetchedUtc: new Date().toISOString(), planets: rows.length, count: out.length, onCatalogStars: joined, withoutDistance,
+  layout: 'name, x, y, z (pc, ICRS, from the Sun), confirmed planets, 1 if placed on a star of the HYG catalog',
   hosts: out,
 }));
 // The planets themselves, for the close-up view: only for stars that were placed.
@@ -111,5 +111,5 @@ await writeFile(join(ROOT, 'public', 'data', 'sky', 'systems.json'), JSON.string
   layout: 'by host star: [[star temperature K, radius (Suns), mass (Suns), log10 luminosity (Suns), spectral type], [planet letter, period (days), orbit size (au), eccentricity, argument of periastron (deg), mid-transit (days from J2000, barycentric), radius (Earths), 1 if that radius is the archive\u2019s estimate from the mass, mass (Earths), mass kind (0 measured, 1 minimum, 2 estimated from the radius), equilibrium temperature K, starlight received (Earth = 1), year found, index into methods]]',
   systems: sysOut,
 }));
-console.log(`${rows.length} planets round ${hosts.size} stars; ${out.length} placed (${joined} on catalogue stars), ${withoutDistance} without a distance left out`);
+console.log(`${rows.length} planets round ${hosts.size} stars; ${out.length} placed (${joined} on catalog stars), ${withoutDistance} without a distance left out`);
 console.log('nearest:', out.slice(0, 6).map((h) => `${h[0]} ${Math.hypot(h[1], h[2], h[3]).toFixed(2)} pc x${h[4]}`).join('; '));

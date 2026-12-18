@@ -45,7 +45,7 @@ export const TT_MINUS_TAI_S = 32.184;
 export const TAI_MINUS_UTC_S = 37;
 
 /**
- * Galactic coordinate system in ICRS. ESA 1997, Hipparcos and Tycho Catalogues Vol. 1, section 1.5.3:
+ * Galactic coordinate system in ICRS. ESA 1997, Hipparcos and Tycho Catalogs Vol. 1, section 1.5.3:
  * north galactic pole (alpha_G, delta_G) and galactic longitude of the ascending node of the
  * galactic plane on the equator (l_Omega). "To be regarded as exact."
  */
@@ -53,7 +53,7 @@ export const NGP_RA = 192.859_48 * DEG;
 export const NGP_DEC = 27.128_25 * DEG;
 export const GAL_NODE_LON = 32.931_92 * DEG;
 
-/** Sun to Galactic centre, pc. GRAVITY Collaboration 2021, A&A 647, A59. */
+/** Sun to Galactic center, pc. GRAVITY Collaboration 2021, A&A 647, A59. */
 export const R0_PC = 8_275;
 /** Sun's height above the Galactic mid-plane, pc. Bennett & Bovy 2019, MNRAS 482, 1417. */
 export const Z_SUN_PC = 20.8;

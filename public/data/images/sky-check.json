@@ -5,7 +5,7 @@
   {
    "id": "orion-nebula",
    "telescope": "Roman",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "broad",
    "cellArcsec": 31.06,
    "match": 0.461,
@@ -17,7 +17,7 @@
   {
    "id": "galactic-center",
    "telescope": "Roman",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "broad",
    "cellArcsec": 57.85,
    "match": 0.265,
@@ -29,7 +29,7 @@
   {
    "id": "carina-nebula-complex",
    "telescope": "Roman",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "broad",
    "cellArcsec": 24.53,
    "match": 0.183,
@@ -41,7 +41,7 @@
   {
    "id": "abell-3128",
    "telescope": "Roman",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 16.46,
    "match": 0.276,
@@ -53,7 +53,7 @@
   {
    "id": "large-magellanic-cloud",
    "telescope": "Roman",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 28.04,
    "match": 0.095,
@@ -65,7 +65,7 @@
   {
    "id": "fornax-a",
    "telescope": "Roman",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 16.24,
    "match": 0.19,
@@ -77,7 +77,7 @@
   {
    "id": "jwst-cosmic-cliffs",
    "telescope": "JWST",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 2.14,
    "match": 0.221,
@@ -89,19 +89,19 @@
   {
    "id": "jwst-sagittarius-c",
    "telescope": "JWST",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 1.75,
    "match": 0.133,
    "bestOtherWay": "transposed",
    "bestOtherWayMatch": 0.135,
    "confirmed": "landmark",
-   "landmark": "The brightest star at the frame centre and its neighbours match 2MASS K-band stars, within about 1″"
+   "landmark": "The brightest star at the frame center and its neighbors match 2MASS K-band stars, within about 1″"
   },
   {
    "id": "jwst-tarantula",
    "telescope": "JWST",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 2.13,
    "match": 0.011,
@@ -113,7 +113,7 @@
   {
    "id": "jwst-pillars",
    "telescope": "JWST",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 2.14,
    "match": 0.27,
@@ -125,7 +125,7 @@
   {
    "id": "jwst-southern-ring",
    "telescope": "JWST",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "broad",
    "cellArcsec": 0.71,
    "match": 0.427,
@@ -137,7 +137,7 @@
   {
    "id": "jwst-stephans-quintet",
    "telescope": "JWST",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "broad",
    "cellArcsec": 1.86,
    "match": 0.593,
@@ -149,7 +149,7 @@
   {
    "id": "jwst-deep-field",
    "telescope": "JWST",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 0.68,
    "match": 0.218,
@@ -161,7 +161,7 @@
   {
    "id": "jwst-cartwheel",
    "telescope": "JWST",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "fine",
    "cellArcsec": 0.69,
    "match": 0.727,
@@ -173,7 +173,7 @@
   {
    "id": "jwst-crab",
    "telescope": "JWST",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "broad",
    "cellArcsec": 1.6,
    "match": 0.381,
@@ -185,7 +185,7 @@
   {
    "id": "jwst-ring",
    "telescope": "JWST",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "broad",
    "cellArcsec": 0.64,
    "match": 0.517,
@@ -197,7 +197,7 @@
   {
    "id": "hubble-orion",
    "telescope": "Hubble",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "broad",
    "cellArcsec": 8.8,
    "match": 0.396,
@@ -209,7 +209,7 @@
   {
    "id": "hubble-carina",
    "telescope": "Hubble",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 7.21,
    "match": 0.064,
@@ -221,7 +221,7 @@
   {
    "id": "hubble-pillars",
    "telescope": "Hubble",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "broad",
    "cellArcsec": 1.38,
    "match": 0.27,
@@ -233,7 +233,7 @@
   {
    "id": "hubble-tarantula",
    "telescope": "Hubble",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 3.93,
    "match": 0.319,
@@ -245,7 +245,7 @@
   {
    "id": "hubble-whirlpool",
    "telescope": "Hubble",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "fine",
    "cellArcsec": 2.8,
    "match": 0.612,
@@ -257,7 +257,7 @@
   {
    "id": "hubble-sombrero",
    "telescope": "Hubble",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "broad",
    "cellArcsec": 2.8,
    "match": 0.369,
@@ -269,7 +269,7 @@
   {
    "id": "hubble-helix",
    "telescope": "Hubble",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "fine",
    "cellArcsec": 8.61,
    "match": 0.337,
@@ -281,7 +281,7 @@
   {
    "id": "hubble-crab",
    "telescope": "Hubble",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "fine",
    "cellArcsec": 1.88,
    "match": 0.557,
@@ -293,7 +293,7 @@
   {
    "id": "hubble-horsehead",
    "telescope": "Hubble",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 1.77,
    "match": 0.353,
@@ -305,7 +305,7 @@
   {
    "id": "hubble-udf",
    "telescope": "Hubble",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "broad",
    "cellArcsec": 0.67,
    "match": 0.118,
@@ -317,7 +317,7 @@
   {
    "id": "chandra-carina",
    "telescope": "Chandra",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "broad",
    "cellArcsec": 20.15,
    "match": 0.11,
@@ -329,19 +329,19 @@
   {
    "id": "chandra-tarantula",
    "telescope": "Chandra",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "broad",
    "cellArcsec": 7.01,
    "match": 0.117,
    "bestOtherWay": "transposed",
    "bestOtherWayMatch": 0.119,
    "confirmed": "landmark",
-   "landmark": "The supernova remnant N157B (RA 84.446, Dec −69.172) falls on the bright X-ray knot south-west of the centre; mirrored east–west it falls on empty sky"
+   "landmark": "The supernova remnant N157B (RA 84.446, Dec −69.172) falls on the bright X-ray knot south-west of the center; mirrored east–west it falls on empty sky"
   },
   {
    "id": "chandra-whirlpool",
    "telescope": "Chandra",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "broad",
    "cellArcsec": 2.81,
    "match": 0.774,
@@ -353,7 +353,7 @@
   {
    "id": "chandra-crab",
    "telescope": "Chandra",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "fine",
    "cellArcsec": 2.59,
    "match": 0.035,
@@ -365,7 +365,7 @@
   {
    "id": "spitzer-helix",
    "telescope": "Spitzer",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 8.36,
    "match": 0.269,
@@ -377,7 +377,7 @@
   {
    "id": "spitzer-sombrero",
    "telescope": "Spitzer",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "fine",
    "cellArcsec": 2.8,
    "match": 0.012,
@@ -389,7 +389,7 @@
   {
    "id": "spitzer-orion",
    "telescope": "Spitzer",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 25.27,
    "match": 0.405,
@@ -401,7 +401,7 @@
   {
    "id": "euclid-horsehead",
    "telescope": "Euclid",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "fine",
    "cellArcsec": 12,
    "match": 0.354,
@@ -413,7 +413,7 @@
   {
    "id": "rubin-seagull",
    "telescope": "Rubin",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "fine",
    "cellArcsec": 15.8,
    "match": 0.464,
@@ -425,7 +425,7 @@
   {
    "id": "jwst-rho-ophiuchi",
    "telescope": "JWST",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 1.95,
    "match": 0.386,
@@ -437,7 +437,7 @@
   {
    "id": "jwst-cassiopeia-a",
    "telescope": "JWST",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 2.04,
    "match": 0.214,
@@ -449,7 +449,7 @@
   {
    "id": "jwst-helix",
    "telescope": "JWST",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "broad",
    "cellArcsec": 1.7,
    "match": 0.098,
@@ -461,7 +461,7 @@
   {
    "id": "jwst-horsehead",
    "telescope": "JWST",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 0.63,
    "match": 0.224,
@@ -473,7 +473,7 @@
   {
    "id": "jwst-wolf-rayet-124",
    "telescope": "JWST",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "fine",
    "cellArcsec": 0.65,
    "match": 0.475,
@@ -485,7 +485,7 @@
   {
    "id": "jwst-orion-bar",
    "telescope": "JWST",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 0.68,
    "match": -0.04,
@@ -497,7 +497,7 @@
   {
    "id": "hubble-westerlund-2",
    "telescope": "Hubble",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "fine",
    "cellArcsec": 2.18,
    "match": 0.172,
@@ -509,7 +509,7 @@
   {
    "id": "hubble-butterfly",
    "telescope": "Hubble",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 0.8,
    "match": 0.227,
@@ -521,7 +521,7 @@
   {
    "id": "hubble-bubble",
    "telescope": "Hubble",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "fine",
    "cellArcsec": 1.52,
    "match": 0.153,
@@ -533,7 +533,7 @@
   {
    "id": "hubble-lagoon",
    "telescope": "Hubble",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "fine",
    "cellArcsec": 1.18,
    "match": 0.053,
@@ -545,7 +545,7 @@
   {
    "id": "hubble-veil",
    "telescope": "Hubble",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "broad",
    "cellArcsec": 2.08,
    "match": 0.644,
@@ -557,7 +557,7 @@
   {
    "id": "hubble-antennae",
    "telescope": "Hubble",
-   "survey": "2MASS colour (near-infrared)",
+   "survey": "2MASS color (near-infrared)",
    "structure": "broad",
    "cellArcsec": 0.96,
    "match": 0.745,
@@ -569,7 +569,7 @@
   {
    "id": "hubble-cats-eye",
    "telescope": "Hubble",
-   "survey": "DSS2 colour (visible light)",
+   "survey": "DSS2 color (visible light)",
    "structure": "broad",
    "cellArcsec": 0.34,
    "match": 0.441,

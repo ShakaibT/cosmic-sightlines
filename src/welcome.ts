@@ -41,7 +41,7 @@ export const WELCOME_STEPS: WelcomeStep[] = [
   },
   {
     title: 'Telescopes share the sky with it',
-    text: 'Hubble and the space station circle a few hundred kilometres up. The marks on the ground are observatories. Click any name to fly to it.',
+    text: 'Hubble and the space station circle a few hundred kilometers up. The marks on the ground are observatories. Click any name to fly to it.',
     layers: { labels: true, trails: true },
     run: () => home(),
   },

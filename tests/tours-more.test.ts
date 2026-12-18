@@ -58,7 +58,7 @@ describe('tours', () => {
     expect(MORE_TOURS.length).toBe(5);
   });
 
-  it('times Roman’s trip out from its trajectory: the Moon’s distance in days, L2’s neighbourhood in weeks', () => {
+  it('times Roman’s trip out from its trajectory: the Moon’s distance in days, L2’s neighborhood in weeks', () => {
     engine.system.roman = loadTrack('roman');
     const moon = daysToReach(384_400)!, far = daysToReach(1.2e6)!;
     expect(moon).toBeGreaterThan(1);

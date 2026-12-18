@@ -3,7 +3,7 @@
  *
  * Pixel convention used throughout the app: x to the right, y DOWN from the top-left corner of the
  * full-resolution image, in pixels of the reference grid, with (0, 0) at the outer corner of the
- * top-left pixel. AVM/FITS reference pixels count from 1 at the centre of the bottom-left pixel, so
+ * top-left pixel. AVM/FITS reference pixels count from 1 at the center of the bottom-left pixel, so
  * fitsX = x + 0.5 and fitsY = height - y + 0.5.
  *
  * AVM gives CDELT-style scales (degrees per pixel; the first is negative because RA increases to the
@@ -95,7 +95,7 @@ export class ImageWcs {
     return pts;
   }
 
-  /** Position angle (degrees east of north) of the image's "up" direction at its centre. */
+  /** Position angle (degrees east of north) of the image's "up" direction at its center. */
   get upPositionAngle(): number {
     const c = this.vecToPixel(this.center)!;
     const a = this.center, b = this.pixelToVec(c[0], c[1] - this.height * 0.01);
@@ -106,7 +106,7 @@ export class ImageWcs {
     return Math.atan2(d[0] * east[0] + d[1] * east[1] + d[2] * east[2], d[0] * north[0] + d[1] * north[1] + d[2] * north[2]) / DEG;
   }
 
-  /** Width and height of the frame on the sky, radians (along the centre lines). */
+  /** Width and height of the frame on the sky, radians (along the center lines). */
   get fieldSize(): [number, number] {
     const ang = (a: Vec3, b: Vec3) => Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
     return [ang(this.pixelToVec(0, this.height / 2), this.pixelToVec(this.width, this.height / 2)), ang(this.pixelToVec(this.width / 2, 0), this.pixelToVec(this.width / 2, this.height))];

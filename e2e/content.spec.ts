@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { isPhone, open, tool, watchErrors } from './helpers';
+import { isPhone, open, pictures, tool, watchErrors } from './helpers';
 
 test('every image in the gallery opens its card', async ({ page }) => {
   test.setTimeout(240_000);
   const errors = watchErrors(page);
   await open(page);
-  const thumbs = page.locator('.gallery .thumb');
+  const thumbs = (await pictures(page)).locator('.thumb');
   await expect(thumbs.first()).toBeVisible();
   const titles = await thumbs.evaluateAll((list) => list.map((b) => b.getAttribute('aria-label') ?? ''));
   expect(titles.length).toBeGreaterThanOrEqual(20);
@@ -74,7 +74,7 @@ test('the About panel credits every data source and lists the caveats', async ({
 test('the full-image viewer opens, loads tiles and closes', async ({ page }) => {
   const errors = watchErrors(page);
   await open(page);
-  await page.locator('.gallery').getByRole('button', { name: 'Orion Nebula', exact: true }).first().click();
+  await (await pictures(page)).getByRole('button', { name: 'Orion Nebula', exact: true }).first().click();
   const tiles: number[] = [];
   page.on('response', (r) => { if (/\/(pyramids|tiles|stsci-tiles)\//.test(r.url())) tiles.push(r.status()); });
   const openViewer = page.locator('.imagecard button.primary').first();

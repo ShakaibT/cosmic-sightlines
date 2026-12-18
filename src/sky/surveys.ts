@@ -26,7 +26,7 @@ export interface Survey {
    * view keeps the Milky Way panorama and this survey only fills in detail when zoomed in.
    */
   wholeSky: boolean;
-  /** Whether the survey shows starlight itself, so the catalogue's star dots are dimmed over it. */
+  /** Whether the survey shows starlight itself, so the catalog's star dots are dimmed over it. */
   stars: boolean;
   /** Finest detail in the survey, in words. */
   detail: string;
@@ -80,7 +80,7 @@ export const SURVEYS = {
     band: 'Near-infrared', label: '2MASS', range: '1.2 to 2.2 µm infrared (J, H, K)',
     url: `${CDS}/2MASS/Color`, ext: 'jpg', frame: 'equatorial', maxOrder: 9, tileWidth: 512, gain: 1, wholeSky: true, stars: true,
     detail: 'about 2″',
-    caption: 'Starlight just beyond red. Dust blocks far less of it than visible light, so the crowded centre of the Galaxy shows through. This is the kind of light Roman sees.',
+    caption: 'Starlight just beyond red. Dust blocks far less of it than visible light, so the crowded center of the Galaxy shows through. This is the kind of light Roman sees.',
     credit: 'Two Micron All Sky Survey – University of Massachusetts and IPAC/Caltech, NASA/NSF; tiled by CDS',
     terms: 'http://www.ipac.caltech.edu/2mass/',
   },
@@ -89,7 +89,7 @@ export const SURVEYS = {
     url: `${CDS}/DSS/DSSColor`, ext: 'jpg', frame: 'equatorial', maxOrder: 9, tileWidth: 512, gain: 1, wholeSky: false, stars: true,
     detail: 'about 1″',
     caption: 'The sky as eyes and photographic plates see it: stars, and the dark lanes where dust blocks their light. The wide view is NASA’s Milky Way panorama; zooming in fills in photographic plates from Palomar and Siding Spring.',
-    credit: 'Digitized Sky Survey – STScI/NASA; coloured and tiled by CDS',
+    credit: 'Digitized Sky Survey – STScI/NASA; colored and tiled by CDS',
     terms: 'http://archive.stsci.edu/dss/copyright.html',
   },
   halpha: {

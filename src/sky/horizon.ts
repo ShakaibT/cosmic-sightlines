@@ -88,7 +88,7 @@ export function findCities(text: string, limit = 6): City[] {
 
 /**
  * Where the back of a phone points, from its orientation sensors (W3C deviceorientation angles in degrees):
- * `alpha` its turn about the vertical, counted anticlockwise from north, `beta` its tilt front to back,
+ * `alpha` its turn about the vertical, counted counterclockwise from north, `beta` its tilt front to back,
  * `gamma` its tilt side to side. The horizon is kept level on screen, so only the pointing direction is used.
  */
 export function deviceLook(alpha: number, beta: number, gamma: number): { alt: number; az: number } {

@@ -19,13 +19,13 @@ export const terrainUrl = (t: Tile): string => `https://s3.amazonaws.com/elevati
 /** The credit the height data asks for (tilezen/joerd, docs/attribution.md, read 2026-12-11). */
 export const TERRAIN_CREDIT = 'Terrain: Mapzen Terrain Tiles on AWS; includes data courtesy of the U.S. Geological Survey (3DEP, SRTM, GMTED2010), NOAA (ETOPO1), Copernicus EU-DEM and others listed under About';
 
-/** Height in metres from one pixel of a "terrarium" tile. */
-export const terrariumMetres = (r: number, g: number, b: number): number => r * 256 + g + b / 256 - 32768;
+/** Height in meters from one pixel of a "terrarium" tile. */
+export const terrariumMeters = (r: number, g: number, b: number): number => r * 256 + g + b / 256 - 32768;
 
-/** Heights in metres for every pixel of a height tile (RGBA bytes in, row by row). Below sea level is drawn at sea level. */
+/** Heights in meters for every pixel of a height tile (RGBA bytes in, row by row). Below sea level is drawn at sea level. */
 export function decodeTerrarium(rgba: ArrayLike<number>): Float32Array {
   const out = new Float32Array(rgba.length / 4);
-  for (let i = 0; i < out.length; i++) out[i] = Math.max(0, terrariumMetres(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]));
+  for (let i = 0; i < out.length; i++) out[i] = Math.max(0, terrariumMeters(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]));
   return out;
 }
 
@@ -37,11 +37,11 @@ export function reliefSource(t: Tile): { tile: Tile; u0: number; v0: number; spa
   return { tile: { z, x: Math.floor(t.x / k), y: Math.floor(t.y / k) }, u0: (t.x % k) / k, v0: (t.y % k) / k, span: 1 / k };
 }
 
-/** Height in metres at a point of a height tile (u across from the west edge, v down from the north edge, 0 to 1), smoothed between pixels. */
-export function sampleHeight(metres: Float32Array, u: number, v: number, px = TILE_PX): number {
+/** Height in meters at a point of a height tile (u across from the west edge, v down from the north edge, 0 to 1), smoothed between pixels. */
+export function sampleHeight(meters: Float32Array, u: number, v: number, px = TILE_PX): number {
   const x = Math.max(0, Math.min(px - 1, u * px - 0.5)), y = Math.max(0, Math.min(px - 1, v * px - 0.5));
   const x0 = Math.floor(x), y0 = Math.floor(y), x1 = Math.min(px - 1, x0 + 1), y1 = Math.min(px - 1, y0 + 1), fx = x - x0, fy = y - y0;
-  const top = metres[y0 * px + x0] * (1 - fx) + metres[y0 * px + x1] * fx, bottom = metres[y1 * px + x0] * (1 - fx) + metres[y1 * px + x1] * fx;
+  const top = meters[y0 * px + x0] * (1 - fx) + meters[y0 * px + x1] * fx, bottom = meters[y1 * px + x0] * (1 - fx) + meters[y1 * px + x1] * fx;
   return top * (1 - fy) + bottom * fy;
 }
 

@@ -20,11 +20,11 @@ export function MeasurePanel() {
   const [goto, setGoto] = useState('');
   const [ly, setLy] = useState('');
   const [lyFrom, setLyFrom] = useState('');
-  // The view's centre, for touch screens where there is no pointer to follow.
-  const [centre, setCentre] = useState<[number, number, number] | null>(null);
+  // The view's center, for touch screens where there is no pointer to follow.
+  const [center, setCenter] = useState<[number, number, number] | null>(null);
   useEffect(() => {
     if (!m.on) return;
-    const t = setInterval(() => { const d = engine.camDir; setCentre([-d[0], -d[1], -d[2]]); }, 250);
+    const t = setInterval(() => { const d = engine.camDir; setCenter([-d[0], -d[1], -d[2]]); }, 250);
     return () => clearInterval(t);
   }, [m.on]);
   // Offer a distance for the ruler: the object just identified, else the selected picture.
@@ -54,14 +54,14 @@ export function MeasurePanel() {
         <button className={m.mode === 'identify' ? 'active' : ''} aria-pressed={m.mode === 'identify'} onClick={() => useMeasure.setState({ mode: 'identify' })}>Identify</button>
         <button className={m.mode === 'ruler' ? 'active' : ''} aria-pressed={m.mode === 'ruler'} onClick={() => useMeasure.setState({ mode: 'ruler' })}>Ruler</button>
       </div>
-      <p className="coords" aria-live="off"><span className="dim">{m.cursor ? 'Pointer' : 'Centre of view'}</span><br />{m.cursor ? where(m.cursor) : centre ? where(centre) : '—'}</p>
+      <p className="coords" aria-live="off"><span className="dim">{m.cursor ? 'Pointer' : 'Center of view'}</span><br />{m.cursor ? where(m.cursor) : center ? where(center) : '—'}</p>
 
       {m.mode === 'identify' && (
         <div className="measure-result" aria-live="polite">
           {m.status === 'idle' && <p className="dim">Click or tap the sky to ask what is there.</p>}
           {m.status === 'loading' && <p className="dim">Asking SIMBAD…</p>}
           {m.status === 'error' && <p>SIMBAD could not be reached. Its main site and its mirror were both tried; try again in a moment.</p>}
-          {m.status === 'empty' && <p>Nothing catalogued within {formatAngle(m.radiusDeg * DEG)} of that spot. Zoom in or click nearer the object.</p>}
+          {m.status === 'empty' && <p>Nothing catalogd within {formatAngle(m.radiusDeg * DEG)} of that spot. Zoom in or click nearer the object.</p>}
           {m.status === 'done' && first && (
             <>
               <p><b>{first.name}</b>{first.kind ? <> · {first.kind}</> : null}</p>
@@ -72,7 +72,7 @@ export function MeasurePanel() {
                 : <p className="dim">No distance in SIMBAD’s basic record.</p>}
               {m.hits.length > 1 && <p className="dim">Also within {formatAngle(m.radiusDeg * DEG)}: {m.hits.slice(1).map((h) => `${h.name}${h.kind ? ` (${h.kind})` : ''}`).join('; ')}</p>}
               <small>From <a href="https://simbad.cds.unistra.fr/simbad/" target="_blank" rel="noreferrer">SIMBAD</a> (CDS, Strasbourg){mirror ? ', answered by its mirror at the Center for Astrophysics, which may be some weeks behind' : ''}.</small>
-              <Badge kind="approximate" note={`Shows the most-written-about catalogue objects within ${formatAngle(m.radiusDeg * DEG)} of the click (about 14 screen pixels), not everything that is there, and the first one is not always the thing you see. ${first.distanceFrom === 'redshift' ? 'The distance is redshift × the speed of light ÷ 70 km/s per megaparsec; the galaxy’s own motion can put it off by a tenth or more.' : ''}`} />
+              <Badge kind="approximate" note={`Shows the most-written-about catalog objects within ${formatAngle(m.radiusDeg * DEG)} of the click (about 14 screen pixels), not everything that is there, and the first one is not always the thing you see. ${first.distanceFrom === 'redshift' ? 'The distance is redshift × the speed of light ÷ 70 km/s per megaparsec; the galaxy’s own motion can put it off by a tenth or more.' : ''}`} />
             </>
           )}
         </div>

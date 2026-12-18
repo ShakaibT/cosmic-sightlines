@@ -38,7 +38,7 @@ export function levelExact(altKm: number, lat: number, fovRad: number, heightPx:
   return Math.log2(world / (TILE_PX * groundKmPerPixel(altKm, fovRad, heightPx)));
 }
 
-/** Angle at Earth's centre between the point below the camera and the edge of what it can see, radians. */
+/** Angle at Earth's center between the point below the camera and the edge of what it can see, radians. */
 export function footprintAngle(altKm: number, fovRad: number, aspect: number): number {
   const horizon = Math.acos(R_EARTH_EQ_KM / (R_EARTH_EQ_KM + altKm));
   // Half the diagonal of the view, as an angle at the camera; the ray meets the ground at this central angle, if it meets it at all.

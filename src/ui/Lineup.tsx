@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { useCapture } from '../capture/capture';
 import { closeLineup, goToStep, lined, LINEUP, openLineup, playWalk, useLineup } from '../sky/lineup';
-import { CATALOGUE, companionsOf, compareWords, GROUP_NAMES, MAX_LINEUP, PRESETS, sizeLine, type SizeGroup } from '../sky/sizes';
+import { CATALOG, companionsOf, compareWords, GROUP_NAMES, MAX_LINEUP, PRESETS, sizeLine, type SizeGroup } from '../sky/sizes';
 import { useSystems } from '../sky/systems';
 import { useApp } from '../state/store';
 import { Badge } from './Badge';
@@ -28,7 +28,7 @@ export function LineupPanel() {
   const k = step === null ? null : Math.min(step, last);
   // The sentence for what is in view: the newest arrival against the one before it, or the two ends of the row.
   const pair = things.length < 2 ? null : k === null ? [things[last], things[0]] : k === 0 ? null : [things[k], things[k - 1]];
-  const rough = things.filter((t) => t.rough), ranged = things.filter((t) => t.rangeKm), discs = things.filter((t) => t.draw === 'disc');
+  const rough = things.filter((t) => t.rough), ranged = things.filter((t) => t.rangeKm), disks = things.filter((t) => t.draw === 'disk');
   return (
     <div className="nightbox systembox lineupbox panel" role="group" aria-label="Size line-up">
       <div className="bar"><span>Size line-up</span><button onClick={() => closeLineup()} aria-label="Leave the size line-up" title="Leave">×</button></div>
@@ -56,7 +56,7 @@ export function LineupPanel() {
           <option value="">{things.length >= MAX_LINEUP ? `${MAX_LINEUP} is the most a row holds` : 'Choose something…'}</option>
           {GROUPS.map((g) => (
             <optgroup key={g} label={GROUP_NAMES[g]}>
-              {CATALOGUE.filter((c) => c.group === g && !ids.includes(c.id)).sort((a, b) => a.widthKm - b.widthKm).map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+              {CATALOG.filter((c) => c.group === g && !ids.includes(c.id)).sort((a, b) => a.widthKm - b.widthKm).map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
             </optgroup>
           ))}
         </select>
@@ -68,8 +68,8 @@ export function LineupPanel() {
         </select>
       </label>
       <div className="badges">
-        <Badge kind="simplified" note={`Every width is true and all are at one scale. The gaps between them are not to scale: these bodies are nowhere near each other, and are stood side by side to be compared. All are lit from one side and stand upright${things.some((t) => t.id === 'saturn') ? ', except Saturn, tipped by its real 26.7 degrees so its rings show' : ''}. A dot marks anything too small to see at the scale in view.${discs.length ? ' Stars other than the Sun are plain discs coloured by their temperature and darkened toward the edge: no pictures of their surfaces are used.' : ''}${rough.length ? ` ${rough.map((t) => t.label).join(', ')} ${rough.length === 1 ? 'is' : 'are'} drawn as a ball of the stated width, though the real shape is far from round.` : ''}`} />
-        {ranged.length > 0 && <Badge kind="approximate" note={`The sizes of giant stars are not settled. They swell and shrink, their edges are not sharp, and the width in kilometres rests on a distance that is itself uncertain. ${ranged.map((t) => t.label).join(', ')} ${ranged.length === 1 ? 'is' : 'are'} drawn at the published width, with faint circles at the smallest and largest that the published errors allow.`} />}
+        <Badge kind="simplified" note={`Every width is true and all are at one scale. The gaps between them are not to scale: these bodies are nowhere near each other, and are stood side by side to be compared. All are lit from one side and stand upright${things.some((t) => t.id === 'saturn') ? ', except Saturn, tipped by its real 26.7 degrees so its rings show' : ''}. A dot marks anything too small to see at the scale in view.${disks.length ? ' Stars other than the Sun are plain disks colored by their temperature and darkened toward the edge: no pictures of their surfaces are used.' : ''}${rough.length ? ` ${rough.map((t) => t.label).join(', ')} ${rough.length === 1 ? 'is' : 'are'} drawn as a ball of the stated width, though the real shape is far from round.` : ''}`} />
+        {ranged.length > 0 && <Badge kind="approximate" note={`The sizes of giant stars are not settled. They swell and shrink, their edges are not sharp, and the width in kilometers rests on a distance that is itself uncertain. ${ranged.map((t) => t.label).join(', ')} ${ranged.length === 1 ? 'is' : 'are'} drawn at the published width, with faint circles at the smallest and largest that the published errors allow.`} />}
       </div>
       <small>The link from “Copy link” reopens this row.</small>
     </div>

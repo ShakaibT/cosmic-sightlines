@@ -1,7 +1,7 @@
 import { copyFileSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { isPhone, open, saved, tool, watchErrors } from './helpers';
+import { isPhone, open, pictures, saved, tool, watchErrors } from './helpers';
 
 test.describe('night sky', () => {
   test('stands at the browser’s location, and keeps it out of shared links', async ({ page, context, browserName }) => {
@@ -98,7 +98,7 @@ test.describe('saving the view', () => {
     // A PNG states its width and height in its first chunk.
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
     keep(await file.path(), file.suggestedFilename(), info.project.name);
-    // The view goes back to filling the window afterwards.
+    // The view goes back to filling the window afterward.
     await expect.poll(async () => page.locator('canvas').first().evaluate((c) => Math.round(c.getBoundingClientRect().width))).toBeGreaterThan((page.viewportSize()?.width ?? 0) * 0.5);
     expect(errors).toEqual([]);
   });
@@ -107,7 +107,7 @@ test.describe('saving the view', () => {
     test.setTimeout(420_000);
     const errors = watchErrors(page);
     await open(page);
-    await page.locator('.gallery').getByRole('button', { name: 'Orion Nebula', exact: true }).first().click();
+    await (await pictures(page)).getByRole('button', { name: 'Orion Nebula', exact: true }).first().click();
     const make = page.getByRole('button', { name: 'Make a clip', exact: true });
     await make.scrollIntoViewIfNeeded();
     const file = await saved(page, make, 400_000);
@@ -127,7 +127,7 @@ test.describe('saving the view', () => {
 test('the compare divider moves when dragged, by mouse or by touch', async ({ page, browserName }) => {
   const errors = watchErrors(page);
   await open(page);
-  await page.locator('.gallery').getByRole('button', { name: 'Orion Nebula', exact: true }).first().click();
+  await (await pictures(page)).getByRole('button', { name: 'Orion Nebula', exact: true }).first().click();
   const start = page.getByRole('button', { name: /^Compare with/ }).first();
   await start.scrollIntoViewIfNeeded();
   await start.click();
@@ -163,7 +163,7 @@ test('on a phone the tools fold into one menu and panels open as sheets', async 
   const errors = watchErrors(page);
   await open(page);
   await page.locator('.tools-toggle').click();
-  for (const name of ['Tours', 'Sky map', 'Night sky', 'Capture', 'Settings', 'About']) await expect(page.locator('.topbar').getByRole('button', { name, exact: true })).toBeVisible();
+  for (const name of ['Explore', 'Tours', 'Views', 'Capture', 'Layers', 'Settings', 'About']) await expect(page.locator('.topbar').getByRole('button', { name, exact: true })).toBeVisible();
   await page.locator('.topbar').getByRole('button', { name: 'Details', exact: true }).click();
   const sheet = page.locator('.readout');
   await expect(sheet).toBeVisible();
@@ -273,21 +273,17 @@ test('eclipses: the menu jumps to the next solar and lunar eclipse and says what
   // The link's time is applied once the app's data has loaded; the jumps start from the clock, so wait for it.
   await expect(page.getByText(/2027-07-21 \d\d:\d\d:\d\d UTC/).first()).toBeVisible({ timeout: 30_000 });
   const menu = page.locator('.panel.layers');
-  if (!(await menu.isVisible())) await (await tool(page, 'Layers')).click();
+  await (await tool(page, 'Explore')).click();
   await expect(menu).toBeVisible();
-  // Open a folded part of the menu by its heading, if it is not open already.
-  const unfold = async (title: string) => {
-    const part = menu.locator('details').filter({ has: page.locator(`summary:text-is("${title}")`) }).last();
-    if (!(await part.evaluate((d) => (d as HTMLDetailsElement).open))) await part.locator('summary').first().click();
-  };
-  await unfold('Go to');
-  await unfold('Eclipses');
+  // Eclipses is a folded part of the Explore sheet: open it by its heading.
+  const part = menu.locator('details').filter({ has: page.locator('summary', { hasText: /^Eclipses/ }) }).last();
+  if (!(await part.evaluate((d) => (d as HTMLDetailsElement).open))) await part.locator('summary').first().click();
   const box = menu.locator('.eclipses');
   await expect(box).toContainText('No eclipse at the time shown');
   await expect(box).toContainText(/Moon: (waning|waxing|full|new|first|last)/);
   await box.getByRole('button', { name: 'Next solar eclipse' }).click();
   await expect(box).toContainText('Total solar eclipse');
-  // The shadow's centre: NASA gives 26°N 33°E, to the whole degree.
+  // The shadow's center: NASA gives 26°N 33°E, to the whole degree.
   await expect(box).toContainText(/on the ground at 25\.\d°N 3[23]\.\d°E/);
   await expect(page.getByText(/2027-08-02 10:0[67]:\d\d UTC/).first()).toBeVisible();
   // The lunar eclipse before it that reaches the umbra: the partial one of 28 August 2026.
@@ -303,6 +299,7 @@ test('a reel directs itself: the game reel plays the game, and stopping it puts 
   test.setTimeout(300_000);
   const errors = watchErrors(page);
   await open(page);
+  await pictures(page);
   await page.waitForTimeout(1500);
   await (await tool(page, 'Capture')).click();
   const menu = page.locator('.capture-menu');

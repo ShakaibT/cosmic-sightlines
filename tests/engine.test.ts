@@ -50,7 +50,7 @@ describe('float64 scene graph (floating origin)', () => {
     expect(sys.graph.relative('roman', 'earth')).toEqual(direct);
   });
 
-  it('places the Sun 8,275 pc from the Galactic centre, which is seen at l = 0', () => {
+  it('places the Sun 8,275 pc from the Galactic center, which is seen at l = 0', () => {
     const sys = new SolarSystem();
     expect(sys.distance('ssb', 'galcenter') / PC_KM).toBeCloseTo(R0_PC, 0);
     const g = vecToSph(apply(ICRS_TO_GALACTIC, sys.graph.relative('galcenter', 'ssb') as Vec3));
@@ -105,7 +105,7 @@ describe('opening view', () => {
       const off = Math.acos(look[0] * core[0] + look[1] * core[1] + look[2] * core[2]) * 180 / Math.PI;
       expect(off).toBeCloseTo(16, 6);
       const sun = normalize(engine.system.graph.relative('sun', 'earth'));
-      // The camera sits opposite the look direction; the fraction of the disc that is lit follows from the Sun angle.
+      // The camera sits opposite the look direction; the fraction of the disk that is lit follows from the Sun angle.
       lit[month] = (1 - (look[0] * sun[0] + look[1] * sun[1] + look[2] * sun[2])) / 2;
     }
     expect(lit[5]).toBeGreaterThan(0.95); // June: Sun opposite the core

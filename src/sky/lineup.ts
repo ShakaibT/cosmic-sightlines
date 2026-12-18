@@ -13,7 +13,7 @@ import { between, fitDistance, height, MARGIN, footprint, HOST, ordered, rowOf, 
 import { loadSystems, useSystems } from './systems';
 import { leaveSystem } from './visit';
 
-/** The scene node the row is centred on. */
+/** The scene node the row is centerd on. */
 export const LINEUP = 'lineup';
 
 interface LineupState {
@@ -58,7 +58,7 @@ export function lined(): Lined {
 /** What the drawing reads each frame. */
 export const stage = {
   /** The point of the row at the middle of the view, km along it, and how far the row is raised above the middle, km. */
-  centreKm: 0,
+  centerKm: 0,
   raiseKm: 0,
   /** The point of the row at the middle of the part of the view that is free of panels, km along it. */
   midKm: 0,
@@ -89,7 +89,7 @@ export function refit(): void {
 /** Keep the row in the part of the view that is free of panels, at whatever distance the camera now stands. */
 export function settle(): void {
   const i = stage.inset, high = 2 * engine.cam.dist * Math.tan((ORBIT_FOV * Math.PI) / 360);
-  stage.centreKm = stage.midKm + ((i.right - i.left) / 2) * high * stage.aspect;
+  stage.centerKm = stage.midKm + ((i.right - i.left) / 2) * high * stage.aspect;
   stage.raiseKm = ((i.bottom - i.top) / 2) * high;
 }
 /** The stretch of the row the camera shows now, wherever the visitor has zoomed to. */
@@ -217,7 +217,7 @@ export function setWalk(p: number): void {
 
 /** Thing `i` of the row, km from the camera. */
 export function thingKm(i: number): Vec3 {
-  const c = relToCamera(LINEUP), x = lined().row.centre[i] - stage.centreKm;
+  const c = relToCamera(LINEUP), x = lined().row.center[i] - stage.centerKm;
   const u = stage.raiseKm;
   return [c[0] + SIDE[0] * x + UP[0] * u, c[1] + SIDE[1] * x + UP[1] * u, c[2] + SIDE[2] * x + UP[2] * u];
 }

@@ -1,7 +1,7 @@
 /** The daily game's panel: the picture to find, the guesses so far, and at the end the answer and a result to share. */
 import { useEffect, useState } from 'react';
 import { closest, found, liveStreak, markOf, MARKS, MAX_GUESSES, missWords, untilNext, waitWords } from '../game/daily';
-import { confirmGuess, copyResult, hintFor, leaveGame, markCentre, resultOf, setHard, startGame, takeHint, useGame } from '../game/game';
+import { confirmGuess, copyResult, hintFor, leaveGame, markCenter, resultOf, setHard, startGame, takeHint, useGame } from '../game/game';
 import { imageById, telescopeInfo } from '../images/catalog';
 import { useTick } from './hooks';
 
@@ -53,7 +53,7 @@ export function GamePanel() {
                 <button className="active" disabled={!g.pending} onClick={confirmGuess} title="Count the marked spot as a guess">{g.pending ? `Guess here (${g.guesses.length + 1} of ${MAX_GUESSES})` : 'Click the sky first'}</button>
               </div>
               <div className="row">
-                <button onClick={markCentre} title="Put the mark at the middle of the view">Mark the centre</button>
+                <button onClick={markCenter} title="Put the mark at the middle of the view">Mark the center</button>
                 <button onClick={() => setHint(takeHint())} title="Name the constellation. The result will say a hint was used.">Hint</button>
               </div>
               {hint && <p aria-live="polite">{hint}</p>}
@@ -77,7 +77,7 @@ export function GamePanel() {
                 </>
               )}
               <div className="row">
-                <button onClick={() => startGame('practice')} title="Another picture, for practice. It is not counted or saved.">Practise with another</button>
+                <button onClick={() => startGame('practice')} title="Another picture, for practice. It is not counted or saved.">Practice with another</button>
                 <button onClick={leaveGame} title="Leave the game with this picture open">Explore this picture</button>
               </div>
               <small>The result names neither the picture nor its place, so it can be posted without spoiling the day. Nothing about your game leaves this device.</small>

@@ -1,4 +1,4 @@
-/** Galaxy data for the outer tiers: the Local Group catalogue and the 2MRS galaxy map. */
+/** Galaxy data for the outer tiers: the Local Group catalog and the 2MRS galaxy map. */
 import { create } from 'zustand';
 import { KPC_KM } from '../core/constants';
 import { m31ApproachKpc } from '../core/galactic';
@@ -8,7 +8,7 @@ import { SUN_FROM_GALCENTER_KM } from '../ephem/system';
 
 export interface LocalGalaxy {
   name: string; label: string; distKpc: number; absMagV: number | null;
-  /** Position today relative to the Galactic centre, kpc, ICRS axes. */
+  /** Position today relative to the Galactic center, kpc, ICRS axes. */
   pos: Vec3;
   /** Travels with Andromeda in the schematic approach. */
   withM31: boolean;
@@ -18,7 +18,7 @@ interface GalaxyState {
   localSource: string;
   /** Unit vector from Andromeda toward the Milky Way and their separation today, kpc. */
   m31: { toward: Vec3; separationKpc: number } | null;
-  /** 2MRS: x, y, z (Mpc, Sun-centred, ICRS axes), absolute K magnitude. */
+  /** 2MRS: x, y, z (Mpc, Sun-centerd, ICRS axes), absolute K magnitude. */
   map: Float32Array | null;
   mapMeta: { count: number; source: string; droppedBelow200KmS: number } | null;
   error: string | null;
@@ -59,7 +59,7 @@ export async function loadGalaxies(): Promise<void> {
   }
 }
 
-/** Where a Local Group galaxy is drawn at a simulation time (kpc from the Galactic centre). */
+/** Where a Local Group galaxy is drawn at a simulation time (kpc from the Galactic center). */
 export function localGalaxyPosKpc(g: LocalGalaxy, ttDays: number): Vec3 {
   const { m31 } = useGalaxies.getState();
   if (!g.withM31 || !m31) return g.pos;

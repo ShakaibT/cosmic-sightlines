@@ -1,7 +1,7 @@
 /**
  * Screen-space labels. The DOM layer lives outside the canvas; a projector inside the canvas writes
  * each label's pixel position every frame. Only the direction to an object matters for projection,
- * so objects at any distance (kilometres to gigaparsecs) are handled identically.
+ * so objects at any distance (kilometers to gigaparsecs) are handled identically.
  */
 import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo } from 'react';
@@ -50,8 +50,8 @@ export function useVisibleBodies() {
     if (focus === 'lineup') return [];
     // Close to a planet or one of its moons the zoom level reads "near Earth", so the family in focus is kept by name:
     // the focused body, the body it circles, and the moons of either.
-    const centre = BODY_BY_ID.get(focus)?.kind === 'moon' ? BODY_BY_ID.get(focus)!.parent : focus;
-    const family = (b: BodyInfo) => b.id !== 'moon' && (b.id === centre || (b.kind === 'moon' && b.parent === centre));
+    const center = BODY_BY_ID.get(focus)?.kind === 'moon' ? BODY_BY_ID.get(focus)!.parent : focus;
+    const family = (b: BodyInfo) => b.id !== 'moon' && (b.id === center || (b.kind === 'moon' && b.parent === center));
     // Comets and asteroids can be switched off as a group; the one in focus stays.
     const wanted = (b: BodyInfo) => (b.kind !== 'comet' && b.kind !== 'asteroid') || small || b.id === focus;
     return BODIES.filter((b) => wanted(b) && ((tier >= b.tiers[0] && tier <= b.tiers[1]) || (tier < b.tiers[0] && family(b))) && available[b.id] !== false && !hidden[b.id] && (b.kind !== 'spacecraft' || available[b.id]));
@@ -169,7 +169,7 @@ export function LabelLayer() {
         <Label key={`night:${id}`} id={`night:${id}`} className="label-night" color={BODY_BY_ID.get(id)?.color} where={() => relToCamera(id)}>{BODY_BY_ID.get(id)?.label ?? id}</Label>
       ))}
       {layers.footprints && images.filter((im) => shown(im, onlyTelescope)).map((im) => {
-        // Placed at the target's catalogued 3D position: from near the Sun that is its direction on the sky.
+        // Placed at the target's catalogd 3D position: from near the Sun that is its direction on the sky.
         const far = im.distanceKm ?? 1e9 * PC_KM;
         return (
           <Label key={im.id} id={`image:${im.id}`} where={() => { if (engine.cam.mode === 'look' && im.sizeRad > engine.view.fovRad * 0.15) return null; if (tier >= 4 && engine.system.graph.has(`target:${im.id}`)) return im.distanceKm! * 150 < engine.cam.dist ? null : relToCamera(`target:${im.id}`); const s = relToCamera('ssb'); return [s[0] + im.dir[0] * far, s[1] + im.dir[1] * far, s[2] + im.dir[2] * far]; }} className={`label-image ${selectedImage === im.id ? 'label-focus' : ''}`} color={im.color} onClick={() => selectImage(im.id)} onDoubleClick={() => { if (useApp.getState().tier <= 3) zoomFromHere(im.id); }}>
@@ -263,7 +263,7 @@ export function LabelLayer() {
       {layers.galactic && tier <= 4 && (
         <>
           <Label id="ref:ngp" where={fixed(apply(GAL_TO_ICRS, [0, 0, 1]))} className="label-sky label-gal">N galactic pole</Label>
-          <Label id="ref:gc" where={fixed(apply(GAL_TO_ICRS, [1, 0, 0]))} className="label-sky label-gal">galactic plane · toward centre</Label>
+          <Label id="ref:gc" where={fixed(apply(GAL_TO_ICRS, [1, 0, 0]))} className="label-sky label-gal">galactic plane · toward center</Label>
         </>
       )}
     </div>

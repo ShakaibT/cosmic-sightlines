@@ -1,3 +1,4 @@
+import { DETAIL } from '../detail';
 import * as THREE from 'three';
 import { LOW_RES, MID_RES, TILED } from './lowres.generated';
 import type { Vec3 } from '../core/vec';
@@ -7,7 +8,7 @@ import { MEMORY } from '../memory';
  * Unit sphere in a z-up frame with an equirectangular UV map.
  * Longitude 0 is +x. By default longitude increases with u (a map seen from outside: planets).
  * With `skyInside` the map is mirrored (u decreases with longitude), which is how an all-sky map
- * centred on longitude 0 with longitude increasing to the left wraps when seen from inside.
+ * centerd on longitude 0 with longitude increasing to the left wraps when seen from inside.
  */
 export function latLonSphere(segLon: number, segLat: number, skyInside = false): THREE.BufferGeometry {
   const pos: number[] = [], uv: number[] = [], idx: number[] = [];
@@ -109,12 +110,12 @@ export function setTextureRenderer(r: THREE.WebGLRenderer | null): void { render
 /** Uniforms showing each texture, so a sharper copy can take its place in all of them at once. */
 const users = new Map<string, Set<{ value: THREE.Texture }>>();
 /** A shader uniform holding a self-hosted texture. It is kept up to date when the texture is swapped for its full-size copy. */
-export function textureUniform(file: string, colour = true): { value: THREE.Texture } {
-  return bindTexture({ value: loadTexture(file, colour) }, file, colour);
+export function textureUniform(file: string, color = true): { value: THREE.Texture } {
+  return bindTexture({ value: loadTexture(file, color) }, file, color);
 }
 /** Point an existing uniform at a self-hosted texture, and keep it pointed at whichever copy is current. */
-export function bindTexture<U extends { value: unknown }>(u: U, file: string, colour = true): U & { value: THREE.Texture } {
-  u.value = loadTexture(file, colour);
+export function bindTexture<U extends { value: unknown }>(u: U, file: string, color = true): U & { value: THREE.Texture } {
+  u.value = loadTexture(file, color);
   let set = users.get(file);
   if (!set) users.set(file, (set = new Set()));
   set.add(u as unknown as { value: THREE.Texture });
@@ -174,7 +175,7 @@ async function swapNow(file: string, pic: Picture): Promise<void> {
 
 
 /** The visitor has asked their browser to save data: the opening view makes do with the smallest copies. */
-const SAVE_DATA = typeof navigator !== 'undefined' && !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+const SAVE_DATA = !!DETAIL?.saver || (typeof navigator !== 'undefined' && !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
 /** How long the 4096-pixel copy may take before the small one is fetched as well, so a slow connection still sees something soon. */
 const MID_PATIENCE_MS = 1500;
 /**
@@ -201,19 +202,19 @@ const baseUrl = (file: string): string => (midFirst(file) ? `/textures/mid/${fil
 const fullUrl = (file: string): string => (MEMORY.maxTexture < 8192 && MID_RES.has(file) ? `/textures/mid/${file}` : `/textures/${file}`);
 
 /**
- * Load a self-hosted texture once. Colour textures are tagged sRGB so shaders sample linear values.
+ * Load a self-hosted texture once. Color textures are tagged sRGB so shaders sample linear values.
  * Earth and the Milky Way, the two things in the opening view, start as a 4096-pixel copy, which is sharp
  * in that view; other large textures start as a 2048-pixel copy. The full picture is fetched only when
  * `sharpen` or `sharpenLater` asks for it.
  */
-export function loadTexture(file: string, colour = true): THREE.Texture {
+export function loadTexture(file: string, color = true): THREE.Texture {
   let t = cache.get(file);
   if (!t) {
     const hasSmall = LOW_RES.has(file), hasMid = midFirst(file);
     const tex = t = new THREE.Texture();
-    t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     // A map read as one number a pixel (clouds, sea depth) is kept as one byte a pixel, not four.
-    if (!colour) t.format = THREE.RedFormat;
+    if (!color) t.format = THREE.RedFormat;
     t.anisotropy = 8;
     t.wrapS = THREE.RepeatWrapping;
     cache.set(file, t);
@@ -310,14 +311,14 @@ async function fillFromTiles(file: string, grid: { cols: number; rows: number; w
     dirty = false; lastMips = performance.now();
   };
   // A tile's direction on the sky, from the same mapping as latLonSphere(…, true): u runs against longitude, v with latitude.
-  const centre = (i: number): Vec3 => {
+  const center = (i: number): Vec3 => {
     const u = ((i % cols) + 0.5) / cols, v = 1 - (Math.floor(i / cols) + 0.5) / rows;
     const lon = (1 - u) * 2 * Math.PI - Math.PI, lat = v * Math.PI - Math.PI / 2;
     return [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
   };
-  const centres = Array.from({ length: cols * rows }, (_, i) => centre(i));
-  const angle = (i: number, d: Vec3) => Math.acos(Math.max(-1, Math.min(1, centres[i][0] * d[0] + centres[i][1] * d[1] + centres[i][2] * d[2])));
-  const left = new Set(centres.map((_, i) => i));
+  const centers = Array.from({ length: cols * rows }, (_, i) => center(i));
+  const angle = (i: number, d: Vec3) => Math.acos(Math.max(-1, Math.min(1, centers[i][0] * d[0] + centers[i][1] * d[1] + centers[i][2] * d[2])));
+  const left = new Set(centers.map((_, i) => i));
   const at = new THREE.Vector2();
   const put = async (i: number, priority: 'high' | 'low'): Promise<void> => {
     left.delete(i);
@@ -344,7 +345,7 @@ async function fillFromTiles(file: string, grid: { cols: number; rows: number; w
   // First, the tiles the opening view can see.
   const v0 = view(), halfDiagonal = Math.atan(Math.tan((v0.fovDeg * Math.PI) / 360) * Math.hypot(1, v0.aspect));
   const inView = [...left].filter((i) => angle(i, v0.dir) < halfDiagonal + (Math.PI / rows) * 0.75).sort((a, b) => angle(a, v0.dir) - angle(b, v0.dir));
-  // Twelve at a time, nearest the centre of the view first, so on a slow connection the middle of the picture sharpens first.
+  // Twelve at a time, nearest the center of the view first, so on a slow connection the middle of the picture sharpens first.
   const todo = [...inView];
   const first = Promise.all(Array.from({ length: 12 }, async () => { for (let i = todo.shift(); i !== undefined; i = todo.shift()) await put(i, 'high').catch(() => undefined); }));
   // On a slow connection the first picture does not wait: the small copy shows at once and sharpens in place.
@@ -462,7 +463,7 @@ export function sharpenLater(...files: string[]): void {
 /** Called once the first picture is on screen: background sharpening may begin. */
 export function sceneSettled(): void {
   if (settled) return;
-  idle(() => { settled = true; drain(); }, 1200);
+  idle(() => { settled = true; if (DETAIL?.ahead) for (const f of small.keys()) if (!queue.includes(f)) queue.push(f); drain(); }, 1200);
 }
 
 /** Copy a row-major body-to-ICRS 3x3 (columns = body axes) into an Object3D matrix. */
