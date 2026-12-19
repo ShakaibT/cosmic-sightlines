@@ -28,7 +28,7 @@ import { Badge } from './Badge';
 import { Motions } from './Motions';
 
 const GROUPS: [string, LayerKey[]][] = [
-  ['Sky', ['stars', 'starNames', 'milkyWay', 'survey', 'constellations', 'constellationNames']],
+  ['Sky', ['stars', 'starNames', 'gaiaStars', 'milkyWay', 'survey', 'constellations', 'constellationNames']],
   ['Reference', ['grid', 'equator', 'ecliptic', 'galactic', 'orbits', 'eclipticPlane', 'smallBodies']],
   ['Telescope images', ['images', 'footprints', 'detectors', 'compare', 'lineOfSight']],
   ['Galaxy and beyond', ['galaxyModel', 'sunOrbit', 'targets3d', 'planetHosts', 'localGroup', 'galaxyMap', 'horizon']],

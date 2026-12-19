@@ -37,6 +37,9 @@ import { MeasurePanel } from './ui/Measure';
 import { GamePanel } from './ui/Game';
 import { isGameSearch, startGame, useGame } from './game/game';
 import { SystemPanel } from './ui/SystemPanel';
+import { GaiaCard } from './ui/GaiaCard';
+import { Candidates } from './ui/Candidates';
+import { GaiaSystemLabels, Wobble } from './ui/Wobble';
 import { LineupPanel } from './ui/Lineup';
 import { BirthdayPanel } from './ui/Birthday';
 import { useBirthday } from './sky/birthdaySky';
@@ -227,6 +230,10 @@ export function App() {
       {!EMBED && !KIOSK.on && <MeasurePanel />}
       {!EMBED && !KIOSK.on && <GamePanel />}
       {!EMBED && <SystemPanel />}
+      {!EMBED && <GaiaCard />}
+      {!EMBED && <GaiaSystemLabels />}
+      {!EMBED && <Wobble />}
+      {!EMBED && <Candidates />}
       {!EMBED && <LineupPanel />}
       {!EMBED && <BirthdayPanel />}
       <EarthCredit />

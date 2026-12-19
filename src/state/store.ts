@@ -45,6 +45,7 @@ export const LAYERS = {
   smallBodies: 'Comets and asteroids',
   planetHosts: 'Stars known to have planets',
   earthDetail: 'Earth close-up imagery',
+  gaiaStars: 'Gaia DR4 stars within 100 parsecs',
 } as const;
 export type LayerKey = keyof typeof LAYERS;
 /** Guide lines, grids, zones and annotations that clear view switches off (and puts back afterward). */
@@ -174,7 +175,7 @@ export const useApp = create<AppState>((set, get) => ({
     equator: true, ecliptic: true, galactic: true, orbits: true, eclipticPlane: false, atmosphere: true, clouds: true,
     earthGrid: false, labels: true, trails: true, haloFrame: true, models: true, forRoman: false, forJwst: false, hubbleSky: false,
     galaxyModel: true, sunOrbit: true, localGroup: true, galaxyMap: true, horizon: true, targets3d: true,
-    images: true, footprints: true, detectors: false, compare: false, lineOfSight: true, lightTime: true, smallBodies: true, planetHosts: true, earthDetail: true,
+    images: true, footprints: true, detectors: false, compare: false, lineOfSight: true, lightTime: true, smallBodies: true, planetHosts: true, earthDetail: true, gaiaStars: false,
   },
   toggleLayer: (k) => set({ layers: { ...get().layers, [k]: !get().layers[k] } }),
   hidden: {},

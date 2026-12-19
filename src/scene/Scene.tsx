@@ -10,6 +10,8 @@ import { cappedDpr } from '../memory';
 import { Bodies } from './Bodies';
 import { EngineDriver } from './Controls';
 import { Galaxy } from './Galaxy';
+import { GaiaStars } from './GaiaStars';
+import { GaiaSystems } from './GaiaSystems';
 import { ImageSky } from './ImageSky';
 import { ExoSystem } from './ExoSystem';
 import { Lineup } from './Lineup';
@@ -95,6 +97,8 @@ function Staged({ onReady }: { onReady: () => void }) {
       <MilkyWay />
       <SurveySky />
       <Stars />
+      {stage >= 3 && <GaiaStars />}
+      {stage >= 3 && <GaiaSystems />}
       {stage >= 3 && <PlanetHosts />}
       <SkyLines />
       {stage >= 2 && <ImageSky />}

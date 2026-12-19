@@ -1,0 +1,4 @@
+{
+  "about": "Sources to fit as candidates. Empty on purpose: add entries here, then run python -m gaia_pipeline.candidates. See README.md, 'Candidates'.",
+  "candidates": []
+}

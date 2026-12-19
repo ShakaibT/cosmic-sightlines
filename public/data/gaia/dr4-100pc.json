@@ -1,0 +1,112 @@
+{
+ "source": "ESA Gaia mission, Data Release 4 (ESA/Gaia/DPAC), fetched from the Gaia Archive at ESAC",
+ "release": "Gaia DR4",
+ "table": "gaiadr4.gaia_source",
+ "acknowledgment": "This work has made use of data from the European Space Agency (ESA) mission Gaia (https://www.cosmos.esa.int/gaia), processed by the Gaia Data Processing and Analysis Consortium (DPAC, https://www.cosmos.esa.int/web/gaia/dpac/consortium). Funding for the DPAC has been provided by national institutions, in particular the institutions participating in the Gaia Multilateral Agreement.",
+ "generatedUtc": "2026-12-19T04:58:09Z",
+ "file": "dr4-100pc.bin",
+ "bytes": 12234680,
+ "sha256": "dec320fa6c266bfb61df3dac7202365e5ab3076a6cd000c3288861cf3a115356",
+ "count": 305867,
+ "recordBytes": 40,
+ "layout": "source_id uint64; x,y,z pc float32; vx,vy,vz pc/yr float32; G, absolute G, BP-RP thousandths int16 (BP-RP -32768 where missing); flags uint8; parallax over error uint8 (capped at 255). Little-endian, brightest first.",
+ "flags": {
+  "radial_velocity": 1,
+  "color": 2,
+  "binary_solution": 4,
+  "recovered": 8,
+  "bright": 16,
+  "no_bias": 32,
+  "suspect_speed": 64
+ },
+ "frame": "ICRS axes, origin at the Sun (solar-system barycenter); +x toward RA 0h Dec 0, +z toward the north celestial pole",
+ "epoch": "J2000.0",
+ "catalogEpoch": "J2017.5",
+ "units": {
+  "position": "parsec",
+  "velocity": "parsec per Julian year",
+  "magnitude": "thousandths of a magnitude"
+ },
+ "cuts": {
+  "fetchMinParallaxMas": 9.5,
+  "minCorrectedParallaxMas": 10.0,
+  "minParallaxOverError": 10.0,
+  "minRvExpectedSignalToNoise": 6.0,
+  "suspectSpeedKmS": 500.0,
+  "steps": [
+   {
+    "cut": "fetched, one row per source",
+    "left": 359398
+   },
+   {
+    "cut": "has a parallax, a proper motion and a G magnitude",
+    "left": 359398
+   },
+   {
+    "cut": "parallax at least 10 times its error",
+    "left": 348699
+   },
+   {
+    "cut": "corrected parallax at least 10 mas (within 100 pc)",
+    "left": 305867
+   }
+  ],
+  "duplicateSolutionsDropped": 1277
+ },
+ "fetched": {
+  "single_00of08": 39197,
+  "single_01of08": 40916,
+  "single_02of08": 40651,
+  "single_03of08": 39287,
+  "single_04of08": 42891,
+  "single_05of08": 43217,
+  "single_06of08": 45881,
+  "single_07of08": 40894,
+  "binary": 17256,
+  "recovered_nss_acceleration_astro": 7746,
+  "recovered_nss_two_body_orbit": 2739
+ },
+ "counts": {
+  "singleStarSolution": 282637,
+  "binarySolution": 23230,
+  "recoveredFromBinaryTables": 7986,
+  "withRadialVelocity": 163381,
+  "radialVelocitiesSetAside": 26609,
+  "withColor": 297027,
+  "brighterThanG9": 19117,
+  "withoutParallaxBias": 0,
+  "suspectSpeed": 15
+ },
+ "range": {
+  "distancePc": [
+   1.3019390038477743,
+   99.99999377454549
+  ],
+  "g": [
+   1.8609111,
+   22.87375
+  ],
+  "speedKmS": [
+   0.0,
+   888.5545149464167
+  ]
+ },
+ "queries": {
+  "single_00of08": "SELECT g.source_id, g.ra, g.dec, g.parallax, g.parallax_error, g.pmra, g.pmdec, g.phot_g_mean_mag, g.bp_rp, g.radial_velocity, g.radial_velocity_error, g.rv_expected_sig_to_noise, g.tentative_parallax_bias FROM gaiadr4.gaia_source AS g WHERE g.parallax >= 9.5 AND g.astrometry_origin = 'all_source_astrometry' AND g.unreliable_astrometry = 'false' AND g.ra >= 0 AND g.ra < 45",
+  "single_01of08": "SELECT g.source_id, g.ra, g.dec, g.parallax, g.parallax_error, g.pmra, g.pmdec, g.phot_g_mean_mag, g.bp_rp, g.radial_velocity, g.radial_velocity_error, g.rv_expected_sig_to_noise, g.tentative_parallax_bias FROM gaiadr4.gaia_source AS g WHERE g.parallax >= 9.5 AND g.astrometry_origin = 'all_source_astrometry' AND g.unreliable_astrometry = 'false' AND g.ra >= 45 AND g.ra < 90",
+  "single_02of08": "SELECT g.source_id, g.ra, g.dec, g.parallax, g.parallax_error, g.pmra, g.pmdec, g.phot_g_mean_mag, g.bp_rp, g.radial_velocity, g.radial_velocity_error, g.rv_expected_sig_to_noise, g.tentative_parallax_bias FROM gaiadr4.gaia_source AS g WHERE g.parallax >= 9.5 AND g.astrometry_origin = 'all_source_astrometry' AND g.unreliable_astrometry = 'false' AND g.ra >= 90 AND g.ra < 135",
+  "single_03of08": "SELECT g.source_id, g.ra, g.dec, g.parallax, g.parallax_error, g.pmra, g.pmdec, g.phot_g_mean_mag, g.bp_rp, g.radial_velocity, g.radial_velocity_error, g.rv_expected_sig_to_noise, g.tentative_parallax_bias FROM gaiadr4.gaia_source AS g WHERE g.parallax >= 9.5 AND g.astrometry_origin = 'all_source_astrometry' AND g.unreliable_astrometry = 'false' AND g.ra >= 135 AND g.ra < 180",
+  "single_04of08": "SELECT g.source_id, g.ra, g.dec, g.parallax, g.parallax_error, g.pmra, g.pmdec, g.phot_g_mean_mag, g.bp_rp, g.radial_velocity, g.radial_velocity_error, g.rv_expected_sig_to_noise, g.tentative_parallax_bias FROM gaiadr4.gaia_source AS g WHERE g.parallax >= 9.5 AND g.astrometry_origin = 'all_source_astrometry' AND g.unreliable_astrometry = 'false' AND g.ra >= 180 AND g.ra < 225",
+  "single_05of08": "SELECT g.source_id, g.ra, g.dec, g.parallax, g.parallax_error, g.pmra, g.pmdec, g.phot_g_mean_mag, g.bp_rp, g.radial_velocity, g.radial_velocity_error, g.rv_expected_sig_to_noise, g.tentative_parallax_bias FROM gaiadr4.gaia_source AS g WHERE g.parallax >= 9.5 AND g.astrometry_origin = 'all_source_astrometry' AND g.unreliable_astrometry = 'false' AND g.ra >= 225 AND g.ra < 270",
+  "single_06of08": "SELECT g.source_id, g.ra, g.dec, g.parallax, g.parallax_error, g.pmra, g.pmdec, g.phot_g_mean_mag, g.bp_rp, g.radial_velocity, g.radial_velocity_error, g.rv_expected_sig_to_noise, g.tentative_parallax_bias FROM gaiadr4.gaia_source AS g WHERE g.parallax >= 9.5 AND g.astrometry_origin = 'all_source_astrometry' AND g.unreliable_astrometry = 'false' AND g.ra >= 270 AND g.ra < 315",
+  "single_07of08": "SELECT g.source_id, g.ra, g.dec, g.parallax, g.parallax_error, g.pmra, g.pmdec, g.phot_g_mean_mag, g.bp_rp, g.radial_velocity, g.radial_velocity_error, g.rv_expected_sig_to_noise, g.tentative_parallax_bias FROM gaiadr4.gaia_source AS g WHERE g.parallax >= 9.5 AND g.astrometry_origin = 'all_source_astrometry' AND g.unreliable_astrometry = 'false' AND g.ra >= 315 AND g.ra < 360",
+  "binary": "SELECT g.source_id, g.ra, g.dec, g.parallax, g.parallax_error, g.pmra, g.pmdec, g.phot_g_mean_mag, g.bp_rp, g.radial_velocity, g.radial_velocity_error, g.rv_expected_sig_to_noise, g.tentative_parallax_bias FROM gaiadr4.gaia_source AS g WHERE g.parallax >= 9.5 AND g.astrometry_origin IN ('nss_two_body_orbit', 'nss_multiple_orbits', 'nss_vim_fl')",
+  "recovered_nss_acceleration_astro": "SELECT g.source_id, n.ra, n.dec, n.parallax, n.parallax_error, n.pmra, n.pmdec, g.phot_g_mean_mag, g.bp_rp, g.radial_velocity, g.radial_velocity_error, g.rv_expected_sig_to_noise, g.tentative_parallax_bias, n.solution_type FROM gaiadr4.nss_acceleration_astro AS n JOIN gaiadr4.gaia_source AS g ON g.source_id = n.source_id WHERE g.parallax IS NULL AND n.parallax >= 9.5",
+  "recovered_nss_two_body_orbit": "SELECT g.source_id, n.ra, n.dec, n.parallax, n.parallax_error, n.pmra, n.pmdec, g.phot_g_mean_mag, g.bp_rp, g.radial_velocity, g.radial_velocity_error, g.rv_expected_sig_to_noise, g.tentative_parallax_bias, n.solution_type FROM gaiadr4.nss_two_body_orbit AS n JOIN gaiadr4.gaia_source AS g ON g.source_id = n.source_id WHERE g.parallax IS NULL AND n.parallax >= 9.5"
+ },
+ "software": {
+  "astroquery": "0.4.12",
+  "astropy": "8.0.3",
+  "numpy": "2.5.5"
+ }
+}

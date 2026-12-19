@@ -1,0 +1,6 @@
+# What the pipeline asks for directly. requirements.txt pins these and everything they pull in.
+astroquery==0.4.12
+astropy==8.0.3
+numpy==2.5.5
+pytest==9.2.0
+scipy==1.18.1

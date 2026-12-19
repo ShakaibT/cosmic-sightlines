@@ -646,10 +646,15 @@ Roman images: NASA, STScI, Caltech/IPAC; each image's own credit line is shown o
 | Image viewer | OpenSeadragon | BSD 3-Clause |
 | Milky Way panorama | NASA SVS Deep Star Maps 2020 | Public domain |
 | Stars: positions, distances and motions | Gaia DR3 (ESA/Gaia/DPAC), for stars brighter than G = 9 | Free to use with credit to ESA/Gaia/DPAC |
+| Research layer: every star within 100 parsecs (source IDs, positions, motions, magnitudes, colors) | Gaia DR4 (ESA/Gaia/DPAC), built by [pipeline/](pipeline/README.md) | Free to use with credit to ESA/Gaia/DPAC |
+| Wobble view: epoch astrometry of Gaia BH1 and Gaia BH3, with orbits fitted by [pipeline/](pipeline/README.md) and compared with El-Badry et al. 2023 (MNRAS 518, 1057) and Gaia Collaboration, Panuzzo et al. 2024 (A&A 686, L2) | Gaia DR4 (ESA/Gaia/DPAC) | Free to use with credit to ESA/Gaia/DPAC |
+| Candidates map: how often Gaia looked at each part of the sky (mean focal-plane crossings per source, in ecliptic cells). The candidates file itself ships empty | Gaia DR4 (ESA/Gaia/DPAC), built by [pipeline/](pipeline/README.md) | Free to use with credit to ESA/Gaia/DPAC |
 | Stars Gaia lacks, V magnitudes, colours, names | HYG v4.4 (David Nash) | CC BY-SA 4.0 |
 | Constellation figures | d3-celestial (Olaf Frohn) | BSD 3-Clause |
 | Local Group | McConnachie 2012, AJ 144, 4 (Jan 2021 update, CADC) | Cite |
 | Galaxy map | 2MASS Redshift Survey, Huchra et al. 2012, ApJS 199, 26 | Cite |
+
+Gaia acknowledgment, as ESA asks for it: This work has made use of data from the European Space Agency (ESA) mission Gaia (<https://www.cosmos.esa.int/gaia>), processed by the Gaia Data Processing and Analysis Consortium (DPAC, <https://www.cosmos.esa.int/web/gaia/dpac/consortium>). Funding for the DPAC has been provided by national institutions, in particular the institutions participating in the Gaia Multilateral Agreement.
 
 Published constants (Planck 2018, GRAVITY 2021, Reid et al. 2019, and others) are cited next to
 each value in `src/core/constants.ts` and `src/core/galactic.ts`.

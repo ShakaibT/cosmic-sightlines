@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cosmic Sightlines candidates file, schema 1",
+  "description": "Candidate orbits fitted to Gaia DR4 epoch astrometry. A candidate is a fit, not a detection. Written by pipeline/gaia_pipeline/candidates.py; a hand-written file needs only the required fields. Angles in degrees, sizes on the sky in milliarcseconds (mas), times in days from J2017.5 (JD 2457936.875 TCB).",
+  "type": "object",
+  "required": ["schema", "candidates"],
+  "properties": {
+    "schema": { "const": 1 },
+    "candidates": { "type": "array", "items": { "$ref": "#/$defs/candidate" } },
+    "failed": { "type": "array", "description": "Sources the pipeline could not build, with the reason. Never filled in from elsewhere." }
+  },
+  "$defs": {
+    "measured": {
+      "type": "object",
+      "required": ["value", "error"],
+      "properties": { "value": { "type": "number" }, "error": { "type": "number", "minimum": 0, "description": "One standard error" } }
+    },
+    "candidate": {
+      "type": "object",
+      "required": ["sourceId", "ra", "dec", "fit", "notes", "crossCheck"],
+      "properties": {
+        "sourceId": { "type": "string", "pattern": "^[0-9]{1,19}$", "description": "Gaia DR4 source ID, as text: the numbers are too long for JSON readers to keep exactly. DR4 IDs are not DR3 IDs." },
+        "name": { "type": "string" },
+        "ra": { "type": "number", "minimum": 0, "exclusiveMaximum": 360, "description": "Right ascension, degrees, ICRS at J2017.5" },
+        "dec": { "type": "number", "minimum": -90, "maximum": 90 },
+        "distancePc": { "type": ["number", "null"], "description": "Parsecs; null when the parallax gives no usable distance" },
+        "g": { "type": ["number", "null"], "description": "Gaia G magnitude" },
+        "position": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Parsecs at J2000 in the viewer's frame (ICRS axes, Sun at the origin). Without it the candidate has no marker in the 3D scene." },
+        "velocity": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Parsecs per year" },
+        "starMass": { "type": ["object", "null"], "description": "Solar masses, with where the value comes from. Without it no companion mass can be given.", "required": ["value", "error", "source"] },
+        "notes": { "type": "string", "description": "Free text written by a person. May be empty." },
+        "crossCheck": {
+          "type": "object",
+          "required": ["status"],
+          "description": "A person's judgment. Nothing in the pipeline or the viewer sets it.",
+          "properties": {
+            "status": { "enum": ["unchecked", "in_review", "supported", "refuted"] },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["what", "result"],
+                "properties": { "what": { "type": "string" }, "result": { "enum": ["pass", "fail", "inconclusive"] }, "note": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "fit": {
+          "type": "object",
+          "required": ["parameters", "quality"],
+          "properties": {
+            "parameters": {
+              "type": "object",
+              "description": "Fit parameters. Optional extras: parallax (mas), pm_east and pm_north (mas/yr), companion_mass (solar masses).",
+              "required": ["period", "eccentricity", "t_periastron", "a0", "inclination", "node", "arg_periastron"],
+              "additionalProperties": { "$ref": "#/$defs/measured" }
+            },
+            "quality": {
+              "type": "object",
+              "description": "Quality metrics. Optional extras the pipeline writes: extraNoiseMas, chi2WithQuotedErrors, chi2NoOrbit, spanDays, clipped, leftOut.",
+              "required": ["measurements", "transits", "degreesOfFreedom", "chi2", "rmsMas", "orbitsCovered"],
+              "properties": {
+                "measurements": { "type": "number", "description": "CCD measurements used" },
+                "transits": { "type": "number", "description": "Focal-plane crossings they came from" },
+                "degreesOfFreedom": { "type": "number" },
+                "chi2": { "type": "number" },
+                "rmsMas": { "type": "number", "description": "Scatter of the residuals, mas" },
+                "orbitsCovered": { "type": "number", "description": "Time span of the data divided by the fitted period. Below 1 the period rests on an arc." }
+              }
+            },
+            "thieleInnes": { "type": "object", "description": "A, B, F, G in mas. Worked out from the angles if absent." },
+            "orbitAu": { "type": ["number", "null"], "description": "Semi-major axis of the star's orbit, astronomical units" },
+            "parallaxBiasMas": { "type": "number" },
+            "caution": { "type": ["string", "null"] }
+          }
+        },
+        "transits": {
+          "type": ["object", "null"],
+          "description": "One value per focal-plane crossing, all lists the same length. Each measurement is one coordinate along the scan direction, not a position. Without it the panel shows the fitted orbit but no data.",
+          "required": ["tDays", "scanAngleDeg", "parallaxFactor", "ccds", "wobbleMas", "errorMas", "modelMas", "residualMas", "residualNoOrbitMas"]
+        }
+      }
+    }
+  }
+}
