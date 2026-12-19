@@ -938,3 +938,24 @@ a.menu-item:hover { border-color: rgba(160, 180, 220, 0.5); }
 .ui2 .tour footer button:hover { color: #fff; }
 .ui2 .tour footer button.active { color: #fff; border-bottom-color: var(--accent); }
 .ui2.welcome .viewctl, .ui2.welcome .earth-credit, .ui2.gaming .viewctl, .ui2.hide-timeline .viewctl { display: none; }
+
+/* Your birthday sky */
+.birthbox { top: calc(var(--top) + 8px); width: 330px; max-height: calc(100% - var(--top) - 96px); overflow-y: auto; gap: 8px; }
+.birthbox .birth-date { display: flex; flex-direction: column; gap: 4px; }
+.birthbox input[type='date'] { padding: 7px 8px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); border-radius: var(--r, 4px); color: inherit; font: inherit; color-scheme: dark; }
+.birthbox h3 { margin: 6px 0 0; font-size: 18px; }
+.birthbox h4 { margin: 10px 0 4px; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
+.birthbox .birth-part, .birthbox .birth-craft { display: flex; flex-direction: column; gap: 5px; border-top: 1px solid var(--line); }
+.birth-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.birth-list button, .birthbox .birth-star { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; }
+.birth-list b, .birth-star b { font-weight: 500; overflow-wrap: anywhere; }
+.birthbox .birth-more { align-self: flex-start; }
+.ui2 .birthbox { left: 28px; padding: 18px 20px; font-size: 12.5px; }
+.ui2 .birthbox .bar { color: var(--accent); letter-spacing: 0.18em; font-size: 10.5px; }
+.ui2 .birthbox h3 { font-family: var(--serif); font-size: 26px; font-weight: 400; color: #fff; }
+.ui2 .birth-list button, .ui2 .birthbox .birth-star { background: none; border: none; border-bottom: 1px solid var(--line); border-radius: 0; padding: 7px 0; }
+.ui2 .birth-list li:last-child button { border-bottom: none; }
+.ui2 .birth-list b, .ui2 .birth-star b { font-family: var(--serif); font-size: 16px; font-weight: 400; color: #fff; }
+.ui2 .birth-list button:hover b, .ui2 .birth-star:hover b { color: var(--accent); }
+@media (min-width: 769px) { .app.ui2:has(.birthbox) .scalehud { left: 380px; bottom: 64px; } }
+@media (max-width: 760px) { .birthbox, .app.no-left .birthbox, .ui2 .birthbox { left: 8px; top: calc(var(--top) + 8px); width: min(320px, calc(100vw - 16px)); max-height: 58dvh; padding: 12px; } }

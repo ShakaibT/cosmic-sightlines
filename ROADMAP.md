@@ -809,6 +809,24 @@ correctly at a glance on a phone, with every size traceable to a named source.
 
 ## Phase 49: Your birthday sky (M)
 
+**Status (2026-12-18).** Built, and pushed at the owner's word without a clean full browser run (see PROGRESS.md); not yet reviewed by eye on the live site. Rules in
+`src/sky/birthday.ts`, state and camera moves in `src/sky/birthdaySky.ts`, the card in
+`src/sky/birthdayCard.ts`, the panel in `src/ui/Birthday.tsx`, the light bubble in
+`src/scene/BirthdayMarks.tsx`; data from `scripts/fetch-birthday.mjs` and
+`scripts/build-birthday-stars.mjs`. It opens from Views. What differed from the plan below:
+- The log is a new set of files (`public/data/birthday/`, 46 files, 3.9 MB), not an extension of the
+  pointing logs: science observations only, each day's five longest pointings, plus one file per telescope
+  holding each year's best pick for every day of the year. Hubble's whole log came to 1,122,944 rows and
+  Webb's to 269,561; a year fits in one request of about ten seconds.
+- No sightline is drawn. The view turns to the place and a mark is put on the sky; a place that is one of
+  the gallery's pictures opens that picture.
+- The birthday star is chosen from 698 stars to magnitude 6.5 within 112 light-years, with distances and
+  errors from the Hipparcos new reduction, not from the site's 133,542-star catalog, which keeps no errors.
+  When no star fits within its own uncertainty, the nearest in distance is shown and said to be so.
+- "Can it be seen tonight" became "how high it climbs at your place", from latitude alone.
+- Decided without the owner, to be confirmed: the card may show the year only when a box is ticked (off
+  to begin with), and the feature is not on the welcome panel.
+
 **Goal.** Type a date and see what Hubble, Webb and Roman were looking at that day, and meet your
 "birthday star": the one whose light left it about when you were born.
 

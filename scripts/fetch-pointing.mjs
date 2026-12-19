@@ -45,9 +45,9 @@ const CRAFT = {
   hubble: { collection: 'HST', fromMjd: 61253, windowDays: 30, mergeDeg: 0.2, combined: true },
 };
 /** Target names that say nothing about where the telescope looked; a program title is used instead when there is one. */
-const GENERIC = new Set(['FIELD', 'ANY', 'NONE', 'UNKNOWN', 'N/A', '']);
+export const GENERIC = new Set(['FIELD', 'ANY', 'NONE', 'UNKNOWN', 'N/A', '']);
 
-async function mast(request, tries = 4) {
+export async function mast(request, tries = 4) {
   for (let i = 0; ; i++) {
     try {
       const res = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: `request=${encodeURIComponent(JSON.stringify(request))}` });

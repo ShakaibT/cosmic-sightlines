@@ -14,6 +14,7 @@ import { ImageSky } from './ImageSky';
 import { ExoSystem } from './ExoSystem';
 import { Lineup } from './Lineup';
 import { MeasureMarks } from './MeasureMarks';
+import { BirthdayMarks } from './BirthdayMarks';
 import { LabelProjector } from './labels';
 import { PlanetHosts } from './PlanetHosts';
 import { Orbits } from './Orbits';
@@ -98,6 +99,7 @@ function Staged({ onReady }: { onReady: () => void }) {
       <SkyLines />
       {stage >= 2 && <ImageSky />}
       <MeasureMarks />
+      <BirthdayMarks />
       <ExoSystem />
       <Lineup />
       <Bodies />

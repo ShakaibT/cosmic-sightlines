@@ -38,6 +38,8 @@ import { GamePanel } from './ui/Game';
 import { isGameSearch, startGame, useGame } from './game/game';
 import { SystemPanel } from './ui/SystemPanel';
 import { LineupPanel } from './ui/Lineup';
+import { BirthdayPanel } from './ui/Birthday';
+import { useBirthday } from './sky/birthdaySky';
 import { useLineup } from './sky/lineup';
 import { Readout } from './ui/Readout';
 import { EarthCredit, ScaleHud, TiltControl } from './ui/ScaleHud';
@@ -182,6 +184,7 @@ export function App() {
   const measuring = useMeasure((s) => s.on);
   const gaming = useGame((s) => s.on);
   const sizing = useLineup((s) => s.open);
+  const birthday = useBirthday((s) => s.open);
   const pictures = useUi2((s) => s.pictures);
   useEffect(() => { if (GAME_LINK) startGame(); }, []);
   const keepClasses = useApp((s) => (Object.keys(CLEAR_PARTS) as (keyof typeof CLEAR_PARTS)[]).filter((k) => s.clearKeep[k]).map((k) => `keep-${k}`).join(' '));
@@ -189,7 +192,7 @@ export function App() {
   const viewerOpen = useApp((s) => s.viewer !== null);
   const night = useApp((s) => s.night);
   useOpeningDrift(UI2 && !EMBED && !KIOSK.on);
-  const journey = UI2 && !EMBED && !KIOSK.on && !touring && !clearView && !gaming && !sizing && !night && welcome === null;
+  const journey = UI2 && !EMBED && !KIOSK.on && !touring && !clearView && !gaming && !sizing && !birthday && !night && welcome === null;
   // While the welcome runs, parts of the interface stay hidden until their step, and the newest is marked.
   let stage = '';
   if (welcome !== null) {
@@ -225,6 +228,7 @@ export function App() {
       {!EMBED && !KIOSK.on && <GamePanel />}
       {!EMBED && <SystemPanel />}
       {!EMBED && <LineupPanel />}
+      {!EMBED && <BirthdayPanel />}
       <EarthCredit />
       {!EMBED && !KIOSK.on && <TiltControl />}
       <Welcome />

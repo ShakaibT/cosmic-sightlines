@@ -1,3 +1,4 @@
+import { closeBirthday, openBirthday, useBirthday } from '../sky/birthdaySky';
 import { MOODS, setMusicMood, setMusicOn, setMusicVolume, useMusic, type MoodId } from '../music';
 import { useEffect, useRef, useState } from 'react';
 import { ZOOM_LEVELS } from '../core/scale';
@@ -376,6 +377,7 @@ function TopBar2() {
   const measuring = useMeasure((s) => s.on);
   const gaming = useGame((s) => s.on);
   const sizing = useLineup((s) => s.open);
+  const birthday = useBirthday((s) => s.open);
   const night = useApp((s) => s.night);
   const nightOpen = useApp((s) => s.nightOpen);
   const pictures = useUi2((s) => s.pictures);
@@ -408,6 +410,7 @@ function TopBar2() {
     { name: 'Night sky', note: 'Stand where you live and see what is overhead tonight, and where the famous pictures sit in your own sky.', on: night || nightOpen, go: () => (night ? exitNightSky() : set({ nightOpen: !useApp.getState().nightOpen })) },
     { name: 'Size line-up', note: 'How big is the Sun next to Earth? Stand planets, moons, spacecraft and giant stars side by side at one true scale.', on: sizing, go: () => (sizing ? closeLineup() : void openLineup(LADDER, 0)) },
     { name: 'Measure', note: 'Click anything to learn its name. Click twice to measure the gap between two things.', on: measuring, go: () => setMeasure(!measuring) },
+    { name: 'Your birthday sky', note: 'Type a date and see what Hubble, Webb and Roman were looking at that day, and meet the star whose light left when you were born.', on: birthday, go: () => (birthday ? closeBirthday() : openBirthday()) },
     { name: 'Daily game', note: 'A new telescope picture every day. Can you find where it sits in the sky in five guesses?', on: gaming, go: () => (gaming ? leaveGame() : startGame()) },
   ];
   const inWay = ways.find((w) => w.on);
@@ -463,7 +466,7 @@ function TopBar2() {
           {(close) => (
             <>
               <button className="sheet-x" onClick={close}>Close</button>
-              <header className="sheet-head"><small>Views</small><h2>Five other ways to look.</h2><p>Each opens beside the view. Close it, or choose it here again, to come back.</p></header>
+              <header className="sheet-head"><small>Views</small><h2>Six other ways to look.</h2><p>Each opens beside the view. Close it, or choose it here again, to come back.</p></header>
               <ol className="chapters">
                 {ways.map((w, i) => (
                   <li key={w.name}><button className={w.on ? 'current' : ''} aria-pressed={w.on} onClick={() => { w.go(); close(); }}><span className="n">{`0${i + 1}`}</span><span className="t"><b>{w.name}{w.on && <i className="on-tag">open now</i>}</b><small>{w.note}</small></span><span className="go">{w.on ? '×' : '→'}</span></button></li>

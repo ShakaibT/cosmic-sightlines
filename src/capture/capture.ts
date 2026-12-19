@@ -230,7 +230,7 @@ function download(blob: Blob, name: string): void {
  * Hand a finished file to the visitor. On a phone that can pass files to other apps it waits for them to
  * choose Share or Save (a share sheet may only open from a tap); everywhere else it is saved at once.
  */
-function deliver(blob: Blob, name: string, summary: string): void {
+export function deliver(blob: Blob, name: string, summary: string): void {
   const file = typeof File === 'undefined' ? null : new File([blob], name, { type: blob.type });
   let can = false;
   try { can = !!file && isPhone() && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }); } catch { /* cannot share */ }

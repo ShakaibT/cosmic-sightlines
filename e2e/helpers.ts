@@ -25,7 +25,7 @@ export async function open(page: Page, path = '/'): Promise<void> {
 export const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1000) < 760;
 
 /** The other ways to look sit in the Views sheet; the tests keep the short names they had as top-bar buttons. */
-const VIEWS: Record<string, string> = { 'Sky map': 'Sky map', 'Night sky': 'Night sky', Measure: 'Measure', Sizes: 'Size line-up', Game: 'Daily game' };
+const VIEWS: Record<string, string> = { 'Sky map': 'Sky map', 'Night sky': 'Night sky', Measure: 'Measure', Sizes: 'Size line-up', Game: 'Daily game', Birthday: 'Your birthday sky' };
 
 /** A top-bar tool, or an entry of the Views sheet: on a phone the tools are folded into one menu, opened first. */
 export async function tool(page: Page, name: string | RegExp) {

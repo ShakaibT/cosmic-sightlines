@@ -310,6 +310,30 @@ https://…/?game=1
 - After adding pictures, `npm run build:game` plans them into the days that have not come yet. Days
   already played, today and tomorrow are never changed.
 
+## Your birthday sky
+
+*Views → Your birthday sky* takes a date and shows what Hubble, Webb and Roman were looking at that day,
+from the public observing log, and the same day of the year in other years. Click an entry to turn the
+view to that place; if it is one of the gallery's pictures, the picture opens. 29 February is looked up on
+28 February in years that have none. Days are counted in UTC.
+
+It also names a birthday star: the brightest star you could see without a telescope whose distance in
+light-years equals your age, to within the uncertainty of the distance. When none fits, the nearest in
+distance is shown and the panel says how far off it is. Under about 4.3 years there is none, since no
+other star is that close. "Show your light bubble" steps out to the Sun's neighborhood and draws a sphere
+as many light-years out as your age.
+
+The share card (4:5 or wide) is the view as it stands with the day, the observation, the star and the
+credits. The year is left off unless you tick the box. The date is kept only in the page: it is not
+stored on your device, is never put in a link, and no request names the day (the site fetches one file
+for the year).
+
+Sources: the observing log is from MAST at STScI (`npm run fetch:birthday`, one file per telescope per
+year in `public/data/birthday/`); star distances and their errors are from the Hipparcos new reduction,
+names and magnitudes from HYG (`npm run build:birthday-stars`). Nothing is taken from NASA's "What did
+Hubble see on your birthday" page. Target names are as the observers typed them, tidied in spacing and
+capitals only.
+
 ## Night sky
 
 *Views → Night sky* stands the camera on the ground at a place of your choosing and shows where the
