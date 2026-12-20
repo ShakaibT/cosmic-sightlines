@@ -1,4 +1,5 @@
 /** The daily game's panel: the picture to find, the guesses so far, and at the end the answer and a result to share. */
+import { APP, post } from '../appMode';
 import { useEffect, useState } from 'react';
 import { closest, found, liveStreak, markOf, MARKS, MAX_GUESSES, missWords, untilNext, waitWords } from '../game/daily';
 import { confirmGuess, copyResult, hintFor, leaveGame, markCenter, resultOf, setHard, startGame, takeHint, useGame } from '../game/game';
@@ -20,7 +21,7 @@ export function GamePanel() {
   const left = MAX_GUESSES - g.guesses.length;
   const won = found(g.guesses);
   const name = g.mode === 'daily' ? `Where in the sky? · #${g.day}` : 'Where in the sky? · practice';
-  const share = async () => { try { await navigator.share({ text: resultOf() }); } catch { /* closed without sharing */ } };
+  const share = async () => { if (APP) { post('share', resultOf()); return; } try { await navigator.share({ text: resultOf() }); } catch { /* closed without sharing */ } };
 
   return (
     <div className={`nightbox gamebox panel${folded ? ' folded' : ''}`} role="group" aria-label="Where in the sky? A daily game">
@@ -70,7 +71,7 @@ export function GamePanel() {
                 <>
                   <div className="row">
                     <button className="active" onClick={() => void copyResult().then((ok) => setCopied(ok ? 'yes' : 'no'))}>{copied === 'yes' ? 'Copied' : 'Copy result'}</button>
-                    {typeof navigator.share === 'function' && <button onClick={() => void share()}>Share</button>}
+                    {(APP || typeof navigator.share === 'function') && <button onClick={() => void share()}>Share</button>}
                   </div>
                   {copied === 'no' && <textarea readOnly rows={4} value={resultOf()} aria-label="Your result, to copy" onFocus={(e) => e.currentTarget.select()} />}
                   <p className="dim">Won {g.stats.won} of {g.stats.played} {g.stats.played === 1 ? 'day' : 'days'}. Days in a row: {liveStreak(g.stats, g.day)} (longest {g.stats.longest}). The next picture comes in {waitWords(untilNext(Date.now()))}, at midnight UTC.</p>

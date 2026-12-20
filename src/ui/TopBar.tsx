@@ -1,3 +1,5 @@
+import { APP, copyText } from '../appMode';
+import { isHole } from '../sky/blackholes';
 import { closeBirthday, openBirthday, useBirthday } from '../sky/birthdaySky';
 import { MOODS, setMusicMood, setMusicOn, setMusicVolume, useMusic, type MoodId } from '../music';
 import { useEffect, useRef, useState } from 'react';
@@ -92,6 +94,15 @@ function CopyLink({ icon = false }: { icon?: boolean }) {
 /** Take the view away: a picture or a short video with credits, or HTML that shows it on another page. */
 function CaptureMenu() {
   const recording = useCapture((s) => s.recording !== null);
+  return (
+    <Menu label={recording ? 'Recording…' : 'Capture'} title="Save a picture or a video of the view, or embed it in another page">
+      {(close) => <CaptureBody close={close} />}
+    </Menu>
+  );
+}
+
+export function CaptureBody({ close }: { close: () => void }) {
+  const recording = useCapture((s) => s.recording !== null);
   const tour = useApp((s) => s.tour !== null);
   const o = useCapture((s) => s.options);
   const busy = useCapture((s) => s.busy);
@@ -102,12 +113,9 @@ function CaptureMenu() {
   const embed = async () => {
     const html = embedSnippet(shareUrl(), `${APP_NAME}: interactive view`);
     let copied = false;
-    try { await navigator.clipboard.writeText(html); copied = true; } catch { /* shown to copy by hand */ }
+    try { await copyText(html); copied = true; } catch { /* shown to copy by hand */ }
     setSnippet({ html, copied });
   };
-  return (
-    <Menu label={recording ? 'Recording…' : 'Capture'} title="Save a picture or a video of the view, or embed it in another page">
-      {(close) => {
         const format = videoFormat();
         const rec = (start: () => void) => () => { start(); close(); };
         const frameByFrame = typeof VideoEncoder !== 'undefined';
@@ -138,7 +146,7 @@ function CaptureMenu() {
               </div>
             </div>
             <small className="dim">{place ? 'These move the live view, so what you see is what is saved. Dragging works too.' : 'Looking out from one spot: drag to aim, Closer and Farther change the field of view.'}</small>
-            <button className="menu-item" disabled={busy} onClick={() => { void savePicture(); close(); }}><b><kbd>P</kbd> Save picture</b><small>A PNG with a credit strip.</small></button>
+            <button className="menu-item" disabled={busy} onClick={() => { void savePicture(); close(); }}><b>{!APP && <kbd>P</kbd>} Save picture</b><small>A PNG with a credit strip.</small></button>
             <hr />
             {recording
               ? <button className="menu-item" onClick={() => { stopRecording(); close(); }}><b>Stop and save the video</b></button>
@@ -170,7 +178,7 @@ function CaptureMenu() {
                   <label className="cap-check"><input type="checkbox" checked={o.sound ?? musicOn} onChange={(e) => setCaptureOptions({ sound: e.target.checked })} /> The site’s music in the clip</label>
                   <button className="menu-item" disabled={busy} onClick={rec(() => void recordVideo())}><b>Record {lengthLabel(Math.min(o.seconds, longest))}</b>
                     <small>{frameByFrame
-                      ? `MP4, ${vw} × ${vh}, about ${Math.round(videoBytes(vw, vh, o.fps, Math.min(o.seconds, longest)) / 1e6)} MB. Drawn one frame at a time, so it plays smoothly at full speed even if making it takes longer than the clip. Keep this tab in front. Shift+P.`
+                      ? `MP4, ${vw} × ${vh}, about ${Math.round(videoBytes(vw, vh, o.fps, Math.min(o.seconds, longest)) / 1e6)} MB. Drawn one frame at a time, so it plays smoothly at full speed even if making it takes longer than the clip. ${APP ? 'Keep the app open.' : 'Keep this tab in front. Shift+P.'}`
                       : format ? `This browser can only record the window in real time (${format.ext.toUpperCase()}), as fast as this computer draws it. Shift+P.` : 'This browser cannot record video of the view.'}</small>
                   </button>
                   {tour && format && <button className="menu-item" onClick={rec(recordTourStep)}><b>Record this tour step</b><small>Plays the step again from its start and records {TOUR_STEP_SECONDS} seconds of the window in real time.</small></button>}
@@ -186,9 +194,6 @@ function CaptureMenu() {
             )}
           </div>
         );
-      }}
-    </Menu>
-  );
 }
 
 /**
@@ -254,7 +259,7 @@ function DetailSettings() {
 }
 
 /** Music and picture quality. */
-function SettingsBody() {
+export function SettingsBody() {
   const music = useMusic();
   const quality = useApp((s) => s.quality);
   const pickQuality = (k: Quality) => { saveQuality(k); useApp.getState().set({ quality: k, qualityChosen: true }); };
@@ -287,7 +292,7 @@ function SettingsBody() {
 function TopBarClassic() {
   const level = useApp((s) => s.level);
   const focus = useApp((s) => s.focus);
-  const here = focus === 'lineup' ? 'Size line-up' : focus === 'observer' ? 'Night sky' : level === 1 && focus !== 'earth' && focus !== 'eye' ? `Close-up: ${engine.system.labelOf(focus)}` : ZOOM_LEVELS[level - 1].name;
+  const here = isHole(focus) ? `Black hole: ${engine.system.labelOf(focus)}` : focus === 'lineup' ? 'Size line-up' : focus === 'observer' ? 'Night sky' : level === 1 && focus !== 'earth' && focus !== 'eye' ? `Close-up: ${engine.system.labelOf(focus)}` : ZOOM_LEVELS[level - 1].name;
   const { skyMapOpen, aboutOpen, leftOpen, rightOpen, set } = useApp();
   const measuring = useMeasure((s) => s.on);
   const gaming = useGame((s) => s.on);
@@ -372,7 +377,7 @@ function TopBarClassic() {
 function TopBar2() {
   const level = useApp((s) => s.level);
   const focus = useApp((s) => s.focus);
-  const here = focus === 'lineup' ? 'Size line-up' : focus === 'observer' ? 'Night sky' : level === 1 && focus !== 'earth' && focus !== 'eye' ? engine.system.labelOf(focus) : ZOOM_LEVELS[level - 1].name;
+  const here = isHole(focus) ? `Black hole: ${engine.system.labelOf(focus)}` : focus === 'lineup' ? 'Size line-up' : focus === 'observer' ? 'Night sky' : level === 1 && focus !== 'earth' && focus !== 'eye' ? engine.system.labelOf(focus) : ZOOM_LEVELS[level - 1].name;
   const { skyMapOpen, aboutOpen, leftOpen, rightOpen, set } = useApp();
   const measuring = useMeasure((s) => s.on);
   const gaming = useGame((s) => s.on);

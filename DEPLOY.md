@@ -44,7 +44,8 @@ forwards zoom-tile requests to STScI and caches each tile at Cloudflare for 30 d
 
 Free-plan limits that matter: 100,000 function calls a day (cached tiles do not count once
 Cloudflare has them at that location), 20,000 files and 25 MB per file (the build has about 80
-files, the largest under 20 MB).
+files, the largest under 20 MB; with the pictures and data the hosted build held 19,865 files on
+2026-12-19, so count before adding pictures: `npm run build:hosted && find dist -type f | wc -l`).
 
 ## Other hosts
 

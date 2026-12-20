@@ -475,6 +475,8 @@ fetches each picture, reads its published astrometry, and cuts this site's own t
 npm run scaffold:nasa -- JWST   <id>=https://science.nasa.gov/asset/webb/<page>/
 npm run scaffold:nasa -- Hubble <id>=https://esahubble.org/images/<heic-id>/
 npm run scaffold:nasa -- Chandra <id>=https://www.astropix.org/image/<provider>/<id>   # also Spitzer, Euclid, Rubin
+npm run scaffold:nasa -- JWST   <id>=https://esawebb.org/images/<weic-id>/
+npm run scaffold:nasa -- Hubble <id>=https://www.astropix.org/image/esahubble/<heic-id>   # esahubble.org turns automated readers away (2026-12-19)
 npm run scaffold:nasa -- --probe JWST <id>=<url>     # report only, write nothing
 ```
 
@@ -484,9 +486,13 @@ npm run scaffold:nasa -- --probe JWST <id>=<url>     # report only, write nothin
 - **Hubble**: ESA/Hubble's archive (`/api/json/` on each image page), because most classic Hubble
   pictures on NASA's site carry no astrometry (4 of 21 tried did). ESA's records are CC BY 4.0 and
   list no exposure dates.
-- The picture is stored at full resolution under `public/pyramids/<id>/` as 512-pixel tiles
-  (about 0.2 bytes per pixel; the 20 pictures total about 2 gigapixels). The 512-pixel tile size
-  keeps the site under the host's 20,000-file limit. `MAX_SIDE=4096` in the environment makes a
+- The picture is stored at full resolution under `public/pyramids/<id>/` (about 0.2 bytes per
+  pixel). Pictures added from 2026-12-19 are cut into 1024-pixel tiles, a quarter as many files as
+  the 512-pixel tiles of the 42 before them (a re-run keeps a picture's own tile size; `TILE=512`
+  in the environment overrides it). Levels 0 to 6 of every pyramid are not stored
+  (`tiles.minLevel`): nothing reads a whole picture at 64 pixels or less. Both keep the site under
+  the host's 20,000-file limit; the hosted build held 19,865 files with 114 pictures, so there is
+  room for about one more until the older pyramids are re-cut at 1024 pixels. `MAX_SIDE=4096` in the environment makes a
   small trial copy, and the astrometry is then rescaled to that grid; the published values are kept
   under `wcs.published`. A page with no usable astrometry is reported and skipped.
 - Then add `curated.title` and `curated.summary` by hand, as for Roman images.
@@ -646,6 +652,8 @@ Roman images: NASA, STScI, Caltech/IPAC; each image's own credit line is shown o
 | Image viewer | OpenSeadragon | BSD 3-Clause |
 | Milky Way panorama | NASA SVS Deep Star Maps 2020 | Public domain |
 | Stars: positions, distances and motions | Gaia DR3 (ESA/Gaia/DPAC), for stars brighter than G = 9 | Free to use with credit to ESA/Gaia/DPAC |
+| Black holes: masses, distances, ring sizes, and the orbits of 39 stars round Sagittarius A* | GRAVITY Collaboration 2022 (A&A 657, L12) and 2020 (A&A 636, L5); Event Horizon Telescope Collaboration 2019 (ApJ 875, L1) and 2022 (ApJ 930, L12); Gillessen et al. 2017 (ApJ 837, 30) from VizieR | Published measurements |
+| Black holes: the two pictures | EHT Collaboration, from ESO's copies | CC BY 4.0; cropped and resized |
 | Research layer: every star within 100 parsecs (source IDs, positions, motions, magnitudes, colors) | Gaia DR4 (ESA/Gaia/DPAC), built by [pipeline/](pipeline/README.md) | Free to use with credit to ESA/Gaia/DPAC |
 | Wobble view: epoch astrometry of Gaia BH1 and Gaia BH3, with orbits fitted by [pipeline/](pipeline/README.md) and compared with El-Badry et al. 2023 (MNRAS 518, 1057) and Gaia Collaboration, Panuzzo et al. 2024 (A&A 686, L2) | Gaia DR4 (ESA/Gaia/DPAC) | Free to use with credit to ESA/Gaia/DPAC |
 | Candidates map: how often Gaia looked at each part of the sky (mean focal-plane crossings per source, in ecliptic cells). The candidates file itself ships empty | Gaia DR4 (ESA/Gaia/DPAC), built by [pipeline/](pipeline/README.md) | Free to use with credit to ESA/Gaia/DPAC |

@@ -1,3 +1,6 @@
+import { APP } from '../appMode';
+import { HOLES } from '../sky/blackholes';
+import { visitHole } from '../sky/holeVisit';
 import { SURVEY_ORDER, SURVEYS, type Survey } from '../sky/surveys';
 import { useSky } from '../sky/data';
 import { useGalaxies } from '../sky/galaxies';
@@ -79,7 +82,7 @@ function ClearViewOptions() {
       <p className="dim">Clear view hides the panels and guide lines. Tick anything it should keep. A layer that is switched off stays off.</p>
       <fieldset>
         <legend>Keep on screen</legend>
-        {(Object.keys(CLEAR_PARTS) as ClearPart[]).map((k) => row(k, CLEAR_PARTS[k]))}
+        {(Object.keys(CLEAR_PARTS) as ClearPart[]).filter((k) => !APP || k === 'timeline' || k === 'scalehud').map((k) => row(k, CLEAR_PARTS[k]))}
       </fieldset>
       {GROUPS.map(([title, keys]) => {
         const mine = keys.filter((k) => CLEAR_VIEW_CHOICES.includes(k));
@@ -165,6 +168,17 @@ export function Layers() {
           ))}
         </fieldset>
         <p className="hint">Search finds any of the {hostCount.toLocaleString()} stars with known planets.</p>
+      </Section>
+      <Section title="Black holes" count={HOLES.length} icon="orbits" note="The two that have been photographed">
+        <fieldset className="scopes places systems-list">
+          {HOLES.map((h) => (
+            <div key={h.id} title={h.where}>
+              <i style={{ background: '#ffd166' }} />
+              <button className={focus === h.id ? 'on' : ''} onClick={() => { visitHole(h.id); }} title={`Fly to ${h.label}: ${h.where}`}>{h.label}</button>
+            </div>
+          ))}
+        </fieldset>
+        <p className="hint">See the sky bent round each, and the stars that circle ours.</p>
       </Section>
       <Section title="Eclipses" icon="eclipse" note="Jump to the next or the last one">
         <EclipseMenu />

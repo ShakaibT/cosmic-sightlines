@@ -141,6 +141,11 @@ export function tileUrl(id: string, t: { stsciId: string; format: string; mirror
     ? `/tiles/${id}/${level}/${col}_${row}.${t.format}`
     : `/stsci-tiles/${t.stsciId}/manifest_files/${level}/${col}_${row}.${t.format}`;
 }
+/**
+ * What one full tile costs in memory, in units of a 512-pixel tile: the ceilings in `src/memory.ts` are counted
+ * in those. A 1024-pixel tile holds four times the pixels; tiles of 512 pixels or fewer count as one.
+ */
+export const tileWeight = (tileSize: number): number => Math.max(1, (tileSize / 512) ** 2);
 /** Pixel rectangle of a tile within its level, including the overlap border. */
 export function dziTileRect(d: DziInfo, level: number, col: number, row: number): { x0: number; y0: number; x1: number; y1: number } {
   const L = dziLevelSize(d, level);

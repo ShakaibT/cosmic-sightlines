@@ -4,6 +4,7 @@
  * turns it on; the choice, the volume and the mood are remembered on this device.
  */
 import { create } from 'zustand';
+import { APP } from './appMode';
 
 export interface Mood {
   label: string;
@@ -45,13 +46,13 @@ export function readMusicSettings(raw: string | null): MusicSettings {
 export const semitone = (rootHz: number, semis: number): number => rootHz * 2 ** (semis / 12);
 
 const KEY = 'cosmic-sightlines:music';
-/** An unattended kiosk screen has no controls to silence it, so there music plays only if it was switched on by hand earlier (or with `music=1`). */
+/** In the apps, too, music plays only once it has been switched on. An unattended kiosk screen has no controls to silence it, so there music plays only if it was switched on by hand earlier (or with `music=1`). */
 const kioskQuiet = (): boolean => { const q = new URLSearchParams(window.location.search); return q.get('kiosk') === '1' && q.get('music') !== '1'; };
 const initial = (): MusicSettings => {
   let raw: string | null = null;
   try { raw = window.localStorage.getItem(KEY); } catch { /* private browsing */ }
   const m = readMusicSettings(raw);
-  return kioskQuiet() && !/"on":true/.test(raw ?? '') ? { ...m, on: false } : m;
+  return (kioskQuiet() || APP) && !/"on":true/.test(raw ?? '') ? { ...m, on: false } : m;
 };
 /** `on` is the visitor's wish; `sounding` is whether sound is being made (a browser may hold it back until the first click). */
 export const useMusic = create<MusicSettings & { sounding: boolean }>(() => ({ ...(typeof window === 'undefined' ? DEFAULT_MUSIC : initial()), sounding: false }));

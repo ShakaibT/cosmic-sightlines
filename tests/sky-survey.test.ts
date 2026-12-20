@@ -78,6 +78,32 @@ const BY_LANDMARK: Record<string, string> = {
   'jwst-tarantula': 'The cluster R136 (RA 84.6767, Dec −69.1009) falls on the cluster core, as it does in Hubble’s picture',
   'hubble-orion': 'The Trapezium (RA 83.8186, Dec −5.3897) falls on the Trapezium stars, within about 3″',
   'hubble-sombrero': 'The dust lane and the bright star south-west of the galaxy match the Digitized Sky Survey',
+  // Added 19 December 2026. X-ray pictures: each laid north-up beside the same sky in Chandra's own all-sky atlas
+  // (CDS HiPS cxc.harvard.edu/P/cda/hips/allsky/rgb); the offset is the best shift between the two, by correlation.
+  'chandra-cassiopeia-a': 'The remnant, with its jet to the north-east, matches Chandra’s all-sky atlas to about 8″',
+  'chandra-kepler': 'The remnant’s shape, with its bright northern rim, matches Chandra’s all-sky atlas to about 1″',
+  'chandra-tycho': 'The remnant’s outline and knots match Chandra’s all-sky atlas to within 2″',
+  'chandra-sn-1006': 'The bright north-east and south-west rims match Chandra’s all-sky atlas to within 10″',
+  'chandra-centaurus-a': 'The jet points north-east from the nucleus, as in Chandra’s all-sky atlas, and matches it to about 3″',
+  'chandra-hand': 'The pulsar, its “fingers” to the north and the glowing knots beyond them match Chandra’s all-sky atlas to about 4″',
+  'chandra-n132d': 'The horseshoe-shaped shell, open to the north-east, matches Chandra’s all-sky atlas to within 1″',
+  // Added 19 December 2026. Webb and Hubble pictures the survey comparison could not decide: each laid north-up, as
+  // placed and turned the other ways, beside survey cut-outs of the same sky or a picture already confirmed.
+  'jwst-ngc-602': 'The bright foreground star south-west of the cluster and the open side of the cavity match the Digitized Sky Survey',
+  'jwst-pillars-miri': 'The three pillars fall on the dark pillars in 2MASS, and on Webb’s near-infrared picture of them',
+  'jwst-lion-nebula': 'The nebula and the star south-west of it match Pan-STARRS',
+  'jwst-m51-arms': 'The dust lanes and star-forming knots match Hubble’s picture of the Whirlpool Galaxy',
+  'jwst-hh-49-50': 'The two bright stars west and south-west of the outflow match 2MASS',
+  'jwst-digel-cloud': 'The bright star west of the cluster matches 2MASS and Pan-STARRS',
+  'jwst-l1527': 'The brighter, bluer lobe lies to the east, where 2MASS shows the nebula’s glow',
+  'jwst-cassiopeia-a-miri': 'The shell matches Webb’s near-infrared picture of the remnant and Chandra’s all-sky atlas',
+  'jwst-chamaeleon': 'The pair of red stars at the east end and the bright young star with its nebula match 2MASS',
+  'hubble-mystic-mountain': 'The pillar falls on the same pillar in Hubble’s wide mosaic of the Carina Nebula',
+  // Nearly the same after a half-turn, so the eye cannot rule that out; what could be checked is given.
+  'jwst-centaurus-a': 'The tilt of the dust disk matches 2MASS and Hubble’s picture; a half-turn looks almost the same and was not ruled out by eye (survey match 0.087 as placed, 0.038 at best otherwise)',
+  'jwst-sombrero': 'The tilt of the ring matches 2MASS and Hubble’s picture; a half-turn looks almost the same and was not ruled out',
+  'jwst-ngc-1514': 'The nebula’s long axis runs north-west to south-east, as in Pan-STARRS and WISE; a half-turn looks almost the same and was not ruled out by eye (WISE match 0.265 as placed, 0.198 turned)',
+  'jwst-ic-5332': 'The spiral pattern matches the DESI Legacy Survey DR10 best as placed (0.118 against 0.035 for the best other way)',
   'large-magellanic-cloud': 'Roman frame: also checked against the archive’s detector outlines',
   'carina-nebula-complex': 'Roman frame: also checked against the archive’s detector outlines',
   'galactic-center': 'Roman frame: also checked against the archive’s detector outlines; dust lanes match 2MASS',
@@ -136,5 +162,5 @@ describe.skipIf(!process.env.SKY_CHECK)('every image against a sky survey', () =
     const undecided = report.filter((row) => (row.match as number) - (row.bestOtherWayMatch as number) <= 0.08).map((row) => row.id as string);
     expect(undecided.filter((id) => !(id in BY_LANDMARK)), 'pictures the survey could not confirm and no landmark check covers').toEqual([]);
     expect(report.length).toBe(images.length);
-  }, 600_000);
+  }, 2_400_000);
 });

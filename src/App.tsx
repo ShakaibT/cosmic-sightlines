@@ -29,6 +29,9 @@ import { CaptureStatus, EmbedCredit } from './ui/Capture';
 import * as capture from './capture/capture';
 import { recordVideo, savePicture, stopRecording, useCapture } from './capture/capture';
 import { EMBED } from './embed';
+import { APP } from './appMode';
+import { quietGuides, startBridge } from './appBridge';
+import { AppPanels } from './ui/AppPanels';
 import { KIOSK, runKiosk } from './kiosk';
 import { initMusic } from './music';
 import { TourPanel } from './ui/Tour';
@@ -37,6 +40,7 @@ import { MeasurePanel } from './ui/Measure';
 import { GamePanel } from './ui/Game';
 import { isGameSearch, startGame, useGame } from './game/game';
 import { SystemPanel } from './ui/SystemPanel';
+import { BlackHolePanel } from './ui/BlackHole';
 import { GaiaCard } from './ui/GaiaCard';
 import { Candidates } from './ui/Candidates';
 import { GaiaSystemLabels, Wobble } from './ui/Wobble';
@@ -60,6 +64,7 @@ const ImageViewer = lazy(() => import('./ui/ImageViewer').then((m) => ({ default
 const HORIZONS_CRAFT = ['roman', 'jwst', 'euclid', 'tess', 'chandra', 'gaia'];
 
 initCamera();
+if (APP) quietGuides();
 // A first visit opens on Earth alone and walks the visitor in; a shared link opens its view instead.
 if (shouldWelcome()) startWelcome(true);
 // A link to the daily game opens straight into it.
@@ -179,6 +184,7 @@ export function App() {
   useEffect(() => { const id = requestAnimationFrame(() => window.setTimeout(() => setSceneOn(true), 0)); return () => cancelAnimationFrame(id); }, []);
   useEffect(() => (KIOSK.on ? runKiosk(KIOSK) : undefined), []);
   useEffect(() => (EMBED ? undefined : initMusic()), []);
+  useEffect(() => { if (APP) startBridge(); }, []);
 
   const leftOpen = useApp((s) => s.leftOpen);
   const rightOpen = useApp((s) => s.rightOpen);
@@ -194,7 +200,7 @@ export function App() {
   const welcome = useApp((s) => s.welcome);
   const viewerOpen = useApp((s) => s.viewer !== null);
   const night = useApp((s) => s.night);
-  useOpeningDrift(UI2 && !EMBED && !KIOSK.on);
+  useOpeningDrift(UI2 && !EMBED && !KIOSK.on && !APP);
   const journey = UI2 && !EMBED && !KIOSK.on && !touring && !clearView && !gaming && !sizing && !birthday && !night && welcome === null;
   // While the welcome runs, parts of the interface stay hidden until their step, and the newest is marked.
   let stage = '';
@@ -202,6 +208,17 @@ export function App() {
     const now = revealedAt(welcome), was = revealedAt(welcome - 1);
     stage = 'welcome ' + UI_PARTS.map((p) => (!now.has(p) ? `hide-${p}` : !was.has(p) ? `new-${p}` : '')).join(' ');
   }
+  // The iPhone and Mac apps put their own controls round the view, and open the site's panels from their menus.
+  if (APP) return (
+    <div className={`app ui2 native no-left no-right ${clearView ? 'clear' : ''} ${gaming ? 'gaming' : ''} ${sizing ? 'sizing' : ''} ${night ? 'night' : ''} ${welcome !== null ? 'welcome' : ''} ${touring ? 'in-tour' : ''}`}>
+      {sceneOn && <Scene />}
+      <LabelLayer />
+      <Compare />
+      {viewerOpen && <Suspense fallback={null}><ImageViewer /></Suspense>}
+      <EarthCredit />
+      <AppPanels />
+    </div>
+  );
   return (
     <div className={`app ${UI2 ? 'ui2' : ''} ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'} ${clearView ? `clear ${keepClasses}` : ''} ${EMBED ? 'embed' : ''} ${KIOSK.on ? 'kiosk' : ''} ${touring ? 'touring' : ''} ${measuring ? 'measuring' : ''} ${gaming ? 'gaming' : ''} ${sizing ? 'sizing' : ''} ${stage}`}>
       {sceneOn && <Scene />}
@@ -230,6 +247,7 @@ export function App() {
       {!EMBED && !KIOSK.on && <MeasurePanel />}
       {!EMBED && !KIOSK.on && <GamePanel />}
       {!EMBED && <SystemPanel />}
+      {!EMBED && <BlackHolePanel />}
       {!EMBED && <GaiaCard />}
       {!EMBED && <GaiaSystemLabels />}
       {!EMBED && <Wobble />}

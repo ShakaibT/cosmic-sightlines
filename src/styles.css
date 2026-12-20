@@ -1074,3 +1074,79 @@ a.menu-item:hover { border-color: rgba(160, 180, 220, 0.5); }
 .sky-key li { display: flex; align-items: center; gap: 5px; }
 .sky-key svg { width: 14px; height: 14px; }
 .sky-key .ramp span { display: inline-block; width: 70px; height: 9px; border: 1px solid var(--line); }
+
+/* The black hole close-up's panel. */
+.holebox .hole-facts { margin: 0; padding-left: 16px; line-height: 1.45; }
+.holebox .hole-facts li + li { margin-top: 2px; }
+.holebox a { color: inherit; }
+
+/* ---- The iPhone and Mac apps: their own controls sit round the view, so the page keeps only what belongs to the picture. ---- */
+.native .viewer-head { display: none; }
+.native .viewer-hud { left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom)); white-space: nowrap; }
+.native .label { font-size: 12px; }
+.native .label-sky.label-exo span { border: 0; }
+/* On a phone, open or closed, the pictures' names cover each other and the sky; their outlines stay, and the chosen one keeps its name. */
+@media (max-width: 700px), (pointer: coarse) {
+  .native .label-image:not(.label-focus) { display: none; }
+  /* These two stand within a few pixels of Rubin, which keeps its name. */
+  .native .label[data-of="body:vlt"]:not(.label-focus) span, .native .label[data-of="body:alma"]:not(.label-focus) span { display: none; }
+}
+/* Under the night sky the stars' names matter more than the pictures'. */
+.native.night .label-image:not(.label-focus) { display: none; }
+/* As specific as the site's own rules for the credit, which would otherwise place it. */
+.app.ui2.native:not(.clear) .earth-credit { left: calc(16px + var(--app-left, 0px)); right: auto; bottom: calc(8px + var(--app-bottom, 0px)); align-items: flex-start; }
+.native .earth-credit-text { left: 0; right: auto; }
+@media (pointer: coarse) { .native .viewer-tools, .native .viewer-coord { display: none; } }
+
+/* The site's panels in the apps: a column at the right of a wide view, a sheet at the foot of an upright one. Each is
+   named with the site's own classes so these win over the rules that place it on the page. */
+.app.ui2.native { --top: calc(var(--edge-t, 0px) + 68px); --left: 0px; --right: 0px; --accent: #f1d9a7; }
+.app.ui2.native .facts { display: contents; }
+.app.ui2.native .facts.away { display: none; }
+.app.ui2.native :is(.layers, .readout, .appsheet, .nightbox.panel) {
+  position: absolute; left: auto; right: max(16px, var(--edge-r, 0px)); top: var(--top); bottom: auto; width: min(380px, 45vw); max-width: none; z-index: 31;
+  max-height: calc(100% - var(--top) - max(16px, var(--edge-b, 0px)) - var(--kb, 0px)); margin: 0; padding: 20px; overflow: hidden auto; overscroll-behavior: contain;
+  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 24px; background: rgba(8, 11, 17, 0.9); font-size: 14px; animation: none; }
+.app.ui2.native .nightbox.panel { z-index: 30; }
+.app.ui2.native :is(.layers, .readout, .appsheet, .nightbox.panel) :is(small, .dim, .hint, legend, .note, dt, dd, .badges, summary em) { font-size: 12px; }
+.app.ui2.native :is(.layers, .readout, .appsheet, .nightbox.panel) :is(button, select) { font-size: 13px; }
+.app.ui2.native .sheet-head { margin: 0 44px 14px 0; }
+.app.ui2.native .sheet-head h2 { font-size: 26px; margin-bottom: 4px; }
+.app.ui2.native .sheet-head > small, .app.ui2.native .panel-hide { display: none; }
+.app.ui2.native .sheet-close { display: grid; place-items: center; position: sticky; top: 0; float: right; z-index: 3; width: 36px; min-width: 36px; height: 36px; margin: -4px -4px 0 8px; padding: 0; border: 0; border-radius: 50%; background: #20242c; font-size: 20px; line-height: 1; color: #fff; }
+.app.ui2.native .nightbox.panel > .bar { font-family: var(--serif); font-size: 20px; letter-spacing: 0; text-transform: none; color: #fff; }
+.app.ui2.native .nightbox.panel > .bar button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: #20242c; font-size: 20px; line-height: 1; color: #fff; }
+.app.ui2.native .nightbox.folded { width: auto; min-width: 220px; padding: 8px 8px 8px 16px; }
+.app.ui2.native .settings.all { max-height: none; overflow: visible; min-width: 0; }
+.app.ui2.native .capture-menu .cap-row > span { font-size: 12px; letter-spacing: 0; text-transform: none; }
+.app.ui2.native .capture-menu .cap-buttons button { padding: 8px 10px; }
+.app.ui2.native .tiltbox { z-index: 12; left: auto; right: max(16px, var(--edge-r, 0px)); bottom: calc(var(--app-bottom, 0px) + 10px); border-radius: 18px; }
+.native.in-tour .tiltbox, .native.night .tiltbox { display: none; }
+.app.ui2.native .hud-info { display: none; }
+.app.ui2.native .scalehud { left: calc(16px + max(var(--app-left, 0px), var(--edge-l, 0px))); right: auto; bottom: calc(var(--app-bottom, 0px) + 40px); max-width: min(420px, 60vw); animation: none; }
+/* On the Mac the clock moves to the left, over the scale bar, when a panel stands at the right. */
+@media (pointer: fine) { .app.ui2.native:has(:is(.layers, .readout, .appsheet, .facts:not(.away) .nightbox, .measurebox, .gamebox, .lineupbox, .birthbox, .gaiabox)) .scalehud { bottom: calc(var(--app-bottom, 0px) + 100px); } }
+.app.ui2.native .capture-status, .app.ui2.native .wobble-bar, .app.ui2.native .gaia-status { top: var(--top); }
+.app.ui2.native .skymap { max-height: calc(100% - var(--edge-t, 0px) - var(--edge-b, 0px) - 16px); overflow: auto; }
+.app.ui2.native .about { max-height: calc(100% - var(--edge-t, 0px) - var(--edge-b, 0px) - 16px); }
+.app.ui2.native .wobble { padding: var(--edge-t, 0px) var(--edge-r, 0px) var(--edge-b, 0px) var(--edge-l, 0px); }
+.app.ui2.native :is(.about, .skymap) { border-radius: 24px; padding: 20px; }
+.app.ui2.native :is(.about, .skymap) .close { font-size: 26px; min-width: 44px; min-height: 44px; }
+.app.ui2.native .welcome-step { bottom: calc(var(--edge-b, 0px) + 20px); border-radius: 24px; }
+.native.welcome .earth-credit { display: none; }
+@media (orientation: portrait) {
+  .app.ui2.native :is(.layers, .readout, .appsheet, .nightbox.panel) { left: 0; right: 0; top: auto; bottom: var(--kb, 0px); width: auto; max-width: 620px; max-height: 52%; margin-inline: auto; border-width: 1px 0 0; border-radius: 28px 28px 0 0; padding-bottom: calc(20px + var(--edge-b, 0px)); }
+  /* Beside a sheet this tall the scale and its credit would be left hanging over nothing. */
+  .native:has(:is(.layers, .readout, .appsheet, .facts:not(.away) .nightbox, .measurebox, .gamebox, .lineupbox, .birthbox, .gaiabox)) :is(.scalehud, .tiltbox) { display: none; }
+}
+/* Fingers need room, and a phone zooms the page in on any field with small type. */
+@media (pointer: coarse) {
+  .app.ui2.native :is(.layers, .readout, .appsheet, .nightbox.panel) :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select) { font-size: 16px; min-height: 40px; }
+  .app.ui2.native :is(.layers, .readout, .appsheet, .nightbox.panel) button:not(.sheet-close, .bar button, .linkish) { min-height: 40px; }
+  .app.ui2.native :is(.layers, .appsheet) label { min-height: 40px; }
+  .app.ui2.native .sheet-close, .app.ui2.native .nightbox.panel > .bar button { width: 44px; min-width: 44px; height: 44px; }
+  .app.ui2.native .tiltbox.folded button { min-height: 36px; }
+}
+/* Clear of the camera: at the top of a tall phone, or in the corner of a short, wide one, where the title is narrower to go under it. */
+@media (orientation: portrait) and (max-width: 560px) { .app.ui2.native .welcome-title { padding-top: calc(var(--edge-t, 0px) + 5vh); } }
+@media (orientation: portrait) and (max-width: 560px) and (min-aspect-ratio: 3/5) { .app.ui2.native .welcome-title { padding: 16px 24px 24px; } .app.ui2.native .welcome-title .wt-head { align-self: flex-start; text-align: left; max-width: 76%; } .app.ui2.native .welcome-title h1 { font-size: 44px; } }

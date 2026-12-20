@@ -3,6 +3,7 @@
  * picture, takes the visitor's marks on the sky, and at the end hands back to the ordinary site with the
  * picture open. The rules are in `daily.ts`; nothing here leaves the browser.
  */
+import { copyText, siteAddress } from '../appMode';
 import { create } from 'zustand';
 import type { Vec3 } from '../core/vec';
 import { engine, enterLook, exitLook, exitNightSky, lookToward, setFocus } from '../engine';
@@ -58,7 +59,7 @@ const today = (): number => dayNumber(Date.now());
 /** Whether `?game=1` is in the address: the link the copied result carries. */
 export const isGameSearch = (search: string): boolean => new URLSearchParams(search).get('game') === '1';
 /** The address the result links to: the game, not the answer. */
-export const gameUrl = (): string => `${window.location.origin}${window.location.pathname}?game=1`;
+export const gameUrl = (): string => `${siteAddress().origin}${siteAddress().pathname}?game=1`;
 
 function load(day: number) {
   let raw: string | null = null;
@@ -236,7 +237,7 @@ export function resultOf(): string {
   return resultText(g.day, g.guesses, { hard: g.hard, hinted: g.hinted, url: gameUrl(), site: APP_NAME });
 }
 export async function copyResult(): Promise<boolean> {
-  try { await navigator.clipboard.writeText(resultOf()); return true; } catch { return false; }
+  try { await copyText(resultOf()); return true; } catch { return false; }
 }
 
 /** Leave the game: the panels and layers come back as they were. After the reveal the picture stays open, as anywhere else on the site. */

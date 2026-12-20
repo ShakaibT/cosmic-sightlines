@@ -6,11 +6,12 @@ import { captureStep, useCapture } from '../capture/capture';
 import { measureClick, useMeasure } from '../sky/identify';
 import { gameClick, guessing } from '../game/game';
 import { useApp } from '../state/store';
+import { appShift } from '../appMode';
 import { EMBED } from '../embed';
 import { canTilt, dragRate, engine, nightTurn, setTilt, FAR, NEAR, stepEngine, zoomBy } from '../engine';
 
 /** The share of the picture's height its center is moved by now (see the tall export sizes). */
-let shifted = 0;
+let shiftedX = 0, shiftedY = 0;
 
 /** Runs the engine each frame, then orients the camera. The camera never leaves the origin. */
 export function EngineDriver() {
@@ -156,10 +157,18 @@ export function EngineDriver() {
     const cam = camera as PerspectiveCamera;
     // A tall export puts the subject above the middle of the frame, clear of the video apps' captions: the
     // picture's center is moved, not the camera, so everything placed by the camera's projection follows.
-    const shift = useCapture.getState().stage?.shift ?? 0;
-    if (shift !== shifted) {
-      shifted = shift;
-      if (shift) cam.setViewOffset(1, 1, 0, -shift, 1, 1); else cam.clearViewOffset();
+    const cap = useCapture.getState(), shift = cap.stage?.shift ?? 0;
+    // The iPhone and Mac apps move it too, to keep the subject clear of their panels.
+    const still = shift !== 0 || cap.busy || cap.recording !== null;
+    const x = still ? 0 : -appShift.right, y = still ? -shift : appShift.up;
+    if (x !== shiftedX || y !== shiftedY) {
+      shiftedX = x;
+      shiftedY = y;
+      // setViewOffset also sets the picture's proportions from the sizes it is given; keep the real ones.
+      const aspect = cam.aspect;
+      if (x || y) cam.setViewOffset(1, 1, x, y, 1, 1); else cam.clearViewOffset();
+      cam.aspect = aspect;
+      cam.updateProjectionMatrix();
     }
     if (Math.abs(cam.fov - engine.cam.fov) > 1e-9) {
       cam.fov = engine.cam.fov;

@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { vecToRaDec } from '../core/frames';
 import { DEG } from '../core/vec';
 import { imageById, shown, telescopeInfo, useImages, type SkyImage } from '../images/catalog';
-import { dziMaxLevel, tileUrl } from '../images/wcs';
+import { dziMaxLevel, tileUrl, tileWeight } from '../images/wcs';
 import { formatDec, formatRa, niceAngle } from '../images/format';
 import { useApp } from '../state/store';
 import { MEMORY } from '../memory';
@@ -27,7 +27,7 @@ function Viewer({ im }: { im: SkyImage }) {
     const viewer = OpenSeadragon({
       element: host.current!,
       tileSources: {
-        width: t.width, height: t.height, tileSize: t.tileSize, tileOverlap: t.overlap, minLevel: 0, maxLevel,
+        width: t.width, height: t.height, tileSize: t.tileSize, tileOverlap: t.overlap, minLevel: Math.min(t.minLevel ?? 0, maxLevel), maxLevel,
         getTileUrl: (level: number, x: number, y: number) => tileUrl(im.id, t, level, x, y),
       } as unknown as OpenSeadragon.TileSourceOptions,
       drawer: 'canvas',
@@ -35,7 +35,7 @@ function Viewer({ im }: { im: SkyImage }) {
       showNavigator: true, navigatorPosition: 'BOTTOM_RIGHT', navigatorSizeRatio: 0.16, navigatorBackground: '#04060a', navigatorBorderColor: 'rgba(140,160,200,0.4)',
       maxZoomPixelRatio: 4, minZoomImageRatio: 0.7, visibilityRatio: 0.4,
       animationTime: 0.5, springStiffness: 9, zoomPerScroll: 1.35, zoomPerClick: 1.8,
-      imageLoaderLimit: parallelOr(8), maxImageCacheCount: MEMORY.viewerTiles, immediateRender: false, blendTime: 0.15,
+      imageLoaderLimit: parallelOr(8), maxImageCacheCount: Math.max(24, Math.round(MEMORY.viewerTiles / tileWeight(t.tileSize))), immediateRender: false, blendTime: 0.15,
       gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: true },
     });
     osd.current = viewer;

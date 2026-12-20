@@ -2,6 +2,8 @@
  * The redesign's sense of a journey: a rail of the eight zoom levels down the edge of the view, a title
  * that fades over the view on arriving at each, and a slow turn of the opening view until it is touched.
  */
+import { holeById, isHole } from '../sky/blackholes';
+import { wideLevel } from '../sky/holeVisit';
 import { useEffect } from 'react';
 import { ZOOM_LEVELS } from '../core/scale';
 import { engine, goToLevel } from '../engine';
@@ -21,8 +23,10 @@ const LINES = [
 
 /** The eight levels, farthest at the top; the next one out is a single click away. */
 export function ScaleRail() {
-  const level = useApp((s) => s.level);
-  const next = level < ZOOM_LEVELS.length ? ZOOM_LEVELS[level] : null;
+  const at = useApp((s) => s.level), hole = useApp((s) => holeById(s.focus)), away = !!hole && at <= 4;
+  // Close to a black hole none of the levels near home is where the visitor is.
+  const level = away ? 0 : at;
+  const next = away ? ZOOM_LEVELS[wideLevel(hole!) - 1] : level < ZOOM_LEVELS.length ? ZOOM_LEVELS[level] : null;
   return (
     <nav className="rail" aria-label="Zoom levels, from Earth to the observable universe">
       <ol>
@@ -45,11 +49,13 @@ export function ScaleRail() {
 export function Chapter() {
   const level = useApp((s) => s.level);
   const focus = useApp((s) => s.focus);
-  const closeUp = level === 1 && focus !== 'earth' && focus !== 'eye';
+  // Close to a black hole the distance alone would read as "Solar system": it is a place of its own.
+  const hole = isHole(focus) && level <= 4;
+  const closeUp = hole || (level === 1 && focus !== 'earth' && focus !== 'eye');
   const l = ZOOM_LEVELS[level - 1];
   return (
     <div className="chapter" key={closeUp ? focus : level} aria-hidden="true">
-      <small>{closeUp ? 'Close-up' : `Step ${level} of ${ZOOM_LEVELS.length}`}</small>
+      <small>{hole ? 'Black hole' : closeUp ? 'Close-up' : `Step ${level} of ${ZOOM_LEVELS.length}`}</small>
       <h1>{closeUp ? engine.system.labelOf(focus) : l.name}</h1>
       {!closeUp && <p>{LINES[level - 1]}</p>}
     </div>

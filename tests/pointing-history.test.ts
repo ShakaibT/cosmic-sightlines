@@ -155,7 +155,7 @@ describe('the shipped logs', () => {
     const log = load('jwst');
     const { images } = JSON.parse(readFileSync(join(DATA, 'images', 'images.json'), 'utf8')) as { images: { id: string; telescope?: string; wcs?: { referenceValue: [number, number] }; position?: { ra: number; dec: number } }[] };
     const webb = images.filter((i) => i.telescope === 'JWST');
-    expect(webb).toHaveLength(16);
+    expect(webb).toHaveLength(41);
     for (const im of webb) {
       const c = im.wcs ? im.wcs.referenceValue : [im.position!.ra, im.position!.dec];
       const v = raDecToDir(c[0], c[1]);

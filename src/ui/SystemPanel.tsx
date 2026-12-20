@@ -1,4 +1,6 @@
 /** The panel beside a planetary system: the star, each planet in plain figures, and what is and is not known. */
+import { APP } from '../appMode';
+import { closeFacts } from './appSheet';
 import { clipOfSubject } from '../capture/clips';
 import { useCapture } from '../capture/capture';
 import { useEffect } from 'react';
@@ -51,7 +53,7 @@ export function SystemPanel() {
   const unknownPlace = planets.filter((p) => p[5] === null).length;
   return (
     <div className="nightbox systembox panel" role="group" aria-label={`Planetary system of ${o.name}`}>
-      <div className="bar"><span>{o.name}</span><button onClick={leaveSystem} aria-label="Leave this planetary system" title="Leave">×</button></div>
+      <div className="bar"><span>{o.name}</span><button onClick={APP ? closeFacts : leaveSystem} aria-label={APP ? 'Close' : 'Leave this planetary system'} title={APP ? 'Close' : 'Leave'}>×</button></div>
       <p>
         {fig(o.distPc * LY_PER_PC)} light-years away. {star[4] ? `A type ${star[4]} star` : 'A star'}
         {star[0] !== null && `, ${fig(star[0], 3)} K at its surface`}{star[1] !== null && `, ${fig(star[1])} × the Sun’s width`}

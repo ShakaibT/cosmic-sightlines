@@ -36,8 +36,18 @@ const UA = { 'user-agent': 'cosmic-sightlines-scaffold/1.0' };
  * MAX_SIDE (environment variable) caps the long side for a quick trial run.
  */
 const MAX_SIDE = Number(process.env.MAX_SIDE) || Infinity;
-/** 512-pixel tiles keep the file count of twenty full-size pictures inside the host's 20,000-file limit. */
-const TILE = 512, OVERLAP = 1, TILE_QUALITY = 82;
+/**
+ * Tile size. The host takes 20,000 files a version, and tile count is what fills it. The first 43 pictures
+ * were cut into 512-pixel tiles; from the December 2026 catalog growth on, a new picture is cut into
+ * 1024-pixel tiles (a quarter of the files for the same pixels). A picture that is cut again keeps the
+ * tile size it has, unless TILE in the environment says otherwise.
+ */
+const NEW_TILE = 1024, OVERLAP = 1, TILE_QUALITY = 82;
+/**
+ * Coarsest level kept. Deep Zoom writes every level down to a single pixel; nothing in the app asks for
+ * one below level 7 (at most 128 pixels on the long side: the sky's "floor" tile and the viewer's first).
+ */
+const MIN_LEVEL = 7;
 const SCRATCH = process.env.SCRATCH || tmpdir();
 
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&minus;|&#8722;/g, '-').replace(/&ndash;|&#8211;/g, '–').replace(/&nbsp;|&#160;/g, ' ').replace(/&#0?39;|&rsquo;|&lsquo;|&#x27;|&#8217;|&#8216;/g, '’').replace(/&#8220;|&#8221;|&quot;/g, '"').replace(/&#215;|&times;/g, '×');
@@ -278,13 +288,14 @@ async function fromAstropix(id, url) {
   return {
     title: p.title, avm: p.avm, avmFrom: `AstroPix record ${url}`, full: { width: p.width, height: p.height, url: p.files[0] }, license, approximate: null,
     // NOIRLab's originals are TIFFs of a gigabyte or more; its full-size JPG of the same picture is tried first.
-    pixels: [...p.files.map((f) => /noirlab\.edu\/public\/resources\/image\/original\/([^/.]+)\.tif$/.exec(f)).filter(Boolean).map((m) => `https://noirlab.edu/public/media/archives/images/large/${m[1]}.jpg`), ...p.files], released: RELEASED[id] ?? p.released,
+    // ESA/Hubble's own full-size JPG ("large") likewise comes before AstroPix's copy of it.
+    pixels: [...p.files.map((f) => /noirlab\.edu\/public\/resources\/image\/original\/([^/.]+)\.tif$/.exec(f)).filter(Boolean).map((m) => `https://noirlab.edu/public/media/archives/images/large/${m[1]}.jpg`), ...p.files.map((f) => /(?:spacetelescope|esahubble)\.org\/static\/archives\/images\/original\/([^/.]+)\.tif$/.exec(f)).filter(Boolean).map((m) => `https://cdn.esahubble.org/archives/images/large/${m[1]}.jpg`), ...p.files], released: RELEASED[id] ?? p.released,
     release: {
       objectName: p.objectName, objectDescription: null, ra: null, dec: null, constellation: null, distance: ly, dimensions: null,
       exposureDates: p.startTime || null, filters: p.bands, colors: p.layers.join(', ') || null, credit: p.credit, imageProcessing: PROCESSING[id] ?? null, sourcePage: p.sourcePage,
     },
     // The camera only; the telescope is named beside it. A facility is kept when it is not just the telescope's name (Rubin's Simonyi Survey Telescope).
-    program: null, instrument: [p.facilities.filter((f) => !/^(Chandra|Spitzer|Euclid)\b/.test(f)).join(', '), p.instruments.filter((i) => i !== 'None').join(', ')].filter(Boolean).join(' · ') || null,
+    program: null, instrument: [p.facilities.filter((f) => !/^(Chandra|Spitzer|Euclid|Hubble)\b/.test(f)).join(', '), p.instruments.filter((i) => i !== 'None').join(', ')].filter(Boolean).join(' · ') || null,
   };
 }
 
@@ -345,7 +356,9 @@ async function scaffold(telescope, id, url, manifest, probe) {
 
   const tmp = join(SCRATCH, `pyramid-${id}-${Date.now()}`);
   await mkdir(tmp, { recursive: true });
+  const TILE = Number(process.env.TILE) || manifest.images.find((i) => i.id === id)?.tiles?.tileSize || NEW_TILE;
   await open().jpeg({ quality: TILE_QUALITY, mozjpeg: true }).tile({ size: TILE, overlap: OVERLAP, layout: 'dz', depth: 'onepixel' }).toFile(join(tmp, 'p'));
+  for (let l = 0; l < MIN_LEVEL; l++) await rm(join(tmp, 'p_files', String(l)), { recursive: true, force: true });
   await rm(join(PYRAMIDS, id), { recursive: true, force: true });
   await mkdir(PYRAMIDS, { recursive: true });
   await cp(join(tmp, 'p_files'), join(PYRAMIDS, id), { recursive: true });
@@ -371,7 +384,7 @@ async function scaffold(telescope, id, url, manifest, probe) {
     id, title: src.title, kind: 'image', telescope, pageUrl: url, releaseDate: src.released, license: src.license,
     preview: { file: `/images/${id}.jpg`, thumb: `/images/${id}_thumb.jpg`, width: pv.width, height: pv.height, sourceUrl: full.url },
     wcs,
-    tiles: { local: true, rev: new Date().toISOString().slice(0, 16).replace(/\D/g, ''), stsciId: '', format: 'jpeg', tileSize: TILE, overlap: OVERLAP, width: W, height: H, mirroredMaxLevel: Math.ceil(Math.log2(Math.max(W, H))) },
+    tiles: { local: true, rev: new Date().toISOString().slice(0, 16).replace(/\D/g, ''), stsciId: '', format: 'jpeg', tileSize: TILE, overlap: OVERLAP, width: W, height: H, minLevel: MIN_LEVEL, mirroredMaxLevel: Math.ceil(Math.log2(Math.max(W, H))) },
     original: { width: full.width, height: full.height },
     release: src.release, program: src.program, instrument: src.instrument,
     observation: null,

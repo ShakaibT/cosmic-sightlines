@@ -2,6 +2,7 @@
  * Runtime engine state. Mutable and outside React on purpose: it changes every frame.
  * React components read it inside useFrame; slow-changing facts are mirrored into the zustand store.
  */
+import { holeById, horizonKm } from './sky/blackholes';
 import { R_EARTH_EQ_KM } from './core/constants';
 import { SECONDS_PER_DAY, JULIAN_YEAR_DAYS } from './core/constants';
 import { geodeticToEarthFixed, icrsToEarthFixed } from './core/frames';
@@ -115,6 +116,9 @@ export const minDistanceFor = (focus: string): number => {
   if (target) return target.sizeKm * 0.4;
   if (focus === 'earth') return R_EARTH_EQ_KM + EARTH_MIN_ALTITUDE_KM;
   if (focus === 'lineup') return engine.lineupMinKm;
+  // A black hole: no nearer than three times the horizon's radius, where a still viewer can still hang.
+  const hole = holeById(focus);
+  if (hole) return 3 * horizonKm(hole);
   return b?.radiusKm ? b.radiusKm * 1.05 : b?.sizeKm ? b.sizeKm * 1.5 : 50;
 };
 /** How close the camera may come to Earth's surface, km: about where the deepest map imagery runs out of detail. */

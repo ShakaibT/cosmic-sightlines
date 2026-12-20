@@ -9,7 +9,7 @@ import { mjdUtcToTt, TELESCOPES, toSkyImage, type Exposure, type ManifestImage }
 // @ts-expect-error plain script without types
 import { parseAstropix } from '../scripts/scaffold-nasa-image.mjs';
 import { altAz, craftToSun, riseSet } from '../src/images/observing';
-import { dziLevelSize, dziMaxLevel, dziTileRect, ImageWcs, tileUrl } from '../src/images/wcs';
+import { dziLevelSize, dziMaxLevel, dziTileRect, ImageWcs, tileUrl, tileWeight } from '../src/images/wcs';
 import { inFieldOfRegard, JWST_FIELD_OF_REGARD, ROMAN_FIELD_OF_REGARD, sunAngleDeg } from '../src/telescopes/pointing';
 import { loadTrack } from './helpers';
 
@@ -149,6 +149,11 @@ describe('three telescopes', () => {
     expect(new Set(images.map((i) => i.telescope))).toEqual(new Set(['Roman', 'JWST', 'Hubble', 'Chandra', 'Spitzer', 'Euclid', 'Rubin']));
     expect(new Set(TELESCOPES.map((t) => t.key))).toEqual(new Set(images.map((i) => i.telescope)));
     for (const t of ['JWST', 'Hubble']) expect(images.filter((i) => i.telescope === t).length, t).toBeGreaterThanOrEqual(10);
+    // The catalog as of 19 December 2026: 115 entries (Roman's seventh is a marker, not a picture).
+    const count = (t: string) => images.filter((i) => i.telescope === t).length;
+    expect(Object.fromEntries(TELESCOPES.map((t) => [t.key, count(t.key)]))).toEqual({ Roman: 7, JWST: 41, Hubble: 45, Chandra: 11, Spitzer: 9, Euclid: 1, Rubin: 1 });
+    // A 1024-pixel tile counts as four 512-pixel ones against the memory ceilings; smaller tiles count as one.
+    expect([tileWeight(256), tileWeight(512), tileWeight(1024)]).toEqual([1, 1, 4]);
     for (const im of images) {
       expect(Math.hypot(...im.dir), im.id).toBeCloseTo(1, 9);
       expect(im.m.pageUrl, im.id).toMatch(/^https:\/\//);
@@ -159,8 +164,13 @@ describe('three telescopes', () => {
 
   it('pictures from Chandra, Spitzer, Euclid and Rubin each carry a use policy that was read, a credit and their own release page', () => {
     const added = others.filter((i) => /astropix\.org/.test(i.m.pageUrl));
-    expect(added.map((i) => i.id).sort()).toEqual(['chandra-carina', 'chandra-crab', 'chandra-tarantula', 'chandra-whirlpool', 'euclid-horsehead', 'rubin-seagull', 'spitzer-helix', 'spitzer-orion', 'spitzer-sombrero']);
-    const policy: Record<string, RegExp> = { Chandra: /chandra\.harvard\.edu\/photo\/image_use|Creative Commons Attribution 4\.0/, Spitzer: /spitzer\.caltech\.edu\/page\/image-use-policy/, Euclid: /CC BY-SA 3\.0 IGO/, Rubin: /Creative Commons Attribution 4\.0/ };
+    // Every picture of these four telescopes came through AstroPix, and since December 2026 so do new Hubble pictures.
+    expect(added.filter((i) => i.telescope !== 'Hubble').map((i) => i.id).sort()).toEqual(others.filter((i) => ['Chandra', 'Spitzer', 'Euclid', 'Rubin'].includes(i.telescope)).map((i) => i.id).sort());
+    expect(added.filter((i) => i.telescope === 'Chandra').length).toBe(11);
+    expect(added.filter((i) => i.telescope === 'Spitzer').length).toBe(9);
+    expect(added.filter((i) => i.telescope === 'Hubble').length).toBe(28);
+    for (const id of ['chandra-carina', 'chandra-crab', 'chandra-tarantula', 'chandra-whirlpool', 'euclid-horsehead', 'rubin-seagull', 'spitzer-helix', 'spitzer-orion', 'spitzer-sombrero']) expect(added.some((i) => i.id === id), id).toBe(true);
+    const policy: Record<string, RegExp> = { Chandra: /chandra\.harvard\.edu\/photo\/image_use|Creative Commons Attribution 4\.0/, Spitzer: /spitzer\.caltech\.edu\/page\/image-use-policy/, Euclid: /CC BY-SA 3\.0 IGO/, Rubin: /Creative Commons Attribution 4\.0/, Hubble: /^Creative Commons Attribution 4\.0 International License$/ };
     for (const im of added) {
       expect(im.m.license, im.id).toMatch(policy[im.telescope]);
       expect(im.m.release.credit, im.id).toBeTruthy();
@@ -211,7 +221,12 @@ describe('three telescopes', () => {
       // (ESA's record for the Butterfly Nebula gives a width one pixel more than its own full-size file has.)
       expect(Math.abs(t.width - im.m.original!.width), im.id).toBeLessThanOrEqual(im.id === 'hubble-butterfly' ? 1 : 0);
       expect(t.height, im.id).toBe(im.m.original!.height);
-      expect(t.tileSize, im.id).toBe(512);
+      // 512-pixel tiles for the first 42 pictures, 1024 for those added from 19 December 2026 (a quarter of the files).
+      expect([512, 1024], im.id).toContain(t.tileSize);
+      // No level below 7 is stored, and the manifest says so, so nothing asks for one.
+      expect(t.minLevel, im.id).toBe(7);
+      expect(existsSync(join(__dirname, '..', 'public', 'pyramids', im.id, '6')), im.id).toBe(false);
+      expect(existsSync(join(__dirname, '..', 'public', 'pyramids', im.id, '7', '0_0.jpeg')), im.id).toBe(true);
       // Same shape as the original, so nothing was cropped on the way.
       expect((t.width / t.height) / (im.m.original!.width / im.m.original!.height), im.id).toBeCloseTo(1, 2);
       const top = dziMaxLevel(t), L = dziLevelSize(t, top);

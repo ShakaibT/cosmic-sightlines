@@ -7,6 +7,7 @@
  * and only around the center of the view, so zooming from the whole sky down to single pixels loads
  * a bounded number of tiles.
  */
+import { isAway } from '../sky/blackholes';
 import { parallelOr } from '../detail';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
@@ -16,7 +17,7 @@ import { raDecToVec } from '../core/frames';
 import { ARCSEC, DEG, type Vec3 } from '../core/vec';
 import { engine, MAX_RENDER_DISTANCE, relToCamera } from '../engine';
 import { shown, useImages, type SkyImage } from '../images/catalog';
-import { dziLevelSize, dziMaxLevel, dziTileRect , tileUrl, TILE_PROXY } from '../images/wcs';
+import { dziLevelSize, dziMaxLevel, dziTileRect , tileUrl, tileWeight, TILE_PROXY } from '../images/wcs';
 import { clipFor } from '../images/compare';
 import { useApp } from '../state/store';
 import { footprintOnSky, INSTRUMENTS, MOON_COLOR, MOON_DIAMETER_ARCSEC, offsetOnSky } from '../telescopes/footprints';
@@ -34,7 +35,7 @@ const GRID = 8;
 const MAX_TILES_IN_VIEW = 96;
 const MAX_LOADING = parallelOr(8);
 
-interface Tile { mesh: THREE.Mesh; level: number; lastUsed: number; ready: boolean; /** Thrown away (perhaps before its picture arrived). */ gone?: boolean }
+interface Tile { mesh: THREE.Mesh; level: number; lastUsed: number; ready: boolean; /** What it counts for against the memory ceiling, in 512-pixel tiles. */ weight: number; /** Thrown away (perhaps before its picture arrived). */ gone?: boolean }
 const loader = new THREE.TextureLoader();
 
 /**
@@ -110,9 +111,10 @@ class TileSet {
     mesh.frustumCulled = false;
     mesh.visible = false;
     mesh.renderOrder = -4 + this.rank * 0.04 + level * 0.002;
-    const tile: Tile = { mesh, level, lastUsed: 0, ready: false };
+    // Levels up to the 512-pixel copy are one small tile whatever the tile size; deeper tiles of a 1024-pixel pyramid hold four times the pixels.
+    const tile: Tile = { mesh, level, lastUsed: 0, ready: false, weight: level > BASE_LEVEL ? tileWeight(t.tileSize) : 1 };
     this.loading++;
-    TileSet.count++;
+    TileSet.count += tile.weight;
     loader.load(
       this.url(level, col, row),
       (tex) => {
@@ -145,7 +147,9 @@ class TileSet {
       const L = dziLevelSize(t, level);
       const c0 = Math.max(0, Math.floor(x0 / L.scale / t.tileSize)), c1 = Math.min(L.cols - 1, Math.floor(x1 / L.scale / t.tileSize));
       const r0 = Math.max(0, Math.floor(y0 / L.scale / t.tileSize)), r1 = Math.min(L.rows - 1, Math.floor(y1 / L.scale / t.tileSize));
-      if ((c1 - c0 + 1) * (r1 - r0 + 1) > (useApp.getState().quality === 'low' ? MAX_TILES_IN_VIEW / 2 : MAX_TILES_IN_VIEW)) return false;
+      // Larger tiles: fewer are allowed at once, with a quarter more than the plain ratio so a screen that 64 small tiles cover is still covered (5 by 5 large ones).
+      const most = level > BASE_LEVEL ? Math.ceil((MAX_TILES_IN_VIEW / tileWeight(t.tileSize)) * (t.tileSize > 512 ? 1.25 : 1)) : MAX_TILES_IN_VIEW;
+      if ((c1 - c0 + 1) * (r1 - r0 + 1) > (useApp.getState().quality === 'low' ? most / 2 : most)) return false;
       for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) need.add(`${level}/${c}/${r}`);
       return true;
     };
@@ -188,7 +192,7 @@ class TileSet {
     m.map?.dispose();
     m.dispose();
     this.tiles.delete(key);
-    TileSet.count--;
+    TileSet.count -= tile.weight;
   }
 
   /** Over the ceiling: throw away the tiles, of any image, that were needed longest ago. Each image's floor tile stays. */
@@ -231,7 +235,7 @@ function Footprints() {
   const on = useApp((s) => s.layers.compare);
   const tier = useApp((s) => s.tier);
   // At another star the Sun's sky, with its pictures, telescopes and pointing lines, is not the sky there.
-  const away = useApp((s) => (s.focus === 'exo' || s.focus === 'lineup'));
+  const away = useApp((s) => isAway(s.focus));
   const group = useMemo(() => {
     const g = new THREE.Group();
     const moon: Vec3[] = [];
@@ -367,7 +371,7 @@ export function ImageSky() {
   const pair = useImages((s) => (s.compare ? `${s.compare.a} ${s.compare.b}` : null));
   const tier = useApp((s) => s.tier);
   // At another star the Sun's sky, with its pictures, telescopes and pointing lines, is not the sky there.
-  const away = useApp((s) => (s.focus === 'exo' || s.focus === 'lineup'));
+  const away = useApp((s) => isAway(s.focus));
   const rank = useMemo(() => new Map([...images].sort((a, b) => b.sizeRad - a.sizeRad).map((im, i) => [im.id, i])), [images]);
   // The patches show the sky as seen from the Sun's neighborhood, so they are hidden from far outside it.
   return (

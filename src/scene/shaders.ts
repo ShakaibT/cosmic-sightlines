@@ -2,6 +2,8 @@
  * GLSL for bodies and sky. All shaders work in render space, whose axes are ICRS and whose origin
  * is the camera, and all include Three's logarithmic-depth chunks.
  */
+import { LENS_FRAG_GLSL, LENS_VERT_GLSL } from './lens';
+
 const VERT_HEAD = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_vertex>
@@ -258,13 +260,19 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-/** All-sky panorama on a sphere around the camera. */
+/**
+ * All-sky panorama on a sphere around the camera. Near a black hole each pixel looks the panorama up in
+ * the direction its light really came from (see lens.ts): the shadow, the ring and the doubled sky follow.
+ */
 export const SKY_VERT = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_vertex>
 varying vec2 vUv;
+varying vec3 vDir;
 void main() {
   vUv = uv;
+  // The sphere is not turned, so a point of it is its own direction on the sky.
+  vDir = position;
   gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
   #include <logdepthbuf_vertex>
 }`;
@@ -272,11 +280,24 @@ export const SKY_FRAG = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_fragment>
 varying vec2 vUv;
+varying vec3 vDir;
 uniform sampler2D map;
 uniform float intensity;
+` + LENS_FRAG_GLSL + /* glsl */ `
 void main() {
   #include <logdepthbuf_fragment>
-  vec3 c = texture2D(map, vUv).rgb;
+  vec3 c;
+  if (lensOn > 0.5) {
+    vec3 d = normalize(vDir);
+    vec4 from = lensBent(d);
+    // The same layout as the sphere's own coordinates: right ascension runs leftward, north is up.
+    vec2 uv = vec2(0.5 - atan(from.y, from.x) / (2.0 * PI), asin(clamp(from.z, -1.0, 1.0)) / PI + 0.5);
+    // Where the sky is squeezed (toward the ring) a coarser copy of the picture is read, so it does not sparkle.
+    float squeeze = clamp(length(fwidth(from.xyz)) / max(length(fwidth(d)), 1.0e-9), 1.0, 64.0);
+    c = textureGrad(map, uv, dFdx(vUv) * squeeze, dFdy(vUv) * squeeze).rgb * from.w;
+  } else {
+    c = texture2D(map, vUv).rgb;
+  }
   // Lift the black point: the source map has a faint uniform floor from unresolved stars.
   c = max(c - 0.04, 0.0) * intensity;
   gl_FragColor = vec4(c, 1.0);
@@ -302,10 +323,16 @@ uniform float pixelRatio;
 uniform float fade;
 varying vec3 vColor;
 varying float vAlpha;
+` + LENS_VERT_GLSL + /* glsl */ `
 void main() {
   vec3 moved = position + velocity * years;
   vec4 mv = modelViewMatrix * vec4(moved, 1.0);
   float d = length(mv.xyz);
+  // Near a black hole the star is drawn at its main bent image (the camera sits at the origin of render space).
+  if (lensOn > 0.5) {
+    vec3 w = (modelMatrix * vec4(moved, 1.0)).xyz;
+    mv = viewMatrix * vec4(lensImage(normalize(w)) * length(w), 1.0);
+  }
   float dPc = max(d * pcPerUnit, 1.0e-6);
   // A star with no measured distance keeps its catalog brightness; the others brighten and fade as they near and recede.
   float m = mags.z > 0.5 ? mags.y + 5.0 * log(dPc / 10.0) / log(10.0) : mags.x;

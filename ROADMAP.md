@@ -995,6 +995,26 @@ target is refused with a true reason and a true next date, and the stated exposu
 
 ## Phase 53: Black hole close-up (M)
 
+**Status (2026-12-19).** Built before Phases 50 to 52 at the owner's word; awaiting review, not committed,
+not pushed. (The commit named "Phase 50" is the Gaia DR4 research layer, which is not in this file; this
+file's Phase 50, the camera sky overlay, is not built.) The bending is in `src/sky/lensing.ts` (no
+drawing in it) and `src/scene/lens.ts`, the measurements and the stars' orbits in `src/sky/blackholes.ts`,
+the scene in `src/scene/BlackHole.tsx`, the panel in `src/ui/BlackHole.tsx`. What differed from the plan
+below:
+- The bending is exact for a viewer hanging still at the camera's own distance, not only for one far
+  away: the table is worked out again whenever the camera's distance changes.
+- The sky that is bent is Earth's sky standing in (the Milky Way panorama and the catalog stars as seen
+  from here), because nobody has mapped the sky from either hole. The panel says so.
+- The Event Horizon Telescope's pictures did not go through the Phase 11 pipeline: they are a ten-millionth
+  of the narrowest field that pipeline can show. Each is a card at the hole, facing Earth, north up. No
+  scale is published for the press pictures, so each is sized by matching its ring to the measured
+  diameter; the measured ring is drawn in yellow, and that, not the picture, is what the drawn shadow
+  is to be compared with.
+- S2 is on GRAVITY's orbit (2022), not the 2017 table's row, so that its closest approach falls on 19 May
+  2018; the other 38 stars are from the 2017 table. S111 is left out (its orbit is open).
+- No glowing gas was built: that waits on the owner's answer below.
+- Not checked: frame rate on a real phone (see PROGRESS.md).
+
 **Goal.** Fly to the black hole at the centre of the Milky Way and to the one in M87, and see the sky
 behind each bent round it, with the stars that orbit ours moving on their real paths.
 

@@ -17,6 +17,8 @@ export type UiPart = (typeof UI_PARTS)[number];
 export interface WelcomeStep {
   title: string;
   text: string;
+  /** The same for the iPhone and Mac apps, whose controls are elsewhere. */
+  app?: string;
   /** Interface parts this step brings in (they stay for the rest of the walk-through). */
   reveal?: UiPart[];
   /** Layer switches this step sets (they carry forward to later steps). */
@@ -37,6 +39,7 @@ export const WELCOME_STEPS: WelcomeStep[] = [
   {
     title: 'This is Earth, today',
     text: 'Day and night, the turn of the planet and the stars behind it start where they really are at this moment, with the clock running ten minutes to the second. Drag to look around. Scroll or pinch to zoom.',
+    app: 'Day and night, the turn of the planet and the stars behind it start where they really are at this moment, with the clock running ten minutes to the second. Drag to look around, and pinch to zoom.',
     run: () => home(),
   },
   {
@@ -54,6 +57,7 @@ export const WELCOME_STEPS: WelcomeStep[] = [
   {
     title: 'Where they look',
     text: 'Images from Roman, Webb and Hubble are pinned to the sky exactly where they were taken. Here is Roman’s Orion Nebula, with Hubble’s closer view laid over its heart. Pick any image from the strip at the top; double-click one to zoom in like this.',
+    app: 'Images from Roman, Webb and Hubble are pinned to the sky exactly where they were taken. Here is Roman’s Orion Nebula, with Hubble’s closer view laid over its heart. Pictures holds them all.',
     reveal: ['gallery'],
     layers: { images: true, footprints: true, lineOfSight: true },
     // Turn to the first image and narrow the view onto it, so it is seen sitting among its stars.
@@ -62,18 +66,21 @@ export const WELCOME_STEPS: WelcomeStep[] = [
   {
     title: 'Time runs both ways',
     text: 'The clock along the bottom drives the whole model. Play, reverse, change speed, or jump to the day an image was taken.',
+    app: 'The clock drives the whole model. Pause it, choose its speed, run it backward, or go to any date from the menu under the time.',
     reveal: ['timeline'],
     run: () => home(),
   },
   {
     title: 'From orbit to the edge of the universe',
     text: 'The zoom level menu at the top left steps from Earth orbit out to the edge of the observable universe. Search finds any object, and Tours explain what you are seeing.',
+    app: 'The scale of distances steps from Earth orbit out to the edge of the observable universe. Search finds any object, Tours explain what you are seeing, and Tonight shows the sky above you.',
     reveal: ['topbar', 'scalehud'],
     run: () => home(),
   },
   {
     title: 'The rest is yours',
     text: 'On the left: places to go and every layer you can switch on or off. On the right: details of whatever is in view. Reset view brings you back here; Clear view hides everything but the sky.',
+    app: 'The house brings you back here. The button with three dots holds the rest: places to go, layers, other ways to look, pictures and video. The last button hides every control and leaves only the sky.',
     reveal: ['panels'],
     restoreLayers: true,
     run: () => home(),

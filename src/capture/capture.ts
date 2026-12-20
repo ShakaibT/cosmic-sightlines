@@ -5,6 +5,7 @@
  * The 3D canvas does not keep its picture between frames, so it is copied in the same tick it was drawn
  * (an after-render hook), onto an ordinary 2D canvas that also carries the labels and the strip.
  */
+import { APP, fileToApp, siteAddress } from '../appMode';
 import { addAfterEffect } from '@react-three/fiber';
 import { create } from 'zustand';
 import { ZOOM_LEVELS } from '../core/scale';
@@ -155,7 +156,7 @@ function layoutStrip(measureCtx: CanvasRenderingContext2D, width: number, maxCre
   const big = Math.round(Math.max(12, Math.min(36, width / 68)) * scale), small = Math.round(big * 0.8);
   const pad = scale > 1 ? 0 : Math.round(big * 0.9), gap = Math.round(small * 0.5);
   const s = subject();
-  const host = window.location.host;
+  const host = siteAddress().host;
   const head = siteCredit(APP_NAME, AUTHOR, host);
   measureCtx.font = `${small}px ${FONT}`;
   const measure = (t: string) => measureCtx.measureText(t).width;
@@ -231,6 +232,10 @@ function download(blob: Blob, name: string): void {
  * choose Share or Save (a share sheet may only open from a tap); everywhere else it is saved at once.
  */
 export function deliver(blob: Blob, name: string, summary: string): void {
+  if (APP) {
+    fileToApp(blob, name).then(() => say(summary.replace(' saved ', ' ready ')), (e: Error) => say(`Could not hand over the file: ${e.message}`));
+    return;
+  }
   const file = typeof File === 'undefined' ? null : new File([blob], name, { type: blob.type });
   let can = false;
   try { can = !!file && isPhone() && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }); } catch { /* cannot share */ }
@@ -279,6 +284,8 @@ interface Frame {
  */
 async function prepare(size: ExportSize, maxCredits: number | null, best = false): Promise<Frame> {
   if (!glCanvas) throw new Error('The 3D view is not ready yet.');
+  // In the apps the subject stands clear of their panels; it goes back to the middle of the frame for the picture.
+  if (APP) { await nextFrame(); await nextFrame(); await nextFrame(); }
   const probe = document.createElement('canvas');
   if (size === 'window' && !best) {
     const scale = Math.min(1, MAX_VIDEO_WIDTH / glCanvas.width);
@@ -386,7 +393,7 @@ function drawDressing(ctx: CanvasRenderingContext2D, f: Frame, d: Dressing): voi
     lines.forEach((l, k) => ctx.fillText(l, cx, y0 + pad + k * size * 1.25));
   }
   card(a, d.name, d.line, Math.round(84 * unit));
-  card(z, APP_NAME, window.location.host, Math.round(76 * unit));
+  card(z, APP_NAME, siteAddress().host, Math.round(76 * unit));
   ctx.globalAlpha = 1;
   ctx.textAlign = 'left';
 }
@@ -645,7 +652,10 @@ export async function recordVideo(over: Partial<CaptureOptions> = {}): Promise<v
     const s0 = reel ? { ...subject(), name: reel.title } : subject();
     const cards = wantsCards(o, seconds), line = tidyTitle(o.title);
     let failed: string | null = null, closing = false;
-    const encoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => { failed = e.message; void end(); } });
+    // Some encoders (Safari's) hold several frames back before they give out the first: a queue that has
+    // stopped moving is allowed one frame more, so the two never wait for each other.
+    let limit = 2, queued = 0, moved = performance.now(), given = 0;
+    const encoder = new VideoEncoder({ output: (chunk, meta) => { given++; muxer.addVideoChunk(chunk, meta); }, error: (e) => { failed = e.message; void end(); } });
     encoder.configure(config);
     const total = Math.round(seconds * o.fps);
     const shot = beginShot(o, seconds);
@@ -659,7 +669,7 @@ export async function recordVideo(over: Partial<CaptureOptions> = {}): Promise<v
       unstage();
       try {
         if (failed) throw new Error(failed);
-        await encoder.flush();
+        await Promise.race([encoder.flush(), new Promise((_, no) => window.setTimeout(() => no(new Error('the video encoder here does not answer')), 20_000))]);
         muxer.finalize();
         const blob = new Blob([target.buffer], { type: 'video/mp4' });
         if (!made || !blob.size) say('Recording produced no video.');
@@ -667,9 +677,26 @@ export async function recordVideo(over: Partial<CaptureOptions> = {}): Promise<v
       } catch (e) { say(`The video could not be made: ${(e as Error).message}`); }
       finally { if (encoder.state !== 'closed') encoder.close(); useCapture.setState({ recording: null }); }
     };
+    /** The encoder took two dozen frames and gave nothing back, so it never will: record the window as it plays instead. */
+    const giveUp = (): void => {
+      offline = null;
+      endShot(shot);
+      unstage();
+      if (encoder.state !== 'closed') encoder.close();
+      useCapture.setState({ recording: null });
+      if (reel) { reel.end(); say('The video could not be made: the video encoder here does not answer.'); return; }
+      // Once the view has its own shape back.
+      window.setTimeout(() => startRecording(seconds, o.fps, o.move, o), 400);
+    };
     offline = {
       fps: o.fps, total, done: 0, seconds, shot, reel, pending: false,
-      ready: () => !closing && encoder.encodeQueueSize <= 2,
+      ready: () => {
+        const n = encoder.encodeQueueSize, now = performance.now();
+        if (n !== queued) { queued = n; moved = now; }
+        else if (n > limit && limit < 24 && now - moved > 200) { limit = n; moved = now; }
+        if (!closing && !given && limit >= 24 && now - moved > 3000) { closing = true; window.setTimeout(giveUp, 0); }
+        return !closing && n <= limit;
+      },
       drawn: (src) => {
         const me = offline;
         if (!me || !me.pending || closing) return;

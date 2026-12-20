@@ -1,3 +1,4 @@
+import { APP } from '../appMode';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useState } from 'react';
 import { attachCanvas, useCapture } from '../capture/capture';
@@ -15,6 +16,7 @@ import { GaiaSystems } from './GaiaSystems';
 import { ImageSky } from './ImageSky';
 import { ExoSystem } from './ExoSystem';
 import { Lineup } from './Lineup';
+import { BlackHoles } from './BlackHole';
 import { MeasureMarks } from './MeasureMarks';
 import { BirthdayMarks } from './BirthdayMarks';
 import { LabelProjector } from './labels';
@@ -106,6 +108,7 @@ function Staged({ onReady }: { onReady: () => void }) {
       <BirthdayMarks />
       <ExoSystem />
       <Lineup />
+      <BlackHoles />
       <Bodies />
       {stage >= 2 && <Orbits />}
       {stage >= 3 && <Telescopes />}
@@ -144,7 +147,7 @@ export function Scene() {
     if (boot) { boot.classList.add('done'); window.setTimeout(() => boot.remove(), 500); }
   };
   return (
-    <div className={lit ? 'stage lit' : 'stage'} style={stage ? { width: stage.cssW, height: stage.cssH, right: 'auto', bottom: 'auto' } : undefined}>
+    <div className={lit ? 'stage lit' : 'stage'} style={stage ? { width: stage.cssW, height: stage.cssH, right: 'auto', bottom: 'auto', ...(APP ? { left: (window.innerWidth - stage.cssW) / 2, top: (window.innerHeight - stage.cssH) / 2 } : {}) } : undefined}>
     <Canvas
       flat
       gl={{ logarithmicDepthBuffer: true, antialias: false, powerPreference: 'high-performance' }}

@@ -24,6 +24,7 @@
     "fetch:pointing": "node scripts/fetch-pointing.mjs",
     "fetch:birthday": "node scripts/fetch-birthday.mjs",
     "build:birthday-stars": "node scripts/build-birthday-stars.mjs",
+    "fetch:sstars": "node scripts/fetch-sstars.mjs",
     "mirror:tiles": "node scripts/mirror-tiles.mjs",
     "build:surveys": "node scripts/build-surveys.mjs",
     "build:footprints": "node scripts/build-footprints.mjs",

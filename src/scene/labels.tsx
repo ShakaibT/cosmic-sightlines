@@ -3,6 +3,11 @@
  * each label's pixel position every frame. Only the direction to an object matters for projection,
  * so objects at any distance (kilometers to gigaparsecs) are handled identically.
  */
+import { holeById, isAway, isHole, STARS, uasToKm } from '../sky/blackholes';
+import { ringPointKm, starFromCameraKm, useHole } from '../sky/holeVisit';
+import { lens } from './lens';
+import { APP } from '../appMode';
+import { useCapture } from '../capture/capture';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo } from 'react';
 import { Vector3 } from 'three';
@@ -26,7 +31,7 @@ import { formatAngle } from '../sky/measure';
 import { fromAltAz } from '../sky/horizon';
 import { NAMED_HOSTS, planetCount, useHosts } from '../sky/hosts';
 import { localGalaxyPosKpc, useGalaxies } from '../sky/galaxies';
-import { KPC_KM, MPC_KM } from '../core/constants';
+import { AU_KM, KPC_KM, MPC_KM } from '../core/constants';
 import { STRUCTURES, structureDistanceMpc, structurePosMpc } from '../sky/structures';
 import { formatDuration, formatYears, lightTravelYears } from '../core/cosmology';
 import { LIGHT_TIME_BODIES, seenFromEarth } from '../ephem/lighttime';
@@ -48,6 +53,8 @@ export function useVisibleBodies() {
   return useMemo(() => {
     // The size line-up is a stage of its own: nothing of the real solar system is named or dotted there.
     if (focus === 'lineup') return [];
+    // Round a black hole, thousands of light-years from here, the solar system's names would all pile up on one point.
+    if (isHole(focus)) return [];
     // Close to a planet or one of its moons the zoom level reads "near Earth", so the family in focus is kept by name:
     // the focused body, the body it circles, and the moons of either.
     const center = BODY_BY_ID.get(focus)?.kind === 'moon' ? BODY_BY_ID.get(focus)!.parent : focus;
@@ -113,6 +120,7 @@ function Label({ id, where, className, color, onClick, onDoubleClick, children }
         if (el) registry.set(id, { el, where });
         else registry.delete(id);
       }}
+      data-of={id}
       className={`label ${className}`}
       style={{ color, display: 'none' }}
       onClick={onClick}
@@ -124,6 +132,8 @@ function Label({ id, where, className, color, onClick, onDoubleClick, children }
   );
 }
 
+/** The stars of Sagittarius A* that are named on screen: S2 and the dozen brightest, so the names do not pile up. */
+const NAMED_STARS = STARS.filter((s) => s[0] === 'S2' || s[9] <= 15.5);
 const GAL_TO_ICRS = transpose(ICRS_TO_GALACTIC);
 const ECL_TO_ICRS = transpose(ICRS_TO_ECLIPTIC);
 const fixed = (v: Vec3) => () => v;
@@ -144,6 +154,7 @@ export function LabelLayer() {
   const namedMatch = useMemo(() => (starTable ? matchStars(starTable, namedStars.map((s) => raDecToVec(s.ra * DEG, s.dec * DEG)), 0.1 * DEG, 600) : null), [starTable, namedStars]);
   const hosts = useHosts((s) => s.hosts);
   const images = useImages((s) => s.images);
+  const stage = useCapture((s) => s.stage);
   const measure = useMeasure();
   const game = useGame();
   const lineup = useLineup();
@@ -154,9 +165,12 @@ export function LabelLayer() {
   const onlyTelescope = useImages((s) => s.only);
   // Constellation figures are only meaningful from near the Sun.
   // At another star the Sun's sky is not the sky there, so its names stay behind.
-  const nearSun = tier <= 3 && focus !== 'exo' && focus !== 'lineup';
+  const nearSun = tier <= 3 && !isAway(focus);
+  const hole = holeById(focus), holeSwitches = useHole();
+  // Round a black hole nothing that is named by its direction from the Sun is shown: not a number, so every comparison below fails.
+  const skyTier = hole && tier <= 4 ? Number.NaN : tier;
   return (
-    <div className="labels">
+    <div className="labels" style={APP && stage ? { left: (window.innerWidth - stage.cssW) / 2, top: (window.innerHeight - stage.cssH) / 2 } : undefined}>
       {layers.labels && bodies.map((b) => (
         <Label key={b.id} id={`body:${b.id}`} where={() => ((engine.cam.mode === 'look' && engine.cam.focus === b.id) || (b.kind === 'site' && !siteFacesCamera(b.id)) || !clearOfParent(b) ? null : relToCamera(b.id))} className={`${focus === b.id ? 'label-focus' : ''} ${b.kind === 'site' ? 'label-site' : ''}`} color={b.color} onClick={() => (b.kind === 'spacecraft' ? focusOn(b.id) : setFocus(b.id))}>
           {b.label}
@@ -168,26 +182,26 @@ export function LabelLayer() {
       {night && layers.labels && NIGHT_BODIES.filter((id) => !bodies.some((b) => b.id === id)).map((id) => (
         <Label key={`night:${id}`} id={`night:${id}`} className="label-night" color={BODY_BY_ID.get(id)?.color} where={() => relToCamera(id)}>{BODY_BY_ID.get(id)?.label ?? id}</Label>
       ))}
-      {layers.footprints && images.filter((im) => shown(im, onlyTelescope)).map((im) => {
+      {layers.footprints && !(hole && tier <= 4) && images.filter((im) => shown(im, onlyTelescope)).map((im) => {
         // Placed at the target's catalogd 3D position: from near the Sun that is its direction on the sky.
         const far = im.distanceKm ?? 1e9 * PC_KM;
         return (
-          <Label key={im.id} id={`image:${im.id}`} where={() => { if (engine.cam.mode === 'look' && im.sizeRad > engine.view.fovRad * 0.15) return null; if (tier >= 4 && engine.system.graph.has(`target:${im.id}`)) return im.distanceKm! * 150 < engine.cam.dist ? null : relToCamera(`target:${im.id}`); const s = relToCamera('ssb'); return [s[0] + im.dir[0] * far, s[1] + im.dir[1] * far, s[2] + im.dir[2] * far]; }} className={`label-image ${selectedImage === im.id ? 'label-focus' : ''}`} color={im.color} onClick={() => selectImage(im.id)} onDoubleClick={() => { if (useApp.getState().tier <= 3) zoomFromHere(im.id); }}>
+          <Label key={im.id} id={`image:${im.id}`} where={() => { if (engine.cam.mode === 'look' && im.sizeRad > engine.view.fovRad * 0.15) return null; if (skyTier >= 4 && engine.system.graph.has(`target:${im.id}`)) return im.distanceKm! * 150 < engine.cam.dist ? null : relToCamera(`target:${im.id}`); const s = relToCamera('ssb'); return [s[0] + im.dir[0] * far, s[1] + im.dir[1] * far, s[2] + im.dir[2] * far]; }} className={`label-image ${selectedImage === im.id ? 'label-focus' : ''}`} color={im.color} onClick={() => selectImage(im.id)} onDoubleClick={() => { if (useApp.getState().tier <= 3) zoomFromHere(im.id); }}>
             {im.telescope === 'Roman' ? im.title : `${im.title} · ${telescopeInfo(im.telescope).label}`}
           </Label>
         );
       })}
-      {layers.galaxyMap && tier >= 6 && STRUCTURES.map((st) => (
+      {layers.galaxyMap && skyTier >= 6 && STRUCTURES.map((st) => (
         <Label key={st.name} id={`structure:${st.name}`} where={() => { if (engine.cam.dist < 25 * MPC_KM || engine.cam.dist > 3000 * MPC_KM) return null; const c = relToCamera('ssb'), p = structurePosMpc(st), k = MPC_KM * engine.system.expansion; return [c[0] + p[0] * k, c[1] + p[1] * k, c[2] + p[2] * k]; }} className="label-sky label-structure">
           {layers.lightTime ? `${st.name} · light left ${formatYears(lightTravelYears(structureDistanceMpc(st) * MPC_KM))} ago` : st.name}
         </Label>
       ))}
-      {layers.localGroup && tier >= 5 && localGroup.filter((g) => g.absMagV === null || g.absMagV <= (tier >= 6 ? -11 : -13)).map((g) => (
+      {layers.localGroup && skyTier >= 5 && localGroup.filter((g) => g.absMagV === null || g.absMagV <= (skyTier >= 6 ? -11 : -13)).map((g) => (
         <Label key={g.name} id={`lg:${g.name}`} where={() => { if (engine.cam.dist > 12_000 * KPC_KM) return null; const c = relToCamera('galcenter'), p = localGalaxyPosKpc(g, motionTime('expansion')); return [c[0] + p[0] * KPC_KM, c[1] + p[1] * KPC_KM, c[2] + p[2] * KPC_KM]; }} className="label-sky label-galaxy">
           {layers.lightTime && (g.absMagV === null || g.absMagV <= -16) ? `${g.label} · ${formatYears(lightTravelYears(g.distKpc * KPC_KM))}` : g.label}
         </Label>
       ))}
-      {layers.lightTime && tier <= 3 && LIGHT_TIME_BODIES.filter((k) => k === focus || bodies.some((b) => b.id === k)).map((k) => (
+      {layers.lightTime && skyTier <= 3 && LIGHT_TIME_BODIES.filter((k) => k === focus || bodies.some((b) => b.id === k)).map((k) => (
         // Where Earth sees the body: where it was when the light now arriving set out. Shown once the gap is wide enough to see.
         <Label key={`seen:${k}`} id={`seen:${k}`} className="label-seen" where={() => {
           const seen = seenFromEarth(k, motionTime(k === 'moon' ? 'orbiters' : 'helio'));
@@ -210,6 +224,18 @@ export function LabelLayer() {
           ))}
         </>
       )}
+      {hole && (
+        <>
+          <Label id="hole" where={() => relToCamera(hole.id)} className="label-pin label-exo">{hole.label}</Label>
+          {hole.id === 'sgra' && NAMED_STARS.map((s) => (
+            <Label key={`sstar:${s[0]}`} id={`sstar:${s[0]}`} where={() => (lens.distanceKm < 60_000 * AU_KM && lens.distanceKm > 20 * AU_KM ? starFromCameraKm(s) : null)} className="label-sky">{s[0]}</Label>
+          ))}
+          {holeSwitches.compare && SOLAR_PLANETS.map(([name, au]) => (
+            <Label key={`hole-ours:${name}`} id={`hole-ours:${name}`} where={() => (au * AU_KM > (name === 'Neptune' ? 0.006 : 0.04) * lens.distanceKm ? ringPointKm(hole, au) : null)} className="label-sky label-ours">{`${name}’s orbit`}</Label>
+          ))}
+          {holeSwitches.picture && <Label id="hole-ring" where={() => (uasToKm(hole, hole.ringUas) > 0.08 * lens.distanceKm ? ringPointKm(hole, (uasToKm(hole, hole.ringUas) / AU_KM / 2) * 1.02) : null)} className="label-sky label-ours">{`Measured ring, ${hole.ringUas} ± ${hole.ringErrUas} µas`}</Label>}
+        </>
+      )}
       {lineup.open && focus === 'lineup' && lined().things.map((t, i) => (
         <Label key={`lineup:${t.id}`} id={`lineup:${t.id}`} where={() => nameKm(i)} className="label-sky label-lineup">{`${t.label}\n${sizeLine(t)}`}</Label>
       ))}
@@ -224,7 +250,7 @@ export function LabelLayer() {
           {c.name}
         </Label>
       ))}
-      {layers.planetHosts && tier === 4 && hosts.slice(0, NAMED_HOSTS).map((h) => {
+      {layers.planetHosts && skyTier === 4 && hosts.slice(0, NAMED_HOSTS).map((h) => {
         // The nearest hosts are named, and only from close enough that the names do not pile up on the Sun.
         const posKm: Vec3 = [h[1] * PC_KM, h[2] * PC_KM, h[3] * PC_KM];
         return (
@@ -233,7 +259,7 @@ export function LabelLayer() {
           </Label>
         );
       })}
-      {layers.starNames && tier <= 4 && namedStars.map((s, i) => {
+      {layers.starNames && skyTier <= 4 && namedStars.map((s, i) => {
         const dir = raDecToVec(s.ra * DEG, s.dec * DEG);
         const posKm = s.distPc ? scale(dir, s.distPc * PC_KM) : null;
         // A name follows its star when the star is in the table (it is, for all but a few).
@@ -260,7 +286,7 @@ export function LabelLayer() {
           <Label id="ref:ecl" where={fixed(apply(ECL_TO_ICRS, [0, 1, 0]))} className="label-sky label-ecl">ecliptic</Label>
         </>
       )}
-      {layers.galactic && tier <= 4 && (
+      {layers.galactic && skyTier <= 4 && (
         <>
           <Label id="ref:ngp" where={fixed(apply(GAL_TO_ICRS, [0, 0, 1]))} className="label-sky label-gal">N galactic pole</Label>
           <Label id="ref:gc" where={fixed(apply(GAL_TO_ICRS, [1, 0, 0]))} className="label-sky label-gal">galactic plane · toward center</Label>

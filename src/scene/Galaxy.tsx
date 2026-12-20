@@ -2,6 +2,7 @@
  * The outer tiers: an illustrative Milky Way, the Sun's path round it, the Local Group, the 2MRS
  * galaxy map, the edge of the observable universe, and Roman's targets at their real distances.
  */
+import { lens } from './lens';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -235,13 +236,14 @@ function MilkyWayModel() {
   }, []);
   const ref = useGalacticGroup(KPC_KM, () => tier >= 4 && (layers.galaxyModel || layers.sunOrbit), () => {
     // From inside the disk near the Sun the real sky (panorama and catalog stars) is shown instead.
-    const fade = smooth(0.25 * KPC_KM, 2.5 * KPC_KM, sunDistanceKm());
+    // Close to a black hole the drawing of the Galaxy (a flat picture through its center) gives way to the close-up's sky.
+    const fade = smooth(0.25 * KPC_KM, 2.5 * KPC_KM, sunDistanceKm()) * (1 - lens.near);
     // The particles only give the disk some thickness when it is seen edge-on. From far outside the whole
     // galaxy covers a few pixels, and drawing every particle onto those same pixels cost 14 ms a frame
     // (measured at the two farthest zoom levels), so they fade out and are skipped there.
     const near = 1 - smooth(0.6 * MPC_KM, 1.5 * MPC_KM, Math.hypot(...relToCamera('galcenter')));
     model.stars.visible = layers.galaxyModel && fade * near > 0.001;
-    model.rings.visible = layers.galaxyModel;
+    model.rings.visible = layers.galaxyModel && lens.near < 0.5;
     (model.stars.material as THREE.ShaderMaterial).uniforms.opacity.value = 0.018 * fade * near;
     model.picture.visible = layers.galaxyModel && fade > 0.001;
     (model.picture.material as THREE.ShaderMaterial).uniforms.opacity.value = 0.95 * fade;

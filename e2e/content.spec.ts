@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 import { isPhone, open, pictures, tool, watchErrors } from './helpers';
 
 test('every image in the gallery opens its card', async ({ page }) => {
-  test.setTimeout(240_000);
+  // 114 pictures since 19 December 2026 (it was 48): about two seconds a card, with room for a slow browser.
+  test.setTimeout(600_000);
   const errors = watchErrors(page);
   await open(page);
   const thumbs = (await pictures(page)).locator('.thumb');

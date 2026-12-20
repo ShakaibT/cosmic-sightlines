@@ -1,3 +1,4 @@
+import { APP } from '../appMode';
 import { startGame } from '../game/game';
 import { useApp } from '../state/store';
 import { endWelcome, WELCOME_STEPS, welcomeStep } from '../welcome';
@@ -34,7 +35,7 @@ export function Welcome() {
         <button className="close" onClick={endWelcome} aria-label="Skip the welcome" title="Skip the welcome (Esc)">×</button>
       </header>
       <h3>{step.title}</h3>
-      <p aria-live="polite">{step.text}</p>
+      <p aria-live="polite">{(APP && step.app) || step.text}</p>
       <footer>
         <button onClick={() => welcomeStep(-1)} title="Previous step (←)">← Back</button>
         <button className="active" onClick={() => welcomeStep(1)} title={last ? 'Open the full interface' : 'Next step (→)'} autoFocus key={at}>{last ? 'Start exploring' : 'Next →'}</button>

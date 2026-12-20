@@ -35,7 +35,7 @@ export function nextStop(tours: Pick<Tour, 'steps'>[], at: Stop | null): Stop | 
 export const afterVisitor = (tours: Pick<Tour, 'steps'>[], at: Stop | null): Stop | null => (tours.length ? { tour: at ? (at.tour + 1) % tours.length : 0, step: 0 } : null);
 
 /** Start the unattended run. Returns a function that stops it. */
-export function runKiosk(opts: KioskOptions): () => void {
+export function runKiosk(opts: KioskOptions, wait = 4000): () => void {
   let at: Stop | null = null, timer = 0, idleTimer = 0, stopped = false;
   const set = (paused: boolean, dwell = 0) => useApp.getState().set({ kiosk: { paused, dwell, since: performance.now() } });
 
@@ -66,7 +66,7 @@ export function runKiosk(opts: KioskOptions): () => void {
   const events = ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const;
   for (const e of events) window.addEventListener(e, visitor, { passive: true, capture: true });
   // The first tour waits a moment for the opening data to arrive.
-  timer = window.setTimeout(() => show(nextStop(allTours(), null)), 4000);
+  timer = window.setTimeout(() => show(nextStop(allTours(), null)), wait);
   return () => {
     stopped = true;
     window.clearTimeout(timer); window.clearTimeout(idleTimer);

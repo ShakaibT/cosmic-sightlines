@@ -12,6 +12,7 @@ import type { TleTrack, TleQuality } from './tle';
 import { bodyPosition, ephemerisIsReal, jupiterMoons, type BodyKey } from './bodies';
 import type { HorizonsTrack } from './horizons';
 import { smallBodyPosition, type SmallBodyOrbit } from './kepler';
+import { holeById, holeFromSunKm, HOLES } from '../sky/blackholes';
 
 export interface BodyInfo {
   id: string;
@@ -201,8 +202,12 @@ export class SolarSystem {
   readonly tles: Record<string, TleTrack> = {};
   status: SystemStatus = { ephemerisReal: true, romanAvailable: false, available: {}, tleQuality: {}, key: '' };
 
+  /** The black holes that can be visited, each fixed relative to the Galactic center at its measured direction and distance from the Sun. */
+  private readonly holes = HOLES.map((h) => ({ id: h.id, base: add(SUN_FROM_GALCENTER_KM, holeFromSunKm(h)), expands: h.expands }));
+
   constructor() {
     this.graph.set('ssb', SUN_FROM_GALCENTER_KM);
+    for (const h of this.holes) { this.graph.add({ id: h.id, parent: 'galcenter' }); this.graph.set(h.id, h.base); }
     this.update(0);
   }
 
@@ -226,6 +231,8 @@ export class SolarSystem {
     if (id === 'observer') return 'your place on Earth';
     if (id === 'exo') return this.exoLabel;
     if (id === 'lineup') return 'Size line-up';
+    const hole = holeById(id);
+    if (hole) return hole.label;
     return BODY_BY_ID.get(id)?.label ?? this.targets.get(id)?.label ?? id;
   }
 
@@ -248,6 +255,7 @@ export class SolarSystem {
     g.set('ssb', sunFromGalacticCenterKm(at('galactic')));
     this.expansion = expansionFactor(at('expansion'));
     for (const t of this.targets.values()) if (t.expands) g.set(`target:${t.id}`, scale(t.base, this.expansion));
+    for (const h of this.holes) if (h.expands) g.set(h.id, scale(h.base, this.expansion));
     for (const key of PLANET_KEYS) g.set(key, bodyPosition(key, at('helio')).pos);
     g.set('moon', bodyPosition('moon', at('orbiters')).pos);
 

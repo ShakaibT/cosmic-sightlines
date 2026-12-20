@@ -9,6 +9,7 @@ import { useSky } from '../sky/data';
 import { matchStars, starDirAt, starYears } from '../sky/starMotion';
 import { useApp } from '../state/store';
 import { latLonSphere, lineObject, tiledSkyUniform, segmentsObject } from './geometry';
+import { lens, lensUniforms, syncLens } from './lens';
 import { SKY_FRAG, SKY_VERT, STAR_FRAG, STAR_VERT } from './shaders';
 
 /** Render-space radius of everything drawn "at infinity" around the camera. */
@@ -34,7 +35,7 @@ export function MilkyWay() {
       new THREE.ShaderMaterial({
         vertexShader: SKY_VERT,
         fragmentShader: SKY_FRAG,
-        uniforms: { map: tiledSkyUniform('milkyway.jpg', () => ({ dir: [-engine.camDir[0], -engine.camDir[1], -engine.camDir[2]], fovDeg: engine.cam.fov, aspect: window.innerWidth / Math.max(1, window.innerHeight) })), intensity: { value: 1 } },
+        uniforms: { map: tiledSkyUniform('milkyway.jpg', () => ({ dir: [-engine.camDir[0], -engine.camDir[1], -engine.camDir[2]], fovDeg: engine.cam.fov, aspect: window.innerWidth / Math.max(1, window.innerHeight) })), intensity: { value: 1 }, ...lensUniforms },
         side: THREE.DoubleSide,
         depthWrite: false,
       }),
@@ -43,7 +44,9 @@ export function MilkyWay() {
   const ref = useRef<THREE.Mesh>(null);
   useFrame(() => {
     // The panorama is about 0.04 degrees per pixel; through a narrow field it is only blur, so it fades out.
-    const fade = (1 - smooth(300 * PC_KM, 3 * KPC_KM, distanceFromSunKm())) * (engine.cam.mode === 'look' ? smooth(0.6, 6, engine.cam.fov) : 1);
+    syncLens();
+    // Close to a black hole this panorama stands in for the sky there, which no one has mapped (see the badge in the panel).
+    const fade = Math.max(lens.near, (1 - smooth(300 * PC_KM, 3 * KPC_KM, distanceFromSunKm())) * (engine.cam.mode === 'look' ? smooth(0.6, 6, engine.cam.fov) : 1));
     mat.uniforms.intensity.value = fade * 0.55;
     if (ref.current) ref.current.visible = on && fade > 0.001;
   });
@@ -76,7 +79,7 @@ export function Stars() {
       new THREE.ShaderMaterial({
         vertexShader: STAR_VERT,
         fragmentShader: STAR_FRAG,
-        uniforms: { pcPerUnit: { value: 1 }, maxDistance: { value: SKY_RADIUS * 0.9 }, pixelRatio: { value: 1 }, fade: { value: 1 }, years: { value: 0 }, boost: { value: 0 } },
+        uniforms: { pcPerUnit: { value: 1 }, maxDistance: { value: SKY_RADIUS * 0.9 }, pixelRatio: { value: 1 }, fade: { value: 1 }, years: { value: 0 }, boost: { value: 0 }, ...lensUniforms },
         transparent: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
@@ -87,10 +90,13 @@ export function Stars() {
     const g = group.current;
     if (!g) return;
     // Catalog stars are drawn as fixed-size dots; when looking out through a narrow field they would sit as blobs on top of the images.
-    const fade = (1 - smooth(2 * KPC_KM, 10 * KPC_KM, distanceFromSunKm())) * (engine.cam.mode === 'look' ? smooth(0.3, 3, engine.cam.fov) : 1) * (1 - 0.85 * engine.view.surveyFade);
+    syncLens();
+    // Close to a black hole the stars are drawn as they stand in Earth's sky, round the camera: a stand-in for the unmapped sky there.
+    const standIn = lens.near > 0;
+    const fade = standIn ? lens.near : (1 - smooth(2 * KPC_KM, 10 * KPC_KM, distanceFromSunKm())) * (engine.cam.mode === 'look' ? smooth(0.3, 3, engine.cam.fov) : 1) * (1 - 0.85 * engine.view.surveyFade);
     g.visible = on && fade > 0.001;
     if (!g.visible) return;
-    const p = relToCamera('ssb');
+    const p = standIn ? [0, 0, 0] : relToCamera('ssb');
     const s = engine.s;
     g.position.set(p[0] * s, p[1] * s, p[2] * s);
     g.scale.setScalar(s * PC_KM);
@@ -153,7 +159,10 @@ export function SkyLines() {
     // Each end of a line is tied to the star it was drawn to, so the figure bends as its stars move.
     return { obj: segmentsObject(pts, '#8fb0d8', 0.45), base: pts, star: stars ? matchStars(stars, pts, FIGURE_MATCH_RAD, FIGURE_STARS) : null, years: 0 };
   }, [constellations, stars]);
+  const root = useRef<THREE.Group>(null);
   useFrame(() => {
+    // These lines are drawn straight; near a black hole, where the sky is bent, they would be wrong, so they are left out.
+    if (root.current) root.current.visible = lens.near < 0.5;
     if (!figures || !figures.star || !stars || !figures.obj.visible) return;
     const years = starYears(motionTime('stars'));
     if (Math.abs(years - figures.years) < 0.5) return;
@@ -166,7 +175,7 @@ export function SkyLines() {
     attr.needsUpdate = true;
   });
   return (
-    <group scale={SKY_RADIUS * 0.95}>
+    <group ref={root} scale={SKY_RADIUS * 0.95}>
       <primitive object={objs.grid} visible={layers.grid} />
       <primitive object={objs.equator} visible={layers.equator} />
       <primitive object={objs.ecliptic} visible={layers.ecliptic} />

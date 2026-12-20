@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { APP } from '../appMode';
 import { COSMOLOGY_NAME, formatDuration, formatYears, lightSeconds, lightTravelYears, lookbackGyr, Z_CMB, dependsOnCosmology } from '../core/cosmology';
 import { formatDistance, niceScaleLength, TIERS } from '../core/scale';
 import { imageById, useImages } from '../images/catalog';
@@ -96,8 +97,8 @@ interface CameraBox { x: number | null; y: number | null; hidden: boolean }
 function readCameraBox(): CameraBox {
   try {
     const v = JSON.parse(localStorage.getItem(CAMERA_BOX_KEY) ?? '{}');
-    return { x: Number.isFinite(v.x) ? v.x : null, y: Number.isFinite(v.y) ? v.y : null, hidden: v.hidden === true };
-  } catch { return { x: null, y: null, hidden: false }; }
+    return { x: Number.isFinite(v.x) ? v.x : null, y: Number.isFinite(v.y) ? v.y : null, hidden: typeof v.hidden === 'boolean' ? v.hidden : APP };
+  } catch { return { x: null, y: null, hidden: APP }; }
 }
 
 /**

@@ -13,7 +13,7 @@ export interface ManifestImage {
   preview?: { file: string; thumb?: string; width: number; height: number; sourceUrl: string };
   wcs: (AvmWcs & { approximate?: string | null }) | null;
   /** `local`: the pyramid was cut by this app from the full-resolution picture and is served from /pyramids; `original` is the source's size. */
-  tiles: (DziInfo & { stsciId: string; format: string; mirroredMaxLevel: number | null; local?: boolean; rev?: string }) | null;
+  tiles: (DziInfo & { stsciId: string; format: string; mirroredMaxLevel: number | null; local?: boolean; rev?: string; /** Coarsest level stored; absent means level 0. */ minLevel?: number }) | null;
   original?: { width: number; height: number };
   license?: string | null;
   /** Whole-day observing dates read from a release page, for images with no archive exposure list. */

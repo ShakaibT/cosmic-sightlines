@@ -2,6 +2,7 @@
  * Shareable links: capture the current view as a web address, and put the simulation into the view
  * an address describes. The text format lives in permalink.ts; this file is the glue to the engine.
  */
+import { copyText, siteAddress } from '../appMode';
 import { MAX_CAMERA_DISTANCE_KM, tierForDistance } from '../core/scale';
 import { dateToTt, ttToDate } from '../core/time';
 import { DEG, normalize, type Vec3 } from '../core/vec';
@@ -82,7 +83,7 @@ export function captureView(): ViewLink {
 
 /** The full address of the current view. */
 export function shareUrl(): string {
-  const { origin, pathname, search } = window.location;
+  const { origin, pathname, search } = siteAddress();
   return `${origin}${pathname}${search}#${encodeView(captureView())}`;
 }
 
@@ -186,7 +187,7 @@ export function openLinkInAddress(): boolean {
 export async function copyShareUrl(): Promise<{ ok: boolean; url: string }> {
   const url = shareUrl();
   try {
-    await navigator.clipboard.writeText(url);
+    await copyText(url);
     return { ok: true, url };
   } catch {
     return { ok: false, url };
