@@ -2,6 +2,7 @@
  * The size line-up, drawn: each body at its true size with its real map or model, standing in a row.
  * Where each stands and how the camera moves is in src/sky/lineup.ts; the sizes are in src/sky/sizes.ts.
  */
+import { APP } from '../appMode';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -170,6 +171,8 @@ function insets(width: number, height: number): typeof stage.inset {
   const out = { left: narrow ? 0.15 : 0.04, right: narrow ? 0.15 : 0.04, top: 70 / height, bottom: (narrow ? 225 : 140) / height };
   const app = document.querySelector('.app');
   if (app && !app.classList.contains('no-left') && !app.classList.contains('clear') && width > 760) out.left = (parseFloat(getComputedStyle(app).getPropertyValue('--left')) || 0) / width + 0.02;
+  // The iPhone and Mac apps have a side menu of their own over the view.
+  if (APP) out.left = Math.max(out.left, (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-left')) || 0) / width + 0.02);
   const box = document.querySelector('.lineupbox')?.getBoundingClientRect();
   if (box && box.width > 0) {
     if (box.width < width * 0.6) { if (box.left > width / 2) out.right = (width - box.left) / width + 0.02; else out.left = Math.max(out.left, box.right / width + 0.02); }

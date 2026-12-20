@@ -6,7 +6,11 @@ import WebKit
 /// which are not in the app, are fetched from the public site.
 final class WebFiles: NSObject, WKURLSchemeHandler {
     static let scheme = "cosmic"
-    static let home = URL(string: "cosmic://app/index.html?app=1")!
+    /// The page the view opens. `-startLink "<view link>"` on the command line opens a shared view, for screenshots.
+    static let home: URL = {
+        let link = UserDefaults.standard.string(forKey: "startLink").map { "#" + $0 } ?? ""
+        return URL(string: "cosmic://app/index.html?app=1" + link) ?? URL(string: "cosmic://app/index.html?app=1")!
+    }()
     static let root = Bundle.main.url(forResource: "Web", withExtension: nil)!
     static let live = "https://cosmic-sightlines.shakaibtariq.workers.dev"
 

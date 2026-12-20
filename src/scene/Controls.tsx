@@ -1,3 +1,4 @@
+import { useLineup } from '../sky/lineup';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { Vector3, type PerspectiveCamera } from 'three';
@@ -160,7 +161,9 @@ export function EngineDriver() {
     const cap = useCapture.getState(), shift = cap.stage?.shift ?? 0;
     // The iPhone and Mac apps move it too, to keep the subject clear of their panels.
     const still = shift !== 0 || cap.busy || cap.recording !== null;
-    const x = still ? 0 : -appShift.right, y = still ? -shift : appShift.up;
+    // The size line-up fits its row to the room the panels leave by itself.
+    const row = useLineup.getState().open;
+    const x = still || row ? 0 : -appShift.right, y = still ? -shift : row ? 0 : appShift.up;
     if (x !== shiftedX || y !== shiftedY) {
       shiftedX = x;
       shiftedY = y;

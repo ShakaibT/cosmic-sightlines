@@ -131,6 +131,19 @@ final class AppModel: NSObject {
         case "ready":
             ready = true
             Task { await refreshTonight() }
+            // `-startDo level:5`, `picture:<id>`, `tab:Tonight` or `panel:<name>` on the command line, for screenshots.
+            if let step = UserDefaults.standard.string(forKey: "startDo"), let cut = step.firstIndex(of: ":") {
+                let what = String(step[..<cut]), value = String(step[step.index(after: cut)...])
+                DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [self] in
+                    switch what {
+                    case "level": level(Int(value) ?? 0)
+                    case "picture": if let p = catalog.pictures.first(where: { $0.id == value }) { open(p) }
+                    case "tab": if let t = Tab(rawValue: value) { tab = t }
+                    case "panel": openPanel(value)
+                    default: break
+                    }
+                }
+            }
         default: break
         }
     }
