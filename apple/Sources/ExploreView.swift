@@ -103,6 +103,7 @@ struct ExplorePanel: View {
                 Ruler()
                 Divider().overlay(.white.opacity(0.12))
                 Clock()
+                IdeaPill()
                 Text("Roman’s first images").font(.ui(15, .semibold))
                 ScrollView(.horizontal) {
                     HStack(spacing: 12) {

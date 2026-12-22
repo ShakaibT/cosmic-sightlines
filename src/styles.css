@@ -831,6 +831,15 @@ a.menu-item:hover { border-color: rgba(160, 180, 220, 0.5); }
   .ui2 .rail-next:hover { color: #fff; }
   .ui2 .rail-next:hover b { transform: translateY(-3px); }
   .ui2 .rail-next:hover em { color: var(--accent); }
+  /* One thing to try, under the rail: the same quiet type, a step fainter, so it reads as an aside */
+  .ui2 .try { margin-top: 26px; animation: ui2-in 0.8s ease both; max-width: 230px; }
+  .ui2 .try-go { display: block; background: none; border: none; padding: 0; text-align: left; font-size: 10.5px; letter-spacing: 0.17em; text-transform: uppercase; color: var(--ink); text-shadow: 0 0 8px #000; }
+  .ui2 .try-go b { font-weight: 400; display: inline-block; width: 26px; color: var(--accent); }
+  .ui2 .try-go em { display: block; margin: 5px 0 0 26px; font-family: var(--serif); font-style: normal; font-size: 15px; line-height: 1.25; letter-spacing: 0; text-transform: none; color: #fff; opacity: 0.86; }
+  .ui2 .try-go:hover em { color: var(--accent); opacity: 1; }
+  .ui2 .try-more { margin: 6px 0 0 26px; background: none; border: none; padding: 0; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); opacity: 0; transition: opacity 0.25s ease; }
+  .ui2 .try:hover .try-more, .ui2 .try-more:focus-visible { opacity: 1; }
+  .ui2 .try-more:hover { color: #fff; }
 
   /* The title of the place just arrived at */
   @keyframes chapter { 0% { opacity: 0; transform: translateY(18px); filter: blur(8px); } 16% { opacity: 1; transform: none; filter: none; } 76% { opacity: 1; } 100% { opacity: 0; } }
@@ -1150,3 +1159,121 @@ a.menu-item:hover { border-color: rgba(160, 180, 220, 0.5); }
 /* Clear of the camera: at the top of a tall phone, or in the corner of a short, wide one, where the title is narrower to go under it. */
 @media (orientation: portrait) and (max-width: 560px) { .app.ui2.native .welcome-title { padding-top: calc(var(--edge-t, 0px) + 5vh); } }
 @media (orientation: portrait) and (max-width: 560px) and (min-aspect-ratio: 3/5) { .app.ui2.native .welcome-title { padding: 16px 24px 24px; } .app.ui2.native .welcome-title .wt-head { align-self: flex-start; text-align: left; max-width: 76%; } .app.ui2.native .welcome-title h1 { font-size: 44px; } }
+
+/* Suggestions: the heading over the ideas in an empty search box, the picks at the end of a tour, the note over the picture tours */
+.search li.hint { cursor: default; padding-bottom: 2px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+.tour .tour-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 12px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.tour .tour-next .link { background: none; border: none; padding: 0; font-size: 13px; letter-spacing: 0; text-transform: none; color: #fff; border-bottom: 1px solid rgba(255, 255, 255, 0.3); border-radius: 0; }
+.tour .tour-next .link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.ui2 .sheet-note { margin: -8px 0 22px; font-size: 13px; line-height: 1.5; color: var(--ink); max-width: 52ch; }
+
+/* ---------------------------------------------------------------------------------------------------------
+ * Inside the iPhone and Mac apps: one look all the way down. The app's own menus and cards are dark glass
+ * with capsule buttons (apple/Sources/Style.swift: GoldButton, LineButton, RoundIcon, glass). The panels
+ * the page draws under them take the same shapes here, so a panel two steps in looks like the first one.
+ * The base rules are low in weight (:where), so a row in a list, or a link, keeps its own plain shape.
+ * --------------------------------------------------------------------------------------------------------- */
+.app.ui2.native { --r: 999px; --n-fill: rgba(255, 255, 255, 0.06); --n-edge: rgba(255, 255, 255, 0.24); --n-hair: rgba(255, 255, 255, 0.12); --n-soft: #b4bac6; --n-ink: #14100a; --dim: #b4bac6; }
+/* Surfaces: the same tinted glass as the app's cards. */
+.app.ui2.native :is(.layers, .readout, .appsheet, .nightbox.panel, .about, .skymap, .welcome-step, .tiltbox, .compare-bar) {
+  background: rgba(8, 11, 17, 0.78); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
+  border-color: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 40px rgba(0, 0, 0, 0.35);
+  font-family: -apple-system, system-ui, sans-serif; letter-spacing: 0; color: #fff; }
+.app.ui2.native :is(.layers, .readout, .appsheet, .nightbox.panel, .about, .skymap) :is(p, li, dd, label) { color: rgba(255, 255, 255, 0.89); }
+.app.ui2.native :is(.layers, .readout, .appsheet, .nightbox.panel, .about, .skymap) :is(small, .dim, .hint, .note, dt, legend) { color: var(--n-soft); }
+/* Buttons: a capsule with a hairline, as LineButton. */
+:where(.app.ui2.native) :where(.layers, .readout, .appsheet, .nightbox, .about, .skymap, .welcome-step, .compare-bar) :where(button, select) {
+  background: var(--n-fill); border: 1px solid var(--n-edge); border-radius: 999px; padding: 8px 16px; font-family: -apple-system, system-ui, sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #fff; }
+.app.ui2.native :is(.layers, .readout, .appsheet, .nightbox, .about, .skymap) button:active:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+.app.ui2.native button:hover:not(:disabled), .app.ui2.native select:hover { border-color: var(--n-edge); }
+/* The one that does the main thing: filled gold, as GoldButton. */
+.app.ui2.native :is(.nightbox, .appsheet, .welcome-step, .about, .skymap) :is(button.primary, .row > button.active, .wt-go), .app.ui2.native .wt-actions .wt-go {
+  background: var(--accent); border-color: var(--accent); color: var(--n-ink); font-weight: 600; }
+.app.ui2.native :is(.nightbox, .appsheet) :is(button.primary, .row > button.active):disabled { background: var(--n-fill); border-color: var(--n-hair); color: var(--n-soft); opacity: 1; }
+/* A choice among a few, side by side: one capsule track, the chosen part filled. */
+.app.ui2.native :is(.seg, .viewmodes) { gap: 2px; padding: 3px; border-radius: 999px; background: var(--n-fill); border: 1px solid var(--n-hair); }
+.app.ui2.native :is(.seg, .viewmodes) button, .app.ui2.native :is(.seg, .viewmodes) button:first-child, .app.ui2.native :is(.seg, .viewmodes) button:last-child { border: 0; border-radius: 999px; background: none; min-height: 34px; padding: 6px 12px; }
+.app.ui2.native :is(.seg, .viewmodes) button.active { background: var(--accent); color: var(--n-ink); font-weight: 600; }
+.app.ui2.native .wl-strip { gap: 6px; }
+.app.ui2.native .wl-strip button { border-radius: 999px; background: var(--n-fill); border: 1px solid var(--n-hair); }
+.app.ui2.native .wl-strip button.active { background: var(--accent); border-color: var(--accent); color: var(--n-ink); font-weight: 600; }
+/* Round buttons with one sign: close, fold. */
+.app.ui2.native .sheet-close, .app.ui2.native .nightbox.panel > .bar button, .app.ui2.native :is(.about, .skymap) .close {
+  display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.1); font-size: 20px; font-weight: 400; line-height: 1; color: #fff; }
+/* On or off: the system's switch, at the end of its row. One of several: a gold tick at the end of the chosen row. */
+.app.ui2.native input[type='checkbox'] {
+  -webkit-appearance: none; appearance: none; flex: none; order: 2; position: relative; width: 51px; height: 31px; margin: 0 0 0 auto; border: 0; border-radius: 999px; background: rgba(120, 120, 128, 0.36); cursor: pointer; transition: background 0.2s ease; }
+.app.ui2.native input[type='checkbox']::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); transition: transform 0.2s ease; }
+.app.ui2.native input[type='checkbox']:checked { background: var(--accent); }
+.app.ui2.native input[type='checkbox']:checked::after { transform: translateX(20px); }
+.app.ui2.native input[type='radio'] {
+  -webkit-appearance: none; appearance: none; flex: none; order: 2; width: 24px; height: 24px; margin: 0 0 0 auto; border: 0; background: none; cursor: pointer; }
+.app.ui2.native input[type='radio']:checked { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f1d9a7' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.6 4.6L19 7'/%3E%3C/svg%3E") center / 22px no-repeat; }
+.app.ui2.native label:has(> input:is([type='checkbox'], [type='radio'])) { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; min-height: 50px; padding: 6px 0; font-size: 15px; cursor: pointer; }
+/* Rows that belong together sit on one rounded card, a hairline between them, as a grouped list. */
+.app.ui2.native :is(.layers, .appsheet, .readout) fieldset { display: flex; flex-direction: column; gap: 0; margin: 8px 0 14px; padding: 2px 16px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, 0.05); }
+.app.ui2.native :is(.layers, .appsheet, .readout) fieldset > label + label { border-top: 1px solid var(--n-hair); }
+.app.ui2.native input:is([type='checkbox'], [type='radio']):disabled { opacity: 0.4; }
+.app.ui2.native input[type='range'] { accent-color: var(--accent); }
+/* Words typed in: a soft capsule with no line round it, as the app's search field. */
+.app.ui2.native :is(.layers, .readout, .appsheet, .nightbox, .about, .skymap) :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea) {
+  background: rgba(255, 255, 255, 0.08); border: 0; border-radius: 22px; padding: 10px 16px; font-family: -apple-system, system-ui, sans-serif; color: #fff; }
+.app.ui2.native :is(.layers, .readout, .appsheet, .nightbox) textarea { border-radius: 16px; font-family: ui-monospace, Menlo, monospace; }
+.app.ui2.native select { -webkit-appearance: none; appearance: none; padding-right: 34px; background: var(--n-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16' fill='none' stroke='%23b4bac6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l3-3 3 3M3 10l3 3 3-3'/%3E%3C/svg%3E") right 14px center / 10px no-repeat; }
+/* Headings: the serif of the app's titles for a panel's name, plain small words over a group. No capitals spaced out. */
+.app.ui2.native .nightbox.panel > .bar { font-family: var(--serif); font-size: 22px; letter-spacing: 0; text-transform: none; color: #fff; gap: 10px; }
+.app.ui2.native .nightbox.panel > .bar > span:last-child { gap: 8px; }
+.app.ui2.native :is(.layers, .readout, .appsheet, .nightbox.panel) :is(h3, h4, legend, .cap-row > span) { font-family: -apple-system, system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--n-soft); }
+.app.ui2.native .nightbox.panel { gap: 12px; font-size: 14px; }
+.app.ui2.native .nightbox .row { gap: 10px; }
+/* Pictures inside a panel take the corners of the app's own. */
+.app.ui2.native .gamebox .game-picture { border: 0; border-radius: 16px; }
+.app.ui2.native :is(.nightbox, .appsheet, .readout, .layers) hr { border: 0; border-top: 1px solid var(--n-hair); }
+@media (pointer: coarse) {
+  :where(.app.ui2.native) :where(.layers, .readout, .appsheet, .nightbox, .about, .skymap, .welcome-step) :where(button, select) { min-height: 48px; font-size: 15px; }
+}
+/* A row with a name and a line about it: the words in a column, the switch or tick at the end. */
+.app.ui2.native label:has(> small):has(> input:is([type='checkbox'], [type='radio'])) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; row-gap: 2px; align-items: center; padding: 10px 0; }
+.app.ui2.native label:has(> small) > :is(b, small, span) { grid-column: 1; }
+.app.ui2.native label:has(> small) > b { font-size: 15px; font-weight: 500; }
+.app.ui2.native label:has(> small) > small { font-size: 12px; line-height: 1.35; color: var(--n-soft); }
+.app.ui2.native label:has(> small) > input:is([type='checkbox'], [type='radio']) { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+/* One of several, each with a line about it (how much detail to draw): plain rows on a card, a gold tick on the chosen one. */
+.app.ui2.native .presets { display: flex; flex-direction: column; gap: 0; padding: 2px 16px; border-radius: 22px; background: rgba(255, 255, 255, 0.05); }
+.app.ui2.native .presets > button { display: grid; grid-template-columns: minmax(0, 1fr) 24px; column-gap: 14px; row-gap: 2px; align-items: center; min-height: 50px; padding: 10px 0; border: 0; border-radius: 0; background: none; text-align: left; }
+.app.ui2.native .presets > button + button { border-top: 1px solid var(--n-hair); }
+.app.ui2.native .presets > button::before { content: none; }
+.app.ui2.native .presets > button > :is(b, small) { grid-column: 1; padding: 0; margin: 0; }
+.app.ui2.native .presets > button > b { font-size: 15px; font-weight: 500; color: #fff; }
+.app.ui2.native .presets > button > small { font-size: 12px; line-height: 1.35; font-weight: 400; color: var(--n-soft); }
+.app.ui2.native .presets > button::after { content: ''; grid-column: 2; grid-row: 1 / span 2; width: 24px; height: 24px; }
+.app.ui2.native .presets > button.on::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f1d9a7' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.6 4.6L19 7'/%3E%3C/svg%3E") center / 22px no-repeat; }
+.app.ui2.native .wavelengths .wl-strip { border-radius: 18px; padding: 6px; }
+.app.ui2.native label.pick { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; }
+.app.ui2.native label.volume { display: flex; align-items: center; gap: 12px; min-height: 50px; }
+.app.ui2.native label.volume input { flex: 1; }
+.app.ui2.native details.finetune > summary { min-height: 44px; display: flex; align-items: center; font-size: 15px; color: #fff; }
+/* Details: a title in the app's serif, figures in the system's own face. */
+.app.ui2.native .readout > h2 { margin: 0 52px 14px 0; font-family: var(--serif); font-size: 26px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #fff; }
+.app.ui2.native .readout > h2::first-letter { text-transform: uppercase; }
+.app.ui2.native :is(.readout, .nightbox, .appsheet, .layers) :is(dd, kbd, .clock) { font-family: -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.app.ui2.native .readout :is(dt, dd) { padding: 9px 0; font-size: 13px; border-top: 1px solid var(--n-hair); }
+/* Small round buttons inside a row. */
+.app.ui2.native .lineup-drop { display: grid; place-items: center; width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.1); font-size: 16px; line-height: 1; }
+.app.ui2.native button.linkish, .app.ui2.native button.link { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.app.ui2.native .readout dl { gap: 0; }
+.app.ui2.native .readout dd { padding-left: 14px; }
+.app.ui2.native :is(.about, .skymap) h2 { margin: 0 52px 12px 0; font-family: var(--serif); font-size: 24px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #fff; }
+.app.ui2.native .skymap-head { flex-wrap: wrap; gap: 10px; padding-right: 52px; }
+.app.ui2.native .skymap-head h2 { margin: 0; width: 100%; }
+.app.ui2.native .skymap-head .close, .app.ui2.native .about .close { position: absolute; top: 0; right: 0; }
+.app.ui2.native :is(.about, .skymap, .readout, .nightbox, .appsheet, .layers) :is(.badge, .badges b, .note b:first-child) { letter-spacing: 0.02em; }
+/* The welcome card: the same card as a tour's in the app, a gold button to go on and a plain one to go back. */
+.app.ui2.native .welcome-step { padding: 22px; border-radius: 34px; }
+.app.ui2.native .welcome-step header, .app.ui2.native .welcome-step header .dim { font-family: -apple-system, system-ui, sans-serif; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--n-soft); }
+.app.ui2.native .welcome-step .close { display: grid; place-items: center; top: -8px; right: -6px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.1); font-size: 20px; color: #fff; }
+.app.ui2.native .welcome-step p { font-size: 15px; line-height: 1.45; color: rgba(255, 255, 255, 0.89); }
+.app.ui2.native .welcome-step footer { gap: 10px; margin-top: 16px; }
+.app.ui2.native .welcome-step footer button { flex: 1; min-height: 48px; border: 1px solid var(--n-edge); border-radius: 999px; background: var(--n-fill); font-family: -apple-system, system-ui, sans-serif; font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #fff; }
+.app.ui2.native .welcome-step footer button.active { flex: 2; border-color: var(--accent); background: var(--accent); color: var(--n-ink); font-weight: 600; }
+.app.ui2.native .wt-actions button { border-radius: 999px; min-height: 48px; }

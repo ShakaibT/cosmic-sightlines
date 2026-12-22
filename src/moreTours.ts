@@ -4,40 +4,25 @@
  * what is on screen; where the data has not loaded the sentence that needs it is left out.
  */
 import { GPC_KM, KPC_KM, OBSERVABLE_RADIUS_GPC, PC_KM, R0_PC } from './core/constants';
-import { formatDuration, lightSeconds } from './core/cosmology';
 import { raDecToVec } from './core/frames';
 import { formatDistance } from './core/scale';
-import { formatInstant } from './core/time';
 import { DEG } from './core/vec';
 import { engine, enterLook, exitLook, goToLevel, goToTier, lookToward, setFocus, setTime, zoomToCraft } from './engine';
 import { imageById, mjdUtcToTt } from './images/catalog';
 import { useGalaxies } from './sky/galaxies';
 import { hostDistancePc, useHosts } from './sky/hosts';
 import { SURVEYS, type SurveyId } from './sky/surveys';
-import { nearestRateIndex, useApp } from './state/store';
+import { useApp } from './state/store';
+import { animate, clock, date, dist, drift, light } from './tourKit';
 import { ensurePointing, pointingAt, pointingByIndex, pointingLog, prettyTarget, ttToMjdUtc, type Pointing } from './telescopes/history';
 import { angleBetween } from './core/vec';
 import { earthBlockedRadiusDeg, ROMAN_FIELD_OF_REGARD, skyFraction } from './telescopes/pointing';
 import type { Tour } from './tours';
 
-/** Run the clock at a rate (simulated seconds per second), optionally stopping at a time; null pauses it. */
-const clock = (rate: number | null, until: number | null = null) => {
-  const app = useApp.getState();
-  engine.stopAt = until;
-  if (rate === null) app.set({ playing: false });
-  else { app.setRateIndex(nearestRateIndex(rate)); app.set({ playing: true, direction: 1 }); }
-};
-/** Per-frame camera moves for the step on screen. */
-const animate = (...moves: ((dt: number) => void)[]) => { engine.tourTick = (dt) => { for (const m of moves) m(dt); }; };
-/** Turn slowly round the thing in focus, so a scene with nothing else moving still has depth. */
-const drift = (radPerSec = 0.03) => (dt: number) => { if (engine.cam.mode === 'orbit' && !engine.cam.lookTarget) engine.cam.az += radPerSec * dt; };
 /** Keep the camera far enough back to hold Earth and a receding spacecraft in one view. */
 const keepInView = (id: string, factor: number, minKm: number, maxKm: number) => () => {
   if (engine.system.status.available[id]) engine.cam.targetDist = Math.max(minKm, Math.min(maxKm, engine.system.distance(id, 'earth') * factor));
 };
-const light = (km: number): string => formatDuration(lightSeconds(km));
-const date = (tt: number): string => formatInstant(tt).slice(0, 10);
-const dist = (a: string, b: string): number => engine.system.distance(a, b);
 
 /** Days after the start of Roman's trajectory at which it first passes a distance from Earth (km); null if never in the table. */
 export function daysToReach(km: number): number | null {

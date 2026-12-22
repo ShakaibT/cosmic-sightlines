@@ -94,7 +94,7 @@ struct OpenChrome: View {
     @ViewBuilder private var card: some View {
         Group {
             switch model.stage {
-            case .none: if model.tab == .explore { Clock().padding(6).padding(.trailing, 4).frame(maxWidth: 340).glass(28) }
+            case .none: if model.tab == .explore { VStack(alignment: .trailing, spacing: 10) { IdeaPill(); Clock().padding(6).padding(.trailing, 4).frame(maxWidth: 340).glass(28) } }
             case .sky: SkyPill()
             case .picture: Folding(title: model.picture?.title ?? "", note: model.picture?.distance.map { "\($0) away" }, limit: size.height * 0.62, start: true) { PictureCard() }
             case .tour: Folding(title: model.scene.tour?.name ?? "", note: nil, limit: size.height * (low ? 0.6 : 0.5), start: low) { TourCard() }

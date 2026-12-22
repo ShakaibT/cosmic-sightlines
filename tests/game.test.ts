@@ -42,8 +42,9 @@ describe('the day and its puzzle', () => {
     expect(SCHEDULE.length).toBeGreaterThanOrEqual(730);
     const ids = new Set(playable.map((im) => im.id));
     for (const id of SCHEDULE) expect(ids.has(id), id).toBe(true);
-    // Every playable picture gets its turn within the first round.
-    expect(new Set(SCHEDULE.slice(0, playable.length + 7)).size).toBe(playable.length);
+    // Every playable picture gets its turn within one round of the last re-plan. The re-plan of 21 December 2026
+    // (23 pictures added) kept the 9 days already fixed and began a full round after them.
+    expect(new Set(SCHEDULE.slice(0, playable.length + 9)).size).toBe(playable.length);
   });
   it('no picture comes back within a week', () => {
     for (let i = 0; i < SCHEDULE.length; i++) expect(SCHEDULE.slice(Math.max(0, i - 7), i), `day ${i + 1}`).not.toContain(SCHEDULE[i]);

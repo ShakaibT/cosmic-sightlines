@@ -8,7 +8,9 @@ import { dateToTt, formatInstant, RATES, ttToDate } from './core/time';
 import { DEG } from './core/vec';
 import { engine, exitLook, exitNightSky, focusOn, goToLevel, nightLook, resetView, setTime, zoomBy } from './engine';
 import { BODY_BY_ID } from './ephem/system';
-import { selectImage, viewFromTelescope, zoomFromHere } from './images/actions';
+import { selectImage, startCompare, viewFromTelescope, zoomFromHere } from './images/actions';
+import { afterTour, ideaById, setSuggestions, showing, suggest, today, useDiscover, type Idea } from './discover';
+import { markTried } from './tried';
 import { imageById, telescopeInfo, TELESCOPES, useImages, type Telescope } from './images/catalog';
 import { altAz, compassPoint, findCities, parseCoordinates } from './sky/horizon';
 import { holeInFocus, restoreClock } from './sky/holeVisit';
@@ -34,7 +36,7 @@ import { setMeasure, useMeasure } from './sky/identify';
 import { closeLineup, openLineup, useLineup } from './sky/lineup';
 import { LADDER } from './sky/sizes';
 import { shareUrl } from './state/share';
-import { startWelcome } from './welcome';
+import { revealedAt, startWelcome } from './welcome';
 
 const app = () => useApp.getState();
 /** Switches the app offers, in its own words. */
@@ -173,8 +175,23 @@ const ACTIONS: Record<string, (a: Args) => unknown> = {
     if (first) nightLook(35 * DEG, engine.night.az);
   },
   leaveSky,
-  find: ({ text }) => { found = find(text); return found.map(({ label, kind, image }) => ({ label, kind, image: image ?? null })); },
-  findGo: ({ label, kind }) => { const h = found.find((x) => x.label === label && x.kind === kind); if (!h) return; clearStage(); selectImage(null); h.go(); },
+  find: ({ text }) => { found = find(text); return found.map(({ label, kind, image, idea }) => ({ label, kind, image: image ?? null, idea: idea ?? null })); },
+  findGo: ({ label, kind }) => { const h = found.find((x) => x.label === label && x.kind === kind); if (!h) return; if (h.idea) { ACTIONS.idea({ id: h.idea }); return; } clearStage(); selectImage(null); h.go(); },
+  /** One of the things to try (see discover.ts). The app opens tonight's sky itself, on its own tab. */
+  idea: ({ id }) => {
+    const [kind, a, b] = String(id).split(':');
+    markTried(id);
+    // Two pictures side by side, from the card of one of them: the picture stays chosen.
+    if (kind === 'compare' && a && b) { closeSheets(); if (app().tour) endTour(); startCompare(a, b); return; }
+    const idea = ideaById(id);
+    if (!idea) return;
+    if (kind === 'tour') { ACTIONS.tour({ id: String(id).slice(5) }); return; }
+    closeSheets();
+    if (idea.panel && PANELS[idea.panel]) { PANELS[idea.panel](); return; }
+    clearStage(); selectImage(null); idea.go();
+  },
+  anotherIdea: () => useDiscover.setState((s) => ({ turn: s.turn + 1 })),
+  suggestions: ({ on }) => setSuggestions(on),
   face: ({ alt, az }) => nightLook(alt * DEG, az * DEG),
   /** Where the back of the phone points, degrees. Sensors jitter, so move part of the way each reading, the short way round the compass. */
   point: ({ alt, az }) => {
@@ -214,10 +231,13 @@ function catalog(): unknown {
     }),
     tours: allTours().map((t) => {
       const image = t.id.startsWith('image:') ? imageById(t.id.slice(6)) : null;
-      return { id: t.id, title: t.title, blurb: t.blurb, steps: t.steps.map((s) => s.title), thumb: image?.m.preview?.thumb ?? image?.m.preview?.file ?? null };
+      return { id: t.id, title: t.title, blurb: t.blurb, steps: t.steps.map((s) => s.title), thumb: t.thumb ?? image?.m.preview?.thumb ?? image?.m.preview?.file ?? null };
     }),
   };
 }
+
+/** An idea as the app shows it: the words, a symbol and a small picture. */
+const brief = (i: Idea) => ({ id: i.id, title: i.title, note: i.note, kind: i.kind, icon: i.icon, thumb: i.thumb ?? null });
 
 function state(): unknown {
   const s = app(), tour = s.tour && allTours().find((t) => t.id === s.tour!.id), step = tour?.steps[s.tour!.step];
@@ -231,13 +251,17 @@ function state(): unknown {
     found: s.night ? null : s.pin?.label ?? openSystem()?.name ?? holeInFocus()?.label ?? null,
     clock: ttToDate(engine.tt) ? formatInstant(engine.tt).slice(0, 16).trim() : formatInstant(engine.tt), ms: ttToDate(engine.tt)?.getTime() ?? null,
     playing: s.playing, rate: s.rateIndex, looking: s.viewMode === 'look',
-    tour: tour && step ? { id: tour.id, title: tour.title, step: s.tour!.step, count: tour.steps.length, name: step.title, text: step.text() } : null,
+    tour: tour && step ? { id: tour.id, title: tour.title, step: s.tour!.step, count: tour.steps.length, name: step.title, text: step.text(), next: s.tour!.step === tour.steps.length - 1 && s.kiosk === null ? afterTour(tour.id).map(brief) : [] } : null,
     night: s.night ? { place: s.nightPlace?.name ?? '', alt: n.alt / DEG, az: n.az / DEG, point: compassPoint(n.az) } : null,
     picture: hush ? null : useImages.getState().selected, viewer: s.viewer,
     panel: over?.panel ?? null, panelFull: over?.full ?? false, clear: s.clearView, keepClock: !!s.clearKeep.timeline, scale: useAppSheet.getState().scale,
     back: s.direction === -1, autoRate: s.autoRate, loop: s.kiosk !== null, busy: useCapture.getState().busy || useCapture.getState().recording !== null, filming: useCapture.getState().recording !== null,
     flight: flight ? [ttToDate(flight.start)?.getTime() ?? 0, ttToDate(flight.end)?.getTime() ?? 0] : null,
     pictureAlt: s.night && n.frame && imageById(useImages.getState().selected) ? altAz(imageById(useImages.getState().selected)!.dir, n.frame).alt / DEG : null,
+    // What the welcome has brought in so far, so the app can show its own clock when the walk-through speaks of it.
+    welcomeShows: s.welcome !== null ? [...revealedAt(s.welcome)] : [],
+    // Nothing is suggested while something else has the stage, or when suggestions are switched off.
+    suggest: useDiscover.getState().on && !hush && !tour && !s.night ? suggest(showing(), today() + useDiscover.getState().turn).slice(0, 3).map(brief) : [],
     layers: SWITCHES.filter(([k]) => s.layers[k]).map(([k]) => k),
     quality: s.quality, fps: Math.round(engine.fps), error: s.loadError,
   };

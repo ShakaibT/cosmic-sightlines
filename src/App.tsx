@@ -34,6 +34,7 @@ import { quietGuides, startBridge } from './appBridge';
 import { AppPanels } from './ui/AppPanels';
 import { KIOSK, runKiosk } from './kiosk';
 import { initMusic } from './music';
+import { watchTried } from './discover';
 import { TourPanel } from './ui/Tour';
 import { NightSkyPanel } from './ui/NightSky';
 import { MeasurePanel } from './ui/Measure';
@@ -185,6 +186,7 @@ export function App() {
   useEffect(() => (KIOSK.on ? runKiosk(KIOSK) : undefined), []);
   useEffect(() => (EMBED ? undefined : initMusic()), []);
   useEffect(() => { if (APP) startBridge(); }, []);
+  useEffect(() => watchTried(), []);
 
   const leftOpen = useApp((s) => s.leftOpen);
   const rightOpen = useApp((s) => s.rightOpen);

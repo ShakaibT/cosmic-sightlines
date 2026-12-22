@@ -262,8 +262,12 @@ const POLICIES = [
 /**
  * Image-processing credits that the picture's own release page gives and AstroPix's record leaves out.
  * euclid-horsehead: esa.int/ESA_Multimedia/Images/2023/11/Euclid_s_view_of_the_Horsehead_Nebula, read 2026-12-12.
+ * euclid-ic-342, euclid-ngc-6822, euclid-ngc-6397, euclid-perseus: the same credit on each picture's page under
+ * esa.int/ESA_Multimedia/Images/2023/11/ (Euclid_s_view_of_spiral_galaxy_IC_342, …_irregular_galaxy_NGC_6822,
+ * …_globular_cluster_NGC_6397, …_the_Perseus_cluster_of_galaxies), read 2026-12-21.
  */
-const PROCESSING = { 'euclid-horsehead': 'J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi' };
+const EUCLID_ERO = 'J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi';
+const PROCESSING = { 'euclid-horsehead': EUCLID_ERO, 'euclid-ic-342': EUCLID_ERO, 'euclid-ngc-6822': EUCLID_ERO, 'euclid-ngc-6397': EUCLID_ERO, 'euclid-perseus': EUCLID_ERO };
 /**
  * Release dates where AstroPix's record is plainly a typing slip, from the publisher's own record.
  * rubin-seagull: AstroPix says 2126-10-21; noirlab.edu/public/images/noirlab2625a/api/json/ says 2026-10-22 (read 2026-12-12).

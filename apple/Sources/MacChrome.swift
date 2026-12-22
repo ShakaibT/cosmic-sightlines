@@ -55,7 +55,7 @@ struct MacChrome: View {
             SearchView(bottom: 12, limit: 420).frame(width: 420).glass(24, dark: 0.8).padding(.top, 70).frame(maxWidth: .infinity, alignment: .top).padding(.leading, 252)
         case .none where model.tab == .explore || model.tab == .tonight:
             VStack {
-                HStack(alignment: .top) { if model.tab == .explore { SceneTitle(blurb: true) }; Spacer(); TopButtons() }
+                HStack(alignment: .top) { if model.tab == .explore { VStack(alignment: .leading, spacing: 14) { SceneTitle(blurb: true); IdeaPill() } }; Spacer(); TopButtons() }
                 if model.tab == .tonight, model.place == nil {
                     VStack(alignment: .leading, spacing: 14) { Text("Tonight").font(.serif(30)); Text("See what is up above you, and stand under it.").font(.ui(15)); PlaceChooser() }.padding(26).frame(width: 420).glass(24, dark: 0.8).padding(.top, 80)
                 }

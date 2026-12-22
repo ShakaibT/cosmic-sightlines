@@ -104,6 +104,11 @@ const BY_LANDMARK: Record<string, string> = {
   'jwst-sombrero': 'The tilt of the ring matches 2MASS and Hubble’s picture; a half-turn looks almost the same and was not ruled out',
   'jwst-ngc-1514': 'The nebula’s long axis runs north-west to south-east, as in Pan-STARRS and WISE; a half-turn looks almost the same and was not ruled out by eye (WISE match 0.265 as placed, 0.198 turned)',
   'jwst-ic-5332': 'The spiral pattern matches the DESI Legacy Survey DR10 best as placed (0.118 against 0.035 for the best other way)',
+  // Added 21 December 2026: each laid north-up, as placed, mirrored and turned, beside a survey cut-out of the same sky.
+  'jwst-m82': 'The tilt of the disk and the bright star south-west of the center match the Digitized Sky Survey, and Hubble’s picture of the galaxy',
+  'spitzer-andromeda': 'The tilt of the disk and the companion galaxy NGC 205 to the north-west match the Digitized Sky Survey',
+  'spitzer-north-america': 'The bright knots, the dark lanes of the “Gulf of Mexico” and the Pelican’s clouds to the west match the WISE all-sky survey',
+  'chandra-g21-5': 'The central nebula, the knot north of it and the point source to the south-west match Chandra’s all-sky atlas to about 3″',
   'large-magellanic-cloud': 'Roman frame: also checked against the archive’s detector outlines',
   'carina-nebula-complex': 'Roman frame: also checked against the archive’s detector outlines',
   'galactic-center': 'Roman frame: also checked against the archive’s detector outlines; dust lanes match 2MASS',

@@ -256,8 +256,20 @@ final class AppModel: NSObject {
             if text == query { hits = got }
         }
     }
+    /// One of the things to try. Tonight's sky and the tours are the app's own; the rest the web view does.
+    func run(_ id: String) {
+        if id == "night" { go(.tonight); return }
+        if id.hasPrefix("tour:"), let t = catalog.tours.first(where: { "tour:\($0.id)" == id }) {
+            if stage == .tour { send("tourStep", ["by": 0]) } else { leaveStage() }
+            tab = .tours; start(t); return
+        }
+        // Two pictures side by side keep the card of the one they started from.
+        if !id.hasPrefix("compare:") { leaveStage(); tab = .explore; details = false }
+        send("idea", ["id": id])
+    }
     func visit(_ h: Hit) {
         if let p = catalog.pictures.first(where: { $0.id == h.image }) { open(p); return }
+        if let i = h.idea { run(i); return }
         tab = .explore
         send("findGo", ["label": h.label, "kind": h.kind])
     }

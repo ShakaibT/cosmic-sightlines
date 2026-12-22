@@ -24,17 +24,21 @@ struct Dials: Equatable {
     init(_ s: SceneState) { layers = s.layers.sorted(); scale = s.scale; rate = s.rate; back = s.back; autoRate = s.autoRate }
 }
 
+/// Something to try next: a tour, a way of looking, a place (see src/discover.ts). `icon` is a symbol name.
+struct Idea: Codable, Identifiable, Equatable { var id: String, title: String, note: String, kind: String, icon: String, thumb: String? }
+
 struct SceneState: Codable {
-    struct Tour: Codable { var id: String, title: String, step: Int, count: Int, name: String, text: String }
+    struct Tour: Codable { var id: String, title: String, step: Int, count: Int, name: String, text: String, next: [Idea] = [] }
     struct Night: Codable { var place: String, alt: Double, az: Double, point: String }
     var level = 1, distance = "", focus = "earth", focusName: String?, found: String?, clock = "", ms: Double?
     var playing = true, rate = 0, looking = false, tour: Tour?, night: Night?, picture: String?, viewer: String?, pictureAlt: Double?
     var panel: String?, panelFull = false, clear = false, keepClock = false, scale = false, back = false, autoRate = true, loop = false, busy = false, filming = false, flight: [Double]?
+    var suggest: [Idea] = [], welcomeShows: [String] = []
     var layers: [String] = [], quality = "medium", fps = 0, error: String?
 }
 
 struct Place: Codable, Equatable { var name: String, lat: Double, lon: Double; var here = false }
-struct Hit: Codable, Identifiable { var label: String, kind: String, image: String?; var id: String { "\(kind):\(label)" } }
+struct Hit: Codable, Identifiable { var label: String, kind: String, image: String?, idea: String?; var id: String { "\(kind):\(label)" } }
 struct City: Codable, Hashable { var name: String, country: String, lat: Double, lon: Double }
 
 struct Tonight: Codable {

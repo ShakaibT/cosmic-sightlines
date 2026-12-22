@@ -8,6 +8,8 @@ import { useEffect } from 'react';
 import { ZOOM_LEVELS } from '../core/scale';
 import { engine, goToLevel } from '../engine';
 import { useApp } from '../state/store';
+import { useImages } from '../images/catalog';
+import { runIdea, suggest, today, useDiscover } from '../discover';
 
 /** One line for each level, shown under its title. */
 const LINES = [
@@ -41,7 +43,27 @@ export function ScaleRail() {
       <button className="rail-next" onClick={() => goToLevel(next ? next.index : 1)}>
         {next ? <><b>↑</b> Keep going<em>{next.name}</em></> : <><b>↓</b> Back home<em>Earth</em></>}
       </button>
+      <TryNext />
     </nav>
+  );
+}
+
+/**
+ * One thing to try, chosen to suit what is on screen: a tour, another way of looking, a place. A single quiet
+ * line; "another" turns to the next idea, and Settings can switch the line off.
+ */
+export function TryNext() {
+  const on = useDiscover((s) => s.on), turn = useDiscover((s) => s.turn);
+  const level = useApp((s) => s.level), focus = useApp((s) => s.focus), picture = useImages((s) => s.selected);
+  useImages((s) => s.images);
+  if (!on) return null;
+  const idea = suggest({ level, focus, picture }, today() + turn)[0];
+  if (!idea) return null;
+  return (
+    <div className="try" key={idea.id}>
+      <button className="try-go" onClick={() => runIdea(idea.id)} title={idea.note}><b>✦</b> Try<em>{idea.title}</em></button>
+      <button className="try-more" onClick={() => useDiscover.setState({ turn: turn + 1 })} title="Show another idea" aria-label="Show another idea">another</button>
+    </div>
   );
 }
 

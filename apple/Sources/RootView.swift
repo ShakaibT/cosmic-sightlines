@@ -94,6 +94,11 @@ struct RootView: View {
                     RoundButton("xmark", "Close the full picture") { model.send("viewer", ["id": NSNull()]); model.scene.viewer = nil }
                         .padding(.top, max(g.safeAreaInsets.top, 16)).padding(.trailing, 16 + g.safeAreaInsets.trailing).frame(maxWidth: .infinity, alignment: .trailing)
                 }
+                // The welcome speaks of the clock: show it, working, while every other control is still put away.
+                if model.ready, model.scene.panel == "welcome", model.scene.welcomeShows.contains("timeline") {
+                    Clock().padding(.horizontal, 16).padding(.vertical, 10).frame(maxWidth: 420).glass(24)
+                        .padding(.horizontal, 16).padding(.top, max(g.safeAreaInsets.top + 8, 20)).frame(maxWidth: .infinity).transition(.opacity)
+                }
                 Note().frame(maxWidth: .infinity).padding(.top, g.safeAreaInsets.top + 76)
                 if model.showSpeed {
                     Text("\(model.scene.fps) fps, \(model.scene.quality)\(model.restarts > 0 ? ", \(model.restarts) restarts" : "")").font(.system(size: 11, design: .monospaced)).padding(.horizontal, 8).padding(.vertical, 3).background(.black.opacity(0.6), in: .capsule)

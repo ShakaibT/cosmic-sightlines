@@ -75,6 +75,8 @@ struct SearchField: View {
 /// The chosen picture: what it shows, how far and how wide, and the ways to look at it.
 struct PictureCard: View {
     @Environment(AppModel.self) private var model
+    /// Another telescope's picture of the same sky, to put beside this one.
+    private var beside: Idea? { model.scene.suggest.first { $0.id.hasPrefix("compare:\(model.scene.picture ?? ""):") } }
     var body: some View {
         if let p = model.picture {
             VStack(alignment: .leading, spacing: 12) {
@@ -90,6 +92,12 @@ struct PictureCard: View {
                 HStack(spacing: 10) {
                     Button("In the sky") { model.send("picture", ["id": p.id]) }.buttonStyle(LineButton())
                     if p.fromTelescope { Button("From \(p.telescopeName)") { model.send("fromTelescope", ["id": p.id]) }.buttonStyle(LineButton()) }
+                }
+                if model.catalog.tours.contains(where: { $0.id == "image:\(p.id)" }) || beside != nil {
+                    HStack(spacing: 10) {
+                        if model.catalog.tours.contains(where: { $0.id == "image:\(p.id)" }) { Button("Guided tour") { model.run("tour:image:\(p.id)") }.buttonStyle(LineButton()) }
+                        if let beside { Button(beside.title) { model.run(beside.id) }.buttonStyle(LineButton()) }
+                    }
                 }
                 Text("Credit: \(p.credit)").font(.ui(12)).foregroundStyle(Color.soft).fixedSize(horizontal: false, vertical: true)
             }

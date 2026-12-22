@@ -15,8 +15,9 @@ import { parseSkyPosition } from '../sky/measure';
 import { FEATURED_SYSTEMS } from '../sky/systems';
 import { visitSystem } from '../sky/visit';
 import { useApp } from '../state/store';
+import { ideas, runIdea } from '../discover';
 
-export interface Hit { label: string; kind: string; go: () => void; /** The picture this is, if it is one. */ image?: string }
+export interface Hit { label: string; kind: string; go: () => void; /** The picture this is, if it is one. */ image?: string; /** The idea from discover.ts this is, if it is one. */ idea?: string; /** Other words it is found by. */ words?: string }
 
 function focusBody(b: BodyInfo): void {
   exitLook();
@@ -51,6 +52,8 @@ export function buildIndex(images: Images, stars: Sky['namedStars'], constellati
     // The better-known names of a few systems the archive lists under another name.
     ...FEATURED_SYSTEMS.filter((f) => f.label).map((f) => ({ label: f.label!, kind: `planetary system · ${f.why}`, go: () => { void visitSystem(f.host); } })),
     ...stars.map((s) => ({ label: s.name, kind: `star in ${s.con}`, go: () => pinSky(s.name, raDecToVec(s.ra * DEG, s.dec * DEG)) })),
+    // Tours, ways of looking and notable places: found by what they are about as well as by name.
+    ...ideas().map((i) => ({ label: i.title, kind: i.kind.toLowerCase(), go: () => runIdea(i.id), idea: i.id, words: i.words })),
   ];
 }
 
@@ -63,6 +66,10 @@ export function findHits(q: string, index: Hit[], most = 8): Hit[] {
   const spot: Hit[] = pos ? [{ label: `RA ${formatRa(pos.ra)}, Dec ${formatDec(pos.dec)}`, kind: 'sky position', go: () => pinSky(`${formatRa(pos.ra)} ${formatDec(pos.dec)}`, raDecToVec(pos.ra, pos.dec)) }] : [];
   const starts = index.filter((h) => h.label.toLowerCase().startsWith(t));
   const contains = index.filter((h) => !h.label.toLowerCase().startsWith(t) && h.label.toLowerCase().includes(t));
+  // A tour or a way of looking is also found by what it is about ("birthday", "eclipse"), from three letters on.
+  const about = t.length < 3 ? [] : index.filter((h) => h.words && !h.label.toLowerCase().includes(t) && h.words.split(' ').some((w) => w.startsWith(t)));
   starts.sort((x, y) => x.label.length - y.label.length);
-  return [...spot, ...starts, ...contains].slice(0, most);
+  // Room is kept for up to two of those, so a planet's tour is offered beside the planet.
+  const named = [...spot, ...starts, ...contains], keep = Math.min(about.length, 2);
+  return [...named.slice(0, most - keep), ...about, ...named.slice(most - keep)].slice(0, most);
 }

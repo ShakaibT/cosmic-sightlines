@@ -91,6 +91,7 @@ struct PhoneChrome: View {
         switch model.stage {
         case .none:
             VStack(spacing: 12) {
+                IdeaPill().frame(maxWidth: .infinity, alignment: .leading)
                 VStack(spacing: 8) { Ruler(); Divider().overlay(.white.opacity(0.12)); Clock() }.padding(16).glass(24)
                 TabStrip()
             }

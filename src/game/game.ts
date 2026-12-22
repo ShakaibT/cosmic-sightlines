@@ -1,3 +1,4 @@
+import { constellationOf } from '../sky/constellation';
 /**
  * The daily game as it runs in the app: it takes over the view, hides everything that would name the
  * picture, takes the visitor's marks on the sky, and at the end hands back to the ordinary site with the
@@ -11,7 +12,6 @@ import { imageById, useImages, type SkyImage } from '../images/catalog';
 import { clearOfFocus, selectImage, zoomFromHere } from '../images/actions';
 import { setMeasure, useMeasure } from '../sky/identify';
 import { vecToRaDec } from '../sky/measure';
-import { useSky } from '../sky/data';
 import { tourLayers, useApp, type LayerKey } from '../state/store';
 import { endTour } from '../tours';
 import { endWelcome } from '../welcome';
@@ -47,6 +47,7 @@ interface GameState {
   revealed: boolean;
   note: string | null;
 }
+export { constellationOf };
 export const useGame = create<GameState>(() => ({ on: false, mode: 'daily', day: 0, id: null, guesses: [], pending: null, hard: false, hinted: false, thumb: null, stats: NO_STATS, revealed: false, note: null }));
 
 /** Whether a click on the sky places a mark now. */
@@ -198,17 +199,6 @@ export function setHard(hard: boolean): void {
 }
 
 /** The constellation the picture's middle lies in, by the nearest constellation figure; null before the figures have loaded. */
-export function constellationOf(dir: Vec3): string | null {
-  let best: { name: string; cos: number } | null = null;
-  for (const c of useSky.getState().constellations) {
-    for (const line of c.lines) for (const p of line) {
-      const ra = (p[0] * Math.PI) / 180, dec = (p[1] * Math.PI) / 180;
-      const cos = Math.cos(dec) * Math.cos(ra) * dir[0] + Math.cos(dec) * Math.sin(ra) * dir[1] + Math.sin(dec) * dir[2];
-      if (!best || cos > best.cos) best = { name: c.name, cos };
-    }
-  }
-  return best?.name ?? null;
-}
 /** Ask for the hint: the constellation, or failing that which half of the sky. It is noted in the result. */
 export function takeHint(): string | null {
   const g = useGame.getState(), im = imageById(g.id);

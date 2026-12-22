@@ -140,7 +140,7 @@ describe('comparing two images', () => {
     expect(overlapping(byId('chandra-centaurus-a'), images).map((i) => i.id).sort()).toEqual(['hubble-centaurus-a', 'jwst-centaurus-a']);
     expect(overlapping(byId('jwst-ngc-602'), images).map((i) => i.id).sort()).toEqual(['hubble-ngc-602']);
     expect(overlapping(byId('jwst-red-spider'), images).map((i) => i.id).sort()).toEqual(['hubble-red-spider']);
-    expect(overlapping(byId('jwst-pillars-miri'), images).map((i) => i.id).sort()).toEqual(['hubble-pillars', 'jwst-pillars']);
+    expect(overlapping(byId('jwst-pillars-miri'), images).map((i) => i.id).sort()).toEqual(['hubble-pillars', 'jwst-pillars', 'spitzer-eagle']);
     expect(overlapping(byId('spitzer-helix'), images).map((i) => i.id).sort()).toEqual(['hubble-helix', 'jwst-helix']);
     expect(overlapping(byId('euclid-horsehead'), images).map((i) => i.id).sort()).toEqual(['hubble-horsehead', 'jwst-horsehead']);
     // Roman's Large Magellanic Cloud frame stops short of the Tarantula Nebula.

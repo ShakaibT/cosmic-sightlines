@@ -1,3 +1,4 @@
+import { APP } from '../appMode';
 import { EPHEMERIS_VALID_YEARS } from '../ephem/bodies';
 import { earthRotationAngle } from '../core/frames';
 import { PRECESSION_VALID_YEARS } from '../core/precession';
@@ -41,7 +42,7 @@ export function Readout() {
     <aside className="panel readout" aria-label="Details">
       <button className="sheet-close" onClick={() => useApp.getState().set({ rightOpen: false })} aria-label="Close this panel">×</button>
       {image && <><h2>{telescopeInfo(image.telescope).label} image</h2><ImageCard im={image} /></>}
-      <h2>{TELESCOPE_INFO[focus] ? 'Telescope' : 'Engine readout'}</h2>
+      <h2>{TELESCOPE_INFO[focus] ? 'Telescope' : APP ? 'Details' : 'Engine readout'}</h2>
       <label className="row">
         <span>Focus</span>
         <select value={focus} onChange={(e) => focusOn(e.target.value)}>

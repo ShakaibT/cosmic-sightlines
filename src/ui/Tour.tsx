@@ -5,6 +5,7 @@ import { allTours, endTour, tourStep } from '../tours';
 import { useImages } from '../images/catalog';
 import { useApp } from '../state/store';
 import { useTick } from './hooks';
+import { afterTour, runIdea } from '../discover';
 
 /** The step card of the running tour. While a tour runs the menus and panels are hidden, so the card carries the clock. */
 export function TourPanel() {
@@ -30,6 +31,9 @@ export function TourPanel() {
       {KIOSK.on && kiosk && (kiosk.paused
         ? <p className="kiosk-note" role="status">Paused while you explore. The tours start again {KIOSK.idleSeconds} seconds after the last touch.</p>
         : <i key={`${st.id}:${st.step}`} className="kiosk-bar" style={{ animationDuration: `${kiosk.dwell}s` }} />)}
+      {st.step === tour.steps.length - 1 && !KIOSK.on && afterTour(tour.id).length > 0 && (
+        <p className="tour-next">Next:{afterTour(tour.id).map((i) => <button key={i.id} className="link" onClick={() => runIdea(i.id)} title={i.note}>{i.title} →</button>)}</p>
+      )}
       <footer>
         <button onClick={() => tourStep(-1)} disabled={st.step === 0} title="Previous step (←)">← Back</button>
         <button onClick={() => tourStep(0)} title="Play this step again from its start">↻ Replay</button>

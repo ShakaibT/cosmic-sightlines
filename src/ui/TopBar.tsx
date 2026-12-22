@@ -15,7 +15,8 @@ import { ReelPicker } from './Reels';
 import { useApp } from '../state/store';
 import { UI2, useUi2 } from '../ui2';
 import { Icon } from './Icon';
-import { allTours, startTour } from '../tours';
+import { allTours, isPictureTour, startTour } from '../tours';
+import { setSuggestions, today, useDiscover } from '../discover';
 import { copyShareUrl } from '../state/share';
 import { startWelcome } from '../welcome';
 import { useTick } from './hooks';
@@ -258,6 +259,11 @@ function DetailSettings() {
   );
 }
 
+function SuggestSwitch() {
+  const on = useDiscover((s) => s.on);
+  return <label><input type="checkbox" checked={on} onChange={(e) => setSuggestions(e.target.checked)} /> <b>Suggest things to try</b><small>One line beside the view, and three ideas in an empty search box, chosen to suit what you are looking at.</small></label>;
+}
+
 /** Music and picture quality. */
 export function SettingsBody() {
   const music = useMusic();
@@ -265,6 +271,9 @@ export function SettingsBody() {
   const pickQuality = (k: Quality) => { saveQuality(k); useApp.getState().set({ quality: k, qualityChosen: true }); };
   return (
     <div className="settings all">
+              <h4>Suggestions</h4>
+              <SuggestSwitch />
+              <hr />
               <h4>Music</h4>
               <label><input type="checkbox" checked={music.on} onChange={(e) => setMusicOn(e.target.checked)} /> <b>Play music</b>
                 <small>{music.on && !music.sounding ? 'Starts with your next click or key press: browsers do not let a page make sound before that.' : 'Generated here as it plays; nothing is downloaded. Your choice is remembered.'}</small>
@@ -438,7 +447,9 @@ function TopBar2() {
         <button className={pictures ? 'active' : ''} aria-pressed={pictures} onClick={() => useUi2.setState({ pictures: !pictures })} title="Telescope pictures, each in its place on the sky">Pictures{count > 0 && <small> {count}</small>}</button>
         <Menu cls="sheet" label="Tours" title="Guided tours: the camera moves for you (T)">
           {(close) => {
-            const tours = allTours(), main = tours.filter((t) => !t.id.startsWith('image:')), byPicture = tours.filter((t) => t.id.startsWith('image:'));
+            const tours = allTours(), main = tours.filter((t) => !isPictureTour(t)), every = tours.filter(isPictureTour);
+            // Every picture has a tour; eight are offered here, a different eight each day, and the rest from their pictures.
+            const from = every.length ? (today() * 8) % every.length : 0, byPicture = [...every.slice(from), ...every.slice(0, from)].slice(0, 8);
             const two = (n: number) => String(n).padStart(2, '0');
             return (
               <>
@@ -451,13 +462,14 @@ function TopBar2() {
                   ))}
                 </ol>
                 {byPicture.length > 0 && <h3 className="sheet-sub">Follow one picture</h3>}
+                {every.length > byPicture.length && <p className="sheet-note">All {every.length} pictures have a tour of their own. Here are today’s eight; for any other, open the picture and choose Take the guided tour.</p>}
                 <div className="plates">
                   {byPicture.map((t) => {
                     const im = useImages.getState().images.find((x) => `image:${x.id}` === t.id);
                     return (
                       <button key={t.id} className="plate" onClick={() => { startTour(t.id); close(); }}>
                         {im?.m.preview?.thumb && <img src={im.m.preview.thumb} alt="" loading="lazy" />}
-                        <b>{t.title}</b><small>Where it is, when it was taken, how far away. {t.steps.length} stops.</small>
+                        <b>{t.title}</b><small>{t.blurb} {t.steps.length} stops.</small>
                       </button>
                     );
                   })}

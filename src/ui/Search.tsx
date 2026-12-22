@@ -5,6 +5,7 @@ import { useSky } from '../sky/data';
 import { useGalaxies } from '../sky/galaxies';
 import { useHosts } from '../sky/hosts';
 import { buildIndex, findHits, type Hit } from './find';
+import { runIdea, showing, suggest, today, useDiscover } from '../discover';
 
 export function Search() {
   const [q, setQ] = useState('');
@@ -18,7 +19,11 @@ export function Search() {
   const hosts = useHosts((s) => s.hosts);
 
   const index = useMemo(() => buildIndex(images, stars, constellations, galaxies, hosts), [images, stars, constellations, galaxies, hosts]);
-  const hits = useMemo(() => findHits(q, index), [q, index]);
+  const typed = useMemo(() => findHits(q, index), [q, index]);
+  const suggesting = useDiscover((s) => s.on);
+  // With nothing typed, the box offers three things to try that suit what is on screen.
+  const ideas = useMemo<Hit[]>(() => (open && !q.trim() && suggesting ? suggest(showing(), today()).slice(0, 3).map((i) => ({ label: i.title, kind: i.kind.toLowerCase(), go: () => runIdea(i.id) })) : []), [open, q, suggesting]);
+  const hits = q.trim() ? typed : ideas;
 
   const choose = (h: Hit | undefined) => {
     if (!h) return;
@@ -41,6 +46,7 @@ export function Search() {
       />
       {open && hits.length > 0 && (
         <ul role="listbox">
+          {!q.trim() && <li className="hint" role="presentation">Try one of these</li>}
           {hits.map((h, i) => (
             <li key={`${h.kind}:${h.label}:${i}`} role="option" aria-selected={i === sel} className={i === sel ? 'sel' : ''} onMouseDown={(e) => { e.preventDefault(); choose(h); }} onMouseEnter={() => setSel(i)}>
               <span>{h.label}</span><small>{h.kind}</small>

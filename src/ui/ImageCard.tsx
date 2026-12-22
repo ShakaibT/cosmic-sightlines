@@ -19,6 +19,7 @@ import { useApp } from '../state/store';
 import { inFieldOfRegard, JWST_FIELD_OF_REGARD, occultedFraction, ROMAN_FIELD_OF_REGARD, sunAngleDeg, visibilityWindows } from '../telescopes/pointing';
 import { INSTRUMENTS, MOON_COLOR, MOON_DIAMETER_ARCSEC } from '../telescopes/footprints';
 import { Badge } from './Badge';
+import { allTours, startTour } from '../tours';
 
 const SITES = BODIES.filter((b) => b.kind === 'site');
 // Rounded once, as whole seconds or whole arcminutes, so a field never reads 60.
@@ -124,6 +125,7 @@ export function ImageCard({ im }: { im: SkyImage }) {
       <p>{m.curated.summary}</p>
 
       {m.tiles && im.wcs && <button className="primary" onClick={() => useApp.getState().set({ viewer: im.id })} title="Open the whole image flat, with nothing in the way, and zoom to single pixels (V)">Explore the full image</button>}
+      {allTours().some((t) => t.id === `image:${im.id}`) && <button onClick={() => startTour(`image:${im.id}`)} title="A short guided tour of this picture: where it is on the sky, how the telescope saw it, what lies near it">Take the guided tour</button>}
       <button className="clip-button" disabled={capturing} onClick={() => void clipOfImage(im.id)} title="A 12-second tall video (9:16) that pushes in on this picture where it sits on the sky, with its title and credits. For Reels, Shorts and TikTok; more choices are in the Capture menu.">Make a clip</button>
       <div className="viewfrom dim">View it from</div>
       <div className="viewmodes" role="group" aria-label="Viewpoint">

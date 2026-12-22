@@ -7,7 +7,7 @@ import { dateToTt } from './core/time';
 import { exitLook, resetView, setTime } from './engine';
 import { selectImage } from './images/actions';
 import { useApp } from './state/store';
-import { allTours, endTour, showTourStep, type Tour } from './tours';
+import { endTour, loopTours as allTours, showTourStep, type Tour } from './tours';
 
 export interface KioskOptions { on: boolean; idleSeconds: number }
 export function kioskOptions(search: string): KioskOptions {

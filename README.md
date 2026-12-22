@@ -178,7 +178,12 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
   (133,542 stars with measured motions, each carried in a straight line). Untick one to freeze it, open it for an
   explanation, press "Show me" to see it on its own.
 - **Tours** (top right): Powers of ten, Roman's journey to L2, Why L2?, A day in Roman's orbit, How far is far?
-  (distances by light), One patch of sky in four kinds of light, Seven motions, and one tour per image. Numbers in
+  (distances by light), One patch of sky in four kinds of light, Seven motions; nine more in `src/worldTours.ts`
+  (Grand tour of the planets, Moons and small worlds, The farthest things we have sent, Two black holes up close,
+  Planets of other stars, the next eclipses, The life of a star in pictures, One nebula in four telescopes, Meet
+  the telescopes); and one tour for every picture that has a place on the sky (`imageTour` in `src/tours.ts`),
+  started from the picture's card ("Take the guided tour"). The Tours sheet lists the main tours and a few picture
+  tours that change each day. The last step of a tour offers one or two things to do next. Numbers in
   the tour text are worked out from the data on screen at that moment. A tour takes over the screen: the menus
   and panels step aside, every guide line is switched off, and each step brings in only the lines it needs (and
   only the paths of the spacecraft it is about). Steps are animated: the clock runs, the camera follows, and a
@@ -193,7 +198,15 @@ which are not kept in version control. Recreate them with `npm run mirror:tiles`
   takes coordinates too. Needs a network connection for Identify only.
 - **Sky map** (M): all-sky Aitoff or equirectangular map with image positions, planned survey
   regions and Roman's current field of regard.
-- **Search** (/): telescopes, planets, images, Local Group galaxies, named stars, constellations.
+- **Search** (/): telescopes, planets, images, Local Group galaxies, named stars, constellations. Also the tours and
+  the other things to do (the daily game, the sky map, the size line-up, the black holes...), found by a word
+  about them ("exoplanet", "eclipse", "game") as well as by name. An empty search box offers three to try.
+- **Suggestions**: one quiet line under the distance rail ("Try: ...") names one thing to do that suits what is in
+  view (a picture's own tour, the size line-up beside a planet) and otherwise one not yet tried, a different one
+  each day. "Another" turns to the next; Settings → Suggestions switches them off. The list is `src/discover.ts`,
+  shared by the website and the iPhone and Mac app (a single pill on the app's opening view, "Things to try" in
+  its search, "Next" at the end of a tour, "Guided tour" on every picture card). Cover pictures for the tours
+  are made from the site itself by `node scripts/tour-art.mjs`.
 - **Settings** (top right): music, and picture quality (low, medium or high) with a live frame-rate readout.
 - **About** (?): shortcuts, every simplification, and credits.
 
@@ -489,10 +502,12 @@ npm run scaffold:nasa -- --probe JWST <id>=<url>     # report only, write nothin
 - The picture is stored at full resolution under `public/pyramids/<id>/` (about 0.2 bytes per
   pixel). Pictures added from 2026-12-19 are cut into 1024-pixel tiles, a quarter as many files as
   the 512-pixel tiles of the 42 before them (a re-run keeps a picture's own tile size; `TILE=512`
-  in the environment overrides it). Levels 0 to 6 of every pyramid are not stored
+  or `TILE=1024` in the environment overrides it). Levels 0 to 6 of every pyramid are not stored
   (`tiles.minLevel`): nothing reads a whole picture at 64 pixels or less. Both keep the site under
-  the host's 20,000-file limit; the hosted build held 19,865 files with 114 pictures, so there is
-  room for about one more until the older pyramids are re-cut at 1024 pixels. `MAX_SIDE=4096` in the environment makes a
+  the host's 20,000-file limit. On 2026-12-21 the three largest 512-pixel pyramids (Hubble's Carina,
+  Orion and Tarantula) were re-cut at 1024 pixels with `TILE=1024`, which freed about 4,200 files; with
+  137 pictures `public/` (without `public/tiles/`) then held 18,322 files. Re-cutting more of the older
+  pyramids the same way frees more. `MAX_SIDE=4096` in the environment makes a
   small trial copy, and the astrometry is then rescaled to that grid; the published values are kept
   under `wcs.published`. A page with no usable astrometry is reported and skipped.
 - Then add `curated.title` and `curated.summary` by hand, as for Roman images.

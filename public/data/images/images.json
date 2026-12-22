@@ -1682,10 +1682,10 @@
       },
       "tiles": {
         "local": true,
-        "rev": "202612110615",
+        "rev": "202612220224",
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 512,
+        "tileSize": 1024,
         "overlap": 1,
         "width": 18000,
         "height": 18000,
@@ -1780,10 +1780,10 @@
       },
       "tiles": {
         "local": true,
-        "rev": "202612110615",
+        "rev": "202612220221",
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 512,
+        "tileSize": 1024,
         "overlap": 1,
         "width": 29566,
         "height": 14321,
@@ -1972,10 +1972,10 @@
       },
       "tiles": {
         "local": true,
-        "rev": "202612110615",
+        "rev": "202612220224",
         "stsciId": "",
         "format": "jpeg",
-        "tileSize": 512,
+        "tileSize": 1024,
         "overlap": 1,
         "width": 20323,
         "height": 16259,
@@ -10986,6 +10986,2195 @@
       "curated": {
         "title": "N132D in X-rays",
         "summary": "The remains of an exploded star in the Large Magellanic Cloud; its hot gas, rich in oxygen, glows in X-rays."
+      }
+    },
+    {
+      "id": "euclid-ic-342",
+      "title": "Euclid's View of Spiral Galaxy IC 342",
+      "kind": "image",
+      "telescope": "Euclid",
+      "pageUrl": "https://www.astropix.org/image/ensci/euclid20231107a",
+      "releaseDate": "2023-11-07",
+      "license": "CC BY-SA 3.0 IGO (esa.int/terms-and-conditions/terms-and-conditions-for-images-and-videos)",
+      "preview": {
+        "file": "/images/euclid-ic-342.jpg",
+        "thumb": "/images/euclid-ic-342_thumb.jpg",
+        "width": 2000,
+        "height": 2000,
+        "sourceUrl": "http://www.euclid.caltech.edu/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBc1FDIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--3470e936e8e7b0de7a4eeba6d3e0455b83ab4237/Euclid-ERO-IC342.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          8200,
+          8200
+        ],
+        "referencePixel": [
+          4099.133333333333,
+          4099.133333333333
+        ],
+        "referenceValue": [
+          56.69888667256999,
+          68.09778806466922
+        ],
+        "scale": [
+          -0.00008326829268292683,
+          0.00008326829268292683
+        ],
+        "rotation": 43.53,
+        "published": {
+          "referenceDimension": [
+            3000,
+            3000
+          ],
+          "referencePixel": [
+            1500,
+            1500
+          ],
+          "scale": [
+            -0.0002276,
+            0.0002276
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/ensci/euclid20231107a"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220230",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 8200,
+        "height": 8200,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 8200,
+        "height": 8200
+      },
+      "release": {
+        "objectName": "IC 342",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "10,700,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Optical",
+          "Infrared"
+        ],
+        "colors": "Blue: Optical (700 nm), Green: Infrared (1100 nm), Red: Infrared (1700 nm)",
+        "credit": "ESA/Euclid/Euclid Consortium/NASA",
+        "imageProcessing": "J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi",
+        "sourcePage": "https://euclid.caltech.edu/image/euclid20231107a-euclids-view-of-spiral-galaxy-ic-342"
+      },
+      "program": null,
+      "instrument": "VIS, NISP",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "IC 342, the Hidden Galaxy",
+        "summary": "The spiral galaxy IC 342, nicknamed the Hidden Galaxy because it lies behind the dust, gas and stars of the Milky Way’s disk. Euclid’s near-infrared light passes through the dust."
+      }
+    },
+    {
+      "id": "euclid-ngc-6822",
+      "title": "NGC 6822",
+      "kind": "image",
+      "telescope": "Euclid",
+      "pageUrl": "https://www.astropix.org/image/ensci/euclid20231107b",
+      "releaseDate": "2023-11-07",
+      "license": "CC BY-SA 3.0 IGO (esa.int/terms-and-conditions/terms-and-conditions-for-images-and-videos)",
+      "preview": {
+        "file": "/images/euclid-ngc-6822.jpg",
+        "thumb": "/images/euclid-ngc-6822_thumb.jpg",
+        "width": 2000,
+        "height": 2000,
+        "sourceUrl": "http://www.euclid.caltech.edu/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBdXNDIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--49a02d0331e0add097c98f078bf6fa42e68b2ab7/Euclid-ERO-NGC6822.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          8200,
+          8200
+        ],
+        "referencePixel": [
+          4099.133333333333,
+          4099.133333333333
+        ],
+        "referenceValue": [
+          296.2362684492023,
+          -14.7878760760105
+        ],
+        "scale": [
+          -0.00008335975609756097,
+          0.00008335975609756097
+        ],
+        "rotation": 374.707,
+        "published": {
+          "referenceDimension": [
+            3000,
+            3000
+          ],
+          "referencePixel": [
+            1500,
+            1500
+          ],
+          "scale": [
+            -0.00022785,
+            0.00022785
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/ensci/euclid20231107b"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220231",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 8200,
+        "height": 8200,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 8200,
+        "height": 8200
+      },
+      "release": {
+        "objectName": "NGC 6822",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "1,600,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Optical",
+          "Infrared"
+        ],
+        "colors": "Blue: Optical (700 nm), Green: Infrared (1100 nm), Red: Infrared (1700 nm)",
+        "credit": "ESA/Euclid/Euclid Consortium/NASA",
+        "imageProcessing": "J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi",
+        "sourcePage": "https://euclid.caltech.edu/image/euclid20231107b-ngc-6822"
+      },
+      "program": null,
+      "instrument": "VIS, NISP",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "NGC 6822",
+        "summary": "An irregular dwarf galaxy 1.6 million light-years away: small and untidy, like most galaxies of the early universe, but close to us."
+      }
+    },
+    {
+      "id": "euclid-ngc-6397",
+      "title": "Euclid’s view of globular cluster NGC 6397",
+      "kind": "image",
+      "telescope": "Euclid",
+      "pageUrl": "https://www.astropix.org/image/ensci/euclid20231107d",
+      "releaseDate": "2023-10-31",
+      "license": "CC BY-SA 3.0 IGO (esa.int/terms-and-conditions/terms-and-conditions-for-images-and-videos)",
+      "preview": {
+        "file": "/images/euclid-ngc-6397.jpg",
+        "thumb": "/images/euclid-ngc-6397_thumb.jpg",
+        "width": 2000,
+        "height": 2000,
+        "sourceUrl": "http://www.euclid.caltech.edu/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBdVFDIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--e275e74fb18cde80b826f1db96ec11ba0d0c3bab/Euclid-ERO-NGC6397.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          8200,
+          8200
+        ],
+        "referencePixel": [
+          4099.133333333333,
+          4099.133333333333
+        ],
+        "referenceValue": [
+          265.1750685113124,
+          -53.67465986600589
+        ],
+        "scale": [
+          -0.00008335975609756097,
+          0.00008335975609756097
+        ],
+        "rotation": 2.18,
+        "published": {
+          "referenceDimension": [
+            3000,
+            3000
+          ],
+          "referencePixel": [
+            1500,
+            1500
+          ],
+          "scale": [
+            -0.00022785,
+            0.00022785
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/ensci/euclid20231107d"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220231",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 8200,
+        "height": 8200,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 8200,
+        "height": 8200
+      },
+      "release": {
+        "objectName": "NGC 6397",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "7,800 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Optical",
+          "Infrared"
+        ],
+        "colors": "Blue: Optical (700 nm), Green: Infrared (1100 nm), Red: Infrared (1700 nm)",
+        "credit": "ESA/Euclid/Euclid Consortium/NASA",
+        "imageProcessing": "J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi",
+        "sourcePage": "https://euclid.caltech.edu/image/euclid20231107d-euclid-s-view-of-globular-cluster-ngc-6397"
+      },
+      "program": null,
+      "instrument": "VIS, NISP",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Globular cluster NGC 6397",
+        "summary": "A globular cluster about 7,800 light-years away, the second closest to us, taken whole in one picture from its crowded center to its faint outer stars."
+      }
+    },
+    {
+      "id": "euclid-perseus",
+      "title": "Euclid’s view of the Perseus cluster of galaxies",
+      "kind": "image",
+      "telescope": "Euclid",
+      "pageUrl": "https://www.astropix.org/image/ensci/euclid20231107e",
+      "releaseDate": "2023-11-07",
+      "license": "CC BY-SA 3.0 IGO (esa.int/terms-and-conditions/terms-and-conditions-for-images-and-videos)",
+      "preview": {
+        "file": "/images/euclid-perseus.jpg",
+        "thumb": "/images/euclid-perseus_thumb.jpg",
+        "width": 2000,
+        "height": 2000,
+        "sourceUrl": "http://www.euclid.caltech.edu/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBdVlDIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--7f26516a9280673ad3378c9c201d2b2b505da993/Euclid-ERO-Perseus.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          8800,
+          8800
+        ],
+        "referencePixel": [
+          4399.033333333333,
+          4399.033333333333
+        ],
+        "referenceValue": [
+          49.6807745289113,
+          41.61479601127685
+        ],
+        "scale": [
+          -0.00008338636363636363,
+          0.00008338636363636363
+        ],
+        "rotation": 30.95,
+        "published": {
+          "referenceDimension": [
+            3000,
+            3000
+          ],
+          "referencePixel": [
+            1500,
+            1500
+          ],
+          "scale": [
+            -0.0002446,
+            0.0002446
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/ensci/euclid20231107e"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220231",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 8800,
+        "height": 8800,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 8800,
+        "height": 8800
+      },
+      "release": {
+        "objectName": "Perseus Cluster",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "240,000,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Optical",
+          "Infrared"
+        ],
+        "colors": "Blue: Optical (700 nm), Green: Infrared (1100 nm), Red: Infrared (1700 nm)",
+        "credit": "ESA/Euclid/Euclid Consortium/NASA",
+        "imageProcessing": "J.-C. Cuillandre (CEA Paris-Saclay), G. Anselmi",
+        "sourcePage": "https://euclid.caltech.edu/image/euclid20231107e-euclid-s-view-of-the-perseus-cluster-of-galaxies"
+      },
+      "program": null,
+      "instrument": "VIS, NISP",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Perseus Cluster",
+        "summary": "About 1,000 galaxies of the Perseus Cluster, 240 million light-years away, with more than 100,000 more distant galaxies in the background."
+      }
+    },
+    {
+      "id": "hubble-m82",
+      "title": "The magnificent starburst galaxy Messier 82",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://www.astropix.org/image/esahubble/heic0604a",
+      "releaseDate": "2006-04-24T15:00:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-m82.jpg",
+        "thumb": "/images/hubble-m82_thumb.jpg",
+        "width": 2000,
+        "height": 1558,
+        "sourceUrl": "https://www.astropix.org/archive/esahubble/heic0604a/esahubble_heic0604a_original.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          9500,
+          7400
+        ],
+        "referencePixel": [
+          4751,
+          3701
+        ],
+        "referenceValue": [
+          148.9791469,
+          69.681713
+        ],
+        "scale": [
+          -0.0000138805562484,
+          0.0000138939775733
+        ],
+        "rotation": 50.1,
+        "published": {
+          "referenceDimension": [
+            9500,
+            7400
+          ],
+          "referencePixel": [
+            4751,
+            3701
+          ],
+          "scale": [
+            -0.0000138805562484,
+            0.0000138939775733
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/esahubble/heic0604a"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220231",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 9500,
+        "height": 7400,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 9500,
+        "height": 7400
+      },
+      "release": {
+        "objectName": "Cigar Galaxy, Messier 82",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": null,
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Optical"
+        ],
+        "colors": "Blue: Optical (435 nm), Green: Optical (555 nm), Red: Optical (658 nm), Red: Optical (814 nm)",
+        "credit": "NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: J. Gallagher (University of Wisconsin), M. Mountain (STScI) and P. Puxley (NSF).",
+        "imageProcessing": null,
+        "sourcePage": "https://esahubble.org/images/heic0604a/"
+      },
+      "program": null,
+      "instrument": "ACS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Cigar Galaxy (M82)",
+        "summary": "The starburst galaxy M82, where plumes of glowing hydrogen blast out from a center that forms stars ten times faster than the Milky Way does."
+      }
+    },
+    {
+      "id": "hubble-m101",
+      "title": "Largest ever galaxy portrait - stunning HD image of Pinwheel Galaxy",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://www.astropix.org/image/esahubble/heic0602a",
+      "releaseDate": "2006-02-28T12:00:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-m101.jpg",
+        "thumb": "/images/hubble-m101_thumb.jpg",
+        "width": 2000,
+        "height": 1563,
+        "sourceUrl": "https://www.astropix.org/archive/esahubble/heic0602a/esahubble_heic0602a_original.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          15852,
+          12392
+        ],
+        "referencePixel": [
+          3685,
+          2881
+        ],
+        "referenceValue": [
+          210.894624886,
+          54.3010132646
+        ],
+        "scale": [
+          -0.0000138767541849,
+          0.0000138767541849
+        ],
+        "rotation": -3.5400000000000014,
+        "published": {
+          "referenceDimension": [
+            15852,
+            12392
+          ],
+          "referencePixel": [
+            3685,
+            2881
+          ],
+          "scale": [
+            -0.0000138767541849,
+            0.0000138767541849
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/esahubble/heic0602a"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220232",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 15852,
+        "height": 12392,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 15852,
+        "height": 12392
+      },
+      "release": {
+        "objectName": "Messier 101, Pinwheel Galaxy",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": null,
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Infrared",
+          "Optical"
+        ],
+        "colors": "Red: Infrared (814 nm), Green: Optical (555 nm), Blue: Optical (435 nm)",
+        "credit": "Image: European Space Agency & NASA Acknowledgements: Project Investigators for the original Hubble data: K.D. Kuntz (GSFC), F. Bresolin (University of Hawaii), J. Trauger (JPL), J. Mould (NOAO), and Y.-H. Chu (University of Illinois, Urbana) Image processing: Davide De Martin (ESA/Hubble) CFHT image: Canada-France-Hawaii Telescope/J.-C. Cuillandre/Coelum NOAO image: George Jacoby, Bruce Bohannan, Mark Hanna/NOAO/AURA/NSF",
+        "imageProcessing": null,
+        "sourcePage": "https://www.spacetelescope.org/images/heic0602a/"
+      },
+      "program": null,
+      "instrument": null,
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Pinwheel Galaxy",
+        "summary": "The giant spiral galaxy M101 and its huge star-forming regions. When it was released in 2006, this was the largest and most detailed picture of a spiral galaxy Hubble had taken."
+      }
+    },
+    {
+      "id": "hubble-arp-273",
+      "title": "A rose made of galaxies",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://www.astropix.org/image/esahubble/heic1107a",
+      "releaseDate": "2011-04-20T15:00:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-arp-273.jpg",
+        "thumb": "/images/hubble-arp-273_thumb.jpg",
+        "width": 1973,
+        "height": 2000,
+        "sourceUrl": "https://www.astropix.org/archive/esahubble/heic1107a/esahubble_heic1107a_original.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          7887,
+          7994
+        ],
+        "referencePixel": [
+          3943,
+          3997
+        ],
+        "referenceValue": [
+          35.3765592226,
+          39.3644323845
+        ],
+        "scale": [
+          -0.00000555491262115,
+          0.00000555491262115
+        ],
+        "rotation": 33.820000000000135,
+        "published": {
+          "referenceDimension": [
+            7887,
+            7994
+          ],
+          "referencePixel": [
+            3943,
+            3997
+          ],
+          "scale": [
+            -0.00000555491262115,
+            0.00000555491262115
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/esahubble/heic1107a"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220232",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 7887,
+        "height": 7994,
+        "minLevel": 7,
+        "mirroredMaxLevel": 13
+      },
+      "original": {
+        "width": 7887,
+        "height": 7994
+      },
+      "release": {
+        "objectName": "Arp 273",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": null,
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Ultraviolet",
+          "Optical"
+        ],
+        "colors": "Blue: Ultraviolet (390 nm), Green: Optical (475 nm), Red: Optical (600 nm)",
+        "credit": "NASA, ESA and the Hubble Heritage Team (STScI/AURA)",
+        "imageProcessing": null,
+        "sourcePage": "https://esahubble.org/images/heic1107a/"
+      },
+      "program": null,
+      "instrument": "WFC3",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Arp 273",
+        "summary": "Two interacting galaxies: the larger is pulled out of shape by the smaller, which is thought to have passed through it."
+      }
+    },
+    {
+      "id": "hubble-cassiopeia-a",
+      "title": "Cassiopeia A - The colourful aftermath of a violent stellar death",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://www.astropix.org/image/esahubble/heic0609a",
+      "releaseDate": "2006-08-29T15:00:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-cassiopeia-a.jpg",
+        "thumb": "/images/hubble-cassiopeia-a_thumb.jpg",
+        "width": 2000,
+        "height": 1439,
+        "sourceUrl": "https://www.astropix.org/archive/esahubble/heic0609a/esahubble_heic0609a_original.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          10252,
+          7379
+        ],
+        "referencePixel": [
+          5126,
+          3689
+        ],
+        "referenceValue": [
+          350.858757421,
+          58.8148655004
+        ],
+        "scale": [
+          -0.0000138937659775,
+          0.0000138937659775
+        ],
+        "rotation": 0.4400000000000001,
+        "published": {
+          "referenceDimension": [
+            10252,
+            7379
+          ],
+          "referencePixel": [
+            5126,
+            3689
+          ],
+          "scale": [
+            -0.0000138937659775,
+            0.0000138937659775
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/esahubble/heic0609a"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220232",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 10252,
+        "height": 7379,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 10252,
+        "height": 7379
+      },
+      "release": {
+        "objectName": "Cassiopeia A, SN 1680",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": null,
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Optical"
+        ],
+        "colors": "Blue: Optical (625 nm), Green: Optical (775 nm), Red: Optical (850 nm)",
+        "credit": "NASA, ESA, and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgement: Robert A. Fesen (Dartmouth College, USA) and James Long (ESA/Hubble)",
+        "imageProcessing": null,
+        "sourcePage": "https://esahubble.org/images/heic0609a/"
+      },
+      "program": null,
+      "instrument": "ACS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Cassiopeia A in visible light",
+        "summary": "The tattered remains of an exploded star, the youngest supernova remnant known in the Milky Way, seen as a tangle of glowing fragments."
+      }
+    },
+    {
+      "id": "hubble-m83",
+      "title": "Hubble view of barred spiral galaxy Messier 83",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://www.astropix.org/image/esahubble/heic1403a",
+      "releaseDate": "2014-01-09T16:20:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-m83.jpg",
+        "thumb": "/images/hubble-m83_thumb.jpg",
+        "width": 2000,
+        "height": 1301,
+        "sourceUrl": "https://www.astropix.org/archive/esahubble/heic1403a/esahubble_heic1403a_original.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          11405,
+          7419
+        ],
+        "referencePixel": [
+          5702.5,
+          3709.5
+        ],
+        "referenceValue": [
+          204.251540572,
+          -29.8631893734
+        ],
+        "scale": [
+          -0.0000109957926381,
+          0.0000109957926381
+        ],
+        "rotation": -84.68000000000015,
+        "published": {
+          "referenceDimension": [
+            11405,
+            7419
+          ],
+          "referencePixel": [
+            5702.5,
+            3709.5
+          ],
+          "scale": [
+            -0.0000109957926381,
+            0.0000109957926381
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/esahubble/heic1403a"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220232",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 11405,
+        "height": 7419,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 11405,
+        "height": 7419
+      },
+      "release": {
+        "objectName": "M83, Messier 83",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": null,
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Optical",
+          "Ultraviolet"
+        ],
+        "colors": "Green: Optical (555 nm), Green: Optical (547 nm), Blue: Optical (438 nm), Purple: Ultraviolet (336 nm)",
+        "credit": "NASA, ESA, and the Hubble Heritage Team (STScI/AURA)Acknowledgement: William Blair (Johns Hopkins University)",
+        "imageProcessing": null,
+        "sourcePage": "https://www.spacetelescope.org/images/heic1403a/"
+      },
+      "program": null,
+      "instrument": "WFC3",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Southern Pinwheel (M83)",
+        "summary": "The barred spiral galaxy M83, one of the largest and closest of its kind, scattered with bright stars and thick dust."
+      }
+    },
+    {
+      "id": "hubble-arp-142",
+      "title": "Hubble image of Arp 142",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://www.astropix.org/image/esahubble/heic1311a",
+      "releaseDate": "2013-06-20T18:00:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-arp-142.jpg",
+        "thumb": "/images/hubble-arp-142_thumb.jpg",
+        "width": 1522,
+        "height": 2000,
+        "sourceUrl": "https://www.astropix.org/archive/esahubble/heic1311a/esahubble_heic1311a_original.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          3368,
+          4426
+        ],
+        "referencePixel": [
+          1627.19211954,
+          2225.81169658
+        ],
+        "referenceValue": [
+          144.430218241,
+          2.76364457164
+        ],
+        "scale": [
+          -0.00001100459,
+          0.00001100459
+        ],
+        "rotation": 15.02854249673,
+        "published": {
+          "referenceDimension": [
+            3368,
+            4426
+          ],
+          "referencePixel": [
+            1627.19211954,
+            2225.81169658
+          ],
+          "scale": [
+            -0.00001100459,
+            0.00001100459
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/esahubble/heic1311a"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220232",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 3368,
+        "height": 4426,
+        "minLevel": 7,
+        "mirroredMaxLevel": 13
+      },
+      "original": {
+        "width": 3368,
+        "height": 4426
+      },
+      "release": {
+        "objectName": "Arp 142, NGC 2936, NGC 2937",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": null,
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Infrared",
+          "Optical"
+        ],
+        "colors": "Red: Infrared (814 nm), Green: Optical (606 nm), Blue: Optical (475 nm)",
+        "credit": "NASA, ESA and the Hubble Heritage Team (STScI/AURA)",
+        "imageProcessing": null,
+        "sourcePage": "https://www.spacetelescope.org/images/heic1311a/"
+      },
+      "program": null,
+      "instrument": "WFC3",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Arp 142 (Hubble)",
+        "summary": "Two interacting galaxies in visible and infrared light: NGC 2936, once an ordinary spiral, and the smaller elliptical NGC 2937, which look like a penguin guarding its egg."
+      }
+    },
+    {
+      "id": "hubble-pismis-24",
+      "title": "Star on a Hubble diet",
+      "kind": "image",
+      "telescope": "Hubble",
+      "pageUrl": "https://www.astropix.org/image/esahubble/heic0619a",
+      "releaseDate": "2006-12-11T19:30:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/hubble-pismis-24.jpg",
+        "thumb": "/images/hubble-pismis-24_thumb.jpg",
+        "width": 1242,
+        "height": 2000,
+        "sourceUrl": "https://www.astropix.org/archive/esahubble/heic0619a/esahubble_heic0619a_original.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          3140,
+          5057
+        ],
+        "referencePixel": [
+          2026.59904678,
+          3554.7731715
+        ],
+        "referenceValue": [
+          261.188711139,
+          -34.2008494686
+        ],
+        "scale": [
+          -0.00001389915,
+          0.00001389915
+        ],
+        "rotation": 171.704,
+        "published": {
+          "referenceDimension": [
+            3140,
+            5057
+          ],
+          "referencePixel": [
+            2026.59904678,
+            3554.7731715
+          ],
+          "scale": [
+            -0.00001389915,
+            0.00001389915
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/esahubble/heic0619a"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220233",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 3140,
+        "height": 5057,
+        "minLevel": 7,
+        "mirroredMaxLevel": 13
+      },
+      "original": {
+        "width": 3140,
+        "height": 5057
+      },
+      "release": {
+        "objectName": "Pismis 24, Pismis 24-1",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": null,
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Infrared",
+          "Optical"
+        ],
+        "colors": "Red: Infrared (850 nm), Red: Optical (658 nm), Red: Optical (656 nm), Green: Optical (547 nm), Blue: Optical (550 nm)",
+        "credit": "NASA, ESA and Jesús Maíz Apellániz (Instituto de Astrofísica de Andalucía, Spain). Acknowledgement: Davide De Martin (ESA/Hubble)",
+        "imageProcessing": null,
+        "sourcePage": "https://www.spacetelescope.org/images/heic0619a/"
+      },
+      "program": null,
+      "instrument": "ACS, WFPC2",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Pismis 24",
+        "summary": "The star cluster Pismis 24 in the core of the nebula NGC 6357, whose gas its young, massive stars heat. Hubble showed that its brightest star is two stars, not one."
+      }
+    },
+    {
+      "id": "spitzer-andromeda",
+      "title": "Andromeda",
+      "kind": "image",
+      "telescope": "Spitzer",
+      "pageUrl": "https://www.astropix.org/image/spitzer/ssc2006-14a1",
+      "releaseDate": "2006-06-05",
+      "license": "Any purpose without prior permission, with credit (spitzer.caltech.edu/page/image-use-policy)",
+      "preview": {
+        "file": "/images/spitzer-andromeda.jpg",
+        "thumb": "/images/spitzer-andromeda_thumb.jpg",
+        "width": 2000,
+        "height": 671,
+        "sourceUrl": "http://www.spitzer.caltech.edu/uploaded_files/images/0001/2541/ssc2006-14a1.tif"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          14772,
+          4953
+        ],
+        "referencePixel": [
+          7386,
+          2477
+        ],
+        "referenceValue": [
+          10.472299566547026,
+          41.3657586238146
+        ],
+        "scale": [
+          -0.00023957708349,
+          0.00023957708349
+        ],
+        "rotation": 50.0148540133,
+        "published": {
+          "referenceDimension": [
+            14772,
+            4953
+          ],
+          "referencePixel": [
+            7386,
+            2477
+          ],
+          "scale": [
+            -0.00023957708349,
+            0.00023957708349
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/spitzer/ssc2006-14a1"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220234",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 14772,
+        "height": 4953,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 14772,
+        "height": 4953
+      },
+      "release": {
+        "objectName": "Andromeda Galaxy, Messier 31, M31, NGC 224, Messier 32, M32, Messier 110, M110",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "2,500,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Infrared"
+        ],
+        "colors": "Blue: Infrared (3600 nm), Green: Infrared (4500 nm), Red: Infrared (8000 nm)",
+        "credit": "NASA/JPL-Caltech/P. Barmby (Harvard-Smithsonian CfA)",
+        "imageProcessing": null,
+        "sourcePage": "http://www.spitzer.caltech.edu/images/1634-ssc2006-14a1-Andromeda"
+      },
+      "program": null,
+      "instrument": "IRAC",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Andromeda Galaxy in infrared",
+        "summary": "The Andromeda Galaxy, 2.5 million light-years away, in infrared light: lanes of dust (red) twist all the way into its center through a smooth sea of older stars (blue)."
+      }
+    },
+    {
+      "id": "spitzer-north-america",
+      "title": "An Extended Stellar Family",
+      "kind": "image",
+      "telescope": "Spitzer",
+      "pageUrl": "https://www.astropix.org/image/spitzer/ssc2011-03a1",
+      "releaseDate": "2011-02-10",
+      "license": "Any purpose without prior permission, with credit (spitzer.caltech.edu/page/image-use-policy)",
+      "preview": {
+        "file": "/images/spitzer-north-america.jpg",
+        "thumb": "/images/spitzer-north-america_thumb.jpg",
+        "width": 2000,
+        "height": 2000,
+        "sourceUrl": "http://www.spitzer.caltech.edu/uploaded_files/images/0006/5862/ssc2011-03a1.tif"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          6800,
+          6800
+        ],
+        "referencePixel": [
+          3400,
+          3400
+        ],
+        "referenceValue": [
+          313.89067291764445,
+          44.13081311993943
+        ],
+        "scale": [
+          -0.000339,
+          0.000339
+        ],
+        "rotation": 356.389443656,
+        "published": {
+          "referenceDimension": [
+            6800,
+            6800
+          ],
+          "referencePixel": [
+            3400,
+            3400
+          ],
+          "scale": [
+            -0.000339,
+            0.000339
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/spitzer/ssc2011-03a1"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220235",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 6800,
+        "height": 6800,
+        "minLevel": 7,
+        "mirroredMaxLevel": 13
+      },
+      "original": {
+        "width": 6800,
+        "height": 6800
+      },
+      "release": {
+        "objectName": "North America Nebula, NGC 7000, Pelican Nebula, IC 5070, IC 5067",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "2,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Infrared"
+        ],
+        "colors": "Blue: Infrared (3600 nm), Cyan: Infrared (4500 nm), Green: Infrared (5800 nm), Green: Infrared (8000 nm), Red: Infrared (24000 nm)",
+        "credit": "NASA/JPL-Caltech/L. Rebull (SSC/Caltech)",
+        "imageProcessing": null,
+        "sourcePage": "http://www.spitzer.caltech.edu/images/3512-ssc2011-03a1-An-Extended-Stellar-Family"
+      },
+      "program": null,
+      "instrument": "IRAC, MIPS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "North America Nebula in infrared",
+        "summary": "The North America and Pelican nebulae in infrared light, which passes through the dark dust that gives the region its shape in visible light and shows clusters of young stars."
+      }
+    },
+    {
+      "id": "spitzer-eagle",
+      "title": "Cosmic Epic Unfolds in Infrared: The Eagle Nebula",
+      "kind": "image",
+      "telescope": "Spitzer",
+      "pageUrl": "https://www.astropix.org/image/spitzer/ssc2007-01a1",
+      "releaseDate": "2007-01-09",
+      "license": "Any purpose without prior permission, with credit (spitzer.caltech.edu/page/image-use-policy)",
+      "preview": {
+        "file": "/images/spitzer-eagle.jpg",
+        "thumb": "/images/spitzer-eagle_thumb.jpg",
+        "width": 1750,
+        "height": 2000,
+        "sourceUrl": "http://www.spitzer.caltech.edu/uploaded_files/images/0001/2309/ssc2007-01a1.tif"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          2100,
+          2400
+        ],
+        "referencePixel": [
+          1050,
+          1200
+        ],
+        "referenceValue": [
+          274.7018442127839,
+          -13.76869098805599
+        ],
+        "scale": [
+          -0.00022200564764313769,
+          0.00022200564764313769
+        ],
+        "rotation": 91.652946773,
+        "published": {
+          "referenceDimension": [
+            2100,
+            2400
+          ],
+          "referencePixel": [
+            1050,
+            1200
+          ],
+          "scale": [
+            -0.00022200564764313769,
+            0.00022200564764313769
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/spitzer/ssc2007-01a1"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220235",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 2100,
+        "height": 2400,
+        "minLevel": 7,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 2100,
+        "height": 2400
+      },
+      "release": {
+        "objectName": "Eagle Nebula, Messier 16, M16, NGC 6611",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "6,500 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Infrared"
+        ],
+        "colors": "Blue: Infrared (4500 nm), Green: Infrared (8000 nm), Red: Infrared (24000 nm)",
+        "credit": "NASA/JPL-Caltech/N. Flagey (IAS/SSC & A. Noriega-Crespo (SSC/Caltech)",
+        "imageProcessing": null,
+        "sourcePage": "http://www.spitzer.caltech.edu/images/1710-ssc2007-01a1-The-Infrared-Eagle-Nebula"
+      },
+      "program": null,
+      "instrument": "IRAC, MIPS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Eagle Nebula in infrared",
+        "summary": "The whole Eagle Nebula in infrared light. Cooler dust, including the Pillars of Creation, is green; red marks hotter dust, thought to have been warmed by a supernova."
+      }
+    },
+    {
+      "id": "rubin-virgo",
+      "title": "Portion of Virgo Cluster (without asteroids)",
+      "kind": "image",
+      "telescope": "Rubin",
+      "pageUrl": "https://www.astropix.org/image/noirlab/noirlab2521ak",
+      "releaseDate": "2025-06-23T08:20:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/rubin-virgo.jpg",
+        "thumb": "/images/rubin-virgo_thumb.jpg",
+        "width": 2000,
+        "height": 1521,
+        "sourceUrl": "https://storage.noirlab.edu/media/archives/images/original/noirlab2521ak.tif"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Position",
+        "referenceDimension": [
+          2380,
+          1810
+        ],
+        "referencePixel": [
+          1190,
+          905
+        ],
+        "referenceValue": [
+          185.50954826464553,
+          4.500358305713384
+        ],
+        "scale": [
+          -0.00012175682194397898,
+          0.00012175682194397898
+        ],
+        "rotation": 0.4600000000000114,
+        "published": {
+          "referenceDimension": [
+            2380,
+            1810
+          ],
+          "referencePixel": [
+            1190,
+            905
+          ],
+          "scale": [
+            -0.00012175682194397898,
+            0.00012175682194397898
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/noirlab/noirlab2521ak"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220235",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 2380,
+        "height": 1810,
+        "minLevel": 7,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 2380,
+        "height": 1810
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": null,
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "Optical"
+        ],
+        "colors": "Red: Optical (755.9 nm), Green: Optical (622.1 nm), Blue: Optical (480.7 nm), Blue: Optical (372.4 nm)",
+        "credit": "RubinObs/NOIRLab/SLAC/NSF/DOE/AURA",
+        "imageProcessing": null,
+        "sourcePage": "https://noirlab.edu/public/images/noirlab2521ak/"
+      },
+      "program": null,
+      "instrument": "Simonyi Survey Telescope · LSSTCam",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Galaxies in the Virgo Cluster",
+        "summary": "A close-up of two galaxies of the Virgo Cluster from the Rubin Observatory. The streaks left by asteroids crossing the field have been removed."
+      }
+    },
+    {
+      "id": "jwst-cats-paw",
+      "title": "Cat’s Paw Nebula (NIRCam)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://esawebb.org/images/weic2513a/",
+      "releaseDate": "2025-07-10T16:00:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/jwst-cats-paw.jpg",
+        "thumb": "/images/jwst-cats-paw_thumb.jpg",
+        "width": 1821,
+        "height": 2000,
+        "sourceUrl": "https://cdn.esawebb.org/archives/images/large/weic2513a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          11055,
+          12138
+        ],
+        "referencePixel": [
+          5527.5,
+          6069
+        ],
+        "referenceValue": [
+          260.17505351023584,
+          -35.8271563243862
+        ],
+        "scale": [
+          -0.000008676679510686639,
+          0.000008676679510686639
+        ],
+        "rotation": 264.92000000000075,
+        "published": {
+          "referenceDimension": [
+            11055,
+            12138
+          ],
+          "referencePixel": [
+            5527.5,
+            6069
+          ],
+          "scale": [
+            -0.000008676679510686639,
+            0.000008676679510686639
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220237",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 11055,
+        "height": 12138,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 11055,
+        "height": 12138
+      },
+      "release": {
+        "objectName": "NGC 6334",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "4,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "PAH",
+          "molecular hydrogen"
+        ],
+        "colors": "Orange: PAH (3350 nm), Red: molecular hydrogen (4700 nm)",
+        "credit": "NASA, ESA, CSA, STScI",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Cat’s Paw Nebula",
+        "summary": "Part of the Cat’s Paw Nebula (NGC 6334), a star-forming region about 4,000 light-years away, where massive young stars are carving away the gas and dust around them."
+      }
+    },
+    {
+      "id": "jwst-pismis-24",
+      "title": "Pismis 24 (NIRCam image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://esawebb.org/images/weic2518a/",
+      "releaseDate": "2025-09-04T16:00:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/jwst-pismis-24.jpg",
+        "thumb": "/images/jwst-pismis-24_thumb.jpg",
+        "width": 1449,
+        "height": 2000,
+        "sourceUrl": "https://cdn.esawebb.org/archives/images/large/weic2518a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          8088,
+          11164
+        ],
+        "referencePixel": [
+          4044,
+          5582
+        ],
+        "referenceValue": [
+          261.1849832584061,
+          -34.19331673533009
+        ],
+        "scale": [
+          -0.00000870038453501401,
+          0.00000870038453501401
+        ],
+        "rotation": -182.6600000000005,
+        "published": {
+          "referenceDimension": [
+            8088,
+            11164
+          ],
+          "referencePixel": [
+            4044,
+            5582
+          ],
+          "scale": [
+            -0.00000870038453501401,
+            0.00000870038453501401
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220238",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 8088,
+        "height": 11164,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 8088,
+        "height": 11164
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "5,500 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "PAH",
+          "molecular hydrogen"
+        ],
+        "colors": "Orange: PAH (3350 nm), Red: molecular hydrogen (4700 nm)",
+        "credit": "NASA, ESA, CSA, and STScI, A. Pagan (STScI)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Pismis 24 (Webb)",
+        "summary": "The young star cluster Pismis 24 in the core of the Lobster Nebula, above a ridge of dust that the winds and radiation of its massive stars are wearing away."
+      }
+    },
+    {
+      "id": "jwst-serpens",
+      "title": "Serpens Nebula (NIRCam image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://esawebb.org/images/weic2415a/",
+      "releaseDate": "2024-06-20T16:00:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/jwst-serpens.jpg",
+        "thumb": "/images/jwst-serpens_thumb.jpg",
+        "width": 2000,
+        "height": 1268,
+        "sourceUrl": "https://cdn.esawebb.org/archives/images/large/weic2415a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          12682,
+          8036
+        ],
+        "referencePixel": [
+          6341,
+          4018
+        ],
+        "referenceValue": [
+          277.4825102378985,
+          1.2429662429067692
+        ],
+        "scale": [
+          -0.000008656503306904483,
+          0.000008656503306904483
+        ],
+        "rotation": 108.94000000000027,
+        "published": {
+          "referenceDimension": [
+            12682,
+            8036
+          ],
+          "referencePixel": [
+            6341,
+            4018
+          ],
+          "scale": [
+            -0.000008656503306904483,
+            0.000008656503306904483
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220238",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 12682,
+        "height": 8036,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 12682,
+        "height": 8036
+      },
+      "release": {
+        "objectName": "Serpens Nebula",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "1,300 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "methane"
+        ],
+        "colors": "Cyan: methane (2100 nm)",
+        "credit": "NASA, ESA, CSA, STScI, K. Pontoppidan (NASA’s Jet Propulsion Laboratory), J. Green (Space Telescope Science Institute)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Serpens Nebula",
+        "summary": "A dense cluster of newly forming stars 1,300 light-years away. The red streaks at the top left are jets from young stars, lined up with one another, hitting the gas and dust around them."
+      }
+    },
+    {
+      "id": "jwst-hh-46-47",
+      "title": "Herbig-Haro 46/47 (NIRCam image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://esawebb.org/images/weic2319a/",
+      "releaseDate": "2023-07-26T16:00:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/jwst-hh-46-47.jpg",
+        "thumb": "/images/jwst-hh-46-47_thumb.jpg",
+        "width": 2000,
+        "height": 1165,
+        "sourceUrl": "https://cdn.esawebb.org/archives/images/large/weic2319a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Position",
+        "referenceDimension": [
+          14559,
+          8481
+        ],
+        "referencePixel": [
+          7279.5,
+          4240.5
+        ],
+        "referenceValue": [
+          126.43213299053288,
+          -51.01059586306598
+        ],
+        "scale": [
+          -0.000008339489965327346,
+          0.000008339489965327346
+        ],
+        "rotation": -118.47999999999965,
+        "published": {
+          "referenceDimension": [
+            14559,
+            8481
+          ],
+          "referencePixel": [
+            7279.5,
+            4240.5
+          ],
+          "scale": [
+            -0.000008339489965327346,
+            0.000008339489965327346
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220238",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 14559,
+        "height": 8481,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 14559,
+        "height": 8481
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "1,470 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "P-alpha",
+          "PAH"
+        ],
+        "colors": "Cyan: P-alpha (1870 nm), Yellow: PAH (3350 nm)",
+        "credit": "NASA, ESA, CSA, J. DePasquale (STScI)",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Herbig-Haro 46/47",
+        "summary": "A tightly bound pair of stars still forming, buried at the center of the red spikes, with the orange lobes of gas they threw out to either side."
+      }
+    },
+    {
+      "id": "jwst-arp-107",
+      "title": "Arp 107 composite image (NIRCam + MIRI)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://esawebb.org/images/weic2423a/",
+      "releaseDate": "2024-09-18T16:00:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/jwst-arp-107.jpg",
+        "thumb": "/images/jwst-arp-107_thumb.jpg",
+        "width": 2000,
+        "height": 798,
+        "sourceUrl": "https://cdn.esawebb.org/archives/images/large/weic2423a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Position",
+        "referenceDimension": [
+          10427,
+          4161
+        ],
+        "referencePixel": [
+          5213.5,
+          2080.5
+        ],
+        "referenceValue": [
+          163.0700475513508,
+          30.064194213736947
+        ],
+        "scale": [
+          -0.000008672408813391703,
+          0.000008672408813391703
+        ],
+        "rotation": 59.780000000000065,
+        "published": {
+          "referenceDimension": [
+            10427,
+            4161
+          ],
+          "referencePixel": [
+            5213.5,
+            2080.5
+          ],
+          "scale": [
+            -0.000008672408813391703,
+            0.000008672408813391703
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220238",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 10427,
+        "height": 4161,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 10427,
+        "height": 4161
+      },
+      "release": {
+        "objectName": "Arp 107",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "465,000,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "PAH",
+          "Silicate"
+        ],
+        "colors": "Yellow: PAH (7700 nm), Orange: Silicate (10000 nm)",
+        "credit": "NASA, ESA, CSA, STScI",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam, MIRI",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Arp 107",
+        "summary": "Two galaxies that collided hundreds of millions of years ago, joined by a thin bridge of gas. Young stars and star-forming regions show in orange and red."
+      }
+    },
+    {
+      "id": "jwst-m82",
+      "title": "The Cigar Galaxy: M82 (Webb NIRCam image)",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://esawebb.org/images/weic2612b/",
+      "releaseDate": "2026-06-23T16:00:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/jwst-m82.jpg",
+        "thumb": "/images/jwst-m82_thumb.jpg",
+        "width": 2000,
+        "height": 1348,
+        "sourceUrl": "https://cdn.esawebb.org/archives/images/large/weic2612b.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          15187,
+          10238
+        ],
+        "referencePixel": [
+          7593.5,
+          5119
+        ],
+        "referenceValue": [
+          148.97399014843964,
+          69.68089507469101
+        ],
+        "scale": [
+          -0.00001040578447241272,
+          0.00001040578447241272
+        ],
+        "rotation": 32.25999999999983,
+        "published": {
+          "referenceDimension": [
+            15187,
+            10238
+          ],
+          "referencePixel": [
+            7593.5,
+            5119
+          ],
+          "scale": [
+            -0.00001040578447241272,
+            0.00001040578447241272
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220238",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 15187,
+        "height": 10238,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 15187,
+        "height": 10238
+      },
+      "release": {
+        "objectName": "M82",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "12,000,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "PAH"
+        ],
+        "colors": "Orange: PAH (3350 nm)",
+        "credit": "NASA, ESA, CSA, A. Smercina (STScI), T. Williams (University of Manchester). Image processing: A. Pagan (STScI).",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Cigar Galaxy (M82) in infrared",
+        "summary": "The edge-on starburst galaxy M82 in near-infrared light, which shows its swollen disk and millions of individual stars."
+      }
+    },
+    {
+      "id": "chandra-g21-5",
+      "title": "Cosmic Shell-Seekers Find a Beauty",
+      "kind": "image",
+      "telescope": "Chandra",
+      "pageUrl": "https://www.astropix.org/image/chandra/275",
+      "releaseDate": "2005-04-19",
+      "license": "No copyright claimed; used under NASA guidelines with credit (chandra.harvard.edu/photo/image_use.html)",
+      "preview": {
+        "file": "/images/chandra-g21-5.jpg",
+        "thumb": "/images/chandra-g21-5_thumb.jpg",
+        "width": 2000,
+        "height": 2000,
+        "sourceUrl": "https://www.astropix.org/archive/chandra/275/chandra_275_original.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          2400,
+          2400
+        ],
+        "referencePixel": [
+          1284.05017846434,
+          1103.54638881899
+        ],
+        "referenceValue": [
+          278.38681,
+          -10.5730772
+        ],
+        "scale": [
+          -0.00004377912,
+          0.00004377912
+        ],
+        "rotation": 1.55019675481,
+        "published": {
+          "referenceDimension": [
+            2400,
+            2400
+          ],
+          "referencePixel": [
+            1284.05017846434,
+            1103.54638881899
+          ],
+          "scale": [
+            -0.00004377912,
+            0.00004377912
+          ],
+          "from": "AstroPix record https://www.astropix.org/image/chandra/275"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220239",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 2400,
+        "height": 2400,
+        "minLevel": 7,
+        "mirroredMaxLevel": 12
+      },
+      "original": {
+        "width": 2400,
+        "height": 2400
+      },
+      "release": {
+        "objectName": "G21.5-0.9",
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "20,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [
+          "X-ray"
+        ],
+        "colors": "Red: X-ray (1.46 nm), Green: X-ray (0.55 nm), Blue: X-ray (0.19 nm)",
+        "credit": "NASA/CXC/U.Manitoba/H.Matheson & S.Safi-Harb",
+        "imageProcessing": null,
+        "sourcePage": "http://chandra.harvard.edu/photo/2005/g21/"
+      },
+      "program": null,
+      "instrument": "ACIS",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "Supernova remnant G21.5-0.9",
+        "summary": "What is left of an exploded star: a bright central cloud of high-energy electrons inside a shell of hot gas, which Chandra revealed by combining 150 hours of observations."
+      }
+    },
+    {
+      "id": "jwst-ngc-6822",
+      "title": "NIRCam’s view of NGC 6822",
+      "kind": "image",
+      "telescope": "JWST",
+      "pageUrl": "https://esawebb.org/images/potm2309a/",
+      "releaseDate": "2023-09-27T10:00:00",
+      "license": "Creative Commons Attribution 4.0 International License",
+      "preview": {
+        "file": "/images/jwst-ngc-6822.jpg",
+        "thumb": "/images/jwst-ngc-6822_thumb.jpg",
+        "width": 2000,
+        "height": 1435,
+        "sourceUrl": "https://cdn.esawebb.org/archives/images/large/potm2309a.jpg"
+      },
+      "wcs": {
+        "frame": "ICRS",
+        "projection": "TAN",
+        "quality": "Full",
+        "referenceDimension": [
+          11230,
+          8059
+        ],
+        "referencePixel": [
+          5615,
+          4029.5
+        ],
+        "referenceValue": [
+          296.23428003365046,
+          -14.797817792067278
+        ],
+        "scale": [
+          -0.000008662266982391123,
+          0.000008662266982391123
+        ],
+        "rotation": -92.56000000000014,
+        "published": {
+          "referenceDimension": [
+            11230,
+            8059
+          ],
+          "referencePixel": [
+            5615,
+            4029.5
+          ],
+          "scale": [
+            -0.000008662266982391123,
+            0.000008662266982391123
+          ],
+          "from": "ESA archive record"
+        },
+        "approximate": null
+      },
+      "tiles": {
+        "local": true,
+        "rev": "202612220300",
+        "stsciId": "",
+        "format": "jpeg",
+        "tileSize": 1024,
+        "overlap": 1,
+        "width": 11230,
+        "height": 8059,
+        "minLevel": 7,
+        "mirroredMaxLevel": 14
+      },
+      "original": {
+        "width": 11230,
+        "height": 8059
+      },
+      "release": {
+        "objectName": null,
+        "objectDescription": null,
+        "ra": null,
+        "dec": null,
+        "constellation": null,
+        "distance": "1,500,000 light-years",
+        "dimensions": null,
+        "exposureDates": null,
+        "filters": [],
+        "colors": null,
+        "credit": "ESA/Webb, NASA & CSA, M. Meixner",
+        "imageProcessing": null
+      },
+      "program": null,
+      "instrument": "NIRCam",
+      "observation": null,
+      "dates": null,
+      "curated": {
+        "title": "NGC 6822 (Webb)",
+        "summary": "The densely packed stars of the irregular galaxy NGC 6822 in near-infrared light, in which its dust and gas thin to translucent red wisps."
       }
     }
   ]

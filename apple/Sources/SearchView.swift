@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Find anything by name and go there: planets, telescopes, stars, galaxies, pictures.
+/// Find anything by name and go there: planets, telescopes, stars, galaxies, pictures, and the tours and other things to do.
 struct SearchView: View {
     @Environment(AppModel.self) private var model
     @FocusState private var typing: Bool
@@ -12,7 +12,7 @@ struct SearchView: View {
         @Bindable var model = model
         VStack(alignment: .leading, spacing: 14) {
             Text("Search").font(.serif(34)).accessibilityAddTraits(.isHeader)
-            SearchField(text: $model.query, prompt: "Planet, star, galaxy, telescope").focused($typing)
+            SearchField(text: $model.query, prompt: "Planet, star, picture, tour").focused($typing)
                 .onSubmit { if let h = model.hits.first { model.visit(h) } }
             if let limit { Fitted(limit: limit) { list } } else { ScrollView { list } }
         }
@@ -24,7 +24,11 @@ struct SearchView: View {
         VStack(alignment: .leading, spacing: 0) {
             if model.query.isEmpty {
                 row("Browse all places", "Planets, moons, comets, spacecraft") { typing = false; model.openPanel("explore") }.padding(.bottom, 14)
-                Text("Try one of these").font(.ui(13)).foregroundStyle(Color.soft).padding(.bottom, 4)
+                if !model.scene.suggest.isEmpty {
+                    Text("Things to try").font(.ui(13)).foregroundStyle(Color.soft).padding(.bottom, 4)
+                    ForEach(model.scene.suggest) { i in row(i.title, i.kind) { typing = false; model.run(i.id) } }
+                }
+                Text("Or look for").font(.ui(13)).foregroundStyle(Color.soft).padding(.top, model.scene.suggest.isEmpty ? 0 : 18).padding(.bottom, 4)
                 ForEach(Self.ideas, id: \.self) { i in row(i, nil) { model.query = i } }
             } else if model.hits.isEmpty { Text("Nothing by that name. Try a shorter word.").font(.ui(15)).foregroundStyle(Color.soft) }
             ForEach(model.hits) { h in row(h.label, h.kind) { typing = false; model.visit(h) } }
