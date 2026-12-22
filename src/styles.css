@@ -1277,3 +1277,9 @@ a.menu-item:hover { border-color: rgba(160, 180, 220, 0.5); }
 .app.ui2.native .welcome-step footer button { flex: 1; min-height: 48px; border: 1px solid var(--n-edge); border-radius: 999px; background: var(--n-fill); font-family: -apple-system, system-ui, sans-serif; font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #fff; }
 .app.ui2.native .welcome-step footer button.active { flex: 2; border-color: var(--accent); background: var(--accent); color: var(--n-ink); font-weight: 600; }
 .app.ui2.native .wt-actions button { border-radius: 999px; min-height: 48px; }
+
+/* The sky map: one line under it names the picture pointed at, so the map itself stays clear of words. */
+.skymap-named { display: flex; align-items: center; gap: 8px; min-height: 22px; margin: 8px 0 4px; font-size: 13px; }
+.skymap-named i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.skymap-named b { font-weight: 600; }
+.skymap-head label { white-space: nowrap; }

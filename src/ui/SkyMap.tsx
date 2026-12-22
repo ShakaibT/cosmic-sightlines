@@ -7,7 +7,7 @@ import { ICRS_TO_ECLIPTIC, ICRS_TO_GALACTIC, vecToRaDec } from '../core/frames';
 import { apply, DEG, normalize, transpose, type Vec3 } from '../core/vec';
 import { engine } from '../engine';
 import { selectImage } from '../images/actions';
-import { loadSurveys, useImages, type SurveyRegion } from '../images/catalog';
+import { loadSurveys, telescopeInfo, useImages, type SurveyRegion } from '../images/catalog';
 import { useApp } from '../state/store';
 import { ensurePointing, firstCovered, lastStartedBefore, pointingAt, POINTING_EPOCH_MJD, ttToMjdUtc, usePointing } from '../telescopes/history';
 import { ROMAN_FIELD_OF_REGARD } from '../telescopes/pointing';
@@ -73,6 +73,9 @@ export function SkyMap() {
   const [kind, setKind] = useState<Projection>('aitoff');
   const [showFor, setShowFor] = useState(true);
   const [showDone, setShowDone] = useState(true);
+  // Over a hundred names on one map cannot be read: Roman's own are named, the rest on request or one at a time.
+  const [showNames, setShowNames] = useState(false);
+  const [over, setOver] = useState<string | null>(null);
   const log = usePointing((s) => s.logs.roman);
   const [surveys, setSurveys] = useState<SurveyRegion[]>([]);
   const [sky, setSky] = useState<ImageData | null>(null);
@@ -175,17 +178,43 @@ export function SkyMap() {
       ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(sx, sy, 5, 0, 7); ctx.fill();
       ctx.font = '10px ui-monospace, monospace'; ctx.fillText('Sun', sx + 8, sy + 3);
     }
-    ctx.font = '11px ui-monospace, monospace';
+    // Every picture is a small ring in its telescope's color. Names are drawn only where they have room:
+    // the chosen picture and the one under the pointer first, then Roman's, then (when asked for) any other that fits.
     for (const { im, p } of marks) {
-      ctx.strokeStyle = im.color; ctx.fillStyle = im.color; ctx.lineWidth = selected === im.id ? 2.5 : 1.5;
-      if (im.wcs) path(ctx, kind, im.wcs.outline(4), true);
-      ctx.beginPath(); ctx.arc(p[0], p[1], selected === im.id ? 7 : 5, 0, 7); ctx.stroke();
-      ctx.fillText(im.title.replace(' (coronagraph video)', ''), p[0] + 9, p[1] - 6);
+      const on = selected === im.id || over === im.id;
+      ctx.strokeStyle = im.color; ctx.lineWidth = on ? 2.5 : 1.3; ctx.globalAlpha = on ? 1 : 0.9;
+      if (im.wcs && on) path(ctx, kind, im.wcs.outline(4), true);
+      ctx.beginPath(); ctx.arc(p[0], p[1], on ? 7 : 3.5, 0, 7); ctx.stroke();
     }
+    ctx.globalAlpha = 1;
+    ctx.font = '12px system-ui, -apple-system, sans-serif'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    const taken: [number, number, number, number][] = [];
+    const rank = (im: (typeof marks)[number]['im']) => (im.id === selected ? 0 : im.id === over ? 1 : im.telescope === 'Roman' ? 2 : 3);
+    for (const { im, p } of [...marks].sort((a, b) => rank(a.im) - rank(b.im))) {
+      const r = rank(im);
+      if (r === 3 && !showNames) break;
+      const name = im.title.replace(' (coronagraph video)', ''), w = ctx.measureText(name).width;
+      // To the right of its ring, or to the left where the right would run off the map.
+      const x = p[0] + 10 + w > W - 4 ? p[0] - 10 - w : p[0] + 10, y = p[1];
+      const box: [number, number, number, number] = [x - 3, y - 9, x + w + 3, y + 9];
+      if (r > 1 && taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
+      taken.push(box);
+      ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)'; ctx.strokeText(name, x, y);
+      ctx.fillStyle = r < 2 ? '#fff' : im.color; ctx.fillText(name, x, y);
+    }
+    ctx.textBaseline = 'alphabetic';
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, backdrop, kind, surveys, marks, selected, showFor, romanNow, tick, showDone, reached, log]);
+  }, [open, backdrop, kind, surveys, marks, selected, showFor, romanNow, tick, showDone, reached, log, showNames, over]);
 
   if (!open) return null;
+  /** The picture whose ring is under the pointer, if one is near enough. */
+  const nearest = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * W, y = ((e.clientY - r.top) / r.height) * H;
+    const hit = marks.map((m) => ({ m, d: Math.hypot(m.p[0] - x, m.p[1] - y) })).sort((a, b) => a.d - b.d)[0];
+    return hit && hit.d < 18 ? hit.m : null;
+  };
+  const named = marks.find((m) => m.im.id === (over ?? selected))?.im;
   return (
     <div className="panel skymap" role="dialog" aria-label="All-sky map">
       <div className="skymap-head">
@@ -195,17 +224,20 @@ export function SkyMap() {
         </div>
         <label><input type="checkbox" checked={showFor} onChange={(e) => setShowFor(e.target.checked)} /> Roman field of regard now</label>
         <label><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Where Roman has pointed so far</label>
+        <label><input type="checkbox" checked={showNames} onChange={(e) => setShowNames(e.target.checked)} /> More picture names</label>
         <button className="close" onClick={() => set({ skyMapOpen: false })} aria-label="Close sky map">×</button>
       </div>
       <canvas
         ref={canvas} width={W} height={H}
+        onMouseMove={(e) => { const m = nearest(e); setOver(m ? m.im.id : null); }}
+        onMouseLeave={() => setOver(null)}
+        style={{ cursor: over ? 'pointer' : undefined }}
         onClick={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          const x = ((e.clientX - r.left) / r.width) * W, y = ((e.clientY - r.top) / r.height) * H;
-          const hit = marks.map((m) => ({ m, d: Math.hypot(m.p[0] - x, m.p[1] - y) })).sort((a, b) => a.d - b.d)[0];
-          if (hit && hit.d < 18) selectImage(hit.m.im.id);
+          const m = nearest(e);
+          if (m) selectImage(m.im.id);
         }}
       />
+      <p className="skymap-named" aria-live="polite">{named ? <><i style={{ background: named.color }} /><b>{named.title}</b> · {telescopeInfo(named.telescope).label}</> : <span className="dim">{images.length} pictures, one ring each, colored by telescope. Point at a ring for its name; click to choose it.</span>}</p>
       <ul className="legend row">
         <li><i style={{ background: '#ffd166' }} />Ecliptic</li>
         <li><i style={{ background: '#d58cff' }} />Galactic plane</li>
@@ -215,7 +247,7 @@ export function SkyMap() {
         {showDone && log && <li><i style={{ background: '#ff5fa2' }} />Cross: pointed there now</li>}
       </ul>
       <div className="badges">
-        <Badge kind="approximate" note="Survey regions are simulated plans from STScI’s roman_notebooks, binned to half-degree cells; they are not executed observations or exact footprints. Image outlines are to scale and tiny at this size, so each also gets a ring. Click a ring to select the image." />
+        <Badge kind="approximate" note="Survey regions are simulated plans from STScI’s roman_notebooks, binned to half-degree cells; they are not executed observations or exact footprints. A picture’s outline is to scale and tiny at this size, so each is marked by a ring." />
         {showDone && log && <Badge kind="approximate" note={`White dots are real: every Roman pointing in the public archive (MAST) up to the clock’s date, log fetched ${log.meta.fetchedUtc.slice(0, 10)}. A planned survey cell brightens once any real pointing lies within ${REACHED_DEG}° of its center. That exposure may belong to another program (so far the program titles in Roman’s log are checkout, calibration and early demonstration work), may be in a different filter, and one exposure is far less than the survey plans for that spot. Run the clock to watch the dots accumulate.`} />}
       </div>
     </div>
