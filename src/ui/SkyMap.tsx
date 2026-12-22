@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ICRS_TO_ECLIPTIC, ICRS_TO_GALACTIC, vecToRaDec } from '../core/frames';
 import { apply, DEG, normalize, transpose, type Vec3 } from '../core/vec';
 import { engine } from '../engine';
+import { APP } from '../appMode';
 import { selectImage } from '../images/actions';
 import { loadSurveys, telescopeInfo, useImages, type SurveyRegion } from '../images/catalog';
 import { useApp } from '../state/store';
@@ -237,7 +238,7 @@ export function SkyMap() {
           if (m) selectImage(m.im.id);
         }}
       />
-      <p className="skymap-named" aria-live="polite">{named ? <><i style={{ background: named.color }} /><b>{named.title}</b> · {telescopeInfo(named.telescope).label}</> : <span className="dim">{images.length} pictures, one ring each, colored by telescope. Point at a ring for its name; click to choose it.</span>}</p>
+      <p className="skymap-named" aria-live="polite">{named ? <><i style={{ background: named.color }} /><b>{named.title}</b> · {telescopeInfo(named.telescope).label}</> : <span className="dim">{images.length} pictures, one ring each, colored by telescope. {APP ? 'Tap a ring for its name.' : 'Point at a ring for its name; click to choose it.'}</span>}</p>
       <ul className="legend row">
         <li><i style={{ background: '#ffd166' }} />Ecliptic</li>
         <li><i style={{ background: '#d58cff' }} />Galactic plane</li>
